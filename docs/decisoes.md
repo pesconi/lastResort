@@ -29,3 +29,21 @@ Técnicas: decididas pelo maestro/sessão. Produto, dinheiro ou irreversível: f
 ## Decisão do dono (2026-12-15)
 
 - **Não usar o StudioKit** (kit de jogos mobile): removido do projeto. Interface, áudio, saves e medição serão feitos aqui quando a etapa precisar. No futuro pode haver um kit de jogos PC, mas não agora.
+
+## Etapa 2 (teste de estilo)
+
+- **Cena separada**: `Assets/Scenes/Estilo.unity` é gerada a partir de `Combate.unity` pelo menu "LastResort/Criar cena de estilo" (`Assets/_Project/Editor/Etapa2.cs`). A cena de combate não muda. O visual fica por cima do combate e não altera nenhum comportamento. A cena reaproveita o `Combate_NavMesh`, porque a geometria jogável é a mesma e o cenário decorativo não tem colisores (a visão dos inimigos usa a camada padrão).
+- **Arte 100% própria**:
+  - shaders próprios em `Assets/_Project/Shaders`: Silhueta (preto com contorno de luz) e Atmosfera (feixes e neblina);
+  - texturas e malhas geradas por código em `Assets/_Project/Arte`;
+  - primitivas, pós-processamento do URP e a fonte LegacyRuntime da própria Unity.
+  Não entrou nenhum asset de terceiros nem serviço externo.
+- **Ajustes em ScriptableObject**:
+  - contorno, olho, falha do filtro e flash quente ficam em `Dados/AjustesEstilo.asset`;
+  - os perfis de pós-processamento ficam em `Dados/Pos/` (base, falha e memória).
+- **Memória ilustrada**: `Dados/Memoria01.asset` (MemoryData). Por enquanto a ilustração é **provisória**, gerada por código e marcada na tela com o selo "PLACEHOLDER". Para trocar, basta pôr a ilustração final no campo Sprite `illustration` e desmarcar `illustrationIsPlaceholder`. A memória abre com a tecla M e na reimpressão (morte), com o jogo pausado.
+- **Filtro falhando**: o `FilterGlitch` faz aberração cromática, distorção, faixas na tela e um flash quente nos contornos. Dispara a cada inimigo morto e, de vez em quando, sozinho.
+- **Validação**:
+  - `-executeMethod LastResort.EditorTools.Etapa2.SmokeTest`, sem `-quit`;
+  - as capturas em `docs/estilo/` vêm de `-executeMethod LastResort.EditorTools.Etapa2.Capturas`, também sem `-quit`.
+- **Continuam abertas com o dono**: comprar ou não um kit de cenário e a licença da biblioteca de animações. Se as capturas convencerem, nenhuma compra é necessária para seguir.
