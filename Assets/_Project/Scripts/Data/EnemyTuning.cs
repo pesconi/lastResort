@@ -1,0 +1,64 @@
+using LastResort.Core;
+using UnityEngine;
+
+namespace LastResort.Data
+{
+    /// <summary>
+    /// Ajustes de um inimigo. O mesmo tipo serve para todos; cada comportamento usa só as seções que lhe dizem respeito.
+    /// </summary>
+    [CreateAssetMenu(menuName = "LastResort/Ajustes de inimigo", fileName = "AjustesInimigo")]
+    public sealed class EnemyTuning : ScriptableObject
+    {
+        [Header("Vida")]
+        [Min(1)] public int maxHealth = 75;
+        [Tooltip("Tempo atordoado ao levar golpe fora do próprio ataque.")]
+        [Min(0f)] public float staggerTime = 0.35f;
+        [Tooltip("Multiplica o empurrão recebido (0 = não se move).")]
+        [Min(0f)] public float knockbackTaken = 1f;
+        [Min(0f)] public float knockbackDeceleration = 30f;
+        [Tooltip("Durante o início e o impacto do próprio golpe o inimigo não é interrompido.")]
+        public bool armoredWhileAttacking = true;
+
+        [Header("Movimento")]
+        [Min(0f)] public float moveSpeed = 4.2f;
+        [Min(0f)] public float acceleration = 30f;
+        [Min(0f)] public float turnSpeed = 540f;
+        [Tooltip("Intervalo entre recálculos de caminho (s).")]
+        [Min(0.02f)] public float repathInterval = 0.2f;
+
+        [Header("Decisão de atacar")]
+        [Tooltip("Distância até o alvo para começar o golpe (corpo a corpo) ou alcance máximo de tiro.")]
+        [Min(0f)] public float attackRange = 2.2f;
+        [Tooltip("Pausa mínima entre o fim de um golpe e o início do próximo.")]
+        [Min(0f)] public float attackCooldown = 0.6f;
+        [Tooltip("Durante esta parte do início o inimigo ainda gira para o alvo; depois trava a direção.")]
+        [Range(0f, 1f)] public float trackFraction = 0.6f;
+        [Tooltip("Espera antes do primeiro golpe quando a sala começa.")]
+        [Min(0f)] public float firstAttackDelay = 1f;
+
+        [Header("Corpo a corpo")]
+        public MeleeAttackData melee = new MeleeAttackData
+        {
+            timing = new AttackTiming(0.55f, 0.12f, 0.7f),
+            damage = 34,
+            reach = 1.1f,
+            radius = 1.2f,
+            arcDegrees = 120f,
+            knockback = 9f,
+            lungeDistance = 1.6f,
+        };
+
+        [Header("De longe")]
+        [Tooltip("Mais perto que isto, recua.")]
+        [Min(0f)] public float minDistance = 4.5f;
+        public AttackTiming shotTiming = new AttackTiming(0.8f, 0.05f, 0.5f);
+        public ProjectileData projectile = new ProjectileData
+        {
+            speed = 11f,
+            lifetime = 2.5f,
+            radius = 0.25f,
+            damage = 25,
+            knockback = 6f,
+        };
+    }
+}

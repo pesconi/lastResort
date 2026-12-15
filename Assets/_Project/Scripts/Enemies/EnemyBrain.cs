@@ -1,0 +1,198 @@
+using System;
+using LastResort.Combat;
+using LastResort.Core;
+using LastResort.Data;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace LastResort.Enemies
+{
+    /// <summary>
+    /// Base dos inimigos: navegação por NavMesh, vida, atordoamento, empurrão, morte e o ciclo do golpe
+    /// (início telegrafado, impacto, recuperação). Cada comportamento decide quando e como atacar.
+    /// </summary>
+    [RequireComponent(typeof(NavMeshAgent), typeof(Combatant))]
+    public abstract class EnemyBrain : MonoBehaviour
+    {
+        [SerializeField] protected EnemyTuning tuning;
+        [Tooltip("Indicador do golpe, ligado durante o início (telegrafia).")]
+        [SerializeField] private GameObject warningVisual;
+        [Tooltip("Obstáculos que bloqueiam a visão do alvo.")]
+        [SerializeField] protected LayerMask sightBlockers = 1;
+        [SerializeField, Min(0f)] private float corpseLinger = 0.6f;
+
+        protected NavMeshAgent agent;
+        protected Combatant self;
+        protected Combatant target;
+        protected readonly ActionTimeline attack = new ActionTimeline();
+        readonly Cooldown attackCooldown = new Cooldown();
+        KnockbackMotion knockback;
+        float staggerLeft;
+        float repathLeft;
+
+        public Combatant Combatant => self;
+        public event Action<EnemyBrain> Defeated;
+
+        protected bool CanStartAttack => attackCooldown.IsReady && !attack.IsRunning;
+
+        protected virtual void Awake()
+        {
+            agent = GetComponent<NavMeshAgent>();
+            self = GetComponent<Combatant>();
+            self.Initialize(tuning.maxHealth, 0f);
+            agent.updateRotation = false;
+            agent.speed = tuning.moveSpeed;
+            agent.acceleration = tuning.acceleration;
+            attackCooldown.Trigger(tuning.firstAttackDelay);
+            if (warningVisual != null) warningVisual.SetActive(false);
+        }
+
+        protected virtual void OnEnable()
+        {
+            self.Damaged += OnDamaged;
+            self.Died += OnDied;
+        }
+
+        protected virtual void OnDisable()
+        {
+            self.Damaged -= OnDamaged;
+            self.Died -= OnDied;
+        }
+
+        public void SetTarget(Combatant newTarget) => target = newTarget;
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (self.IsDead || dt <= 0f || !agent.isOnNavMesh) return;
+
+            agent.speed = tuning.moveSpeed;
+            Vector3 push = knockback.Tick(dt, tuning.knockbackDeceleration);
+            if (push != Vector3.zero) agent.Move(push);
+
+            if (staggerLeft > 0f)
+            {
+                staggerLeft -= dt;
+                return;
+            }
+            if (attack.IsRunning)
+            {
+                TickAttack(dt);
+                return;
+            }
+
+            attackCooldown.Tick(dt);
+            if (target == null || target.IsDead)
+            {
+                Halt();
+                return;
+            }
+            Think(dt);
+        }
+
+        /// <summary>Decide para onde andar e quando chamar <see cref="BeginAttack"/>.</summary>
+        protected abstract void Think(float dt);
+
+        /// <summary>Tempos do golpe deste comportamento.</summary>
+        protected abstract AttackTiming AttackTiming { get; }
+
+        /// <summary>Chamado a cada quadro do golpe, depois das mudanças de fase.</summary>
+        protected abstract void OnAttackTick(PhaseEvents events, float dt);
+
+        protected void BeginAttack()
+        {
+            Halt();
+            attack.Start(AttackTiming);
+            if (warningVisual != null) warningVisual.SetActive(true);
+        }
+
+        void TickAttack(float dt)
+        {
+            if (attack.Phase == AttackPhase.Windup && attack.PhaseProgress < tuning.trackFraction && target != null)
+                FaceTowards(target.transform.position - transform.position, dt);
+
+            PhaseEvents events = attack.Tick(dt);
+            if ((events & PhaseEvents.EnteredActive) != 0 && warningVisual != null) warningVisual.SetActive(false);
+            Tint(attack.Phase == AttackPhase.Windup ? attack.PhaseProgress : 0f);
+            OnAttackTick(events, dt);
+            if ((events & PhaseEvents.Finished) != 0) FinishAttack();
+        }
+
+        void FinishAttack()
+        {
+            attack.Cancel();
+            attackCooldown.Trigger(tuning.attackCooldown);
+            if (warningVisual != null) warningVisual.SetActive(false);
+            Tint(0f);
+        }
+
+        protected void MoveTo(Vector3 destination, float dt)
+        {
+            agent.isStopped = false;
+            repathLeft -= dt;
+            if (repathLeft <= 0f || !agent.hasPath)
+            {
+                repathLeft = tuning.repathInterval;
+                agent.SetDestination(destination);
+            }
+            Vector3 velocity = agent.desiredVelocity;
+            if (velocity.sqrMagnitude > 0.01f) FaceTowards(velocity, dt);
+        }
+
+        protected void Halt()
+        {
+            if (!agent.isOnNavMesh) return;
+            agent.isStopped = true;
+            agent.ResetPath();
+            repathLeft = 0f;
+        }
+
+        protected void FaceTowards(Vector3 direction, float dt)
+        {
+            Vector3 flat = CombatMath.Flatten(direction);
+            if (flat == Vector3.zero) return;
+            Vector3 forward = Vector3.RotateTowards(CombatMath.Flatten(transform.forward), flat,
+                tuning.turnSpeed * Mathf.Deg2Rad * dt, 0f);
+            transform.rotation = Quaternion.LookRotation(forward);
+        }
+
+        protected float DistanceToTarget() =>
+            Vector3.Distance(Flat(transform.position), Flat(target.transform.position));
+
+        protected bool HasLineOfSight()
+        {
+            Vector3 eye = transform.position + Vector3.up;
+            Vector3 targetEye = target.transform.position + Vector3.up;
+            return !Physics.Linecast(eye, targetEye, sightBlockers, QueryTriggerInteraction.Ignore);
+        }
+
+        static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        void Tint(float warning)
+        {
+            if (self.Tint != null) self.Tint.SetWarning(warning);
+        }
+
+        void OnDamaged(HitResult result)
+        {
+            if (result.killed) return;
+            bool armored = tuning.armoredWhileAttacking && attack.IsRunning && attack.Phase != AttackPhase.Recovery;
+            if (armored) return;
+            if (attack.IsRunning) FinishAttack();
+            knockback.Apply(result.hit.direction, result.hit.knockback * tuning.knockbackTaken);
+            staggerLeft = tuning.staggerTime;
+            Halt();
+        }
+
+        void OnDied()
+        {
+            attack.Cancel();
+            if (warningVisual != null) warningVisual.SetActive(false);
+            if (self.Tint != null) self.Tint.SetDead();
+            Halt();
+            agent.enabled = false;
+            Defeated?.Invoke(this);
+            Destroy(gameObject, corpseLinger);
+        }
+    }
+}

@@ -25,6 +25,6 @@ Estúdio de uma pessoa só (Jungle Degree). Regra geral: etapas simples, sempre 
 ## Estado atual
 
 Etapa 0 (preparar) concluída: projeto Unity 6000.6.7f1 (URP, 3D) na raiz, cena `Assets/Scenes/Vazia.unity` com câmera isométrica fixa. Decisões em `docs/decisoes.md`. Validação em batch: `Unity.exe -batchmode -quit -projectPath .` compila; `-executeMethod LastResort.EditorTools.Etapa0.SmokeTest` (sem `-quit`) roda a cena sem erros.
-Próxima: etapa 1, uma sala sem arte com mover, esquivar, atacar, 2 inimigos, morrer e ser reimpresso.
+Etapa 1 (combate em cinza) feita e validada em batch, **aguardando o aceite do dono** ("dá vontade de lutar por 10 minutos seguidos"): cena `Assets/Scenes/Combate.unity`, ajustes em `Assets/_Project/Dados`, decisões em `docs/decisoes.md`. Validação: testes EditMode (`-runTests -testPlatform EditMode`) e `-executeMethod LastResort.EditorTools.Etapa1.SmokeTest` (sem `-quit`). A etapa 2 só começa depois desse aceite.
 
 Atualize esta seção sempre que uma etapa for concluída.

@@ -1,0 +1,77 @@
+using System;
+using LastResort.Core;
+using LastResort.Feedback;
+using UnityEngine;
+
+namespace LastResort.Combat
+{
+    /// <summary>
+    /// Quem pode levar golpe: vida, time e invulnerabilidade. Quem controla o corpo (jogador ou inimigo)
+    /// inicializa a vida e reage aos eventos; a sensação de impacto escuta <see cref="AnyHit"/>.
+    /// </summary>
+    [DisallowMultipleComponent]
+    public sealed class Combatant : MonoBehaviour
+    {
+        [SerializeField] private Team team;
+        [Tooltip("Colisor que recebe golpes. Registrado para busca sem GetComponent.")]
+        [SerializeField] private Collider hurtbox;
+        [SerializeField] private BodyTint tint;
+
+        readonly Health health = new Health(1);
+        float invulnerableAfterHit;
+        float invulnerableLeft;
+
+        public Team Team => team;
+        public Health Health => health;
+        public bool IsDead => health.IsDead;
+        public BodyTint Tint => tint;
+
+        /// <summary>Invulnerabilidade pedida pelo dono (por exemplo, durante a esquiva).</summary>
+        public bool ExternalInvulnerable { get; set; }
+        public bool IsInvulnerable => ExternalInvulnerable || invulnerableLeft > 0f;
+
+        public event Action<HitResult> Damaged;
+        public event Action Died;
+
+        /// <summary>Qualquer combatente levou golpe. Usado pela sensação de impacto.</summary>
+        public static event Action<Combatant, HitResult> AnyHit;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics() => AnyHit = null;
+
+        public void Initialize(int maxHealth, float invulnerableAfterHitSeconds)
+        {
+            health.Reset(maxHealth);
+            invulnerableAfterHit = invulnerableAfterHitSeconds;
+            invulnerableLeft = 0f;
+        }
+
+        /// <summary>Aplica o golpe se ele pode acertar. Devolve true se acertou.</summary>
+        public bool ReceiveHit(in HitInfo hit)
+        {
+            if (health.IsDead || hit.attacker == team || IsInvulnerable) return false;
+            int dealt = health.Apply(hit.damage);
+            invulnerableLeft = invulnerableAfterHit;
+            var result = new HitResult(hit, dealt, health.IsDead);
+            Damaged?.Invoke(result);
+            AnyHit?.Invoke(this, result);
+            if (result.killed) Died?.Invoke();
+            return true;
+        }
+
+        void OnEnable()
+        {
+            if (hurtbox != null) CombatantRegistry.Register(hurtbox, this);
+        }
+
+        void OnDisable()
+        {
+            if (hurtbox != null) CombatantRegistry.Unregister(hurtbox);
+        }
+
+        void Update()
+        {
+            if (invulnerableLeft > 0f) invulnerableLeft -= Time.deltaTime;
+        }
+    }
+}

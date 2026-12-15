@@ -1,0 +1,37 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 2a0378732187ee3479455e4583622a24, type: 3}
+  m_Name: AjustesJogador
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.PlayerTuning
+  maxHealth: 100
+  invulnerableAfterHit: 0.5
+  staggerTime: 0.3
+  moveSpeed: 6
+  turnSpeed: 1440
+  knockbackDeceleration: 40
+  dodgeSpeed: 14
+  dodgeDuration: 0.25
+  dodgeInvulnerable: 0.2
+  dodgeCooldown: 0.6
+  attack:
+    timing:
+      windup: 0.12
+      active: 0.1
+      recovery: 0.25
+    damage: 25
+    reach: 0.9
+    radius: 1.1
+    arcDegrees: 120
+    knockback: 7
+    lungeDistance: 0.6
+  inputBuffer: 0.15
+  dodgeCancelsRecovery: 1

@@ -1,0 +1,229 @@
+using LastResort.Combat;
+using LastResort.Core;
+using LastResort.Data;
+using UnityEngine;
+
+namespace LastResort.Player
+{
+    /// <summary>
+    /// Protagonista em vista de cima: anda relativo à câmera, mira com o mouse (ou analógico direito,
+    /// caindo na direção do movimento), esquiva com invulnerabilidade curta e ataca corpo a corpo
+    /// com início, impacto e recuperação.
+    /// </summary>
+    [RequireComponent(typeof(CharacterController), typeof(Combatant))]
+    public sealed class PlayerController : MonoBehaviour
+    {
+        enum State { Free, Attacking, Dodging, Staggered, Dead }
+
+        const float GroundStick = -2f;
+
+        [SerializeField] private PlayerTuning tuning;
+        [SerializeField] private PlayerInputReader input;
+        [SerializeField] private Camera viewCamera;
+        [Tooltip("Mostrado só durante a janela de impacto do golpe.")]
+        [SerializeField] private GameObject swingVisual;
+        [SerializeField] private LayerMask enemyMask;
+
+        CharacterController body;
+        Combatant combatant;
+        readonly ActionTimeline attack = new ActionTimeline();
+        readonly DodgeState dodge = new DodgeState();
+        readonly MeleeSweep sweep = new MeleeSweep();
+        KnockbackMotion knockback;
+        State state;
+        float staggerLeft;
+        Vector3 facing = Vector3.forward;
+        Vector3 dodgeDirection;
+
+        public Combatant Combatant => combatant;
+        public float DodgeReadiness => dodge.ReadyProgress;
+        public bool IsDead => state == State.Dead;
+
+        void Awake()
+        {
+            body = GetComponent<CharacterController>();
+            combatant = GetComponent<Combatant>();
+            combatant.Initialize(tuning.maxHealth, tuning.invulnerableAfterHit);
+            facing = CombatMath.Flatten(transform.forward);
+            if (swingVisual != null) swingVisual.SetActive(false);
+        }
+
+        void OnEnable()
+        {
+            combatant.Damaged += OnDamaged;
+            combatant.Died += OnDied;
+        }
+
+        void OnDisable()
+        {
+            combatant.Damaged -= OnDamaged;
+            combatant.Died -= OnDied;
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (state == State.Dead || dt <= 0f) return;
+
+            dodge.Tick(dt);
+            Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
+            Vector3 motion = knockback.Tick(dt, tuning.knockbackDeceleration);
+
+            switch (state)
+            {
+                case State.Free: motion += UpdateFree(moveDir, dt); break;
+                case State.Attacking: motion += UpdateAttack(dt); break;
+                case State.Dodging: motion += UpdateDodge(dt); break;
+                case State.Staggered:
+                    staggerLeft -= dt;
+                    if (staggerLeft <= 0f) state = State.Free;
+                    break;
+            }
+
+            combatant.ExternalInvulnerable = dodge.IsInvulnerable;
+            motion.y = GroundStick * dt;
+            body.Move(motion);
+            transform.rotation = Quaternion.LookRotation(facing);
+        }
+
+        Vector3 UpdateFree(Vector3 moveDir, float dt)
+        {
+            if (input.ConsumeDodge(tuning.inputBuffer) && TryStartDodge(moveDir)) return Vector3.zero;
+            if (input.ConsumeAttack(tuning.inputBuffer))
+            {
+                StartAttack();
+                return Vector3.zero;
+            }
+            TurnTowards(AimDirection(moveDir), dt);
+            return moveDir * (tuning.moveSpeed * dt);
+        }
+
+        Vector3 UpdateAttack(float dt)
+        {
+            var attackData = tuning.attack;
+            if (attack.Phase == AttackPhase.Recovery && tuning.dodgeCancelsRecovery
+                && input.ConsumeDodge(tuning.inputBuffer))
+            {
+                Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
+                if (TryStartDodge(moveDir))
+                {
+                    EndAttack();
+                    return Vector3.zero;
+                }
+            }
+
+            AttackPhase before = attack.Phase;
+            PhaseEvents events = attack.Tick(dt);
+            if ((events & PhaseEvents.EnteredActive) != 0)
+            {
+                sweep.Begin();
+                if (swingVisual != null) swingVisual.SetActive(true);
+            }
+            if (attack.Phase == AttackPhase.Active || (events & PhaseEvents.EnteredActive) != 0)
+                sweep.Sweep(transform, Team.Player, attackData, enemyMask);
+            if ((events & PhaseEvents.EnteredRecovery) != 0 && swingVisual != null) swingVisual.SetActive(false);
+            if ((events & PhaseEvents.Finished) != 0)
+            {
+                EndAttack();
+                return Vector3.zero;
+            }
+
+            // Avança um pouco durante o início e o impacto: o golpe tem peso e alcance.
+            bool lunging = before == AttackPhase.Windup || before == AttackPhase.Active;
+            float lungeTime = attackData.timing.windup + attackData.timing.active;
+            if (!lunging || lungeTime <= 0f) return Vector3.zero;
+            return facing * (attackData.lungeDistance / lungeTime * dt);
+        }
+
+        Vector3 UpdateDodge(float dt)
+        {
+            if (!dodge.IsDodging)
+            {
+                EndDodge();
+                return Vector3.zero;
+            }
+            return dodgeDirection * (tuning.dodgeSpeed * dt);
+        }
+
+        bool TryStartDodge(Vector3 moveDir)
+        {
+            if (!dodge.TryStart(tuning.dodgeDuration, tuning.dodgeInvulnerable, tuning.dodgeCooldown)) return false;
+            dodgeDirection = moveDir.sqrMagnitude > 0.01f ? moveDir.normalized : facing;
+            facing = dodgeDirection;
+            body.excludeLayers = enemyMask; // atravessa inimigos durante a esquiva
+            state = State.Dodging;
+            return true;
+        }
+
+        void EndDodge()
+        {
+            body.excludeLayers = 0;
+            state = State.Free;
+        }
+
+        void StartAttack()
+        {
+            // O golpe sai para onde se mira no momento do aperto e trava essa direção.
+            Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
+            facing = AimDirection(moveDir);
+            attack.Start(tuning.attack.timing);
+            state = State.Attacking;
+        }
+
+        void EndAttack()
+        {
+            attack.Cancel();
+            if (swingVisual != null) swingVisual.SetActive(false);
+            if (state == State.Attacking) state = State.Free;
+        }
+
+        Vector3 AimDirection(Vector3 moveDir)
+        {
+            if (input.AimingWithPointer)
+            {
+                Ray ray = viewCamera.ScreenPointToRay(input.PointerPosition);
+                var ground = new Plane(Vector3.up, transform.position);
+                if (ground.Raycast(ray, out float distance))
+                {
+                    Vector3 toPoint = CombatMath.Flatten(ray.GetPoint(distance) - transform.position);
+                    if (toPoint != Vector3.zero) return toPoint;
+                }
+                return facing;
+            }
+            Vector3 stick = CombatMath.CameraRelative(input.AimStick, viewCamera.transform.forward);
+            if (stick.sqrMagnitude > 0.0625f) return stick.normalized;
+            if (moveDir.sqrMagnitude > 0.01f) return moveDir.normalized;
+            return facing;
+        }
+
+        void TurnTowards(Vector3 direction, float dt)
+        {
+            if (direction == Vector3.zero) return;
+            facing = Vector3.RotateTowards(facing, direction, tuning.turnSpeed * Mathf.Deg2Rad * dt, 0f);
+        }
+
+        void OnDamaged(HitResult result)
+        {
+            knockback.Apply(result.hit.direction, result.hit.knockback);
+            if (result.killed) return;
+            EndAttack();
+            if (state == State.Dodging) EndDodge();
+            dodge.End();
+            staggerLeft = tuning.staggerTime;
+            state = State.Staggered;
+        }
+
+        void OnDied()
+        {
+            EndAttack();
+            dodge.End();
+            body.excludeLayers = 0;
+            combatant.ExternalInvulnerable = false;
+            state = State.Dead;
+            if (combatant.Tint != null) combatant.Tint.SetDead();
+            // Cai de lado: leitura clara de morte sem animação.
+            transform.rotation = Quaternion.LookRotation(facing) * Quaternion.Euler(0f, 0f, 90f);
+            transform.position += Vector3.up * 0.4f;
+        }
+    }
+}
