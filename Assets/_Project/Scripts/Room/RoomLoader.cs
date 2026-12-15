@@ -19,6 +19,7 @@ namespace LastResort.Room
         [Tooltip("Moldes inativos na cena; cada sala clona quantos precisar.")]
         [SerializeField] private EnemyBrain chaserTemplate;
         [SerializeField] private EnemyBrain shooterTemplate;
+        [SerializeField] private EnemyBrain ramTemplate;
 
         public RoomLayout Current { get; private set; }
 
@@ -32,11 +33,14 @@ namespace LastResort.Room
             var enemies = new List<EnemyBrain>();
             Spawn(chaserTemplate, Current.ChaserSpawns, enemies);
             Spawn(shooterTemplate, Current.ShooterSpawns, enemies);
+            Spawn(ramTemplate, Current.RamSpawns, enemies);
             director.SetEnemies(enemies.ToArray());
         }
 
         void Start()
         {
+            // As melhorias da tentativa valem em toda sala; a vida levada entra depois, já com o máximo novo.
+            if (RunState.Upgrades.Count > 0) player.ApplyUpgrades(RunState.Upgrades);
             if (RunState.CarriedHealth > 0) player.Combatant.Health.SetCurrent(RunState.CarriedHealth);
         }
 

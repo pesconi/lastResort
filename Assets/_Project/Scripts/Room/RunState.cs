@@ -1,4 +1,6 @@
+using System.Collections.Generic;
 using LastResort.Core;
+using LastResort.Data;
 using UnityEngine;
 
 namespace LastResort.Room
@@ -19,9 +21,22 @@ namespace LastResort.Room
         /// <summary>Quantas tentativas começaram desde que o jogo abriu.</summary>
         public static int Runs { get; private set; }
 
+        static readonly List<UpgradeData> upgrades = new List<UpgradeData>();
+        /// <summary>Melhorias escolhidas nesta tentativa, na ordem. Zeram quando uma tentativa nova começa.</summary>
+        public static IReadOnlyList<UpgradeData> Upgrades => upgrades;
+
+        /// <summary>Guarda uma melhoria escolhida; vale até o fim da tentativa.</summary>
+        public static void AddUpgrade(UpgradeData upgrade)
+        {
+            if (upgrade != null) upgrades.Add(upgrade);
+        }
+
         public static bool HasRun => Sequence != null;
         public static int CurrentRoom => HasRun ? Sequence[Index] : SectorGenerator.Capsule;
         public static bool IsLastRoom => HasRun && Index >= Sequence.Length - 1;
+
+        /// <summary>Volta ao estado de antes de qualquer tentativa (para testes).</summary>
+        public static void ResetForTests() => ResetStatics();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -32,6 +47,7 @@ namespace LastResort.Room
             PoolSize = 0;
             Runs = 0;
             CarriedHealth = -1;
+            upgrades.Clear();
         }
 
         /// <summary>Garante uma tentativa com este conjunto de salas (começa uma se não houver).</summary>
@@ -41,13 +57,17 @@ namespace LastResort.Room
         }
 
         /// <summary>Sorteia uma sequência nova e volta para a cápsula, com vida cheia.</summary>
-        public static void NewRun(int poolSize)
+        public static void NewRun(int poolSize) => NewRun(poolSize, Random.Range(0, int.MaxValue));
+
+        /// <summary>Tentativa nova com uma semente escolhida (a mesma semente dá a mesma sequência).</summary>
+        public static void NewRun(int poolSize, int seed)
         {
             PoolSize = poolSize;
-            Seed = Random.Range(0, int.MaxValue);
+            Seed = seed;
             Sequence = SectorGenerator.Generate(Seed, poolSize);
             Index = 0;
             CarriedHealth = -1;
+            upgrades.Clear();
             Runs++;
         }
 

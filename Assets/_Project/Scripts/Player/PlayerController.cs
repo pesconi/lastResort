@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Data;
@@ -39,6 +40,28 @@ namespace LastResort.Player
         public float DodgeReadiness => dodge.ReadyProgress;
         public bool IsDead => state == State.Dead;
 
+        /// <summary>Números em uso agora: os de base com as melhorias da tentativa aplicadas.</summary>
+        public PlayerTuning Tuning => tuning;
+
+        PlayerTuning baseTuning;
+
+        /// <summary>
+        /// Refaz os números a partir dos de base com estas melhorias. Ganho de vida máxima entra também na vida atual;
+        /// perda só limita a vida atual ao novo máximo.
+        /// </summary>
+        public void ApplyUpgrades(IReadOnlyList<UpgradeData> upgrades)
+        {
+            if (IsDead) return;
+            if (baseTuning == null) baseTuning = tuning;
+            else Destroy(tuning);
+            tuning = UpgradeMath.Apply(baseTuning, upgrades);
+
+            var health = combatant.Health;
+            int current = health.Current, oldMax = health.Max;
+            combatant.Initialize(tuning.maxHealth, tuning.invulnerableAfterHit);
+            health.SetCurrent(current + Mathf.Max(0, tuning.maxHealth - oldMax));
+        }
+
         void Awake()
         {
             body = GetComponent<CharacterController>();
@@ -46,6 +69,11 @@ namespace LastResort.Player
             combatant.Initialize(tuning.maxHealth, tuning.invulnerableAfterHit);
             facing = CombatMath.Flatten(transform.forward);
             if (swingVisual != null) swingVisual.SetActive(false);
+        }
+
+        void OnDestroy()
+        {
+            if (baseTuning != null) Destroy(tuning); // a cópia da tentativa; o asset de base fica intacto
         }
 
         void OnEnable()

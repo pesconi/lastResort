@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a3bc91f518f1e40ac530ede2b69626, type: 3}
+  m_Name: AjustesAriete
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.EnemyTuning
+  maxHealth: 160
+  staggerTime: 0.25
+  knockbackTaken: 0.35
+  knockbackDeceleration: 30
+  armoredWhileAttacking: 1
+  moveSpeed: 2.6
+  acceleration: 18
+  turnSpeed: 300
+  repathInterval: 0.2
+  attackRange: 6.5
+  attackCooldown: 1.2
+  trackFraction: 0.75
+  firstAttackDelay: 1.2
+  melee:
+    timing:
+      windup: 0.95
+      active: 0.45
+      recovery: 1.2
+    damage: 28
+    reach: 0.9
+    radius: 0.75
+    arcDegrees: 120
+    knockback: 12
+    lungeDistance: 6
+  minDistance: 4.5
+  shotTiming:
+    windup: 0.8
+    active: 0.05
+    recovery: 0.5
+  projectile:
+    speed: 11
+    lifetime: 2.5
+    radius: 0.25
+    damage: 25
+    knockback: 6

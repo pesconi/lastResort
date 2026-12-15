@@ -33,6 +33,7 @@ namespace LastResort.EditorTools
             public (Vector3 position, Vector3 size)[] blocks = new (Vector3, Vector3)[0];
             public Vector3[] chasers = new Vector3[0];
             public Vector3[] shooters = new Vector3[0];
+            public Vector3[] rams = new Vector3[0];
         }
 
         // O índice 0 é a cápsula de impressão. O jogador entra pelo sul (0, -5) e sai pela porta norte.
@@ -67,7 +68,8 @@ namespace LastResort.EditorTools
             {
                 name = "Esteira",
                 blocks = new[] { (new Vector3(-5f, 0f, 1f), new Vector3(7f, 0.8f, 0.8f)), (new Vector3(5f, 0f, 1f), new Vector3(7f, 0.8f, 0.8f)) },
-                chasers = new[] { new Vector3(-5f, 0f, 6f), new Vector3(5f, 0f, 6f), new Vector3(0f, 0f, 7f) },
+                chasers = new[] { new Vector3(-5f, 0f, 6f), new Vector3(5f, 0f, 6f) },
+                rams = new[] { new Vector3(0f, 0f, 7f) },
             },
             new LayoutSpec
             {
@@ -75,6 +77,7 @@ namespace LastResort.EditorTools
                 blocks = new[] { (new Vector3(0f, 0f, 1.5f), new Vector3(3f, 2f, 3f)) },
                 chasers = new[] { new Vector3(-6f, 0f, 5f) },
                 shooters = new[] { new Vector3(6f, 0f, 5f), new Vector3(0f, 0f, 7f) },
+                rams = new[] { new Vector3(-3f, 0f, 7f) },
             },
         };
 
@@ -101,6 +104,8 @@ namespace LastResort.EditorTools
 
             var chaser = Template("Perseguidor");
             var shooter = Template("Atirador");
+            var ram = Etapa3_2.BuildRamTemplate(chaser);
+            var catalog = Etapa3_2.EnsureUpgrades();
             var player = Object.FindAnyObjectByType<PlayerController>();
             if (player == null)
             {
@@ -123,7 +128,8 @@ namespace LastResort.EditorTools
             Set(director, ("enemies", new Object[0]), ("exit", exit));
             var loader = sala.AddComponent<RoomLoader>();
             Set(loader, ("director", director), ("player", player), ("layouts", (Object[])layouts),
-                ("chaserTemplate", chaser), ("shooterTemplate", shooter));
+                ("chaserTemplate", chaser), ("shooterTemplate", shooter), ("ramTemplate", ram));
+            Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
@@ -147,7 +153,9 @@ namespace LastResort.EditorTools
             }
             var chasers = Points(go.transform, "Ponto Perseguidor", spec.chasers);
             var shooters = Points(go.transform, "Ponto Atirador", spec.shooters);
-            Set(layout, ("displayName", spec.name), ("chaserSpawns", (Object[])chasers), ("shooterSpawns", (Object[])shooters));
+            var rams = Points(go.transform, "Ponto Ariete", spec.rams);
+            Set(layout, ("displayName", spec.name), ("chaserSpawns", (Object[])chasers), ("shooterSpawns", (Object[])shooters),
+                ("ramSpawns", (Object[])rams));
 
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;
@@ -299,6 +307,8 @@ namespace LastResort.EditorTools
 
                 var memory = Object.FindAnyObjectByType<MemoryOverlay>();
                 if (memory != null && memory.IsShowing) memory.Skip();
+                var upgrades = Object.FindAnyObjectByType<UpgradeScreen>();
+                if (upgrades != null && upgrades.IsShowing) upgrades.Choose(0);
 
                 if (director != seen)
                 {

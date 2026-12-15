@@ -30,6 +30,9 @@ namespace LastResort.Room
         public bool HasExit => exit != null;
         public RoomExit Exit => exit;
 
+        /// <summary>O último inimigo da sala caiu (não dispara na cápsula, que já começa limpa).</summary>
+        public event System.Action Cleared;
+
         /// <summary>Inimigos criados na carga da sala (chamar antes do Start).</summary>
         public void SetEnemies(EnemyBrain[] list) => enemies = list;
 
@@ -69,6 +72,7 @@ namespace LastResort.Room
             if (enemiesLeft > 0 || Status != Outcome.Fighting) return;
             Status = Outcome.Cleared;
             RunStats.AddClear();
+            Cleared?.Invoke();
             if (exit != null)
             {
                 exit.Open();
