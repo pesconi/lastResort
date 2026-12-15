@@ -51,7 +51,9 @@ namespace LastResort.Room
                 GUI.Label(new Rect(20, 76, 400, 22), RoomLine(), label);
                 if (director.Status == RoomDirector.Outcome.Cleared)
                 {
-                    string hint = RunState.IsLastRoom ? "Fim do setor por enquanto: a porta reimprime o setor" : "Porta aberta: siga para a próxima sala";
+                    string hint = !RunState.IsLastRoom ? "Porta aberta: siga para a próxima sala"
+                        : RunState.IsBossRoom ? "Chefe vencido: a porta leva ao fim do setor"
+                        : "Fim do setor por enquanto: a porta reimprime o setor";
                     GUI.Label(new Rect(0, Screen.height * 0.12f, Screen.width, 40), hint, hintStyle);
                     return;
                 }
@@ -73,6 +75,7 @@ namespace LastResort.Room
                 shownRuns = RunState.Runs;
                 roomLine = RunState.Index == 0
                     ? "Cápsula de impressão    (setor de " + RunState.Sequence.Length + " salas)"
+                    : RunState.IsBossRoom ? "Sala " + RunState.Index + " de " + (RunState.Sequence.Length - 1) + ": chefão"
                     : "Sala " + RunState.Index + " de " + (RunState.Sequence.Length - 1);
             }
             return roomLine;

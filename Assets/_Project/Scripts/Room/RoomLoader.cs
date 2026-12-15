@@ -8,7 +8,7 @@ namespace LastResort.Room
     /// <summary>
     /// Monta a sala da vez a cada carga da cena do setor: liga só o layout sorteado (com a malha de navegação
     /// dele), cria os inimigos a partir dos moldes e devolve ao jogador a vida trazida da sala anterior.
-    /// O índice 0 de <see cref="layouts"/> é a cápsula de impressão.
+    /// O índice 0 de <see cref="layouts"/> é a cápsula de impressão; com chefão, o último é a sala dele.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class RoomLoader : MonoBehaviour
@@ -20,12 +20,15 @@ namespace LastResort.Room
         [SerializeField] private EnemyBrain chaserTemplate;
         [SerializeField] private EnemyBrain shooterTemplate;
         [SerializeField] private EnemyBrain ramTemplate;
+        [Tooltip("Molde do chefão (opcional). Com ele, o último layout é a sala do chefão, sempre a última do setor.")]
+        [SerializeField] private EnemyBrain bossTemplate;
 
         public RoomLayout Current { get; private set; }
 
         void Awake()
         {
-            RunState.Ensure(layouts.Length - 1);
+            if (bossTemplate != null) RunState.Ensure(layouts.Length - 2, layouts.Length - 1);
+            else RunState.Ensure(layouts.Length - 1);
             int room = Mathf.Clamp(RunState.CurrentRoom, 0, layouts.Length - 1);
             for (int i = 0; i < layouts.Length; i++) layouts[i].gameObject.SetActive(i == room);
             Current = layouts[room];
@@ -34,6 +37,7 @@ namespace LastResort.Room
             Spawn(chaserTemplate, Current.ChaserSpawns, enemies);
             Spawn(shooterTemplate, Current.ShooterSpawns, enemies);
             Spawn(ramTemplate, Current.RamSpawns, enemies);
+            Spawn(bossTemplate, Current.BossSpawns, enemies);
             director.SetEnemies(enemies.ToArray());
         }
 

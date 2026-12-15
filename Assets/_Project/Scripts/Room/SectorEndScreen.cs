@@ -1,0 +1,94 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace LastResort.Room
+{
+    /// <summary>
+    /// Fim do setor 1, depois de vencer o chefão e passar pela porta. A porta do setor 2 só existe na etapa 4: por ora,
+    /// a tela diz isso e oferece recomeçar (tentativa nova, de volta à cápsula). O jogo para enquanto ela está aberta.
+    /// Teclado: Enter ou R. Controle: A/X (sul). Mouse: o botão. IMGUI provisório, como o resto da interface.
+    /// </summary>
+    public sealed class SectorEndScreen : MonoBehaviour
+    {
+        const float InputDelay = 0.5f;
+
+        [SerializeField] private RoomDirector director;
+
+        float openedAt;
+        GUIStyle title, text, button;
+
+        public bool IsShowing { get; private set; }
+
+        void OnEnable()
+        {
+            if (director != null) director.SectorEnded += Open;
+        }
+
+        void OnDisable()
+        {
+            if (director != null) director.SectorEnded -= Open;
+            if (IsShowing) Time.timeScale = 1f;
+            IsShowing = false;
+        }
+
+        void Open()
+        {
+            openedAt = Time.unscaledTime;
+            IsShowing = true;
+        }
+
+        /// <summary>Recomeça o setor (tentativa nova na cápsula).</summary>
+        public void Restart()
+        {
+            if (!IsShowing) return;
+            IsShowing = false;
+            Time.timeScale = 1f;
+            director.RestartSector();
+        }
+
+        void Update()
+        {
+            if (!IsShowing || Time.unscaledTime - openedAt < InputDelay) return;
+            var keyboard = Keyboard.current;
+            var pad = Gamepad.current;
+            bool confirm = (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame
+                                                 || keyboard.rKey.wasPressedThisFrame))
+                           || (pad != null && pad.buttonSouth.wasPressedThisFrame);
+            if (confirm) Restart();
+        }
+
+        void LateUpdate()
+        {
+            if (IsShowing) Time.timeScale = 0f;
+        }
+
+        void OnGUI()
+        {
+            if (!IsShowing) return;
+            if (title == null)
+            {
+                title = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+                text = new GUIStyle(GUI.skin.label) { fontSize = 18, alignment = TextAnchor.MiddleCenter, wordWrap = true };
+                button = new GUIStyle(GUI.skin.button) { fontSize = 20 };
+            }
+
+            Color previous = GUI.color;
+            GUI.color = new Color(0f, 0f, 0f, 0.75f);
+            GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+            GUI.color = previous;
+
+            float y = Screen.height * 0.25f;
+            GUI.Label(new Rect(0, y, Screen.width, 50), "Fim do setor 1", title);
+            GUI.Label(new Rect(Screen.width * 0.2f, y + 60, Screen.width * 0.6f, 60),
+                "O chefe de segurança caiu. A porta do setor 2 continua lacrada (chega numa próxima versão).", text);
+            GUI.Label(new Rect(0, y + 124, Screen.width, 28),
+                "Salas limpas: " + RunStats.Clears + "    Mortes: " + RunStats.Deaths, text);
+
+            var area = new Rect((Screen.width - 260f) * 0.5f, y + 176, 260f, 48f);
+            bool ready = Time.unscaledTime - openedAt >= InputDelay;
+            GUI.enabled = ready;
+            if (GUI.Button(area, "Recomeçar (Enter)", button)) Restart();
+            GUI.enabled = true;
+        }
+    }
+}

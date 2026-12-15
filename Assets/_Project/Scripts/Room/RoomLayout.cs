@@ -12,8 +12,10 @@ namespace LastResort.Room
         [SerializeField] private Transform[] chaserSpawns = new Transform[0];
         [SerializeField] private Transform[] shooterSpawns = new Transform[0];
         [SerializeField] private Transform[] ramSpawns = new Transform[0];
+        [SerializeField] private Transform[] bossSpawns = new Transform[0];
 
         public string DisplayName => displayName;
+        public Transform[] BossSpawns => bossSpawns;
         public Transform[] ChaserSpawns => chaserSpawns;
         public Transform[] ShooterSpawns => shooterSpawns;
         public Transform[] RamSpawns => ramSpawns;

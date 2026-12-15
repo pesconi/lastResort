@@ -71,3 +71,23 @@ Técnicas: decididas pelo maestro/sessão. Produto, dinheiro ou irreversível: f
   - testes EditMode `UpgradeTests` (efeitos, limites, sorteio, reimpressão, catálogo com 20);
   - fumaça `-executeMethod LastResort.EditorTools.Etapa3_2.SmokeTest`, sem `-quit`. Ela entra numa sala com o Aríete e espera ele acertar o jogador depois de mostrar o aviso. Depois mata o Aríete, escolhe a primeira melhoria e confere os números do jogador nesta sala e na seguinte.
   - A fumaça `Etapa3.SmokeTest` escolhe a primeira melhoria quando a tela abre.
+
+## Etapa 3.3 (chefão 1: chefe de segurança)
+
+- **O chefão** (`Enemies/BossEnemy`) é o chefe de segurança num traje pesado, no mesmo esqueleto dos outros inimigos: colisor, agente, combate, tingimento e olho. O corpo é feito em código, sem asset de terceiros: pernas grossas, tronco de caixa com placa no peito e mochila, ombreiras largas, antebraços com lançadores e capacete com visor (o visor é o olho que acende). Ele anda pesado, como o Aríete (`LumberGait`). O molde é montado em `Editor/Etapa3_3.BuildBossTemplate`.
+- **Fases guiadas pela vida** (`Core/BossPhaseMachine`, uma classe pura com testes): limiares em 66% e 33%, o que dá 3 fases. A fase só avança e avança uma por vez, mesmo num golpe grande. Cada troca é uma pausa de 1,2 s com um anel e uma coluna acesos em volta dele. A barra (`Room/BossHud`) mostra o nome, a fase e as marcas dos limiares.
+- **Golpes, cada um com aviso no chão que fica aceso durante toda a preparação**:
+  - Soco de perto (círculo à frente): desde a fase 1.
+  - Investida em linha reta (faixa do tamanho do caminho): de longe, desde a fase 1.
+  - Pisão em área (disco em volta dele): a partir da fase 2.
+  - Rajada de 5 tiros em leque dos lançadores (lançadores acesos e três raios no chão): a partir da fase 3, de longe.
+  - A cada fase ele anda mais rápido e espera menos entre golpes.
+  - Ele não cambaleia enquanto ataca: tem armadura nesse momento, como o Aríete.
+- **Números** em `Dados/AjustesChefeBase.asset` (EnemyTuning: vida 520, movimento etc.) e `Dados/AjustesChefe.asset` (BossTuning: limiares, golpes, tempos por fase). O editor nunca sobrescreve um asset que já existe.
+- **EnemyBrain ganhou três ganchos virtuais** (`MoveSpeed`, `NextCooldown`, `OnAttackEnded`). Os valores padrão são exatamente o comportamento de antes, então perseguidor, atirador e Aríete não mudam. Isto não altera o combate da etapa 1: os ganchos só servem para o chefão trocar velocidade e espera por fase e apagar seus avisos quando o golpe acaba ou é interrompido.
+- **Sala do chefão**: é um sétimo layout ("Posto de segurança", arena aberta com dois blocos de cobertura) e é sempre a última sala do sorteio (`SectorGenerator.GenerateWithBoss`). Ela toma o lugar da última sala sorteada, então o setor continua com 8 a 10 salas contando a cápsula. A tela de melhoria não abre nela, porque é a última sala.
+- **Fim do setor** (`Room/SectorEndScreen`, interface provisória em IMGUI): com o chefão morto, a porta abre. Passar por ela mostra "Fim do setor 1", diz que a porta do setor 2 ainda está selada, mostra as salas limpas e as mortes, pausa o jogo e oferece recomeçar (Enter, R ou botão sul). Recomeçar abre uma tentativa nova na cápsula. Isso é o provisório pedido no plano até o setor 2 existir. Morrer continua reimprimindo como antes.
+- **Ajuste lateral**: `EditorBuildSettings` apontava para um GUID antigo de `Setor1.unity`. Agora aponta para o GUID atual. O `.meta` da cena manteve o GUID que já estava no repositório.
+- **Validação**:
+  - testes EditMode `BossPhaseMachineTests` e `SectorGeneratorTests` (chefão sempre no fim e só no fim);
+  - fumaça `-executeMethod LastResort.EditorTools.Etapa3_3.SmokeTest`, sem `-quit`. Ela atravessa o setor até o chefão e confere a barra e o aviso de cada golpe. Derruba a vida em degraus pelas três fases, esperando ver o pisão na fase 2 e a rajada (com projéteis no ar) na fase 3. Depois mata o chefão e confere a sala limpa sem tela de melhoria, a tela de fim do setor com o jogo parado e o recomeço na cápsula com tentativa nova.

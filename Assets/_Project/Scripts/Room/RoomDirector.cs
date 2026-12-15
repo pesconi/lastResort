@@ -14,7 +14,7 @@ namespace LastResort.Room
     /// </summary>
     public sealed class RoomDirector : MonoBehaviour
     {
-        public enum Outcome { Fighting, PlayerDied, Cleared }
+        public enum Outcome { Fighting, PlayerDied, Cleared, SectorComplete }
 
         [SerializeField] private RoomTuning tuning;
         [SerializeField] private PlayerController player;
@@ -32,6 +32,9 @@ namespace LastResort.Room
 
         /// <summary>O último inimigo da sala caiu (não dispara na cápsula, que já começa limpa).</summary>
         public event System.Action Cleared;
+
+        /// <summary>O jogador passou pela porta da sala do chefão vencido: fim do setor (a tela de fim assume).</summary>
+        public event System.Action SectorEnded;
 
         /// <summary>Inimigos criados na carga da sala (chamar antes do Start).</summary>
         public void SetEnemies(EnemyBrain[] list) => enemies = list;
@@ -93,7 +96,22 @@ namespace LastResort.Room
         void OnExitPassed()
         {
             if (Status != Outcome.Cleared) return;
+            if (RunState.IsBossRoom && RunState.IsLastRoom)
+            {
+                // A porta do setor 2 fica para a etapa 4: por ora, fim do setor e recomeço.
+                Status = Outcome.SectorComplete;
+                SectorEnded?.Invoke();
+                return;
+            }
             RunState.Advance(player.Combatant.Health.Current);
+            Reload();
+        }
+
+        /// <summary>Depois do fim do setor: tentativa nova, de volta à cápsula.</summary>
+        public void RestartSector()
+        {
+            if (Status != Outcome.SectorComplete) return;
+            RunState.Reprint();
             Reload();
         }
 
@@ -101,6 +119,7 @@ namespace LastResort.Room
         {
             if (Status == Outcome.Fighting || Time.unscaledTime < restartAt) return;
             if (Status == Outcome.Cleared && exit != null) return;
+            if (Status == Outcome.SectorComplete) return;
             Reload();
         }
 

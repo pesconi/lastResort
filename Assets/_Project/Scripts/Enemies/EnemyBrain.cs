@@ -66,7 +66,7 @@ namespace LastResort.Enemies
             float dt = Time.deltaTime;
             if (self.IsDead || dt <= 0f || !agent.isOnNavMesh) return;
 
-            agent.speed = tuning.moveSpeed;
+            agent.speed = MoveSpeed;
             Vector3 push = knockback.Tick(dt, tuning.knockbackDeceleration);
             if (push != Vector3.zero) agent.Move(push);
 
@@ -99,6 +99,15 @@ namespace LastResort.Enemies
         /// <summary>Chamado a cada quadro do golpe, depois das mudanças de fase.</summary>
         protected abstract void OnAttackTick(PhaseEvents events, float dt);
 
+        /// <summary>Velocidade de andar agora (o chefão muda por fase).</summary>
+        protected virtual float MoveSpeed => tuning.moveSpeed;
+
+        /// <summary>Pausa depois do golpe que acabou (o chefão muda por fase).</summary>
+        protected virtual float NextCooldown => tuning.attackCooldown;
+
+        /// <summary>O golpe acabou, foi cortado por um tranco ou pela morte (para apagar avisos próprios).</summary>
+        protected virtual void OnAttackEnded() { }
+
         protected void BeginAttack()
         {
             Halt();
@@ -121,9 +130,10 @@ namespace LastResort.Enemies
         void FinishAttack()
         {
             attack.Cancel();
-            attackCooldown.Trigger(tuning.attackCooldown);
+            attackCooldown.Trigger(NextCooldown);
             if (warningVisual != null) warningVisual.SetActive(false);
             Tint(0f);
+            OnAttackEnded();
         }
 
         protected void MoveTo(Vector3 destination, float dt)
@@ -188,6 +198,7 @@ namespace LastResort.Enemies
         {
             attack.Cancel();
             if (warningVisual != null) warningVisual.SetActive(false);
+            OnAttackEnded();
             if (self.Tint != null) self.Tint.SetDead();
             Halt();
             agent.enabled = false;

@@ -18,6 +18,8 @@ namespace LastResort.Room
         public static int[] Sequence { get; private set; }
         public static int Index { get; private set; }
         public static int PoolSize { get; private set; }
+        /// <summary>Sala do chefão, a última de toda tentativa; negativo = setor sem chefão.</summary>
+        public static int BossRoom { get; private set; } = -1;
         /// <summary>Quantas tentativas começaram desde que o jogo abriu.</summary>
         public static int Runs { get; private set; }
 
@@ -45,16 +47,22 @@ namespace LastResort.Room
             Index = 0;
             Seed = 0;
             PoolSize = 0;
+            BossRoom = -1;
             Runs = 0;
             CarriedHealth = -1;
             upgrades.Clear();
         }
 
         /// <summary>Garante uma tentativa com este conjunto de salas (começa uma se não houver).</summary>
-        public static void Ensure(int poolSize)
+        public static void Ensure(int poolSize, int bossRoom = -1)
         {
-            if (!HasRun || PoolSize != poolSize) NewRun(poolSize);
+            if (HasRun && PoolSize == poolSize && BossRoom == bossRoom) return;
+            BossRoom = bossRoom;
+            NewRun(poolSize);
         }
+
+        /// <summary>A sala atual é a do chefão.</summary>
+        public static bool IsBossRoom => HasRun && BossRoom >= 0 && CurrentRoom == BossRoom;
 
         /// <summary>Sorteia uma sequência nova e volta para a cápsula, com vida cheia.</summary>
         public static void NewRun(int poolSize) => NewRun(poolSize, Random.Range(0, int.MaxValue));
@@ -64,7 +72,7 @@ namespace LastResort.Room
         {
             PoolSize = poolSize;
             Seed = seed;
-            Sequence = SectorGenerator.Generate(Seed, poolSize);
+            Sequence = BossRoom >= 0 ? SectorGenerator.GenerateWithBoss(Seed, poolSize, BossRoom) : SectorGenerator.Generate(Seed, poolSize);
             Index = 0;
             CarriedHealth = -1;
             upgrades.Clear();
@@ -74,7 +82,7 @@ namespace LastResort.Room
         /// <summary>Reimpressão depois da morte: tentativa nova, de volta à cápsula.</summary>
         public static void Reprint() => NewRun(PoolSize > 0 ? PoolSize : 1);
 
-        /// <summary>Passa para a sala seguinte. Depois da última, começa outra tentativa (o chefão chega na 3.3).</summary>
+        /// <summary>Passa para a sala seguinte. Depois da última (sem chefão), começa outra tentativa.</summary>
         public static void Advance(int healthLeft)
         {
             if (!HasRun) return;

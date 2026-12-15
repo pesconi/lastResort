@@ -34,6 +34,7 @@ namespace LastResort.EditorTools
             public Vector3[] chasers = new Vector3[0];
             public Vector3[] shooters = new Vector3[0];
             public Vector3[] rams = new Vector3[0];
+            public Vector3[] bosses = new Vector3[0];
         }
 
         // O índice 0 é a cápsula de impressão. O jogador entra pelo sul (0, -5) e sai pela porta norte.
@@ -79,6 +80,14 @@ namespace LastResort.EditorTools
                 shooters = new[] { new Vector3(6f, 0f, 5f), new Vector3(0f, 0f, 7f) },
                 rams = new[] { new Vector3(-3f, 0f, 7f) },
             },
+            // Fatia 3.3: a sala do chefão fica por último (RoomLoader a põe no fim de toda tentativa). Arena aberta,
+            // com dois pilares baixos para se proteger das rajadas sem travar a investida pelo meio.
+            new LayoutSpec
+            {
+                name = "Posto de segurança",
+                blocks = new[] { (new Vector3(-5f, 0f, 1.5f), new Vector3(1.3f, 1.6f, 1.3f)), (new Vector3(5f, 0f, 1.5f), new Vector3(1.3f, 1.6f, 1.3f)) },
+                bosses = new[] { new Vector3(0f, 0f, 5.5f) },
+            },
         };
 
         [MenuItem("LastResort/Etapa 3.1 - Criar cena do setor")]
@@ -105,6 +114,7 @@ namespace LastResort.EditorTools
             var chaser = Template("Perseguidor");
             var shooter = Template("Atirador");
             var ram = Etapa3_2.BuildRamTemplate(chaser);
+            var boss = Etapa3_3.BuildBossTemplate(chaser, shooter);
             var catalog = Etapa3_2.EnsureUpgrades();
             var player = Object.FindAnyObjectByType<PlayerController>();
             if (player == null)
@@ -128,13 +138,15 @@ namespace LastResort.EditorTools
             Set(director, ("enemies", new Object[0]), ("exit", exit));
             var loader = sala.AddComponent<RoomLoader>();
             Set(loader, ("director", director), ("player", player), ("layouts", (Object[])layouts),
-                ("chaserTemplate", chaser), ("shooterTemplate", shooter), ("ramTemplate", ram));
+                ("chaserTemplate", chaser), ("shooterTemplate", shooter), ("ramTemplate", ram), ("bossTemplate", boss));
             Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
+            Set(sala.AddComponent<SectorEndScreen>(), ("director", director));
+            sala.AddComponent<BossHud>();
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
             AssetDatabase.SaveAssets();
-            Debug.Log("[Etapa3] Cena criada: " + ScenePath + " com " + (Specs.Length - 1) + " salas de combate e a cápsula.");
+            Debug.Log("[Etapa3] Cena criada: " + ScenePath + " com " + (Specs.Length - 2) + " salas de combate, a cápsula e a sala do chefão.");
         }
 
         static RoomLayout BuildLayout(int index, LayoutSpec spec, Transform parent, Material obstacle)
@@ -154,8 +166,9 @@ namespace LastResort.EditorTools
             var chasers = Points(go.transform, "Ponto Perseguidor", spec.chasers);
             var shooters = Points(go.transform, "Ponto Atirador", spec.shooters);
             var rams = Points(go.transform, "Ponto Ariete", spec.rams);
+            var bosses = Points(go.transform, "Ponto Chefe", spec.bosses);
             Set(layout, ("displayName", spec.name), ("chaserSpawns", (Object[])chasers), ("shooterSpawns", (Object[])shooters),
-                ("ramSpawns", (Object[])rams));
+                ("ramSpawns", (Object[])rams), ("bossSpawns", (Object[])bosses));
 
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;

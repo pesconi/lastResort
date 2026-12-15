@@ -73,6 +73,30 @@ namespace LastResort.Tests
         }
 
         [Test]
+        public void WithBoss_BossIsLast_AndOnlyThere()
+        {
+            const int boss = Pool + 1;
+            for (int seed = 0; seed < 300; seed++)
+            {
+                var plain = SectorGenerator.Generate(seed, Pool);
+                var rooms = SectorGenerator.GenerateWithBoss(seed, Pool, boss);
+                Assert.AreEqual(plain.Length, rooms.Length, "seed " + seed);
+                Assert.AreEqual(boss, rooms[rooms.Length - 1], "seed " + seed);
+                Assert.AreEqual(1, rooms.Count(r => r == boss), "seed " + seed);
+                Assert.AreEqual(SectorGenerator.Capsule, rooms[0]);
+                CollectionAssert.AreEqual(plain.Take(plain.Length - 1), rooms.Take(rooms.Length - 1));
+            }
+        }
+
+        [Test]
+        public void WithBoss_BossInsideThePool_Throws()
+        {
+            Assert.Throws<ArgumentOutOfRangeException>(() => SectorGenerator.GenerateWithBoss(1, Pool, Pool));
+            Assert.Throws<ArgumentOutOfRangeException>(() => SectorGenerator.GenerateWithBoss(1, Pool, SectorGenerator.Capsule));
+            Assert.Throws<ArgumentOutOfRangeException>(() => SectorGenerator.GenerateWithBoss(1, Pool, -1));
+        }
+
+        [Test]
         public void InvalidArguments_Throw()
         {
             Assert.Throws<ArgumentOutOfRangeException>(() => SectorGenerator.Generate(1, 0));

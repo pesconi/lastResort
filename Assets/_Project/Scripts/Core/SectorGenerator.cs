@@ -54,6 +54,20 @@ namespace LastResort.Core
             return rooms;
         }
 
+        /// <summary>
+        /// Como <see cref="Generate"/>, mas a última sala do sorteio vira a sala do chefão (<paramref name="bossRoom"/>,
+        /// fora do conjunto 1..poolSize). O tamanho do setor não muda.
+        /// </summary>
+        public static int[] GenerateWithBoss(int seed, int poolSize, int bossRoom,
+            int minRooms = DefaultMinRooms, int maxRooms = DefaultMaxRooms)
+        {
+            if (bossRoom <= poolSize || bossRoom <= Capsule)
+                throw new ArgumentOutOfRangeException(nameof(bossRoom), "A sala do chefão fica fora da cápsula e do conjunto.");
+            var rooms = Generate(seed, poolSize, minRooms, maxRooms);
+            rooms[rooms.Length - 1] = bossRoom;
+            return rooms;
+        }
+
         static void Refill(List<int> bag, int poolSize)
         {
             for (int room = 1; room <= poolSize; room++) bag.Add(room);
