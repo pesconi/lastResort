@@ -12,7 +12,7 @@ Estúdio de uma pessoa só (Jungle Degree). Regra geral: etapas simples, sempre 
 
 - Unity 6, URP, projeto 3D, só desktop. Git local com o .gitignore da Unity.
 - Câmera isométrica fixa. Um único esqueleto humanoide para o protagonista e todos os inimigos.
-- O StudioKit (Unity, em `C:/projects/games/studiokit`) é a base a reaproveitar: interface, áudio, saves, medição. Anúncios e tudo o que é de runner ficam de fora.
+- Interface, áudio, saves e medição serão feitos neste projeto quando a etapa precisar.
 - Novo neste projeto: controle em vista de cima, combate, IA e navegação de inimigos, gerador de salas.
 
 ## Como trabalhar
@@ -24,7 +24,7 @@ Estúdio de uma pessoa só (Jungle Degree). Regra geral: etapas simples, sempre 
 
 ## Estado atual
 
-Etapa 0 (preparar) concluída: projeto Unity 6000.6.7f1 (URP, 3D) na raiz, StudioKit como pacote local, cena `Assets/Scenes/Vazia.unity` com câmera isométrica fixa. Decisões em `docs/decisoes.md`. Validação em batch: `Unity.exe -batchmode -quit -projectPath .` compila; `-executeMethod LastResort.EditorTools.Etapa0.SmokeTest` (sem `-quit`) roda a cena sem erros.
+Etapa 0 (preparar) concluída: projeto Unity 6000.6.7f1 (URP, 3D) na raiz, cena `Assets/Scenes/Vazia.unity` com câmera isométrica fixa. Decisões em `docs/decisoes.md`. Validação em batch: `Unity.exe -batchmode -quit -projectPath .` compila; `-executeMethod LastResort.EditorTools.Etapa0.SmokeTest` (sem `-quit`) roda a cena sem erros.
 Próxima: etapa 1, uma sala sem arte com mover, esquivar, atacar, 2 inimigos, morrer e ser reimpresso.
 
 Atualize esta seção sempre que uma etapa for concluída.

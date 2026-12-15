@@ -4,12 +4,11 @@ Proposto em 2026-12-15. Estúdio de uma pessoa só: etapas simples, melhor custo
 
 ## Motor: Unity 6
 
-Unity 6 com URP, projeto 3D, só para PC. O StudioKit já é Unity: interface, áudio, saves e o jeito de trabalhar já existem.
+Unity 6 com URP, projeto 3D, só para PC. Interface, áudio, saves e medição serão feitos neste projeto quando a etapa precisar.
 
 - Custo: o plano Personal é gratuito até US$ 200 mil de receita e financiamento em 12 meses (https://unity.com/en/products/pricing-updates).
-- Reaproveitar do StudioKit: interface, áudio e vibração, saves, medição. Anúncios e tudo o que é de runner ficam de fora.
 - Novo: controle do personagem em vista de cima, combate, IA e navegação dos inimigos, gerador de salas.
-- Alternativa descartada: Godot (recomeçaria do zero o que o kit já resolve).
+- Alternativa descartada: Godot.
 
 ## Estilo gráfico: 3D escuro, de silhuetas e luz
 
@@ -50,7 +49,7 @@ Uma de cada vez. Só se passa à seguinte quando a atual cumpre o critério. Pra
 
 | Nº | Etapa | O que entrega | Pronta quando | Estimativa |
 | --- | --- | --- | --- | --- |
-| 0 | Preparar | Projeto Unity novo, git, o que serve do StudioKit trazido | O projeto abre e roda uma cena vazia | 1 a 2 dias |
+| 0 | Preparar | Projeto Unity novo, git | O projeto abre e roda uma cena vazia | 1 a 2 dias |
 | 1 | Combate em cinza | Uma sala sem arte: mover, esquivar, atacar, 2 inimigos, morrer e ser reimpresso | Dá vontade de lutar por 10 minutos seguidos | 1 a 2 semanas |
 | 2 | Teste de estilo | A mesma sala com o visual final: luz, silhuetas, uma memória ilustrada, o efeito do filtro falhando | Uma captura de tela parece um jogo que se compraria | 1 semana |
 | 3 | Setor 1 completo | Gerador de salas, 3 inimigos, chefão 1, melhorias, memórias 1 a 7, falas da Voz | Outra pessoa joga 1 hora e quer continuar | 4 a 6 semanas |
