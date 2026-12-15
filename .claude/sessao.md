@@ -5,7 +5,7 @@
 - **Branch de trabalho:** `main` (commit e push direto, fast-forward).
 - **Plano:** `docs/plano.md`, tabela "Etapas". Cada etapa é uma entrega, na ordem. Painel: `sed -n '47,63p' docs/plano.md`.
 - **Entrega:** a linha da etapa na tabela e o critério "Pronta quando" (`grep -n '^| [0-6] ' docs/plano.md`).
-- **Validação:** no Unity em batch, compilar com `-quit` sem erros; testes com `-runTests -testPlatform EditMode`; fumaça com `-executeMethod LastResort.EditorTools.Etapa0.SmokeTest` e `Etapa1.SmokeTest` (sem `-quit`, saída 0). Uma instância do Unity por vez.
+- **Validação:** no Unity em batch, compilar com `-quit` sem erros; testes com `-runTests -testPlatform EditMode`; fumaça com `-executeMethod LastResort.EditorTools.Etapa0.SmokeTest` e `Etapa1.SmokeTest` e `Etapa2.SmokeTest` (sem `-quit`, saída 0). Uma instância do Unity por vez; com o Editor do dono aberto no repositório, rode o batch numa cópia do projeto e traga de volta os arquivos gerados (com os `.meta`).
 - **Custo:** liberado o que é gratuito (Unity Personal, pacotes oficiais). Compra, licença paga ou asset pago: parar e perguntar.
 - **Contexto:** LastResort é um roguelike isométrico de dificuldade alta para Steam, em Unity 6 (URP, 3D, só desktop), estúdio de uma pessoa (Jungle Degree). Leia CLAUDE.md, docs/plano.md e docs/historia.md.
 - **Modelo de entrega:** Sonnet para etapa de especificação fechada.
