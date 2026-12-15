@@ -61,6 +61,19 @@ Total: cerca de 5 a 6 meses de trabalho focado.
 
 A etapa 1 decide o projeto: história, arte e conteúdo só valem se o combate for bom.
 
+### Etapa 3 em fatias
+
+A etapa 3 é grande demais para uma sessão. Ela foi dividida em fatias. Cada fatia é jogável e tem um critério verificável em batch. O escopo e o teto continuam os da tabela acima. A etapa só fica pronta com o critério dela ("outra pessoa joga 1 hora e quer continuar"), verificado na 3.6.
+
+| Fatia | O que entrega | Pronta quando |
+| --- | --- | --- |
+| 3.1 Gerador e sequência de salas | Sorteio de 8 a 10 salas de um conjunto feito à mão; a primeira é sempre a cápsula de impressão. Salas ligadas por porta, com perseguidor e atirador, no visual da etapa 2. A reimpressão volta à cápsula. Primeiro lote de salas (as 12 se completam até a 3.5) | Testes EditMode do gerador (mesma semente, mesma sequência; de 8 a 10 salas; cápsula primeiro) e fumaça `Etapa3.SmokeTest` atravessando salas sem erro |
+| 3.2 Terceiro inimigo e melhorias | O 3º inimigo do setor 1 (mesmo esqueleto, outra forma e outro andar). Escolha de 1 entre 3 melhorias da tentativa ao limpar sala | Testes dos efeitos das melhorias; a fumaça escolhe uma melhoria e o efeito aparece |
+| 3.3 Chefão 1 | Chefe de segurança em traje pesado, com fases, numa sala de chefão ao fim do setor | Testes das fases; a fumaça vence o chefão sem erro |
+| 3.4 Memórias 1 a 7 e falas da Voz | Gatilhos da bíblia (primeira reimpressão, avanço, metade do setor, chefão). Voz por evento. Ilustração e narração provisórias | Testes dos gatilhos e da regra de avanço; a fumaça exibe memória e fala |
+| 3.5 Loop completo e ajuste | Menu mínimo, progresso salvo (memórias, recordes), tentativa de ponta a ponta, salas restantes, ajuste de dificuldade e duração | Fumaça de uma tentativa completa |
+| 3.6 Teste com outra pessoa | Build para Windows e roteiro de observação | Outra pessoa joga 1 hora e quer continuar (aceite do dono) |
+
 ## Regras de corte
 
 **Fica de fora:** celular, consolas, multijogador, dublagem com atores, geração procedural de história, mecânicas novas depois da etapa 3.
