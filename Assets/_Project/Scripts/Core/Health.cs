@@ -16,6 +16,12 @@ namespace LastResort.Core
             Current = Max;
         }
 
+        /// <summary>Define a vida atual (entre 1 e o máximo), por exemplo a vida trazida da sala anterior.</summary>
+        public void SetCurrent(int value)
+        {
+            Current = value < 1 ? 1 : value > Max ? Max : value;
+        }
+
         /// <summary>Aplica o dano e devolve quanto foi de fato tirado (0 se já estava morto ou o dano é inválido).</summary>
         public int Apply(int damage)
         {

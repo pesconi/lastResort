@@ -9,6 +9,8 @@ namespace LastResort.Room
     /// <summary>
     /// Fluxo da sala: liga os inimigos ao jogador e reimprime a sala (recarrega a cena)
     /// quando o jogador morre ou quando todos os inimigos caem.
+    /// Com uma porta (<see cref="exit"/>), a sala faz parte de um setor: limpa, a porta abre e passar por ela
+    /// leva à sala seguinte; morrer começa uma tentativa nova na cápsula (<see cref="RunState"/>).
     /// </summary>
     public sealed class RoomDirector : MonoBehaviour
     {
@@ -17,12 +19,19 @@ namespace LastResort.Room
         [SerializeField] private RoomTuning tuning;
         [SerializeField] private PlayerController player;
         [SerializeField] private EnemyBrain[] enemies;
+        [Tooltip("Porta de saída (opcional). Sem ela, a sala limpa só recarrega, como na etapa 1.")]
+        [SerializeField] private RoomExit exit;
 
         int enemiesLeft;
         float restartAt;
 
         public Outcome Status { get; private set; } = Outcome.Fighting;
         public int EnemiesLeft => enemiesLeft;
+        public bool HasExit => exit != null;
+        public RoomExit Exit => exit;
+
+        /// <summary>Inimigos criados na carga da sala (chamar antes do Start).</summary>
+        public void SetEnemies(EnemyBrain[] list) => enemies = list;
 
         void Start()
         {
@@ -35,6 +44,14 @@ namespace LastResort.Room
                 enemiesLeft++;
             }
             player.Combatant.Died += OnPlayerDied;
+            if (exit == null) return;
+            exit.Passed += OnExitPassed;
+            if (enemiesLeft == 0)
+            {
+                // Sala sem inimigos (a cápsula): a porta já começa aberta.
+                Status = Outcome.Cleared;
+                exit.Open();
+            }
         }
 
         void OnDestroy()
@@ -42,6 +59,7 @@ namespace LastResort.Room
             foreach (var enemy in enemies)
                 if (enemy != null) enemy.Defeated -= OnEnemyDefeated;
             if (player != null && player.Combatant != null) player.Combatant.Died -= OnPlayerDied;
+            if (exit != null) exit.Passed -= OnExitPassed;
         }
 
         void OnEnemyDefeated(EnemyBrain enemy)
@@ -51,6 +69,11 @@ namespace LastResort.Room
             if (enemiesLeft > 0 || Status != Outcome.Fighting) return;
             Status = Outcome.Cleared;
             RunStats.AddClear();
+            if (exit != null)
+            {
+                exit.Open();
+                return;
+            }
             restartAt = Time.unscaledTime + tuning.restartAfterClear;
         }
 
@@ -59,12 +82,26 @@ namespace LastResort.Room
             if (Status != Outcome.Fighting) return;
             Status = Outcome.PlayerDied;
             RunStats.AddDeath();
+            if (exit != null) RunState.Reprint();
             restartAt = Time.unscaledTime + tuning.restartAfterDeath;
+        }
+
+        void OnExitPassed()
+        {
+            if (Status != Outcome.Cleared) return;
+            RunState.Advance(player.Combatant.Health.Current);
+            Reload();
         }
 
         void Update()
         {
             if (Status == Outcome.Fighting || Time.unscaledTime < restartAt) return;
+            if (Status == Outcome.Cleared && exit != null) return;
+            Reload();
+        }
+
+        void Reload()
+        {
             Time.timeScale = 1f;
             SceneManager.LoadScene(gameObject.scene.buildIndex);
         }

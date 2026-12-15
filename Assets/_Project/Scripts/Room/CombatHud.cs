@@ -16,7 +16,9 @@ namespace LastResort.Room
         [SerializeField] private PlayerController player;
         [SerializeField] private RoomDirector director;
 
-        GUIStyle label, centered;
+        GUIStyle label, centered, hintStyle;
+        string roomLine = string.Empty;
+        int shownIndex = -1, shownRuns = -1;
         string stats = string.Empty;
         int shownDeaths = -1, shownClears = -1;
 
@@ -27,6 +29,7 @@ namespace LastResort.Room
             {
                 label = new GUIStyle(GUI.skin.label) { fontSize = 14 };
                 centered = new GUIStyle(GUI.skin.label) { fontSize = 32, alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold };
+                hintStyle = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter };
             }
 
             if (shownDeaths != RunStats.Deaths || shownClears != RunStats.Clears)
@@ -43,6 +46,16 @@ namespace LastResort.Room
             GUI.Label(new Rect(20, Screen.height - 50, Screen.width - 40, 44), Controls, label);
 
             if (director == null) return;
+            if (director.HasExit && RunState.HasRun)
+            {
+                GUI.Label(new Rect(20, 76, 400, 22), RoomLine(), label);
+                if (director.Status == RoomDirector.Outcome.Cleared)
+                {
+                    string hint = RunState.IsLastRoom ? "Fim do setor por enquanto: a porta reimprime o setor" : "Porta aberta: siga para a próxima sala";
+                    GUI.Label(new Rect(0, Screen.height * 0.12f, Screen.width, 40), hint, hintStyle);
+                    return;
+                }
+            }
             string message = director.Status switch
             {
                 RoomDirector.Outcome.PlayerDied => "Morreu. Reimprimindo...",
@@ -50,6 +63,19 @@ namespace LastResort.Room
                 _ => null,
             };
             if (message != null) GUI.Label(new Rect(0, 0, Screen.width, Screen.height * 0.6f), message, centered);
+        }
+
+        string RoomLine()
+        {
+            if (shownIndex != RunState.Index || shownRuns != RunState.Runs)
+            {
+                shownIndex = RunState.Index;
+                shownRuns = RunState.Runs;
+                roomLine = RunState.Index == 0
+                    ? "Cápsula de impressão    (setor de " + RunState.Sequence.Length + " salas)"
+                    : "Sala " + RunState.Index + " de " + (RunState.Sequence.Length - 1);
+            }
+            return roomLine;
         }
 
         static void Bar(Rect area, float fraction, Color fill)
