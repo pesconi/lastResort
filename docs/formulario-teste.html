@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Formulário do teste - LastResort</title>
+<style>
+  body { font-family: system-ui, Segoe UI, sans-serif; background:#15171c; color:#e8e8ea; margin:0; line-height:1.45; }
+  main { max-width:760px; margin:0 auto; padding:24px 18px 80px; }
+  h1 { font-size:1.6rem; margin:0 0 6px; }
+  h2 { font-size:1.15rem; margin:34px 0 4px; border-bottom:1px solid #333845; padding-bottom:6px; color:#ffb347; }
+  p.sub { color:#a9adb8; margin:4px 0 14px; }
+  fieldset { border:1px solid #2c303b; border-radius:8px; margin:14px 0; padding:12px 14px; background:#1c1f26; }
+  legend { font-weight:600; padding:0 6px; }
+  label.op { display:block; padding:4px 0; cursor:pointer; }
+  textarea, input[type=text] { width:100%; box-sizing:border-box; background:#0f1115; color:#e8e8ea; border:1px solid #3a3f4d; border-radius:6px; padding:8px; font:inherit; }
+  textarea { min-height:84px; resize:vertical; }
+  .btns { margin-top:28px; display:flex; gap:12px; flex-wrap:wrap; }
+  button { background:#ffb347; color:#1a1405; border:0; border-radius:6px; padding:12px 20px; font-weight:700; font-size:1rem; cursor:pointer; }
+  button.sec { background:#2c303b; color:#e8e8ea; }
+  #msg { margin-top:16px; padding:12px; border-radius:6px; background:#1f3a26; display:none; }
+  .nota { font-size:.9rem; color:#a9adb8; }
+</style>
+</head>
+<body>
+<main>
+<h1>LastResort: formulário do teste</h1>
+<p class="sub">Obrigado por testar! Responda com sinceridade: não existe resposta certa, e crítica ajuda mais que elogio. Leva uns 10 minutos. Pode pular o que não souber responder.</p>
+
+<form id="f" onsubmit="return false">
+
+<h2>1. Sobre você</h2>
+<fieldset><legend>Seu nome ou apelido</legend><input type="text" name="nome"></fieldset>
+<fieldset><legend>Como você jogou?</legend>
+  <label class="op"><input type="radio" name="controle" value="Teclado e mouse"> Teclado e mouse</label>
+  <label class="op"><input type="radio" name="controle" value="Controle"> Controle</label>
+  <label class="op"><input type="radio" name="controle" value="Os dois"> Os dois</label>
+</fieldset>
+<fieldset><legend>Quanto tempo você jogou, mais ou menos?</legend>
+  <label class="op"><input type="radio" name="tempo" value="Menos de 15 min"> Menos de 15 minutos</label>
+  <label class="op"><input type="radio" name="tempo" value="15 a 30 min"> 15 a 30 minutos</label>
+  <label class="op"><input type="radio" name="tempo" value="30 a 60 min"> 30 a 60 minutos</label>
+  <label class="op"><input type="radio" name="tempo" value="Mais de 1 hora"> Mais de 1 hora</label>
+</fieldset>
+<fieldset><legend>Quantas vezes você morreu, mais ou menos?</legend>
+  <label class="op"><input type="radio" name="mortes" value="1 a 3"> 1 a 3</label>
+  <label class="op"><input type="radio" name="mortes" value="4 a 10"> 4 a 10</label>
+  <label class="op"><input type="radio" name="mortes" value="Mais de 10"> Mais de 10</label>
+  <label class="op"><input type="radio" name="mortes" value="Zerei o setor"> Cheguei ao fim do setor</label>
+</fieldset>
+<fieldset><legend>Você costuma jogar jogos difíceis de ação (tipo Hades, Dead Cells, Soulslike)?</legend>
+  <label class="op"><input type="radio" name="experiencia" value="Nunca"> Quase nunca jogo</label>
+  <label class="op"><input type="radio" name="experiencia" value="As vezes"> Às vezes</label>
+  <label class="op"><input type="radio" name="experiencia" value="Muito"> Jogo muito</label>
+</fieldset>
+
+<h2>2. Primeiras impressões</h2>
+<fieldset><legend>Nos primeiros minutos, você entendeu o que fazer?</legend>
+  <label class="op"><input type="radio" name="entendeu" value="Sim, de cara"> Sim, de cara</label>
+  <label class="op"><input type="radio" name="entendeu" value="Depois de um tempo"> Depois de um tempo</label>
+  <label class="op"><input type="radio" name="entendeu" value="Fiquei perdido(a)"> Fiquei perdido(a)</label>
+</fieldset>
+<fieldset><legend>Os controles pareceram...</legend>
+  <label class="op"><input type="radio" name="controles" value="Bons"> Bons e naturais</label>
+  <label class="op"><input type="radio" name="controles" value="Ok"> Ok, me acostumei</label>
+  <label class="op"><input type="radio" name="controles" value="Ruins"> Ruins ou confusos</label>
+</fieldset>
+<fieldset><legend>Teve algum momento em que você não sabia o que fazer ou onde ir? Qual?</legend><textarea name="perdido"></textarea></fieldset>
+
+<h2>3. O combate e a dificuldade</h2>
+<fieldset><legend>A dificuldade do jogo foi...</legend>
+  <label class="op"><input type="radio" name="dificuldade" value="Fácil demais"> Fácil demais</label>
+  <label class="op"><input type="radio" name="dificuldade" value="Desafiadora e justa"> Desafiadora e justa</label>
+  <label class="op"><input type="radio" name="dificuldade" value="Difícil, mas dá vontade de tentar de novo"> Difícil, mas dá vontade de tentar de novo</label>
+  <label class="op"><input type="radio" name="dificuldade" value="Difícil demais / injusta"> Difícil demais ou injusta</label>
+</fieldset>
+<fieldset><legend>Quando você morreu, sabia por quê?</legend>
+  <label class="op"><input type="radio" name="sabia" value="Sempre"> Quase sempre</label>
+  <label class="op"><input type="radio" name="sabia" value="As vezes"> Às vezes</label>
+  <label class="op"><input type="radio" name="sabia" value="Nunca"> Quase nunca</label>
+</fieldset>
+<fieldset><legend>Os avisos dos golpes dos inimigos dava para enxergar a tempo?</legend>
+  <label class="op"><input type="radio" name="avisos" value="Sim"> Sim, claros</label>
+  <label class="op"><input type="radio" name="avisos" value="Mais ou menos"> Mais ou menos</label>
+  <label class="op"><input type="radio" name="avisos" value="Não"> Não, vi tarde demais</label>
+</fieldset>
+<fieldset><legend>Nota para o combate (acertar, esquivar, sentir os golpes): 1 = péssimo, 5 = ótimo</legend>
+  <label class="op"><input type="radio" name="nota_combate" value="1"> 1</label>
+  <label class="op"><input type="radio" name="nota_combate" value="2"> 2</label>
+  <label class="op"><input type="radio" name="nota_combate" value="3"> 3</label>
+  <label class="op"><input type="radio" name="nota_combate" value="4"> 4</label>
+  <label class="op"><input type="radio" name="nota_combate" value="5"> 5</label>
+</fieldset>
+<fieldset><legend>Teve alguma sala ou inimigo que pareceu injusto, chato ou fácil demais? Qual e por quê?</legend><textarea name="sala_inimigo"></textarea></fieldset>
+<fieldset><legend>As melhorias (escolher 1 entre 3 ao limpar a sala) eram...</legend>
+  <label class="op"><input type="radio" name="melhorias" value="Interessantes"> Interessantes, escolhas difíceis</label>
+  <label class="op"><input type="radio" name="melhorias" value="Tanto faz"> Tanto faz, não senti diferença</label>
+  <label class="op"><input type="radio" name="melhorias" value="Confusas"> Confusas, não entendi o que faziam</label>
+</fieldset>
+
+<h2>4. História e clima</h2>
+<fieldset><legend>Você prestou atenção nos textos e memórias que apareceram?</legend>
+  <label class="op"><input type="radio" name="historia" value="Li tudo"> Li tudo</label>
+  <label class="op"><input type="radio" name="historia" value="Li um pouco"> Li um pouco</label>
+  <label class="op"><input type="radio" name="historia" value="Pulei"> Pulei quase tudo</label>
+</fieldset>
+<fieldset><legend>Teve vontade de saber mais do que está acontecendo na história?</legend>
+  <label class="op"><input type="radio" name="curiosidade" value="Sim"> Sim</label>
+  <label class="op"><input type="radio" name="curiosidade" value="Um pouco"> Um pouco</label>
+  <label class="op"><input type="radio" name="curiosidade" value="Não"> Não</label>
+</fieldset>
+<fieldset><legend>O que você acha que está acontecendo na história? (com suas palavras)</legend><textarea name="historia_aberta"></textarea></fieldset>
+<p class="nota">Lembrete: arte, sons e textos são provisórios. Pode ser duro com eles, só queremos saber o que passa de clima.</p>
+
+<h2>5. No geral</h2>
+<fieldset><legend>Você jogaria de novo amanhã?</legend>
+  <label class="op"><input type="radio" name="amanha" value="Sim, com certeza"> Sim, com certeza</label>
+  <label class="op"><input type="radio" name="amanha" value="Provavelmente"> Provavelmente</label>
+  <label class="op"><input type="radio" name="amanha" value="Talvez"> Talvez</label>
+  <label class="op"><input type="radio" name="amanha" value="Não"> Não</label>
+</fieldset>
+<fieldset><legend>Ao fim da sessão, você quis continuar jogando?</legend>
+  <label class="op"><input type="radio" name="continuar" value="Sim, queria mais"> Sim, queria mais</label>
+  <label class="op"><input type="radio" name="continuar" value="Parei sem vontade nem enjoo"> Parei sem muita vontade de continuar</label>
+  <label class="op"><input type="radio" name="continuar" value="Cansei"> Cansei antes</label>
+</fieldset>
+<fieldset><legend>Nota geral para o jogo hoje: 1 = não gostei, 10 = adorei</legend>
+  <label class="op"><input type="radio" name="nota_geral" value="1"> 1</label>
+  <label class="op"><input type="radio" name="nota_geral" value="2"> 2</label>
+  <label class="op"><input type="radio" name="nota_geral" value="3"> 3</label>
+  <label class="op"><input type="radio" name="nota_geral" value="4"> 4</label>
+  <label class="op"><input type="radio" name="nota_geral" value="5"> 5</label>
+  <label class="op"><input type="radio" name="nota_geral" value="6"> 6</label>
+  <label class="op"><input type="radio" name="nota_geral" value="7"> 7</label>
+  <label class="op"><input type="radio" name="nota_geral" value="8"> 8</label>
+  <label class="op"><input type="radio" name="nota_geral" value="9"> 9</label>
+  <label class="op"><input type="radio" name="nota_geral" value="10"> 10</label>
+</fieldset>
+<fieldset><legend>Qual foi o melhor momento?</legend><textarea name="melhor"></textarea></fieldset>
+<fieldset><legend>Qual foi o pior momento (ou o mais chato)?</legend><textarea name="pior"></textarea></fieldset>
+<fieldset><legend>O que você contaria sobre o jogo para um amigo?</legend><textarea name="amigo"></textarea></fieldset>
+<fieldset><legend>Teve algum erro, travada ou coisa estranha? Conte o que viu.</legend><textarea name="bugs"></textarea></fieldset>
+<fieldset><legend>Se pudesse mudar UMA coisa, qual seria?</legend><textarea name="mudar"></textarea></fieldset>
+<fieldset><legend>Mais alguma coisa que quiser dizer</legend><textarea name="extra"></textarea></fieldset>
+
+<div class="btns">
+  <button type="button" onclick="exportar()">Exportar minhas respostas</button>
+  <button type="button" class="sec" onclick="copiar()">Copiar respostas</button>
+</div>
+<div id="msg"></div>
+<p class="nota">Ao exportar, é baixado um arquivo chamado <b>respostas-teste.txt</b> (na pasta Downloads). Mande esse arquivo para quem te passou o jogo. Se puder, mande também o arquivo <b>tentativas.jsonl</b> (o LEIA-ME do jogo explica onde ele fica). Nada é enviado automaticamente: as respostas só ficam neste computador até você mandar.</p>
+</form>
+</main>
+<script>
+function coletar() {
+  var form = document.getElementById('f');
+  var perguntas = [];
+  form.querySelectorAll('fieldset').forEach(function (fs) {
+    var titulo = fs.querySelector('legend').textContent.trim();
+    var resp = '';
+    var ta = fs.querySelector('textarea');
+    var tx = fs.querySelector('input[type=text]');
+    if (ta) resp = ta.value.trim();
+    else if (tx) resp = tx.value.trim();
+    else { var r = fs.querySelector('input[type=radio]:checked'); if (r) resp = r.value; }
+    perguntas.push({ pergunta: titulo, resposta: resp || '(sem resposta)' });
+  });
+  return perguntas;
+}
+function texto() {
+  var linhas = ['LastResort - respostas do teste', 'Data: ' + new Date().toLocaleString('pt-BR'), ''];
+  coletar().forEach(function (p, i) {
+    linhas.push((i + 1) + '. ' + p.pergunta);
+    linhas.push('   -> ' + p.resposta.replace(/\n/g, '\n      '));
+    linhas.push('');
+  });
+  return linhas.join('\r\n');
+}
+function aviso(t) {
+  var m = document.getElementById('msg');
+  m.textContent = t; m.style.display = 'block';
+}
+function exportar() {
+  var blob = new Blob(['﻿' + texto()], { type: 'text/plain;charset=utf-8' });
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = 'respostas-teste.txt';
+  document.body.appendChild(a); a.click(); document.body.removeChild(a);
+  aviso('Pronto! O arquivo respostas-teste.txt foi baixado (veja a pasta Downloads). Mande ele para quem te passou o jogo.');
+}
+function copiar() {
+  var t = texto();
+  if (navigator.clipboard && navigator.clipboard.writeText) {
+    navigator.clipboard.writeText(t).then(function () { aviso('Respostas copiadas. Cole numa mensagem e envie.'); },
+      function () { aviso('Não consegui copiar. Use o botão Exportar.'); });
+  } else { aviso('Não consegui copiar. Use o botão Exportar.'); }
+}
+</script>
+</body>
+</html>

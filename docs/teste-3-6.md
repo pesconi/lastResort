@@ -60,6 +60,10 @@ Leitura rápida:
 - Cada tentativa nova chega mais longe que a anterior: boa curva de aprendizado.
 - Uma tentativa isolada não prova nada; olhe a tendência ao longo da hora.
 
+## Quando você não está junto
+
+Mande o zip: ele já traz `formulario-teste.html` (fonte em `docs/formulario-teste.html`). A pessoa responde no navegador, clica em Exportar e te manda o `respostas-teste.txt` e o `tentativas.jsonl`. Cole o conteúdo dos dois no chat para eu analisar.
+
 ## Aceite (do dono)
 
 Critério da etapa 3: a pessoa jogou cerca de 1 hora e **quer continuar** (respondeu sim à pergunta 1 e pediu mais). Anote o resultado e o que ajustar em `docs/decisoes.md`.
