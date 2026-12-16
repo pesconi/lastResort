@@ -25,36 +25,33 @@ namespace LastResort.Player
 
         void Awake()
         {
-            map = new InputActionMap("Combate");
-
-            move = map.AddAction("Mover", InputActionType.Value, expectedControlLayout: "Vector2");
-            move.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/w").With("Down", "<Keyboard>/s")
-                .With("Left", "<Keyboard>/a").With("Right", "<Keyboard>/d");
-            move.AddCompositeBinding("2DVector")
-                .With("Up", "<Keyboard>/upArrow").With("Down", "<Keyboard>/downArrow")
-                .With("Left", "<Keyboard>/leftArrow").With("Right", "<Keyboard>/rightArrow");
-            move.AddBinding("<Gamepad>/leftStick");
-
-            aimStick = map.AddAction("Mirar", InputActionType.Value, "<Gamepad>/rightStick", expectedControlLayout: "Vector2");
-            pointer = map.AddAction("Ponteiro", InputActionType.PassThrough, "<Pointer>/position", expectedControlLayout: "Vector2");
-
-            attack = map.AddAction("Atacar", InputActionType.Button, "<Mouse>/leftButton");
-            attack.AddBinding("<Gamepad>/buttonWest");
-            attack.AddBinding("<Gamepad>/rightShoulder");
-
-            dodge = map.AddAction("Esquivar", InputActionType.Button, "<Keyboard>/space");
-            dodge.AddBinding("<Mouse>/rightButton");
-            dodge.AddBinding("<Gamepad>/buttonSouth");
-            dodge.AddBinding("<Gamepad>/leftShoulder");
+            map = ControlScheme.CreateMap();
+            move = map.FindAction(ControlScheme.MoveAction);
+            aimStick = map.FindAction(ControlScheme.AimAction);
+            pointer = map.FindAction(ControlScheme.PointerAction);
+            attack = map.FindAction(ControlScheme.AttackAction);
+            dodge = map.FindAction(ControlScheme.DodgeAction);
 
             attack.performed += OnAttack;
             dodge.performed += OnDodge;
             pointer.performed += OnPointerMoved;
         }
 
-        void OnEnable() => map.Enable();
-        void OnDisable() => map.Disable();
+        void OnEnable()
+        {
+            ControlScheme.Apply(map);
+            ControlScheme.Changed += ReapplyBindings;
+            map.Enable();
+        }
+
+        void OnDisable()
+        {
+            ControlScheme.Changed -= ReapplyBindings;
+            map.Disable();
+        }
+
+        /// <summary>O jogador trocou uma tecla (pela pausa): vale já.</summary>
+        void ReapplyBindings() => ControlScheme.Apply(map);
 
         void OnDestroy()
         {

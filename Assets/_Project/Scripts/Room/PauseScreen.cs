@@ -11,11 +11,14 @@ namespace LastResort.Room
         [SerializeField] private RoomDirector director;
         [SerializeField] private string menuScene = "Menu";
 
+        readonly ControlsScreen controls = new ControlsScreen();
         int selected;
         int openedFrame;
         GUIStyle title, button, selectedButton;
 
         public bool IsShowing { get; private set; }
+        /// <summary>Tela de controles aberta por cima da pausa.</summary>
+        public ControlsScreen Controls => controls;
 
         public void Open()
         {
@@ -29,18 +32,21 @@ namespace LastResort.Room
         public void Resume()
         {
             if (!IsShowing) return;
+            controls.Close();
             IsShowing = false;
             Time.timeScale = 1f;
         }
 
         public void QuitToMenu()
         {
+            controls.Close();
             IsShowing = false;
             if (director != null) director.QuitToMenu(menuScene);
         }
 
         void OnDisable()
         {
+            controls.Close();
             if (IsShowing) Time.timeScale = 1f;
             IsShowing = false;
         }
@@ -55,15 +61,21 @@ namespace LastResort.Room
                 return;
             }
             if (Time.frameCount == openedFrame) return;
+            if (controls.IsOpen)
+            {
+                controls.Update();
+                return;
+            }
             if (MenuInput.Pause || MenuInput.Back)
             {
                 Resume();
                 return;
             }
-            selected = MenuInput.Navigate(selected, 2, null);
+            selected = MenuInput.Navigate(selected, 3, null);
             if (MenuInput.Confirm)
             {
                 if (selected == 0) Resume();
+                else if (selected == 1) controls.Open();
                 else QuitToMenu();
             }
         }
@@ -76,6 +88,11 @@ namespace LastResort.Room
         void OnGUI()
         {
             if (!IsShowing) return;
+            if (controls.IsOpen)
+            {
+                controls.Draw();
+                return;
+            }
             if (title == null)
             {
                 title = new GUIStyle(GUI.skin.label) { fontSize = 34, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
@@ -91,7 +108,8 @@ namespace LastResort.Room
             float y = Screen.height * 0.3f, width = 280f, x = (Screen.width - width) * 0.5f;
             GUI.Label(new Rect(0, y, Screen.width, 50), "Pausa", title);
             if (GUI.Button(new Rect(x, y + 70, width, 48), "Continuar", selected == 0 ? selectedButton : button)) Resume();
-            if (GUI.Button(new Rect(x, y + 128, width, 48), "Voltar ao menu", selected == 1 ? selectedButton : button)) QuitToMenu();
+            if (GUI.Button(new Rect(x, y + 128, width, 48), "Controles", selected == 1 ? selectedButton : button)) controls.Open();
+            if (GUI.Button(new Rect(x, y + 186, width, 48), "Voltar ao menu", selected == 2 ? selectedButton : button)) QuitToMenu();
         }
     }
 }

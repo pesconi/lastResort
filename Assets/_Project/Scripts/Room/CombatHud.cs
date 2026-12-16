@@ -4,15 +4,11 @@ using UnityEngine;
 namespace LastResort.Room
 {
     /// <summary>
-    /// Interface mínima do protótipo em cinza: vida, recarga da esquiva, contagem e controles.
+    /// Interface mínima do protótipo em cinza: vida, recarga da esquiva e contagem. Sem dica de controles na tela (ficam no menu e na pausa, em Controles).
     /// Feita em IMGUI de propósito (descartável até a etapa de acabamento); os textos só são refeitos quando mudam.
     /// </summary>
     public sealed class CombatHud : MonoBehaviour
     {
-        const string Controls =
-            "Teclado e mouse: WASD mover · mouse mira · botão esquerdo ataca · Espaço ou botão direito esquiva\n" +
-            "Controle: analógico esquerdo move · direito mira · X/Quadrado ou RB ataca · A/X ou LB esquiva";
-
         [SerializeField] private PlayerController player;
         [SerializeField] private RoomDirector director;
 
@@ -43,7 +39,6 @@ namespace LastResort.Room
             Bar(new Rect(20, 20, 260, 18), health.Fraction, new Color(0.8f, 0.15f, 0.1f));
             Bar(new Rect(20, 42, 260, 6), player.DodgeReadiness, new Color(0.85f, 0.85f, 0.85f));
             GUI.Label(new Rect(20, 54, 400, 22), stats, label);
-            GUI.Label(new Rect(20, Screen.height - 50, Screen.width - 40, 44), Controls, label);
 
             if (director == null) return;
             if (director.HasExit && RunState.HasRun)

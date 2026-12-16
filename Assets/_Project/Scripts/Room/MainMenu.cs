@@ -11,8 +11,13 @@ namespace LastResort.Room
     /// </summary>
     public sealed class MainMenu : MonoBehaviour
     {
-        const int Play = 0, Continue = 1, Quit = 2;
-        static readonly string[] Labels = { "Jogar", "Continuar", "Sair" };
+        const int Play = 0, Continue = 1, ControlsItem = 2, Quit = 3;
+        static readonly string[] Labels = { "Jogar", "Continuar", "Controles", "Sair" };
+
+        readonly ControlsScreen controls = new ControlsScreen();
+
+        /// <summary>Tela de controles (teclas e remapeamento).</summary>
+        public ControlsScreen Controls => controls;
 
         [SerializeField] private string sectorScene = "Setor1";
 
@@ -35,6 +40,8 @@ namespace LastResort.Room
             Refresh();
             selected = hasSave ? Continue : Play;
         }
+
+        void OnDisable() => controls.Close();
 
         /// <summary>Relê o disco (o que mostra e se dá para continuar).</summary>
         public void Refresh()
@@ -81,15 +88,23 @@ namespace LastResort.Room
             SceneManager.LoadScene(sectorScene);
         }
 
+        public void OpenControls() => controls.Open();
+
         void Activate(int item)
         {
             if (item == Play) PlayNew();
             else if (item == Continue) ContinueSaved();
+            else if (item == ControlsItem) OpenControls();
             else QuitGame();
         }
 
         void Update()
         {
+            if (controls.IsOpen)
+            {
+                controls.Update();
+                return;
+            }
             if (confirming)
             {
                 confirmSelected = MenuInput.Navigate(confirmSelected, 2, null);
@@ -116,6 +131,12 @@ namespace LastResort.Room
                 button = new GUIStyle(GUI.skin.button) { fontSize = 22 };
                 selectedButton = new GUIStyle(button) { fontStyle = FontStyle.Bold };
                 selectedButton.normal = selectedButton.hover;
+            }
+
+            if (controls.IsOpen)
+            {
+                controls.Draw();
+                return;
             }
 
             float y = Screen.height * 0.2f;
