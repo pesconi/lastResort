@@ -35,7 +35,7 @@ namespace LastResort.Enemies
             delta.y = 0f;
             lastPosition = transform.position;
             float speed = delta.magnitude / dt;
-            float maxSpeed = agent != null ? Mathf.Max(0.1f, agent.speed) : 3f;
+            float maxSpeed = agent != null && agent.enabled ? Mathf.Max(0.1f, agent.speed) : 3f;
             float amount = Mathf.Clamp01(speed / maxSpeed);
 
             phase += delta.magnitude * stepsPerMeter * Mathf.PI;

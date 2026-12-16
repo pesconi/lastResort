@@ -30,6 +30,7 @@ namespace LastResort.Enemies
         KnockbackMotion knockback;
         float staggerLeft;
         float repathLeft;
+        bool ready;
 
         public Combatant Combatant => self;
         public event Action<EnemyBrain> Defeated;
@@ -44,6 +45,9 @@ namespace LastResort.Enemies
             agent.updateRotation = false;
             agent.speed = tuning.moveSpeed;
             agent.acceleration = tuning.acceleration;
+            // 3.6d: o agente só entra na NavMesh no Start, depois de todos os NavMeshSurface da cena terem
+            // registrado seus dados (a sala é montada no Awake do RoomLoader, antes disso).
+            agent.enabled = false;
             attackCooldown.Trigger(tuning.firstAttackDelay);
             if (warningVisual != null) warningVisual.SetActive(false);
         }
@@ -62,10 +66,26 @@ namespace LastResort.Enemies
 
         public void SetTarget(Combatant newTarget) => target = newTarget;
 
+        void Start()
+        {
+            if (self.IsDead) return;
+            agent.enabled = true;
+            if (!agent.isOnNavMesh)
+            {
+                if (NavMesh.SamplePosition(transform.position, out NavMeshHit hit, 4f, NavMesh.AllAreas))
+                    agent.Warp(hit.position);
+                else
+                    UnityEngine.Debug.LogWarning($"[EnemyBrain] {name} fora da NavMesh em {transform.position} (cena {gameObject.scene.name}).");
+            }
+            ready = true;
+        }
+
+        bool AgentUsable => ready && agent != null && agent.enabled && agent.isOnNavMesh;
+
         void Update()
         {
             float dt = Time.deltaTime;
-            if (self.IsDead || dt <= 0f || !agent.isOnNavMesh) return;
+            if (self.IsDead || dt <= 0f || !AgentUsable) return;
 
             agent.speed = MoveSpeed;
             Vector3 push = knockback.Tick(dt, tuning.knockbackDeceleration);
@@ -143,6 +163,7 @@ namespace LastResort.Enemies
 
         protected void MoveTo(Vector3 destination, float dt)
         {
+            if (!AgentUsable) return;
             agent.isStopped = false;
             repathLeft -= dt;
             if (repathLeft <= 0f || !agent.hasPath)
@@ -156,7 +177,7 @@ namespace LastResort.Enemies
 
         protected void Halt()
         {
-            if (!agent.isOnNavMesh) return;
+            if (!AgentUsable) return;
             agent.isStopped = true;
             agent.ResetPath();
             repathLeft = 0f;
@@ -206,6 +227,7 @@ namespace LastResort.Enemies
             OnAttackEnded();
             if (self.Tint != null) self.Tint.SetDead();
             Halt();
+            ready = false;
             agent.enabled = false;
             Defeated?.Invoke(this);
             Destroy(gameObject, corpseLinger);
