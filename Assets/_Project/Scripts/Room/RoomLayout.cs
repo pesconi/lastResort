@@ -13,9 +13,12 @@ namespace LastResort.Room
         [SerializeField] private Transform[] shooterSpawns = new Transform[0];
         [SerializeField] private Transform[] ramSpawns = new Transform[0];
         [SerializeField] private Transform[] bossSpawns = new Transform[0];
+        [Tooltip("Pontos por onde entram os reforços do chefão (ondas).")]
+        [SerializeField] private Transform[] addSpawns = new Transform[0];
 
         public string DisplayName => displayName;
         public Transform[] BossSpawns => bossSpawns;
+        public Transform[] AddSpawns => addSpawns;
         public Transform[] ChaserSpawns => chaserSpawns;
         public Transform[] ShooterSpawns => shooterSpawns;
         public Transform[] RamSpawns => ramSpawns;

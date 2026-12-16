@@ -174,7 +174,7 @@ namespace LastResort.Enemies
             if (projectiles == null) return;
             AudioService.Play(SoundCue.ShooterShot);
             Vector3 forward = CombatMath.Flatten(transform.forward);
-            int count = Mathf.Max(1, boss.burstCount);
+            int count = boss.BurstCount(phases.Phase);
             for (int i = 0; i < count; i++)
             {
                 float t = count == 1 ? 0.5f : i / (float)(count - 1);

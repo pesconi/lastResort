@@ -441,7 +441,6 @@ namespace LastResort.EditorTools
                     var w = b.transform.Find(warning);
                     if (w == null || !w.gameObject.activeInHierarchy) errs.Add("Golpe sem aviso visível: " + lastMove);
                     if (lastMove == BossEnemy.Move.Stomp && b.Phase < 1) errs.Add("Pisão antes da fase 2");
-                    if (lastMove == BossEnemy.Move.Burst && b.Phase < 2) errs.Add("Rajada antes da fase 3");
                 }
 
                 void Fail(string message)
@@ -460,7 +459,7 @@ namespace LastResort.EditorTools
             }
         }
 
-        static void KillAll()
+        internal static void KillAll()
         {
             foreach (var enemy in Object.FindObjectsByType<EnemyBrain>())
                 if (enemy.gameObject.activeInHierarchy && !enemy.Combatant.IsDead)
@@ -468,7 +467,7 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Tira vida do chefão até ficar logo abaixo da fração <paramref name="threshold"/>.</summary>
-        static void DamageBelow(BossEnemy boss, float threshold)
+        internal static void DamageBelow(BossEnemy boss, float threshold)
         {
             var health = boss.Combatant.Health;
             int target = Mathf.FloorToInt(health.Max * threshold) - 1;
@@ -477,10 +476,10 @@ namespace LastResort.EditorTools
             Debug.Log("[Etapa3_3] Chefão: vida " + health.Current + "/" + health.Max + " (limiar " + threshold + ")");
         }
 
-        static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
+        internal static float Flat(Vector3 v) => new Vector2(v.x, v.z).magnitude;
 
         /// <summary>O ponto livre da arena mais longe do chefão (para ele preferir os golpes de longe).</summary>
-        static Vector3 Farthest(Vector3 from)
+        internal static Vector3 Farthest(Vector3 from)
         {
             var points = new[] { new Vector3(0f, 0f, -6f), new Vector3(0f, 0f, 6f), new Vector3(-6.5f, 0f, -3f), new Vector3(6.5f, 0f, -3f) };
             Vector3 best = points[0];
@@ -488,7 +487,7 @@ namespace LastResort.EditorTools
             return best;
         }
 
-        static void Teleport(PlayerController player, Vector3 point)
+        internal static void Teleport(PlayerController player, Vector3 point)
         {
             var body = player.GetComponent<CharacterController>();
             body.enabled = false;

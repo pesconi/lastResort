@@ -11,6 +11,8 @@ namespace LastResort.Core
         DeathAdvance,
         BossIntro,
         BossDefeated,
+        /// <summary>Dica fixa da cápsula: vá até a porta. Não conta como fala da história.</summary>
+        Objective,
     }
 
     /// <summary>

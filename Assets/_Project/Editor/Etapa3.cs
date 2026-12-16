@@ -35,6 +35,7 @@ namespace LastResort.EditorTools
             public Vector3[] shooters = new Vector3[0];
             public Vector3[] rams = new Vector3[0];
             public Vector3[] bosses = new Vector3[0];
+            public Vector3[] adds = new Vector3[0];
         }
 
         // O índice 0 é a cápsula de impressão. O jogador entra pelo sul (0, -5) e sai pela porta norte.
@@ -130,6 +131,8 @@ namespace LastResort.EditorTools
                 name = "Posto de segurança",
                 blocks = new[] { (new Vector3(-5f, 0f, 1.5f), new Vector3(1.3f, 1.6f, 1.3f)), (new Vector3(5f, 0f, 1.5f), new Vector3(1.3f, 1.6f, 1.3f)) },
                 bosses = new[] { new Vector3(0f, 0f, 5.5f) },
+                // Fatia 3.7a: por onde entram os reforços do chefão (flancos, fora do alcance imediato de quem fica no centro).
+                adds = new[] { new Vector3(-6.5f, 0f, 5f), new Vector3(6.5f, 0f, 5f), new Vector3(-6.5f, 0f, -3f), new Vector3(6.5f, 0f, -3f) },
             },
         };
 
@@ -188,6 +191,7 @@ namespace LastResort.EditorTools
             sala.AddComponent<BossHud>();
             Etapa3_4.Wire(sala, director, endScreen);
             Etapa3_5.Wire(sala, director);
+            Etapa3_7.Wire(sala, layouts[0], exit, player);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
@@ -213,8 +217,9 @@ namespace LastResort.EditorTools
             var shooters = Points(go.transform, "Ponto Atirador", spec.shooters);
             var rams = Points(go.transform, "Ponto Ariete", spec.rams);
             var bosses = Points(go.transform, "Ponto Chefe", spec.bosses);
+            var adds = Points(go.transform, "Ponto Add", spec.adds);
             Set(layout, ("displayName", spec.name), ("chaserSpawns", (Object[])chasers), ("shooterSpawns", (Object[])shooters),
-                ("ramSpawns", (Object[])rams), ("bossSpawns", (Object[])bosses));
+                ("ramSpawns", (Object[])rams), ("bossSpawns", (Object[])bosses), ("addSpawns", (Object[])adds));
 
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;

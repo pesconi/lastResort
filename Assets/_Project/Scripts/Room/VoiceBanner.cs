@@ -72,6 +72,26 @@ namespace LastResort.Room
             StoryState.Progress.RecordVoice(line.id);
         }
 
+        /// <summary>
+        /// Dica fixa (a Voz mandando ir à porta): aparece na tela sem contar como fala da história (não muda
+        /// <see cref="LastEvent"/>, <see cref="SpokenCount"/> nem o progresso).
+        /// </summary>
+        public bool ShowHint(VoiceEvent voiceEvent)
+        {
+            if (catalog == null) return false;
+            var options = catalog.ForEvent(voiceEvent);
+            if (options.Count == 0) return false;
+            line = options[0];
+            shownAt = -1f;
+            return true;
+        }
+
+        /// <summary>Tira da tela a dica de <see cref="ShowHint"/>, se ainda for ela.</summary>
+        public void DismissHint(VoiceEvent voiceEvent)
+        {
+            if (line != null && line.voiceEvent == voiceEvent) line = null;
+        }
+
         void Update()
         {
             if (line == null) return;

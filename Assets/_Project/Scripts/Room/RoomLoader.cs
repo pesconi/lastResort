@@ -24,6 +24,8 @@ namespace LastResort.Room
         [SerializeField] private EnemyBrain bossTemplate;
 
         public RoomLayout Current { get; private set; }
+        public EnemyBrain ChaserTemplate => chaserTemplate;
+        public EnemyBrain ShooterTemplate => shooterTemplate;
 
         void Awake()
         {

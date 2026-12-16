@@ -47,6 +47,7 @@ namespace LastResort.EditorTools
             ("voz_chefe_a", VoiceEvent.BossIntro, "Mais um invasor entre você e o botão."),
             ("voz_chefe_b", VoiceEvent.BossIntro, "Este é grande. Você consegue."),
             ("voz_vitoria_a", VoiceEvent.BossDefeated, "Muito bem. Não olhe para trás."),
+            ("voz_porta", VoiceEvent.Objective, "A porta à frente está aberta. Vá até ela."),
             ("voz_vitoria_b", VoiceEvent.BossDefeated, "Um a menos. Siga em frente."),
         };
 
