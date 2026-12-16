@@ -173,3 +173,128 @@ Técnicas: decididas pelo maestro/sessão. Produto, dinheiro ou irreversível: f
 - **Validação**: compilação, 122 testes EditMode e as fumaças 0, 1, 3, 3_2, 3_3, 3_4, 3_5, 3_6b, 3_6c, 3_6d, todas ok. Build e zip refeitos (`LEIA-ME`/formulário mantidos); o `.exe` do zip abre sem exceção.
 - **Higiene**: durante a investigação o piloto automático escreveu em `medicao/tentativas.jsonl` e `progresso.json` do dono; foram restaurados ao estado anterior (só as 5 tentativas reais, progresso zerado).
 - **Aceite pendente do dono**: jogar o novo zip por 3+ salas; se cair de novo, enviar `Player.log` + `Crashes`. A causa raiz só fica confirmada se a queda não voltar.
+
+## Planejamento da etapa 4 e ajuste 3.7 (2026-12-16)
+
+- **Plano**: seção "Etapa 4 em fatias" em `docs/plano.md` (3.7a, 3.7b, 4.1 a 4.10). A etapa 3 fica com aceite parcial (1 testador, menos de 15 min, nota 7, não pediu para continuar). O dono liberou a etapa 4 em paralelo ao ajuste.
+- **Meta de medição** (técnica, decidida pelo maestro): vitória de um setor em 8 a 12 min de tempo real, e o chefão entre as 2 salas que mais matam no setor, medido em `tentativas.jsonl`. É a meta do plano (~30 min por tentativa completa) dividida pelos 3 setores. Números de combate só mudam citando essa medida.
+- **Ondas dentro da sala e adds do chefão** (técnica, decidida pelo maestro): são a forma de dar duração e pressão sem passar do teto. Usam os mesmos inimigos e os pontos de surgimento que já existem, então não são mecânica nova. O sorteio fica em 8 a 10 salas, como manda o plano.
+- **Melhorias sentidas pela apresentação** (técnica): ícone, número antes e depois e efeito visual (3.7c). Os valores só mudam na 4.10, com medida. Um piso de +20% foi descartado porque mudaria números sem medida.
+- **Plano revisado por um segundo modelo (fable)**: a 3.7b foi dividida (3.7c), a 4.5 e a 4.8 podem virar duas sessões cada, e as fatias da D-4b foram adiantadas.
+- **Formas dos 6 inimigos novos** (proposta do maestro, o dono pode trocar sem ficha): setor 2 com escudeiro, granadeiro e corredor; setor 3 com civil armado, atirador de precisão e guarda pesado. Cada um tem um papel diferente na luta, o que importa mais que a forma.
+- **Ordem** (técnica): esqueleto do ciclo antes do conteúdo (4.1 a 4.3), assim a história e o final ficam jogáveis cedo com material provisório; equilíbrio fino só na 4.10.
+
+### Fichas pendentes do dono (não bloqueiam o plano)
+
+```text
+DECISÃO D-4a — Armadilhas no chão da sala do chefão 1
+
+O que você está aprovando: "A sala do chefão 1 ganha armadilhas no chão (placas que
+avisam e depois dão dano quando o jogador pisa), além dos robôs extras e dos tiros de
+longe que já estão no plano."
+
+Por que agora: o ajuste do chefão (fatia 3.7a) começa já. Sem resposta, ele é feito sem
+armadilhas, e elas podem entrar depois numa fatia pequena.
+
+Contexto que você precisa saber:
+- O testador achou o chefão "fácil demais e anticlimático", mais fácil que a última sala
+  antes dele (fato, docs/teste-3-6-resultado.md). Ele sugeriu três coisas: uns 10 robôs
+  surgindo com o tempo, armadilhas ao pisar e mais tiros de longe do chefe.
+- Robôs extras e tiros de longe usam o que já existe e já estão no plano (3.7a).
+- Armadilha não está no teto do plano ("Escopo fechado"), e o plano só aceita coisa nova
+  fora dele se você pedir (fato, docs/plano.md).
+- A bíblia cita armadilhas entre o que deixa o segundo ciclo mais difícil ("formação,
+  barricadas, armadilhas"). Usá-las já no chefão 1 tira um pouco dessa novidade (fato,
+  docs/historia.md; o peso disso é inferência nossa).
+- A medição ainda é fraca: o testador não mandou o arquivo de medição, e com 1 ou 2
+  jogadores a meta "chefão entre as 2 salas que mais matam" indica pouco (inferência nossa).
+
+Opções:
+A) Sem armadilhas agora: o chefão fica mais forte só com robôs e tiros; medimos antes.
+   + Fica dentro do teto e não gasta a novidade do segundo ciclo.
+   - Riscos: o chefão continuar morno (chance: média; impacto: médio). Mitigação: a meta
+     "chefão entre as 2 salas que mais matam" é medida, e se falhar esta ficha volta.
+   Custo: zero. Dá para voltar atrás? Sim, fácil.
+B) Armadilhas só na sala do chefão 1, já na 3.7a.
+   + Mais variedade na luta que o testador pediu.
+   - Riscos: abre a porta para mecânica nova fora do teto (chance: alta; impacto: baixo);
+     gasta uma ideia do segundo ciclo (chance: média; impacto: baixo).
+   Custo: cerca de 1 dia a mais na 3.7a. Dá para voltar atrás? Sim, com algum custo.
+C) Armadilhas como sistema para todos os setores.
+   + Mais variedade em todo o jogo.
+   - Riscos: aumenta o escopo e o equilíbrio de todas as salas (chance: alta; impacto:
+     médio).
+   Custo: de 3 a 5 dias, mais ajuste. Dá para voltar atrás? Com custo.
+D) Sem sistema de armadilhas: um golpe novo do próprio chefão marca áreas no chão com
+   aviso e elas explodem depois, como os golpes que ele já tem.
+   + Dá o "chão perigoso" pedido sem sistema novo.
+   - Riscos: o chefão fica com golpes demais para ler (chance: baixa; impacto: baixo).
+   Custo: meio dia na 3.7a. Dá para voltar atrás? Sim, fácil.
+
+Recomendação: A — o chefão ainda nem recebeu os robôs e os tiros; testar isso primeiro é
+mais barato. Se ainda ficar morno, D é o próximo passo, antes de B ou C.
+Segunda opinião (fable): concorda com A; sugeriu a opção D e apontou que a medição com 1
+ou 2 jogadores é fraca (as duas coisas foram incluídas acima).
+Se você não responder: a 3.7a segue a opção A.
+
+Responda: A, B ou C, ou "explica melhor".
+```
+
+```text
+DECISÃO D-4b — Quando entram as 4 armas e as 10 melhorias permanentes
+
+O que você está aprovando: "As 4 armas (2 de perto, 2 de longe) e as 10 melhorias
+permanentes do corpo (compradas entre tentativas) entram na etapa 4, em duas fatias: as
+melhorias do corpo logo depois da ligação entre setores (4.1b), e as armas antes dos
+inimigos novos (4.3b)."
+
+Por que agora: as duas coisas estão no teto do plano, mas em nenhuma etapa (fato,
+docs/plano.md). Elas mudam o equilíbrio, então precisam entrar antes do ajuste final
+(fatia 4.10). Sem resposta, o plano as deixa para a etapa 5.
+
+Contexto que você precisa saber:
+- Hoje o jogador tem um ataque só e nenhuma progressão entre tentativas além das memórias.
+- O testador deu "tanto faz" às melhorias e disse que falta "molho". A sugestão dele foi
+  escolher um eixo: montagem de personagem ou movimentação (fato, teste-3-6-resultado.md).
+- A meta do plano é o primeiro final em 8 a 10 horas. Se toda morte volta ao setor 1 sem
+  nada permanente, chegar ao setor 3 fica muito difícil para a maioria. As melhorias do
+  corpo são a regra do mundo "cada corpo novo sai corrigido" (inferência nossa a partir
+  da bíblia).
+- A bíblia diz que "a primeira árvore é do corpo, dada pelos criadores" e que a árvore de
+  memória é a do segundo ciclo, ou seja, as melhorias do corpo pertencem ao primeiro
+  ciclo (fato, docs/historia.md).
+- As duas estão no teto, mas são sistemas novos (moeda, tela de compra, troca de arma).
+  A questão é quando entram. Quanto mais tarde, mais retrabalho: os inimigos e os chefões
+  novos seriam desenhados sem armas de longe, e o save teria de mudar de novo
+  (inferência nossa).
+
+Opções:
+A) Na etapa 4, em duas fatias adiantadas: melhorias do corpo logo após a ligação entre
+   setores (4.1b), armas (mais 1 de perto e 1 de longe) antes dos inimigos do setor 2
+   (4.3b).
+   + Inimigos, chefões e ajuste final já levam em conta a progressão e as armas; o save
+     muda uma vez só.
+   - Riscos: etapa 4 cresce de 3 a 5 dias (chance: alta; impacto: baixo); 4 armas pedem
+     equilíbrio entre si (chance: média; impacto: médio).
+   Custo: de 3 a 5 dias. Dá para voltar atrás? Sim.
+B) Só as melhorias do corpo na etapa 4; as armas na etapa 5.
+   + Resolve a escada até o setor 3 com menos trabalho.
+   - Riscos: o "molho" de variedade fica para depois (chance: média; impacto: médio).
+   Custo: de 1 a 2 dias. Dá para voltar atrás? Sim.
+C) As duas na etapa 5.
+   + Etapa 4 menor.
+   - Riscos: contradiz a bíblia (o corpo é do primeiro ciclo); inimigos, chefões e o
+     ajuste da 4.10 são refeitos na etapa 5 (chance: alta; impacto: médio); sem
+     progressão, chegar ao setor 3 fica difícil demais (chance: média; impacto: médio).
+   Custo: zero agora, retrabalho depois. Dá para voltar atrás? Sim.
+
+Recomendação: A — as duas já estão no escopo, mexem justamente no que o testador sentiu
+falta e, entrando cedo, evitam refazer inimigos e ajuste.
+Segunda opinião (fable): concorda com "na etapa 4", mas não com uma fatia única no fim
+(3 a 5 dias e retrabalho garantido). Por isso a opção A já foi refeita em duas fatias
+adiantadas.
+Se você não responder: o plano segue sem as duas fatias; a 4.1 já reserva espaço no save
+para não fechar a porta, e a ficha volta antes da 4.4 (armas) e da 4.10.
+
+Responda: A, B ou C, ou "explica melhor".
+```
