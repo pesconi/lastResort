@@ -1,3 +1,4 @@
+using LastResort.Feedback;
 using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Data;
@@ -89,6 +90,7 @@ namespace LastResort.Room
             enemiesLeft--;
             if (enemiesLeft > 0 || Status != Outcome.Fighting) return;
             Status = Outcome.Cleared;
+            AudioService.Play(SoundCue.RoomCleared);
             RunStats.AddClear();
             AttemptLog.RoomCleared();
             if (RunState.IsBossRoom) StoryState.BossDefeated();

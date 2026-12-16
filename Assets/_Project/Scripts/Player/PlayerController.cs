@@ -1,3 +1,4 @@
+using LastResort.Feedback;
 using System.Collections.Generic;
 using LastResort.Combat;
 using LastResort.Core;
@@ -180,6 +181,7 @@ namespace LastResort.Player
             facing = dodgeDirection;
             body.excludeLayers = enemyMask; // atravessa inimigos durante a esquiva
             state = State.Dodging;
+            AudioService.Play(SoundCue.PlayerDodge);
             return true;
         }
 
@@ -196,6 +198,7 @@ namespace LastResort.Player
             facing = AimDirection(moveDir);
             attack.Start(tuning.attack.timing);
             state = State.Attacking;
+            AudioService.Play(SoundCue.PlayerSwing);
         }
 
         void EndAttack()

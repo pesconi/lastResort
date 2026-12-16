@@ -1,3 +1,5 @@
+using LastResort.Core;
+using LastResort.Feedback;
 using UnityEngine;
 
 namespace LastResort.Room
@@ -74,6 +76,7 @@ namespace LastResort.Room
             selected = MenuInput.Navigate(selected, 3, null);
             if (MenuInput.Confirm)
             {
+                AudioService.Play(SoundCue.MenuConfirm);
                 if (selected == 0) Resume();
                 else if (selected == 1) controls.Open();
                 else QuitToMenu();
@@ -107,9 +110,9 @@ namespace LastResort.Room
 
             float y = Screen.height * 0.3f, width = 280f, x = (Screen.width - width) * 0.5f;
             GUI.Label(new Rect(0, y, Screen.width, 50), "Pausa", title);
-            if (GUI.Button(new Rect(x, y + 70, width, 48), "Continuar", selected == 0 ? selectedButton : button)) Resume();
-            if (GUI.Button(new Rect(x, y + 128, width, 48), "Controles", selected == 1 ? selectedButton : button)) controls.Open();
-            if (GUI.Button(new Rect(x, y + 186, width, 48), "Voltar ao menu", selected == 2 ? selectedButton : button)) QuitToMenu();
+            if (GUI.Button(new Rect(x, y + 70, width, 48), "Continuar", selected == 0 ? selectedButton : button)) { AudioService.Play(SoundCue.MenuConfirm); Resume(); }
+            if (GUI.Button(new Rect(x, y + 128, width, 48), "Controles", selected == 1 ? selectedButton : button)) { AudioService.Play(SoundCue.MenuConfirm); controls.Open(); }
+            if (GUI.Button(new Rect(x, y + 186, width, 48), "Voltar ao menu", selected == 2 ? selectedButton : button)) { AudioService.Play(SoundCue.MenuConfirm); QuitToMenu(); }
         }
     }
 }

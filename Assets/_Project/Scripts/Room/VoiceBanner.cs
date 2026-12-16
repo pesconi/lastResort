@@ -1,3 +1,4 @@
+using LastResort.Feedback;
 using System.Collections.Generic;
 using LastResort.Core;
 using LastResort.Data;
@@ -67,6 +68,7 @@ namespace LastResort.Room
             shownAt = -1f;
             LastEvent = voiceEvent;
             SpokenCount++;
+            AudioService.Play(SoundCue.VoiceLine);
             StoryState.Progress.RecordVoice(line.id);
         }
 

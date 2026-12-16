@@ -1,3 +1,5 @@
+using LastResort.Core;
+using LastResort.Feedback;
 using System.Collections.Generic;
 using LastResort.Data;
 using LastResort.Player;
@@ -58,6 +60,7 @@ namespace LastResort.Room
         {
             if (!IsShowing || index < 0 || index >= offers.Count) return;
             RunState.AddUpgrade(offers[index]);
+            AudioService.Play(SoundCue.UpgradeChosen);
             player.ApplyUpgrades(RunState.Upgrades);
             IsShowing = false;
             Time.timeScale = 1f;
@@ -83,6 +86,7 @@ namespace LastResort.Room
                          || (pad != null && pad.dpad.right.wasPressedThisFrame);
             if (left) selected = (selected + offers.Count - 1) % offers.Count;
             if (right) selected = (selected + 1) % offers.Count;
+            if (left || right) AudioService.Play(SoundCue.MenuMove);
 
             bool confirm = (keyboard != null && (keyboard.enterKey.wasPressedThisFrame || keyboard.numpadEnterKey.wasPressedThisFrame))
                            || (pad != null && pad.buttonSouth.wasPressedThisFrame);

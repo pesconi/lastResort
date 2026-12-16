@@ -17,6 +17,7 @@ namespace LastResort.Enemies
         bool charging;
 
         protected override AttackTiming AttackTiming => tuning.melee.timing;
+        protected override SoundCue WarningCue => SoundCue.RamWarning;
 
         protected override void Think(float dt)
         {

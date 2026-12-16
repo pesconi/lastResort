@@ -1,3 +1,5 @@
+using LastResort.Core;
+using LastResort.Feedback;
 using UnityEngine.InputSystem;
 
 namespace LastResort.Room
@@ -19,6 +21,14 @@ namespace LastResort.Room
             (Keys != null && (Keys.downArrowKey.wasPressedThisFrame || Keys.sKey.wasPressedThisFrame))
             || (Pad != null && (Pad.dpad.down.wasPressedThisFrame || Pad.leftStick.down.wasPressedThisFrame));
 
+        public static bool Left =>
+            (Keys != null && Keys.leftArrowKey.wasPressedThisFrame)
+            || (Pad != null && Pad.dpad.left.wasPressedThisFrame);
+
+        public static bool Right =>
+            (Keys != null && Keys.rightArrowKey.wasPressedThisFrame)
+            || (Pad != null && Pad.dpad.right.wasPressedThisFrame);
+
         public static bool Confirm =>
             (Keys != null && (Keys.enterKey.wasPressedThisFrame || Keys.numpadEnterKey.wasPressedThisFrame || Keys.spaceKey.wasPressedThisFrame))
             || (Pad != null && Pad.buttonSouth.wasPressedThisFrame);
@@ -37,6 +47,7 @@ namespace LastResort.Room
         {
             int step = Up ? -1 : Down ? 1 : 0;
             if (step == 0 || count <= 0) return selected;
+            AudioService.Play(SoundCue.MenuMove);
             int next = selected;
             for (int i = 0; i < count; i++)
             {

@@ -1,3 +1,4 @@
+using LastResort.Feedback;
 using LastResort.Core;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -55,6 +56,7 @@ namespace LastResort.Room
         /// <summary>Jogo novo. Com progresso salvo, a primeira chamada só pede confirmação (<paramref name="confirmed"/> pula).</summary>
         public void PlayNew(bool confirmed = false)
         {
+            AudioService.Play(SoundCue.MenuConfirm);
             if (hasSave && !confirmed)
             {
                 confirming = true;
@@ -69,12 +71,14 @@ namespace LastResort.Room
         public void ContinueSaved()
         {
             if (!hasSave) return;
+            AudioService.Play(SoundCue.MenuConfirm);
             Persistence.Continue();
             Enter();
         }
 
         public void QuitGame()
         {
+            AudioService.Play(SoundCue.MenuConfirm);
 #if UNITY_EDITOR
             Debug.Log("[MainMenu] Sair (no Editor, só registra).");
 #else
@@ -88,7 +92,11 @@ namespace LastResort.Room
             SceneManager.LoadScene(sectorScene);
         }
 
-        public void OpenControls() => controls.Open();
+        public void OpenControls()
+        {
+            AudioService.Play(SoundCue.MenuConfirm);
+            controls.Open();
+        }
 
         void Activate(int item)
         {

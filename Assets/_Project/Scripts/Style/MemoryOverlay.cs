@@ -1,3 +1,5 @@
+using LastResort.Core;
+using LastResort.Feedback;
 using System.Collections.Generic;
 using LastResort.Data;
 using LastResort.Room;
@@ -141,6 +143,7 @@ namespace LastResort.Style
         {
             IsShowing = true;
             ShowCount++;
+            AudioService.Play(SoundCue.MemoryShown);
             elapsed = 0f;
             closingAt = -1f;
             line = -1;

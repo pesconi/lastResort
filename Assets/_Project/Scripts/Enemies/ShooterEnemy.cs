@@ -1,3 +1,4 @@
+using LastResort.Feedback;
 using LastResort.Combat;
 using LastResort.Core;
 using UnityEngine;
@@ -50,6 +51,7 @@ namespace LastResort.Enemies
         protected override void OnAttackTick(PhaseEvents events, float dt)
         {
             if ((events & PhaseEvents.EnteredActive) == 0 || projectiles == null) return;
+            AudioService.Play(SoundCue.ShooterShot);
             Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up;
             projectiles.Fire(origin, CombatMath.Flatten(transform.forward), Team.Enemy, tuning.projectile, name + " (tiro)");
         }

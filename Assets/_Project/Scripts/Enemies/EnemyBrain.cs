@@ -1,3 +1,4 @@
+using LastResort.Feedback;
 using System;
 using LastResort.Combat;
 using LastResort.Core;
@@ -108,10 +109,14 @@ namespace LastResort.Enemies
         /// <summary>O golpe acabou, foi cortado por um tranco ou pela morte (para apagar avisos próprios).</summary>
         protected virtual void OnAttackEnded() { }
 
+        /// <summary>Som do aviso, tocado quando o golpe começa (nenhum por padrão).</summary>
+        protected virtual SoundCue WarningCue => SoundCue.None;
+
         protected void BeginAttack()
         {
             Halt();
             attack.Start(AttackTiming);
+            AudioService.Play(WarningCue);
             if (warningVisual != null) warningVisual.SetActive(true);
         }
 

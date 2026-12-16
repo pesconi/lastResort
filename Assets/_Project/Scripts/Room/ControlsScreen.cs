@@ -1,3 +1,5 @@
+using LastResort.Core;
+using LastResort.Feedback;
 using LastResort.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -26,9 +28,12 @@ namespace LastResort.Room
         public bool IsRebinding => operation != null;
         public string Message => message;
 
-        int RowCount => ControlScheme.Slots.Length + 2;
-        int RestoreRow => ControlScheme.Slots.Length;
-        int BackRow => ControlScheme.Slots.Length + 1;
+        const float VolumeStep = 0.1f;
+
+        int RowCount => ControlScheme.Slots.Length + 3;
+        int VolumeRow => ControlScheme.Slots.Length;
+        int RestoreRow => ControlScheme.Slots.Length + 1;
+        int BackRow => ControlScheme.Slots.Length + 2;
 
         public void Open()
         {
@@ -53,14 +58,30 @@ namespace LastResort.Room
             if (!IsOpen || Time.frameCount == openedFrame || IsRebinding || Time.frameCount == endedFrame) return;
             if (MenuInput.Back) { Close(); return; }
             selected = MenuInput.Navigate(selected, RowCount, null);
+            if (selected == VolumeRow)
+            {
+                if (MenuInput.Left) ChangeVolume(-VolumeStep);
+                else if (MenuInput.Right) ChangeVolume(VolumeStep);
+            }
             if (MenuInput.Confirm) Activate(selected);
         }
 
         void Activate(int row)
         {
+            AudioService.Play(SoundCue.MenuConfirm);
             if (row == BackRow) Close();
+            else if (row == VolumeRow) ChangeVolume(AudioService.Master >= 0.995f ? -1f : VolumeStep);
             else if (row == RestoreRow) Restore();
             else BeginRebind(ControlScheme.Slots[row]);
+        }
+
+        /// <summary>Soma <paramref name="delta"/> ao volume mestre (em passos de 10%), grava e toca um exemplo.</summary>
+        public void ChangeVolume(float delta)
+        {
+            float volume = Mathf.Round(Mathf.Clamp01(AudioService.Master + delta) * 10f) / 10f;
+            AudioService.SetMaster(volume);
+            AudioService.Play(SoundCue.EnemyHit);
+            message = "Volume: " + Mathf.RoundToInt(AudioService.Master * 100f) + "%.";
         }
 
         public void Restore()
@@ -164,7 +185,11 @@ namespace LastResort.Room
                 y += RowHeight;
             }
             y += 6f;
-            DrawRow(new Rect(x, y, width, RowHeight - 3f), RestoreRow, "Restaurar padrão");
+            GUI.Label(new Rect(x, y, width, 24), "Som", header);
+            y += 24f;
+            DrawRow(new Rect(x, y, width, RowHeight - 3f), VolumeRow, "Volume:  " + Mathf.RoundToInt(AudioService.Master * 100f) + "%   (setas esquerda e direita ajustam)");
+            y += RowHeight + 6f;
+            DrawRow(new Rect(x, y, width, RowHeight - 3f), RestoreRow, "Restaurar teclas padrão");
             y += RowHeight;
             DrawRow(new Rect(x, y, width, RowHeight - 3f), BackRow, "Voltar");
             y += RowHeight + 6f;

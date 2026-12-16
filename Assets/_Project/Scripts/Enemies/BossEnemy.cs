@@ -1,3 +1,4 @@
+using LastResort.Feedback;
 using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Data;
@@ -62,6 +63,7 @@ namespace LastResort.Enemies
             if (Active == this) Active = null;
         }
 
+        protected override SoundCue WarningCue => SoundCue.BossWarning;
         protected override float MoveSpeed => boss.MoveSpeed(phases.Phase);
         protected override float NextCooldown => Current == Move.PhaseChange ? 0.25f : boss.Cooldown(phases.Phase);
 
@@ -170,6 +172,7 @@ namespace LastResort.Enemies
         void FireBurst()
         {
             if (projectiles == null) return;
+            AudioService.Play(SoundCue.ShooterShot);
             Vector3 forward = CombatMath.Flatten(transform.forward);
             int count = Mathf.Max(1, boss.burstCount);
             for (int i = 0; i < count; i++)
