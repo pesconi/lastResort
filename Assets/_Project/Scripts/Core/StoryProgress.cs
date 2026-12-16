@@ -27,6 +27,10 @@ namespace LastResort.Core
         /// <summary>Sala mais profunda (índice na sequência) atingida em qualquer tentativa; -1 = nenhuma terminou.</summary>
         public int bestDepth = -1;
         public int attempts;
+        /// <summary>Tentativas que chegaram ao fim do setor (fatia 3.5).</summary>
+        public int sectorsCompleted;
+        /// <summary>Tentativa completa mais rápida, em segundos de jogo; 0 = nenhuma ainda (fatia 3.5).</summary>
+        public float bestClearSeconds;
     }
 
     /// <summary>Resultado de uma tentativa que acabou (morte ou fim do setor).</summary>
@@ -63,6 +67,11 @@ namespace LastResort.Core
 
         public ProgressData Data { get; }
 
+        /// <summary>Algo do progresso mudou (o salvamento em disco escuta para gravar).</summary>
+        public event Action Changed;
+
+        void Notify() => Changed?.Invoke();
+
         /// <summary>Sala em que o setor chega à metade: a de índice (tamanho / 2) da sequência.</summary>
         public static int MidpointRoom(int sequenceLength) => sequenceLength / 2;
 
@@ -74,6 +83,7 @@ namespace LastResort.Core
         {
             if (IsUnlocked(memory)) return false;
             Data.unlockedMemories.Add(memory);
+            Notify();
             return true;
         }
 
@@ -82,6 +92,7 @@ namespace LastResort.Core
         {
             if (IsSeen(memory)) return false;
             Data.seenMemories.Add(memory);
+            Notify();
             return true;
         }
 
@@ -127,6 +138,8 @@ namespace LastResort.Core
                         break;
                     }
 
+            if (completedSector) Data.sectorsCompleted++;
+            Notify();
             VoiceEvent? voice = completedSector ? (VoiceEvent?)null : advanced ? VoiceEvent.DeathAdvance : VoiceEvent.DeathNoAdvance;
             return new AttemptResult(advanced, advanceMemory, voice);
         }
@@ -148,6 +161,16 @@ namespace LastResort.Core
                 Data.voiceCounts.Add(1);
             }
             else Data.voiceCounts[i]++;
+            Notify();
+        }
+
+        /// <summary>Anota o tempo de uma tentativa completa; true se é o novo recorde.</summary>
+        public bool RecordClearTime(float seconds)
+        {
+            if (seconds <= 0f || (Data.bestClearSeconds > 0f && seconds >= Data.bestClearSeconds)) return false;
+            Data.bestClearSeconds = seconds;
+            Notify();
+            return true;
         }
 
         /// <summary>Escolhe, entre as falas de um evento, a menos dita até agora (empate: a primeira da lista). -1 se vazia.</summary>

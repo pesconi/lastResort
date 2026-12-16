@@ -20,9 +20,10 @@ namespace LastResort.Combat
             for (int i = 0; i < prewarm; i++) pool.Release(warm[i]);
         }
 
-        public void Fire(Vector3 position, Vector3 direction, Team team, in ProjectileData data)
+        /// <param name="source">Quem atirou, para a medição (causa da morte).</param>
+        public void Fire(Vector3 position, Vector3 direction, Team team, in ProjectileData data, string source = null)
         {
-            pool.Get().Launch(position, direction, team, data);
+            pool.Get().Launch(position, direction, team, data, source);
         }
 
         Projectile Create()

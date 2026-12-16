@@ -15,6 +15,8 @@ namespace LastResort.Room
         [SerializeField] private RoomDirector director;
         [Tooltip("Tela de memória (opcional): a tela de fim espera as memórias pendentes terminarem.")]
         [SerializeField] private LastResort.Style.MemoryOverlay memory;
+        [Tooltip("Cena do menu, para a opção de voltar a ele.")]
+        [SerializeField] private string menuScene = "Menu";
 
         float openedAt;
         GUIStyle title, text, button;
@@ -57,6 +59,14 @@ namespace LastResort.Room
             director.RestartSector();
         }
 
+        /// <summary>Volta ao menu (a tentativa já terminou e foi salva).</summary>
+        public void BackToMenu()
+        {
+            if (!IsShowing) return;
+            IsShowing = false;
+            director.QuitToMenu(menuScene);
+        }
+
         void Update()
         {
             if (waiting && (memory == null || !memory.IsShowing)) Reveal();
@@ -67,6 +77,8 @@ namespace LastResort.Room
                                                  || keyboard.rKey.wasPressedThisFrame))
                            || (pad != null && pad.buttonSouth.wasPressedThisFrame);
             if (confirm) Restart();
+            else if ((keyboard != null && (keyboard.mKey.wasPressedThisFrame || keyboard.escapeKey.wasPressedThisFrame))
+                     || (pad != null && pad.buttonEast.wasPressedThisFrame)) BackToMenu();
         }
 
         void LateUpdate()
@@ -94,13 +106,25 @@ namespace LastResort.Room
             GUI.Label(new Rect(Screen.width * 0.2f, y + 60, Screen.width * 0.6f, 60),
                 "O chefe de segurança caiu. A porta do setor 2 continua lacrada (chega numa próxima versão).", text);
             GUI.Label(new Rect(0, y + 124, Screen.width, 28),
-                "Salas limpas: " + RunStats.Clears + "    Mortes: " + RunStats.Deaths, text);
+                "Salas limpas: " + RunStats.Clears + "    Mortes: " + RunStats.Deaths + TimeLine(), text);
 
             var area = new Rect((Screen.width - 260f) * 0.5f, y + 176, 260f, 48f);
             bool ready = Time.unscaledTime - openedAt >= InputDelay;
             GUI.enabled = ready;
             if (GUI.Button(area, "Recomeçar (Enter)", button)) Restart();
+            area.y += 58f;
+            if (GUI.Button(area, "Menu (Esc)", button)) BackToMenu();
             GUI.enabled = true;
+        }
+
+        static string TimeLine()
+        {
+            var report = AttemptLog.Last;
+            if (report == null || report.outcome != LastResort.Core.AttemptReport.SectorComplete) return "";
+            string line = "    Tempo: " + MainMenu.FormatTime(report.playSeconds);
+            float best = StoryState.Progress.Data.bestClearSeconds;
+            if (best > 0f) line += " (recorde " + MainMenu.FormatTime(best) + ")";
+            return line;
         }
     }
 }

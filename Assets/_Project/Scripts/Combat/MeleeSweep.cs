@@ -32,7 +32,7 @@ namespace LastResort.Combat
                 if (!CombatMath.IsInsideArc(forward, toTarget, data.arcDegrees)) continue;
                 Vector3 push = CombatMath.Flatten(toTarget);
                 if (push == Vector3.zero) push = forward;
-                if (!target.ReceiveHit(new HitInfo(team, data.damage, push, data.knockback))) continue;
+                if (!target.ReceiveHit(new HitInfo(team, data.damage, push, data.knockback, attacker.name))) continue;
                 alreadyHit.Add(target);
                 hits++;
             }

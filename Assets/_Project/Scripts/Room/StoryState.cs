@@ -19,7 +19,9 @@ namespace LastResort.Room
 
         public static void Reset(ProgressData data = null)
         {
+            if (Progress != null) Progress.Changed -= Persistence.Save;
             Progress = new StoryProgress(data);
+            Progress.Changed += Persistence.Save;
             PendingVoice = null;
         }
 

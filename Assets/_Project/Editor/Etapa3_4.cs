@@ -355,14 +355,14 @@ namespace LastResort.EditorTools
             if (Time.timeScale != 0f) errors.Add("O jogo não parou no fim do setor");
         }
 
-        static void KillAll()
+        internal static void KillAll()
         {
             foreach (var enemy in Object.FindObjectsByType<EnemyBrain>())
                 if (enemy.gameObject.activeInHierarchy && !enemy.Combatant.IsDead)
                     enemy.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, Vector3.forward, 0f));
         }
 
-        static void Teleport(PlayerController player, Vector3 point)
+        internal static void Teleport(PlayerController player, Vector3 point)
         {
             var body = player.GetComponent<CharacterController>();
             body.enabled = false;

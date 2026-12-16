@@ -18,11 +18,13 @@ namespace LastResort.Combat
         Vector3 velocity;
         float lifeLeft;
         bool released;
+        string source;
 
         public void Bind(IObjectPool<Projectile> owner) => pool = owner;
 
-        public void Launch(Vector3 position, Vector3 direction, Team ownerTeam, in ProjectileData projectileData)
+        public void Launch(Vector3 position, Vector3 direction, Team ownerTeam, in ProjectileData projectileData, string sourceName = null)
         {
+            source = sourceName;
             team = ownerTeam;
             data = projectileData;
             velocity = direction.normalized * data.speed;
@@ -46,7 +48,7 @@ namespace LastResort.Combat
             if (CombatantRegistry.TryGet(other, out var target))
             {
                 if (target.Team == team || target.IsDead || target.IsInvulnerable) return;
-                target.ReceiveHit(new HitInfo(team, data.damage, velocity, data.knockback));
+                target.ReceiveHit(new HitInfo(team, data.damage, velocity, data.knockback, source));
                 Release();
                 return;
             }

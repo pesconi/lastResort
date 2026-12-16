@@ -80,6 +80,49 @@ namespace LastResort.EditorTools
                 shooters = new[] { new Vector3(6f, 0f, 5f), new Vector3(0f, 0f, 7f) },
                 rams = new[] { new Vector3(-3f, 0f, 7f) },
             },
+            // Fatia 3.5: as salas 6 a 10 completam as 12 do setor 1 (cápsula + 10 de combate + chefão). Mesmo visual e os
+            // mesmos três inimigos; um pouco mais cheias, porque o sorteio as mistura com as primeiras.
+            new LayoutSpec
+            {
+                name = "Pátio de guindastes",
+                blocks = new[] { (new Vector3(-3f, 0f, 3f), new Vector3(1.5f, 2f, 1.5f)), (new Vector3(3f, 0f, 3f), new Vector3(1.5f, 2f, 1.5f)) },
+                chasers = new[] { new Vector3(-6f, 0f, 6f), new Vector3(6f, 0f, 6f) },
+                shooters = new[] { new Vector3(6.5f, 0f, 1f) },
+                rams = new[] { new Vector3(0f, 0f, 6.5f) },
+            },
+            new LayoutSpec
+            {
+                name = "Câmara fria",
+                blocks = new[]
+                {
+                    (new Vector3(-4f, 0f, 2f), new Vector3(1.6f, 1.2f, 1.6f)), (new Vector3(0f, 0f, 0.5f), new Vector3(1.6f, 1.2f, 1.6f)),
+                    (new Vector3(4f, 0f, 2f), new Vector3(1.6f, 1.2f, 1.6f)),
+                },
+                chasers = new[] { new Vector3(0f, 0f, 4.5f) },
+                shooters = new[] { new Vector3(-6.5f, 0f, 6.5f), new Vector3(6.5f, 0f, 6.5f), new Vector3(0f, 0f, 7f) },
+            },
+            new LayoutSpec
+            {
+                name = "Linha de inspeção", // barreira baixa no meio: os tiros passam por cima, os corpos dão a volta
+                blocks = new[] { (new Vector3(0f, 0f, 2.5f), new Vector3(8f, 0.6f, 0.6f)) },
+                chasers = new[] { new Vector3(-6f, 0f, 6f), new Vector3(6f, 0f, 6f), new Vector3(0f, 0f, 5.5f) },
+                shooters = new[] { new Vector3(-3f, 0f, 7f) },
+            },
+            new LayoutSpec
+            {
+                name = "Depósito de lacres",
+                blocks = new[] { (new Vector3(-4f, 0f, 4f), new Vector3(2f, 1.6f, 2f)), (new Vector3(4f, 0f, 4f), new Vector3(2f, 1.6f, 2f)) },
+                shooters = new[] { new Vector3(0f, 0f, 6.5f) },
+                rams = new[] { new Vector3(-6.5f, 0f, 6.5f), new Vector3(6.5f, 0f, 6.5f) },
+            },
+            new LayoutSpec
+            {
+                name = "Antecâmara", // a última antes do chefão no conjunto; pode cair em qualquer posição do sorteio
+                blocks = new[] { (new Vector3(-3f, 0f, 2f), new Vector3(1f, 2f, 1f)), (new Vector3(3f, 0f, 2f), new Vector3(1f, 2f, 1f)) },
+                chasers = new[] { new Vector3(-6f, 0f, 5f), new Vector3(6f, 0f, 5f) },
+                shooters = new[] { new Vector3(-4f, 0f, 7f), new Vector3(4f, 0f, 7f) },
+                rams = new[] { new Vector3(0f, 0f, 6.5f) },
+            },
             // Fatia 3.3: a sala do chefão fica por último (RoomLoader a põe no fim de toda tentativa). Arena aberta,
             // com dois pilares baixos para se proteger das rajadas sem travar a investida pelo meio.
             new LayoutSpec
@@ -144,6 +187,7 @@ namespace LastResort.EditorTools
             Set(endScreen, ("director", director));
             sala.AddComponent<BossHud>();
             Etapa3_4.Wire(sala, director, endScreen);
+            Etapa3_5.Wire(sala, director);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();

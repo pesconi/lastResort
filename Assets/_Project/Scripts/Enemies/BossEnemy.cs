@@ -179,7 +179,7 @@ namespace LastResort.Enemies
                 Vector3 direction = Quaternion.Euler(0f, angle, 0f) * forward;
                 Transform muzzle = muzzles.Length > 0 ? muzzles[i % muzzles.Length] : null;
                 Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * 1.6f;
-                projectiles.Fire(origin, direction, Team.Enemy, boss.burst);
+                projectiles.Fire(origin, direction, Team.Enemy, boss.burst, name + " (rajada)");
             }
         }
 

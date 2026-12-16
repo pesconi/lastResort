@@ -51,7 +51,7 @@ namespace LastResort.Enemies
         {
             if ((events & PhaseEvents.EnteredActive) == 0 || projectiles == null) return;
             Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up;
-            projectiles.Fire(origin, CombatMath.Flatten(transform.forward), Team.Enemy, tuning.projectile);
+            projectiles.Fire(origin, CombatMath.Flatten(transform.forward), Team.Enemy, tuning.projectile, name + " (tiro)");
         }
     }
 }

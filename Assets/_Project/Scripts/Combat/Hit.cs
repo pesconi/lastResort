@@ -12,13 +12,16 @@ namespace LastResort.Combat
         /// <summary>Direção do empurrão, no plano do chão.</summary>
         public readonly Vector3 direction;
         public readonly float knockback;
+        /// <summary>Quem deu o golpe, para a medição (causa da morte); nulo = desconhecido.</summary>
+        public readonly string source;
 
-        public HitInfo(Team attacker, int damage, Vector3 direction, float knockback)
+        public HitInfo(Team attacker, int damage, Vector3 direction, float knockback, string source = null)
         {
             this.attacker = attacker;
             this.damage = damage;
             this.direction = direction;
             this.knockback = knockback;
+            this.source = source;
         }
     }
 

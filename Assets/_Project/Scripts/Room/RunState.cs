@@ -61,6 +61,15 @@ namespace LastResort.Room
             NewRun(poolSize);
         }
 
+        /// <summary>Larga a tentativa em curso (volta ao menu): a próxima cena do setor sorteia uma nova.</summary>
+        public static void Abandon()
+        {
+            Sequence = null;
+            Index = 0;
+            CarriedHealth = -1;
+            upgrades.Clear();
+        }
+
         /// <summary>A sala atual é a do chefão.</summary>
         public static bool IsBossRoom => HasRun && BossRoom >= 0 && CurrentRoom == BossRoom;
 
