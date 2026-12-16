@@ -410,7 +410,7 @@ namespace LastResort.EditorTools
                     if (end == null) { Fail("Sem tela de fim do setor na cena"); return; }
                     if (!end.IsShowing)
                     {
-                        if (now - stepStart > 3f) Fail("A tela de fim do setor não abriu (" + director.Status + ")");
+                        if (now - stepStart > 15f) Fail("A tela de fim do setor não abriu (" + director.Status + ")");
                         return;
                     }
                     if (now - stepStart < 0.3f) return;

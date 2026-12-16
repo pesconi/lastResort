@@ -13,10 +13,15 @@ namespace LastResort.Room
         const float InputDelay = 0.5f;
 
         [SerializeField] private RoomDirector director;
+        [Tooltip("Tela de memória (opcional): a tela de fim espera as memórias pendentes terminarem.")]
+        [SerializeField] private LastResort.Style.MemoryOverlay memory;
 
         float openedAt;
         GUIStyle title, text, button;
 
+        bool waiting;
+
+        /// <summary>A tela de fim está aberta (já passou da fila de memórias).</summary>
         public bool IsShowing { get; private set; }
 
         void OnEnable()
@@ -33,6 +38,12 @@ namespace LastResort.Room
 
         void Open()
         {
+            waiting = true;
+        }
+
+        void Reveal()
+        {
+            waiting = false;
             openedAt = Time.unscaledTime;
             IsShowing = true;
         }
@@ -48,6 +59,7 @@ namespace LastResort.Room
 
         void Update()
         {
+            if (waiting && (memory == null || !memory.IsShowing)) Reveal();
             if (!IsShowing || Time.unscaledTime - openedAt < InputDelay) return;
             var keyboard = Keyboard.current;
             var pad = Gamepad.current;

@@ -17,6 +17,11 @@ namespace LastResort.Data
         [Tooltip("Marca a ilustração atual como provisória (mostra o selo PLACEHOLDER na tela).")]
         public bool illustrationIsPlaceholder = true;
 
+        [Tooltip("Marca o texto da narração como provisório (o selo da tela avisa). Desmarcar quando o dono aprovar o texto final.")]
+        public bool narrationIsPlaceholder;
+        [Tooltip("Ponto de troca da narração falada: o áudio final entra aqui (vazio = só texto, a regra de corte aceita).")]
+        public AudioClip narrationAudio;
+
         [TextArea(2, 4)] public string[] narration = new string[0];
 
         [Header("Ritmo (segundos reais)")]

@@ -140,8 +140,10 @@ namespace LastResort.EditorTools
             Set(loader, ("director", director), ("player", player), ("layouts", (Object[])layouts),
                 ("chaserTemplate", chaser), ("shooterTemplate", shooter), ("ramTemplate", ram), ("bossTemplate", boss));
             Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
-            Set(sala.AddComponent<SectorEndScreen>(), ("director", director));
+            var endScreen = sala.AddComponent<SectorEndScreen>();
+            Set(endScreen, ("director", director));
             sala.AddComponent<BossHud>();
+            Etapa3_4.Wire(sala, director, endScreen);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
@@ -442,7 +444,7 @@ namespace LastResort.EditorTools
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
-        static void Set(Object target, params (string name, object value)[] values)
+        internal static void Set(Object target, params (string name, object value)[] values)
         {
             var so = new SerializedObject(target);
             foreach (var (name, value) in values)

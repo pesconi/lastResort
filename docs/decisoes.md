@@ -91,3 +91,21 @@ Técnicas: decididas pelo maestro/sessão. Produto, dinheiro ou irreversível: f
 - **Validação**:
   - testes EditMode `BossPhaseMachineTests` e `SectorGeneratorTests` (chefão sempre no fim e só no fim);
   - fumaça `-executeMethod LastResort.EditorTools.Etapa3_3.SmokeTest`, sem `-quit`. Ela atravessa o setor até o chefão e confere a barra e o aviso de cada golpe. Derruba a vida em degraus pelas três fases, esperando ver o pisão na fase 2 e a rajada (com projéteis no ar) na fase 3. Depois mata o chefão e confere a sala limpa sem tela de melhoria, a tela de fim do setor com o jogo parado e o recomeço na cápsula com tentativa nova.
+
+## Etapa 3.4: memórias 1 a 7 e falas da Voz
+
+- **Memórias**: `Memoria01..07` em `Dados/`, listadas em `Dados/CatalogoMemorias.asset`. Os textos só repetem o que a bíblia (`docs/historia.md`) diz que cada memória mostra, sem fato novo. Ilustrações (`Arte/Memorias/MemoriaNN_placeholder.png`, geradas) e narrações são **provisórias**: `illustrationIsPlaceholder` e `narrationIsPlaceholder` marcam isso, a tela mostra o carimbo, e `MemoryData` ganhou `narrationAudio` para a voz final entrar no mesmo campo. A tela de memória é a da etapa 2 (`MemoryOverlay`); sem catálogo ela se comporta como antes.
+- **Quando cada memória libera** (regra em `Core/StoryProgress`, lógica pura e testada):
+  - 1: na primeira reimpressão (primeira morte);
+  - 4: ao entrar na metade do setor (sala de índice `tamanho/2`);
+  - 7: ao vencer o chefão;
+  - 2, 3, 5, 6: uma por "avanço", nessa ordem.
+- **"Avanço"** (confirmado pelo dono via maestro): a sala mais profunda atingida na tentativa é maior que o recorde. A primeira tentativa só define o recorde (não conta como avanço). Concluir o setor também conta, se bater o recorde. Ordem 2,3,5,6 é escolha simples minha (a bíblia não define); trocar é editar `StoryProgress.AdvanceOrder`.
+- **Quando aparecem**: as pendentes entram em fila e abrem na cápsula da tentativa seguinte ou, as do fim, antes da tela de fim do setor (que espera a fila). Memória vista não repete sozinha; a tecla M revê as liberadas.
+- **Voz** (`Room/VoiceBanner`, faixa no pé da tela, texto + áudio opcional): `VoiceLineData` em `Dados/Voz/`, catálogo `Dados/VozSetor1.asset`. Eventos: começo, morte sem avançar, morte com avanço, aviso do chefão, chefão vencido. A fala escolhida é a menos dita do evento. **"Morrer sem avançar só rende fala"**: sem memória nova e sem tela de memória. Todos os 11 textos são provisórios (`textIsPlaceholder`), curtos e escritos por mim; o dono escreve ou aprova os reais.
+- **Progresso**: `StoryState` (estático, como `RunState`) guarda um `ProgressData` serializável (liberadas, vistas, contagem de falas, recorde, tentativas). A gravação em disco fica para a 3.5; é só serializar esse objeto.
+- **Mudanças em código aceito** (só ganchos, sem mudar números nem combate): `RoomDirector` avisa o `StoryState` (entrada de sala, chefão morto, morte, fim do setor); `SectorEndScreen` espera a fila de memórias; smoke da 3.3 teve o tempo do passo 5 subido de 3 s para 15 s por causa dessa espera.
+- **Fato do jogo**: morrer na cápsula não é possível (sala sem inimigos ignora a morte), então a menor profundidade de morte é a sala 1.
+- **Ajuste lateral**: regenerar `Setor1.unity` troca o GUID do `.meta`; restaurei o GUID antigo para manter o `EditorBuildSettings`.
+- **Validação**: testes EditMode `StoryProgressTests` (57 no total, todos passam); fumaça `Etapa3_4.SmokeTest` (sem `-quit`): quatro tentativas (morre na sala 1, na 2, na 1 sem avançar, e atravessa o setor), confere falas, que só a tentativa que foi mais longe libera memória, que a morte sem avanço só rende fala, que 4 e 7 entram e abrem antes da tela de fim. Etapa0/1/2/3/3_2/3_3 continuam passando.
+- **Aceite pendente do dono**: textos reais da Voz e, depois, narração e ilustração das memórias 2 a 7.

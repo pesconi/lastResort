@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LastResort.Data;
 using LastResort.Room;
 using UnityEngine;
@@ -28,6 +29,11 @@ namespace LastResort.Style
         [SerializeField] private Volume warmVolume;
         [Tooltip("Abre a memória na primeira entrada da sala depois de cada morte.")]
         [SerializeField] private bool showOnReprint = true;
+        [Header("Setor (opcional; sem catálogo a tela se comporta como na etapa 2)")]
+        [Tooltip("Catálogo das memórias 1 a 7. Com ele, a tela mostra as memórias liberadas pela história (StoryState).")]
+        [SerializeField] private MemoryCatalog catalog;
+        [Tooltip("Diretor da sala: no fim do setor, mostra as memórias pendentes antes da tela de fim.")]
+        [SerializeField] private RoomDirector director;
 
         static int shownAtDeaths;
 
@@ -35,6 +41,12 @@ namespace LastResort.Style
         float closingAt = -1f;
         int line = -1;
         Color textColor;
+        MemoryData current;
+        readonly Queue<int> queue = new Queue<int>();
+        int reviewIndex;
+
+        /// <summary>Número da memória na tela (0 = nenhuma).</summary>
+        public int CurrentNumber => IsShowing && current != null ? current.number : 0;
 
         public bool IsShowing { get; private set; }
         /// <summary>Quantas vezes abriu desde o início da cena (usado pela fumaça).</summary>
@@ -45,15 +57,79 @@ namespace LastResort.Style
 
         void Awake()
         {
-            illustration.sprite = memory.illustration;
-            title.text = "MEMÓRIA " + memory.number.ToString("00") + "   ·   " + memory.title;
-            placeholderStamp.SetActive(memory.illustrationIsPlaceholder);
             textColor = narration.color;
+            Apply(memory);
             Hide();
+        }
+
+        void OnEnable()
+        {
+            if (director != null) director.SectorEnded += ShowPending;
+        }
+
+        void OnDisable()
+        {
+            if (director != null) director.SectorEnded -= ShowPending;
+        }
+
+        void Apply(MemoryData data)
+        {
+            current = data;
+            illustration.sprite = data.illustration;
+            title.text = "MEMÓRIA " + data.number.ToString("00") + "   ·   " + data.title;
+            bool placeholder = data.illustrationIsPlaceholder || data.narrationIsPlaceholder;
+            placeholderStamp.SetActive(placeholder);
+            var stamp = placeholderStamp.GetComponentInChildren<Text>(true);
+            if (stamp != null)
+                stamp.text = data.narrationIsPlaceholder
+                    ? "PLACEHOLDER · ilustração e texto provisórios"
+                    : "PLACEHOLDER · ilustração provisória";
+        }
+
+        /// <summary>Mostra, em fila, as memórias liberadas que ainda não foram vistas.</summary>
+        public void ShowPending()
+        {
+            if (catalog == null) return;
+            foreach (int number in StoryState.Progress.Pending())
+                if (!queue.Contains(number) && number != CurrentNumber) queue.Enqueue(number);
+            if (!IsShowing) StartNext();
+        }
+
+        bool StartNext()
+        {
+            while (queue.Count > 0)
+            {
+                int number = queue.Dequeue();
+                var data = catalog.Find(number);
+                if (data == null)
+                {
+                    StoryState.Progress.MarkSeen(number);
+                    continue;
+                }
+                Apply(data);
+                Show();
+                return true;
+            }
+            return false;
+        }
+
+        void Close()
+        {
+            Hide();
+            if (catalog != null && current != null && StoryState.Progress.IsUnlocked(current.number))
+                StoryState.Progress.MarkSeen(current.number);
+            if (catalog != null && StartNext()) return;
+            Time.timeScale = 1f;
         }
 
         void Start()
         {
+            if (catalog != null)
+            {
+                // No setor: na cápsula (início de cada tentativa) mostra o que a tentativa anterior liberou.
+                if (RunState.HasRun && RunState.Index == 0) ShowPending();
+                return;
+            }
             if (showOnReprint && RunStats.Deaths > shownAtDeaths)
             {
                 shownAtDeaths = RunStats.Deaths;
@@ -79,6 +155,17 @@ namespace LastResort.Style
             if (IsShowing && closingAt < 0f) closingAt = elapsed;
         }
 
+        /// <summary>Tecla M: sem catálogo, mostra a memória padrão; com ele, revê as liberadas, uma por vez.</summary>
+        void Review()
+        {
+            if (catalog == null) { Show(); return; }
+            var unlocked = new List<int>(StoryState.Progress.Data.unlockedMemories);
+            unlocked.Sort();
+            if (unlocked.Count == 0) return;
+            queue.Enqueue(unlocked[reviewIndex++ % unlocked.Count]);
+            StartNext();
+        }
+
         void Hide()
         {
             IsShowing = false;
@@ -96,7 +183,7 @@ namespace LastResort.Style
         {
             if (!IsShowing)
             {
-                if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame) Show();
+                if (Keyboard.current != null && Keyboard.current.mKey.wasPressedThisFrame) Review();
                 return;
             }
 
@@ -104,8 +191,8 @@ namespace LastResort.Style
             Time.timeScale = 0f;
             elapsed += Time.unscaledDeltaTime;
 
-            float fade = Mathf.Max(0.01f, memory.fadeSeconds);
-            float body = memory.narration.Length * memory.secondsPerLine;
+            float fade = Mathf.Max(0.01f, current.fadeSeconds);
+            float body = current.narration.Length * current.secondsPerLine;
             if (closingAt < 0f && (elapsed >= fade + body + HoldAtEnd || (elapsed > SkipAfter && SkipPressed())))
                 closingAt = elapsed;
 
@@ -113,27 +200,23 @@ namespace LastResort.Style
             {
                 float alpha = 1f - Mathf.Clamp01((elapsed - closingAt) / fade);
                 SetAlpha(alpha);
-                if (alpha <= 0f)
-                {
-                    Hide();
-                    Time.timeScale = 1f;
-                }
+                if (alpha <= 0f) Close();
                 return;
             }
 
             SetAlpha(Mathf.Clamp01(elapsed / fade));
-            float zoom = Mathf.Lerp(1f, memory.slowZoom, Mathf.Clamp01(elapsed / (fade + body + HoldAtEnd)));
+            float zoom = Mathf.Lerp(1f, current.slowZoom, Mathf.Clamp01(elapsed / (fade + body + HoldAtEnd)));
             illustration.rectTransform.localScale = new Vector3(zoom, zoom, 1f);
 
             float sinceText = elapsed - fade;
-            if (sinceText < 0f || memory.narration.Length == 0) return;
-            int current = Mathf.Min(memory.narration.Length - 1, (int)(sinceText / memory.secondsPerLine));
-            if (current != line)
+            if (sinceText < 0f || current.narration.Length == 0) return;
+            int shown = Mathf.Min(current.narration.Length - 1, (int)(sinceText / current.secondsPerLine));
+            if (shown != line)
             {
-                line = current;
-                narration.text = memory.narration[line];
+                line = shown;
+                narration.text = current.narration[line];
             }
-            textColor.a = Mathf.Clamp01((sinceText - line * memory.secondsPerLine) / LineFade);
+            textColor.a = Mathf.Clamp01((sinceText - line * current.secondsPerLine) / LineFade);
             narration.color = textColor;
         }
 

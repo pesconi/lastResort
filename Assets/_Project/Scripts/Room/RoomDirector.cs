@@ -51,6 +51,7 @@ namespace LastResort.Room
             }
             player.Combatant.Died += OnPlayerDied;
             if (exit == null) return;
+            if (RunState.HasRun) StoryState.RoomEntered(RunState.Index, RunState.Sequence.Length);
             exit.Passed += OnExitPassed;
             if (enemiesLeft == 0)
             {
@@ -75,6 +76,7 @@ namespace LastResort.Room
             if (enemiesLeft > 0 || Status != Outcome.Fighting) return;
             Status = Outcome.Cleared;
             RunStats.AddClear();
+            if (RunState.IsBossRoom) StoryState.BossDefeated();
             Cleared?.Invoke();
             if (exit != null)
             {
@@ -89,7 +91,11 @@ namespace LastResort.Room
             if (Status != Outcome.Fighting) return;
             Status = Outcome.PlayerDied;
             RunStats.AddDeath();
-            if (exit != null) RunState.Reprint();
+            if (exit != null)
+            {
+                StoryState.AttemptEnded(RunState.Index, false);
+                RunState.Reprint();
+            }
             restartAt = Time.unscaledTime + tuning.restartAfterDeath;
         }
 
@@ -100,6 +106,7 @@ namespace LastResort.Room
             {
                 // A porta do setor 2 fica para a etapa 4: por ora, fim do setor e recomeço.
                 Status = Outcome.SectorComplete;
+                StoryState.AttemptEnded(RunState.Index, true);
                 SectorEnded?.Invoke();
                 return;
             }
