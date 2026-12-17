@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LastResort.Feedback;
 using LastResort.Combat;
 using LastResort.Core;
@@ -19,7 +20,13 @@ namespace LastResort.Enemies
         [SerializeField] private BossTuning boss;
         [SerializeField] private LayerMask targetMask;
         [SerializeField] private ProjectilePool projectiles;
+#pragma warning disable CS0414 // Bocas dos lançadores: só enfeite desde a 3.7d (o tiro sai das linhas do aviso).
         [SerializeField] private Transform[] muzzles = new Transform[0];
+#pragma warning restore CS0414
+        [Tooltip("Formações de tiro por fase (3.7d). Sem ele, o tiro de longe é o leque de BossTuning.")]
+        [SerializeField] private BossPatternTuning patterns;
+        [Tooltip("Uma linha do aviso da rajada; o chefe a copia para ter uma linha por disparo.")]
+        [SerializeField] private Transform burstRay;
         [Header("Avisos (um por golpe)")]
         [SerializeField] private GameObject punchWarning;
         [SerializeField] private GameObject chargeWarning;
@@ -32,6 +39,18 @@ namespace LastResort.Enemies
         int moveCount;
         bool charging;
 
+        // Rajada: a formação sorteada no início do ataque. O aviso e o tiro usam esta mesma lista.
+        readonly List<Shot> volley = new List<Shot>(32);
+        readonly List<Transform> rays = new List<Transform>(32);
+        PatternSpec volleySpec;
+        int volleyPhase = -1, volleyInPhase;
+        // Saídas seguintes da mesma formação, nas linhas e na pose do primeiro disparo.
+        int wavesLeft;
+        float waveTimer;
+        Vector3 firePosition;
+        float fireYaw;
+        ProjectileData fireData;
+
         /// <summary>O chefão vivo na sala (para a barra de vida); nulo sem chefão.</summary>
         public static BossEnemy Active { get; private set; }
 
@@ -41,6 +60,24 @@ namespace LastResort.Enemies
         public float Threshold(int index) => phases.Threshold(index);
         public float HealthFraction => Combatant.Health.Fraction;
 
+        /// <summary>A formação do ataque de longe em curso (ou do último).</summary>
+        public PatternSpec VolleySpec => volleySpec;
+        /// <summary>Disparos da formação em curso, por saída.</summary>
+        public int VolleyShots => volley.Count;
+        /// <summary>Linhas do aviso acesas agora.</summary>
+        public int WarningLines { get; private set; }
+        /// <summary>Formações disparadas até agora.</summary>
+        public int VolleysFired { get; private set; }
+        /// <summary>Vezes em que o aviso não bateu com o tiro (quantidade, direção ou origem). Tem de ficar em 0.</summary>
+        public int WarningMismatches { get; private set; }
+        /// <summary>Formações disparadas sem brecha suficiente. Tem de ficar em 0.</summary>
+        public int GaplessVolleys { get; private set; }
+        /// <summary>Maior brecha da última formação, em metros.</summary>
+        public float LastGapMeters { get; private set; }
+        /// <summary>Projéteis lançados (todas as saídas, menos os recusados pelo teto do pool).</summary>
+        public int ProjectilesFired { get; private set; }
+        public float MinGapMeters => patterns != null ? patterns.minGapMeters : 1.6f;
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics() => Active = null;
 
@@ -48,6 +85,7 @@ namespace LastResort.Enemies
         {
             base.Awake();
             phases = new BossPhaseMachine(boss.phaseThresholds);
+            if (burstRay != null) rays.Add(burstRay);
             HideWarnings();
         }
 
@@ -124,6 +162,7 @@ namespace LastResort.Enemies
             Current = move;
             moveCount++;
             BeginAttack();
+            if (move == Move.Burst) PrepareVolley();
             Show(WarningOf(move), true);
         }
 
@@ -132,10 +171,10 @@ namespace LastResort.Enemies
             if ((events & PhaseEvents.EnteredActive) != 0)
             {
                 // O aviso some quando o golpe sai: o que se vê dali em diante é o golpe.
+                if (Current == Move.Burst) FireBurst();
                 Show(WarningOf(Current), false);
                 sweep.Begin();
                 charging = Current == Move.Charge;
-                if (Current == Move.Burst) FireBurst();
             }
 
             bool active = attack.Phase == AttackPhase.Active || (events & PhaseEvents.EnteredActive) != 0;
@@ -169,21 +208,102 @@ namespace LastResort.Enemies
             return step;
         }
 
+        /// <summary>
+        /// Escolhe a formação da fase (em rodízio), sorteia a brecha e acende uma linha de aviso por disparo, saindo de
+        /// onde o projétil sai e na direção em que ele vai. O aviso é filho do chefe: se ele girar até o disparo, gira junto.
+        /// </summary>
+        void PrepareVolley()
+        {
+            int phase = phases.Phase;
+            if (phase != volleyPhase) { volleyPhase = phase; volleyInPhase = 0; }
+            var list = patterns != null ? patterns.Patterns(phase) : null;
+            volleySpec = list != null && list.Length > 0
+                ? list[volleyInPhase % list.Length]
+                : PatternSpec.Fan(boss.BurstCount(phase), boss.burstSpreadDegrees);
+            volleyInPhase++;
+            BulletPattern.Build(volleySpec, Random.value, volley);
+            LastGapMeters = BulletPattern.LargestGap(volleySpec, volley, patterns != null ? patterns.referenceDistance : 4f);
+            ShowVolleyWarning();
+        }
+
+        void ShowVolleyWarning()
+        {
+            WarningLines = 0;
+            if (burstRay == null) return;
+            float length = patterns != null ? patterns.warningLength : 6f;
+            while (rays.Count < volley.Count) rays.Add(Instantiate(burstRay, burstRay.parent));
+            for (int i = 0; i < rays.Count; i++)
+            {
+                bool on = i < volley.Count;
+                if (rays[i].gameObject.activeSelf != on) rays[i].gameObject.SetActive(on);
+                if (!on) continue;
+                BulletPattern.WarningLine(volley[i], transform.position, transform.eulerAngles.y, length, out Vector3 center, out Quaternion rotation);
+                rays[i].SetPositionAndRotation(center, rotation);
+                Vector3 parentScale = rays[i].parent != null ? rays[i].parent.lossyScale : Vector3.one;
+                rays[i].localScale = new Vector3(0.12f / parentScale.x, 0.01f / parentScale.y, length / parentScale.z);
+                WarningLines++;
+            }
+        }
+
+        /// <summary>Primeira saída da formação, na pose de agora; as seguintes saem nas mesmas linhas (<see cref="LateUpdate"/>).</summary>
         void FireBurst()
         {
             if (projectiles == null) return;
             AudioService.Play(SoundCue.ShooterShot);
-            Vector3 forward = CombatMath.Flatten(transform.forward);
-            int count = boss.BurstCount(phases.Phase);
-            for (int i = 0; i < count; i++)
+            firePosition = transform.position;
+            fireYaw = transform.eulerAngles.y;
+            fireData = boss.burst;
+            float speed = volleySpec.Speed;
+            fireData.speed = boss.burst.speed * speed;
+            fireData.lifetime = boss.burst.lifetime / speed;
+
+            CheckWarning();
+            if (!BulletPattern.HasGap(volleySpec, volley, patterns != null ? patterns.referenceDistance : 4f, MinGapMeters, boss.burst.radius))
+                GaplessVolleys++;
+            VolleysFired++;
+            FireWave();
+            wavesLeft = volleySpec.Waves - 1;
+            waveTimer = volleySpec.waveInterval;
+        }
+
+        void FireWave()
+        {
+            float height = patterns != null ? patterns.muzzleHeight : 1.2f;
+            for (int i = 0; i < volley.Count; i++)
             {
-                float t = count == 1 ? 0.5f : i / (float)(count - 1);
-                float angle = Mathf.Lerp(-boss.burstSpreadDegrees * 0.5f, boss.burstSpreadDegrees * 0.5f, t);
-                Vector3 direction = Quaternion.Euler(0f, angle, 0f) * forward;
-                Transform muzzle = muzzles.Length > 0 ? muzzles[i % muzzles.Length] : null;
-                Vector3 origin = muzzle != null ? muzzle.position : transform.position + Vector3.up * 1.6f;
-                projectiles.Fire(origin, direction, Team.Enemy, boss.burst, name + " (rajada)");
+                BulletPattern.ToWorld(volley[i], firePosition, fireYaw, height, out Vector3 origin, out Vector3 direction);
+                if (projectiles.Fire(origin, direction, Team.Enemy, fireData, name + " (rajada)")) ProjectilesFired++;
             }
+        }
+
+        /// <summary>Confere, no instante do disparo, que cada linha acesa do aviso sai de onde o tiro sai e aponta para onde ele vai.</summary>
+        void CheckWarning()
+        {
+            if (burstRay == null) return;
+            bool ok = WarningLines == volley.Count;
+            float height = patterns != null ? patterns.muzzleHeight : 1.2f;
+            float length = patterns != null ? patterns.warningLength : 6f;
+            for (int i = 0; ok && i < volley.Count; i++)
+            {
+                BulletPattern.ToWorld(volley[i], firePosition, fireYaw, height, out Vector3 origin, out Vector3 direction);
+                var ray = rays[i];
+                Vector3 start = ray.position - ray.forward * (length * 0.5f);
+                ok = ray.gameObject.activeSelf
+                     && Vector3.Angle(CombatMath.Flatten(ray.forward), CombatMath.Flatten(direction)) < 1f
+                     && new Vector2(start.x - origin.x, start.z - origin.z).magnitude < 0.05f;
+            }
+            if (!ok) WarningMismatches++;
+        }
+
+        void LateUpdate()
+        {
+            if (wavesLeft <= 0) return;
+            if (Combatant.IsDead || projectiles == null) { wavesLeft = 0; return; }
+            waveTimer -= Time.deltaTime;
+            if (waveTimer > 0f) return;
+            FireWave();
+            wavesLeft--;
+            waveTimer += volleySpec.waveInterval;
         }
 
         protected override void OnAttackEnded()

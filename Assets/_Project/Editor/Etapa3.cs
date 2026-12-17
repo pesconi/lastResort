@@ -192,6 +192,7 @@ namespace LastResort.EditorTools
             Etapa3_4.Wire(sala, director, endScreen);
             Etapa3_5.Wire(sala, director);
             Etapa3_7.Wire(sala, layouts[0], exit, player);
+            Etapa3_7d.Wire(boss, layouts[Specs.Length - 1]);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
