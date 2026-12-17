@@ -306,3 +306,10 @@ para não fechar a porta, e a ficha volta antes da 4.4 (armas) e da 4.10.
 
 Responda: A, B ou C, ou "explica melhor".
 ```
+
+## Resposta do dono sobre D-4a e direção de dificuldade (2026-12-17)
+
+Depois de jogar a 3.7a, o dono respondeu: **armadilhas são necessárias** (D-4a = sim, na sala do chefão 1), e a referência de dificuldade é Returnal/Saros: muitas partículas e ataques diferentes, **muito projétil para desviar**; o jogo melhorou mas ainda peca nisso. "É pra ser difícil, não fácil."
+- **Defeito apontado (a corrigir primeiro):** o aviso do chefão mostra 3 linhas de tiro, mas o tiro sai numa linha só (a rajada não bate com o aviso).
+- **Direção:** mais densidade de projéteis e variedade de padrões (leques, anéis, linhas cruzadas, cortinas) nos chefes e nas salas; armadilhas com aviso no chão. O teto do plano (mecânicas) é ampliado pelo dono para isso; padrões de projétil não são sistema novo se usarem o projétil existente.
+- Próximo passo: fatia de correção e densidade do chefão 1 (rajada igual ao aviso, mais padrões, armadilhas), antes da 3.7b.
