@@ -25,8 +25,12 @@ namespace LastResort.Room
         [Tooltip("Porta de saída (opcional). Sem ela, a sala limpa só recarrega, como na etapa 1.")]
         [SerializeField] private RoomExit exit;
 
+        [Tooltip("Ondas da sala (opcional). A sala só é limpa, e a porta só abre, depois da última onda.")]
+        [SerializeField] private RoomWaves waves;
+
         int enemiesLeft;
         float restartAt;
+        readonly System.Collections.Generic.List<EnemyBrain> registered = new System.Collections.Generic.List<EnemyBrain>();
 
         public Outcome Status { get; private set; } = Outcome.Fighting;
         public int EnemiesLeft => enemiesLeft;
@@ -41,6 +45,16 @@ namespace LastResort.Room
 
         /// <summary>Inimigos criados na carga da sala (chamar antes do Start).</summary>
         public void SetEnemies(EnemyBrain[] list) => enemies = list;
+
+        /// <summary>Inimigo criado depois da carga (onda seguinte): passa a contar para limpar a sala.</summary>
+        public void Register(EnemyBrain enemy)
+        {
+            if (enemy == null) return;
+            enemy.SetTarget(player.Combatant);
+            enemy.Defeated += OnEnemyDefeated;
+            registered.Add(enemy);
+            enemiesLeft++;
+        }
 
         void Start()
         {
@@ -74,6 +88,8 @@ namespace LastResort.Room
         {
             foreach (var enemy in enemies)
                 if (enemy != null) enemy.Defeated -= OnEnemyDefeated;
+            foreach (var enemy in registered)
+                if (enemy != null) enemy.Defeated -= OnEnemyDefeated;
             if (player != null && player.Combatant != null) player.Combatant.Died -= OnPlayerDied;
             if (exit != null) exit.Passed -= OnExitPassed;
             Combatant.AnyHit -= OnAnyHit;
@@ -89,6 +105,7 @@ namespace LastResort.Room
             enemy.Defeated -= OnEnemyDefeated;
             enemiesLeft--;
             if (enemiesLeft > 0 || Status != Outcome.Fighting) return;
+            if (waves != null && waves.Advance()) return;
             Status = Outcome.Cleared;
             AudioService.Play(SoundCue.RoomCleared);
             RunStats.AddClear();

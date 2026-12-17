@@ -73,6 +73,20 @@ namespace LastResort.Room
             Current.roomsCleared++;
         }
 
+        /// <summary>A sala em curso foi planejada com este número de ondas.</summary>
+        public static void RoomWaves(int count)
+        {
+            if (Current == null || Current.rooms.Count == 0) return;
+            Current.rooms[Current.rooms.Count - 1].waves = count;
+        }
+
+        /// <summary>O jogador escolheu uma melhoria na tela que abre ao limpar a sala; fica na sala recém-limpa.</summary>
+        public static void UpgradeChosen(string name)
+        {
+            if (Current == null || Current.rooms.Count == 0) return;
+            Current.rooms[Current.rooms.Count - 1].upgrade = name;
+        }
+
         /// <summary>Fecha a tentativa com o desfecho (<see cref="AttemptReport.Death"/> etc.) e grava, se a gravação estiver ligada.</summary>
         public static AttemptReport End(string outcome)
         {

@@ -16,6 +16,10 @@ namespace LastResort.Core
         public int damageTaken;
         public int hitsTaken;
         public bool cleared;
+        /// <summary>Ondas planejadas para a sala (0 = sem ondas, como a cápsula e o chefão).</summary>
+        public int waves;
+        /// <summary>Melhoria escolhida ao limpar a sala (vazio se não houve escolha).</summary>
+        public string upgrade;
     }
 
     /// <summary>

@@ -461,6 +461,7 @@ namespace LastResort.EditorTools
 
         internal static void KillAll()
         {
+            Object.FindAnyObjectByType<RoomWaves>()?.SkipRemaining(); // 3.7b: limpar de uma vez, sem esperar as ondas
             foreach (var enemy in Object.FindObjectsByType<EnemyBrain>())
                 if (enemy.gameObject.activeInHierarchy && !enemy.Combatant.IsDead)
                     enemy.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, Vector3.forward, 0f));

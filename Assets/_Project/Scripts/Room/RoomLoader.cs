@@ -26,6 +26,7 @@ namespace LastResort.Room
         public RoomLayout Current { get; private set; }
         public EnemyBrain ChaserTemplate => chaserTemplate;
         public EnemyBrain ShooterTemplate => shooterTemplate;
+        public EnemyBrain RamTemplate => ramTemplate;
 
         void Awake()
         {

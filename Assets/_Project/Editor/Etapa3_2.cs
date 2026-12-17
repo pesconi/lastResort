@@ -252,6 +252,7 @@ namespace LastResort.EditorTools
                     if (healthBefore < 0)
                     {
                         // Só o Aríete fica: os outros caem na hora.
+                        Object.FindAnyObjectByType<RoomWaves>()?.SkipRemaining(); // 3.7b
                         foreach (var enemy in Object.FindObjectsByType<EnemyBrain>())
                             if (enemy.gameObject.activeInHierarchy && enemy != ram && !enemy.Combatant.IsDead)
                                 enemy.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, Vector3.forward, 0f));

@@ -193,6 +193,7 @@ namespace LastResort.EditorTools
             Etapa3_5.Wire(sala, director);
             Etapa3_7.Wire(sala, layouts[0], exit, player);
             Etapa3_7d.Wire(boss, layouts[Specs.Length - 1]);
+            Etapa3_7b.Wire(sala, director, player);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
@@ -429,6 +430,7 @@ namespace LastResort.EditorTools
                 if (!killed && inRoom > 1.5f)
                 {
                     killed = true;
+                    Object.FindAnyObjectByType<RoomWaves>()?.SkipRemaining(); // 3.7b: sem esperar as ondas
                     foreach (var enemy in Object.FindObjectsByType<EnemyBrain>())
                         if (enemy.gameObject.activeInHierarchy && !enemy.Combatant.IsDead)
                             enemy.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, Vector3.forward, 0f));

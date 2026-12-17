@@ -60,6 +60,7 @@ namespace LastResort.Room
         {
             if (!IsShowing || index < 0 || index >= offers.Count) return;
             RunState.AddUpgrade(offers[index]);
+            AttemptLog.UpgradeChosen(offers[index].displayName);
             AudioService.Play(SoundCue.UpgradeChosen);
             player.ApplyUpgrades(RunState.Upgrades);
             IsShowing = false;
