@@ -44,6 +44,12 @@ namespace LastResort.Player
         /// <summary>Números em uso agora: os de base com as melhorias da tentativa aplicadas.</summary>
         public PlayerTuning Tuning => tuning;
 
+        /// <summary>Números sem melhorias (o asset). A tela de escolha calcula o antes e o depois sobre eles.</summary>
+        public PlayerTuning BaseTuning => baseTuning != null ? baseTuning : tuning;
+        public bool IsDodging => state == State.Dodging;
+        public GameObject SwingVisual => swingVisual;
+        public UpgradeEffects Effects { get; private set; }
+
         PlayerTuning baseTuning;
 
         /// <summary>
@@ -61,6 +67,10 @@ namespace LastResort.Player
             int current = health.Current, oldMax = health.Max;
             combatant.Initialize(tuning.maxHealth, tuning.invulnerableAfterHit);
             health.SetCurrent(current + Mathf.Max(0, tuning.maxHealth - oldMax));
+
+            // Efeito visível das melhorias (arco do golpe e rastro da esquiva).
+            if (Effects == null) Effects = gameObject.AddComponent<UpgradeEffects>();
+            Effects.Refresh(this, upgrades);
         }
 
         void Awake()

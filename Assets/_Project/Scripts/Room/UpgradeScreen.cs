@@ -23,12 +23,16 @@ namespace LastResort.Room
         [SerializeField] private PlayerController player;
 
         readonly List<UpgradeData> offers = new List<UpgradeData>();
+        readonly List<List<UpgradeLine>> offerLines = new List<List<UpgradeLine>>();
         int selected;
         float openedAt;
-        GUIStyle title, nameStyle, textStyle, hint;
+        GUIStyle title, nameStyle, textStyle, lineStyle, hint;
 
         public bool IsShowing { get; private set; }
         public IReadOnlyList<UpgradeData> Offers => offers;
+
+        /// <summary>As linhas "antes -> depois" de cada opção aberta, já contando o que a tentativa acumulou.</summary>
+        public IReadOnlyList<List<UpgradeLine>> OfferLines => offerLines;
 
         void OnEnable()
         {
@@ -50,6 +54,9 @@ namespace LastResort.Room
             offers.AddRange(UpgradeMath.Draw(catalog.upgrades, RunState.Upgrades, catalog.offerCount,
                 new System.Random(RunState.Seed ^ (RunState.Index * 7919) ^ RunState.Upgrades.Count)));
             if (offers.Count == 0) return;
+            offerLines.Clear();
+            foreach (var offer in offers)
+                offerLines.Add(UpgradeInfo.Describe(player.BaseTuning, RunState.Upgrades, offer));
             selected = 0;
             openedAt = Time.unscaledTime;
             IsShowing = true;
@@ -108,6 +115,7 @@ namespace LastResort.Room
                 title = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
                 nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperCenter, wordWrap = true };
                 textStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.UpperCenter, wordWrap = true };
+                lineStyle = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.UpperCenter, wordWrap = false, richText = true };
                 hint = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
             }
 
@@ -115,7 +123,7 @@ namespace LastResort.Room
             GUI.Label(new Rect(0, Screen.height * 0.18f, Screen.width, 44), "Sala limpa: escolha uma melhoria", title);
 
             float width = Mathf.Min(300f, (Screen.width - 80f) / offers.Count - 20f);
-            float height = 190f;
+            float height = 250f;
             float total = offers.Count * width + (offers.Count - 1) * 20f;
             float x = (Screen.width - total) * 0.5f, y = Screen.height * 0.32f;
             for (int i = 0; i < offers.Count; i++)
@@ -124,8 +132,16 @@ namespace LastResort.Room
                 bool active = i == selected;
                 Fill(card, active ? new Color(0.95f, 0.55f, 0.2f, 0.9f) : new Color(0.12f, 0.14f, 0.17f, 0.95f));
                 Fill(new Rect(card.x + 3, card.y + 3, card.width - 6, card.height - 6), new Color(0.06f, 0.07f, 0.09f, 0.97f));
-                GUI.Label(new Rect(card.x + 12, card.y + 14, card.width - 24, 60), (i + 1) + ". " + offers[i].displayName, nameStyle);
-                GUI.Label(new Rect(card.x + 12, card.y + 74, card.width - 24, card.height - 84), offers[i].description, textStyle);
+                GUI.DrawTexture(new Rect(card.center.x - 24f, card.y + 12f, 48f, 48f), UpgradeIcons.For(offers[i]), ScaleMode.ScaleToFit, true);
+                GUI.Label(new Rect(card.x + 12, card.y + 64, card.width - 24, 34), (i + 1) + ". " + offers[i].displayName, nameStyle);
+                GUI.Label(new Rect(card.x + 12, card.y + 100, card.width - 24, 60), offers[i].description, textStyle);
+                var lines = i < offerLines.Count ? offerLines[i] : null;
+                for (int l = 0; lines != null && l < lines.Count; l++)
+                {
+                    string tone = lines[l].better ? "#8CFF9E" : "#FF9A9A";
+                    GUI.Label(new Rect(card.x + 8, card.y + 168 + l * 24f, card.width - 16, 24),
+                        lines[l].label + ": " + lines[l].before + " → <color=" + tone + "><b>" + lines[l].after + "</b></color>", lineStyle);
+                }
                 if (Time.unscaledTime - openedAt >= InputDelay && GUI.Button(card, GUIContent.none, GUIStyle.none)) Choose(i);
             }
 
