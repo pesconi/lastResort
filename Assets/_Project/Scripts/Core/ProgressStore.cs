@@ -24,9 +24,11 @@ namespace LastResort.Core
     public static class ProgressStore
     {
         /// <summary>Versão atual do formato. Subir quando o formato mudar e migrar em <see cref="Migrate"/>.</summary>
-        public const int CurrentVersion = 1;
+        public const int CurrentVersion = 2;
         public const string FileName = "progresso.json";
         public const string CorruptSuffix = ".corrompido";
+        /// <summary>Cópia do arquivo de uma versão antiga, feita uma vez antes de ele ser regravado na atual ("progresso.json.v1").</summary>
+        public const string BackupSuffix = ".v";
 
         [Serializable]
         sealed class SaveFile
@@ -41,14 +43,18 @@ namespace LastResort.Core
         }
 
         /// <summary>Lê o texto de um arquivo de progresso. Nunca lança; nulo quando o texto não serve.</summary>
-        public static ProgressData Deserialize(string json)
+        public static ProgressData Deserialize(string json) => Deserialize(json, out _);
+
+        static ProgressData Deserialize(string json, out int version)
         {
+            version = 0;
             // JsonUtility cria objetos vazios para campos ausentes: sem a chave "progress" o arquivo não é nosso.
             if (string.IsNullOrWhiteSpace(json) || !json.Contains("\"progress\"")) return null;
             SaveFile file;
             try { file = JsonUtility.FromJson<SaveFile>(json); }
             catch (Exception) { return null; }
             if (file == null || file.progress == null || file.version < 1 || file.version > CurrentVersion) return null;
+            version = file.version;
             return Sanitize(Migrate(file.version, file.progress));
         }
 
@@ -71,9 +77,10 @@ namespace LastResort.Core
                 return new ProgressData();
             }
 
-            var data = Deserialize(json);
+            var data = Deserialize(json, out int version);
             if (data != null)
             {
+                if (version < CurrentVersion) BackUp(path, version);
                 status = LoadStatus.Loaded;
                 return data;
             }
@@ -108,8 +115,31 @@ namespace LastResort.Core
             catch (Exception) { return false; }
         }
 
-        /// <summary>Converte versões antigas para a atual. Só existe a 1 por enquanto.</summary>
-        static ProgressData Migrate(int version, ProgressData data) => data;
+        static void BackUp(string path, int version)
+        {
+            try
+            {
+                string copy = path + BackupSuffix + version;
+                if (!File.Exists(copy)) File.Copy(path, copy);
+            }
+            catch (Exception) { /* a migração não depende da cópia */ }
+        }
+
+        /// <summary>
+        /// Converte versões antigas para a atual. 1 → 2: a marca de profundidade passa a ser do ciclo (na versão 1 só existia
+        /// o setor 1); os campos novos começam vazios e o resto vai igual.
+        /// </summary>
+        static ProgressData Migrate(int version, ProgressData data)
+        {
+            if (version < 2)
+            {
+                data.deepestSector = data.bestDepth >= 0 ? 1 : 0;
+                data.unlockedMemories?.RemoveAll(m => m > StoryProgress.BossMemory);
+                data.bestCycleSeconds = 0f;
+                data.body = new BodyProgress();
+            }
+            return data;
+        }
 
         /// <summary>Corrige o que um arquivo editado à mão pode trazer: listas nulas, repetidas, fora da faixa ou desalinhadas.</summary>
         static ProgressData Sanitize(ProgressData data)
@@ -124,9 +154,16 @@ namespace LastResort.Core
             data.voiceCounts.RemoveRange(pairs, data.voiceCounts.Count - pairs);
             for (int i = 0; i < pairs; i++) data.voiceCounts[i] = Math.Max(0, data.voiceCounts[i]);
             data.bestDepth = Math.Max(-1, data.bestDepth);
+            data.deepestSector = data.bestDepth < 0 ? 0 : Math.Max(1, data.deepestSector);
             data.attempts = Math.Max(0, data.attempts);
             data.sectorsCompleted = Math.Max(0, data.sectorsCompleted);
             if (float.IsNaN(data.bestClearSeconds) || data.bestClearSeconds < 0f) data.bestClearSeconds = 0f;
+            if (float.IsNaN(data.bestCycleSeconds) || data.bestCycleSeconds < 0f) data.bestCycleSeconds = 0f;
+            data.body ??= new BodyProgress();
+            data.body.currency = Math.Max(0, data.body.currency);
+            data.body.purchases ??= new System.Collections.Generic.List<BodyPurchase>();
+            var bought = new System.Collections.Generic.HashSet<string>();
+            data.body.purchases.RemoveAll(p => p == null || string.IsNullOrEmpty(p.id) || p.level < 1 || !bought.Add(p.id));
             return data;
         }
 
@@ -135,7 +172,7 @@ namespace LastResort.Core
             var clean = new System.Collections.Generic.List<int>();
             if (list == null) return clean;
             foreach (int memory in list)
-                if (memory >= 1 && memory <= StoryProgress.BossMemory && !clean.Contains(memory)) clean.Add(memory);
+                if (memory >= 1 && memory <= StoryProgress.TotalMemories && !clean.Contains(memory)) clean.Add(memory);
             return clean;
         }
     }

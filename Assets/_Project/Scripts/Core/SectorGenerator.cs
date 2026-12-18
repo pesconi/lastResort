@@ -68,6 +68,11 @@ namespace LastResort.Core
             return rooms;
         }
 
+        /// <summary>Sequência de salas do setor descrito por <paramref name="plan"/>.</summary>
+        public static int[] Generate(int seed, in SectorPlan plan) => plan.HasBoss
+            ? GenerateWithBoss(seed, plan.PoolSize, plan.BossRoom, plan.MinRooms, plan.MaxRooms)
+            : Generate(seed, plan.PoolSize, plan.MinRooms, plan.MaxRooms);
+
         static void Refill(List<int> bag, int poolSize)
         {
             for (int room = 1; room <= poolSize; room++) bag.Add(room);

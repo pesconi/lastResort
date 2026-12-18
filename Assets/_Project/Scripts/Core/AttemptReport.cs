@@ -9,7 +9,9 @@ namespace LastResort.Core
     [Serializable]
     public sealed class RoomReport
     {
-        /// <summary>Posição na sequência da tentativa (0 = cápsula).</summary>
+        /// <summary>Setor da sala (fatia 4.1). Linhas antigas não têm o campo: use <see cref="Sector"/>.</summary>
+        public int sector;
+        /// <summary>Posição na sequência do setor (0 = entrada; no setor 1, a cápsula).</summary>
         public int index;
         public string room;
         public float seconds;
@@ -20,6 +22,9 @@ namespace LastResort.Core
         public int waves;
         /// <summary>Melhoria escolhida ao limpar a sala (vazio se não houve escolha).</summary>
         public string upgrade;
+
+        /// <summary>Setor da sala; linha antiga, sem o campo, é do setor 1.</summary>
+        public int Sector => Math.Max(1, sector);
     }
 
     /// <summary>
@@ -30,15 +35,20 @@ namespace LastResort.Core
     public sealed class AttemptReport
     {
         public const string Death = "morte";
+        /// <summary>Desfecho das versões em que vencer o setor 1 encerrava a partida (só em linhas antigas).</summary>
         public const string SectorComplete = "setor completo";
+        /// <summary>Venceu o último setor.</summary>
+        public const string CycleComplete = "ciclo completo";
         public const string Abandoned = "abandonou";
 
         /// <summary>Data e hora de início (ISO 8601, horário local).</summary>
         public string startedAt;
         public int seed;
-        /// <summary>Salas sorteadas para a tentativa, contando a cápsula e o chefão.</summary>
+        /// <summary>Setor mais fundo alcançado (0 em linhas antigas, que são do setor 1).</summary>
+        public int deepestSector;
+        /// <summary>Salas sorteadas nos setores alcançados, contando entradas e chefões.</summary>
         public int sequenceLength;
-        /// <summary>Sala mais funda alcançada (índice na sequência).</summary>
+        /// <summary>Sala mais funda alcançada, dentro do setor mais fundo (índice na sequência dele).</summary>
         public int deepestRoom;
         public int roomsCleared;
         /// <summary>Tempo de relógio, telas de memória e de melhoria incluídas.</summary>

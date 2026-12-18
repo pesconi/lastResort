@@ -11,7 +11,7 @@ namespace LastResort.Tests
         public void FirstAttempt_UnlocksOnlyFirstMemory_AndSetsBaseline()
         {
             var story = new StoryProgress();
-            var result = story.EndAttempt(3, false);
+            var result = story.EndAttempt(new CycleDepth(1, 3), false);
             Assert.IsFalse(result.Advanced);
             Assert.AreEqual(0, result.AdvanceMemory);
             Assert.AreEqual(VoiceEvent.DeathNoAdvance, result.Voice);
@@ -24,13 +24,13 @@ namespace LastResort.Tests
         public void DeathWithoutAdvance_OnlyYieldsVoice()
         {
             var story = new StoryProgress();
-            story.EndAttempt(4, false);
+            story.EndAttempt(new CycleDepth(1, 4), false);
             story.MarkSeen(1);
-            var result = story.EndAttempt(4, false);
+            var result = story.EndAttempt(new CycleDepth(1, 4), false);
             Assert.IsFalse(result.Advanced);
             Assert.AreEqual(VoiceEvent.DeathNoAdvance, result.Voice);
             Assert.IsEmpty(story.Pending());
-            result = story.EndAttempt(2, false);
+            result = story.EndAttempt(new CycleDepth(1, 2), false);
             Assert.IsFalse(result.Advanced);
             Assert.IsEmpty(story.Pending());
         }
@@ -39,11 +39,11 @@ namespace LastResort.Tests
         public void Advance_UnlocksMemoriesInOrder_2_3_5_6()
         {
             var story = new StoryProgress();
-            story.EndAttempt(1, false);
+            story.EndAttempt(new CycleDepth(1, 1), false);
             var order = new List<int>();
             for (int depth = 2; depth <= 6; depth++)
             {
-                var result = story.EndAttempt(depth, false);
+                var result = story.EndAttempt(new CycleDepth(1, depth), false);
                 Assert.IsTrue(result.Advanced);
                 Assert.AreEqual(VoiceEvent.DeathAdvance, result.Voice);
                 if (result.AdvanceMemory != 0) order.Add(result.AdvanceMemory);
@@ -55,9 +55,9 @@ namespace LastResort.Tests
         public void Advance_AfterAllUnlocked_UnlocksNothingMore()
         {
             var story = new StoryProgress();
-            story.EndAttempt(0, false);
-            for (int depth = 1; depth <= 4; depth++) story.EndAttempt(depth, false);
-            var result = story.EndAttempt(5, false);
+            story.EndAttempt(new CycleDepth(1, 0), false);
+            for (int depth = 1; depth <= 4; depth++) story.EndAttempt(new CycleDepth(1, depth), false);
+            var result = story.EndAttempt(new CycleDepth(1, 5), false);
             Assert.IsTrue(result.Advanced);
             Assert.AreEqual(0, result.AdvanceMemory);
         }
@@ -66,8 +66,8 @@ namespace LastResort.Tests
         public void CompletedSector_HasNoDeathVoice()
         {
             var story = new StoryProgress();
-            story.EndAttempt(2, false);
-            var result = story.EndAttempt(9, true);
+            story.EndAttempt(new CycleDepth(1, 2), false);
+            var result = story.EndAttempt(new CycleDepth(1, 9), true);
             Assert.IsNull(result.Voice);
         }
 
@@ -76,20 +76,20 @@ namespace LastResort.Tests
         {
             var story = new StoryProgress();
             Assert.AreEqual(5, StoryProgress.MidpointRoom(10));
-            Assert.IsFalse(story.OnRoomEntered(4, 10));
+            Assert.IsFalse(story.OnRoomEntered(new CycleDepth(1, 4), 10));
             Assert.IsFalse(story.IsUnlocked(4));
-            Assert.IsTrue(story.OnRoomEntered(5, 10));
+            Assert.IsTrue(story.OnRoomEntered(new CycleDepth(1, 5), 10));
             Assert.IsTrue(story.IsUnlocked(4));
-            Assert.IsFalse(story.OnRoomEntered(6, 10));
+            Assert.IsFalse(story.OnRoomEntered(new CycleDepth(1, 6), 10));
         }
 
         [Test]
         public void BossDefeated_UnlocksMemory7()
         {
             var story = new StoryProgress();
-            Assert.IsTrue(story.OnBossDefeated());
+            Assert.IsTrue(story.OnBossDefeated(1));
             Assert.IsTrue(story.IsUnlocked(7));
-            Assert.IsFalse(story.OnBossDefeated());
+            Assert.IsFalse(story.OnBossDefeated(1));
         }
 
         [Test]
@@ -124,8 +124,8 @@ namespace LastResort.Tests
         public void Progress_SurvivesJsonRoundTrip()
         {
             var story = new StoryProgress();
-            story.EndAttempt(2, false);
-            story.EndAttempt(5, false);
+            story.EndAttempt(new CycleDepth(1, 2), false);
+            story.EndAttempt(new CycleDepth(1, 5), false);
             story.MarkSeen(1);
             story.RecordVoice("v1");
             var copy = new StoryProgress(JsonUtility.FromJson<ProgressData>(JsonUtility.ToJson(story.Data)));

@@ -70,7 +70,7 @@ namespace LastResort.Room
             if (exit == null) return;
             if (RunState.HasRun)
             {
-                StoryState.RoomEntered(RunState.Index, RunState.Sequence.Length);
+                StoryState.RoomEntered(new CycleDepth(1, RunState.Index), RunState.Sequence.Length);
                 var loader = FindAnyObjectByType<RoomLoader>();
                 AttemptLog.EnterRoom(loader != null && loader.Current != null ? loader.Current.DisplayName : "sala " + RunState.CurrentRoom);
                 Combatant.AnyHit += OnAnyHit;
@@ -110,7 +110,7 @@ namespace LastResort.Room
             AudioService.Play(SoundCue.RoomCleared);
             RunStats.AddClear();
             AttemptLog.RoomCleared();
-            if (RunState.IsBossRoom) StoryState.BossDefeated();
+            if (RunState.IsBossRoom) StoryState.BossDefeated(1);
             Cleared?.Invoke();
             if (exit != null)
             {
@@ -128,7 +128,7 @@ namespace LastResort.Room
             if (exit != null)
             {
                 AttemptLog.End(AttemptReport.Death);
-                StoryState.AttemptEnded(RunState.Index, false);
+                StoryState.AttemptEnded(new CycleDepth(1, RunState.Index), false);
                 RunState.Reprint();
             }
             restartAt = Time.unscaledTime + tuning.restartAfterDeath;
@@ -142,7 +142,7 @@ namespace LastResort.Room
                 // A porta do setor 2 fica para a etapa 4: por ora, fim do setor e recomeço.
                 Status = Outcome.SectorComplete;
                 var report = AttemptLog.End(AttemptReport.SectorComplete);
-                StoryState.AttemptEnded(RunState.Index, true);
+                StoryState.AttemptEnded(new CycleDepth(1, RunState.Index), true);
                 if (report != null) StoryState.Progress.RecordClearTime(report.playSeconds);
                 SectorEnded?.Invoke();
                 return;

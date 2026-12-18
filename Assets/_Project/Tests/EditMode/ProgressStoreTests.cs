@@ -27,13 +27,13 @@ namespace LastResort.Tests
         static ProgressData Sample()
         {
             var story = new StoryProgress();
-            story.EndAttempt(3, false);
-            story.EndAttempt(5, false);
+            story.EndAttempt(new CycleDepth(1, 3), false);
+            story.EndAttempt(new CycleDepth(1, 5), false);
             story.MarkSeen(1);
             story.RecordVoice("voz_a");
             story.RecordVoice("voz_a");
             story.RecordVoice("voz_b");
-            story.EndAttempt(9, true);
+            story.EndAttempt(new CycleDepth(1, 9), true);
             story.RecordClearTime(1234.5f);
             return story.Data;
         }
@@ -145,7 +145,7 @@ namespace LastResort.Tests
             var story = new StoryProgress();
             int changes = 0;
             story.Changed += () => changes++;
-            story.EndAttempt(2, false);   // tentativa + memória 1
+            story.EndAttempt(new CycleDepth(1, 2), false);   // tentativa + memória 1
             story.MarkSeen(1);
             story.MarkSeen(1);            // repetida: nada muda
             story.RecordVoice("x");

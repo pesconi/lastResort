@@ -25,13 +25,13 @@ namespace LastResort.Room
             PendingVoice = null;
         }
 
-        /// <summary>Entrou numa sala da sequência (a metade do setor libera a memória 4).</summary>
-        public static void RoomEntered(int index, int sequenceLength) => Progress.OnRoomEntered(index, sequenceLength);
+        /// <summary>Entrou numa sala da sequência (a metade do setor libera a memória dela).</summary>
+        public static void RoomEntered(CycleDepth at, int sequenceLength) => Progress.OnRoomEntered(at, sequenceLength);
 
-        public static void BossDefeated() => Progress.OnBossDefeated();
+        public static void BossDefeated(int sector) => Progress.OnBossDefeated(sector);
 
-        /// <summary>A tentativa acabou na sala <paramref name="depth"/> (morte, ou fim do setor com <paramref name="completed"/>).</summary>
-        public static AttemptResult AttemptEnded(int depth, bool completed)
+        /// <summary>A tentativa acabou em <paramref name="depth"/> (morte, ou fim do último setor com <paramref name="completed"/>).</summary>
+        public static AttemptResult AttemptEnded(CycleDepth depth, bool completed)
         {
             var result = Progress.EndAttempt(depth, completed);
             PendingVoice = result.Voice;

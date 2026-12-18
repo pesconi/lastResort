@@ -13,8 +13,19 @@ namespace LastResort.Core
     /// </summary>
     public sealed class AttemptSummary
     {
+        public sealed class SectorStat
+        {
+            public int sector;
+            /// <summary>Tentativas que entraram no setor, e quantas o venceram ou morreram nele.</summary>
+            public int visits, clears, deaths;
+            public float clearSeconds;
+            public float bestClearSeconds;
+            public float AverageClearSeconds => clears > 0 ? clearSeconds / clears : 0f;
+        }
+
         public sealed class RoomStat
         {
+            public int sector;
             public string name;
             public int visits;
             public int clears;
@@ -27,22 +38,31 @@ namespace LastResort.Core
 
         readonly List<AttemptReport> attempts = new List<AttemptReport>();
         readonly Dictionary<string, RoomStat> rooms = new Dictionary<string, RoomStat>();
+        readonly SortedDictionary<int, SectorStat> sectors = new SortedDictionary<int, SectorStat>();
         readonly Dictionary<string, int> deathCauses = new Dictionary<string, int>();
         readonly Dictionary<string, int> upgrades = new Dictionary<string, int>();
 
         public int Attempts => attempts.Count;
         public int Skipped { get; private set; }
-        public int Wins => attempts.Count(a => a.outcome == AttemptReport.SectorComplete);
+        static bool IsWin(AttemptReport a) => a.outcome == AttemptReport.SectorComplete || a.outcome == AttemptReport.CycleComplete;
+
+        /// <summary>Partidas vencidas: ciclo inteiro ou, nas linhas antigas, o setor 1 (que era o fim).</summary>
+        public int Wins => attempts.Count(IsWin);
+        public int CycleWins => attempts.Count(a => a.outcome == AttemptReport.CycleComplete);
         public int Deaths => attempts.Count(a => a.outcome == AttemptReport.Death);
         public int Abandoned => attempts.Count(a => a.outcome == AttemptReport.Abandoned);
+        /// <summary>Por nome de sala; fora do setor 1 a chave leva o setor na frente (<see cref="RoomKey"/>).</summary>
         public IReadOnlyDictionary<string, RoomStat> Rooms => rooms;
+        public IReadOnlyDictionary<int, SectorStat> Sectors => sectors;
+
+        public static string RoomKey(int sector, string room) => sector <= 1 ? room : "Setor " + sector + " · " + room;
         public IReadOnlyDictionary<string, int> DeathCauses => deathCauses;
         public IReadOnlyDictionary<string, int> Upgrades => upgrades;
 
         /// <summary>Média do tempo de jogo das tentativas vencidas (0 sem vitória).</summary>
-        public float WinAveragePlaySeconds => Average(attempts.Where(a => a.outcome == AttemptReport.SectorComplete).Select(a => a.playSeconds));
-        public float WinAverageRealSeconds => Average(attempts.Where(a => a.outcome == AttemptReport.SectorComplete).Select(a => a.realSeconds));
-        public float WinBestPlaySeconds { get { var w = attempts.Where(a => a.outcome == AttemptReport.SectorComplete).Select(a => a.playSeconds).ToList(); return w.Count > 0 ? w.Min() : 0f; } }
+        public float WinAveragePlaySeconds => Average(attempts.Where(IsWin).Select(a => a.playSeconds));
+        public float WinAverageRealSeconds => Average(attempts.Where(IsWin).Select(a => a.realSeconds));
+        public float WinBestPlaySeconds { get { var w = attempts.Where(IsWin).Select(a => a.playSeconds).ToList(); return w.Count > 0 ? w.Min() : 0f; } }
         public float AveragePlaySeconds => Average(attempts.Select(a => a.playSeconds));
 
         public static AttemptSummary FromLines(IEnumerable<string> lines)
@@ -70,14 +90,36 @@ namespace LastResort.Core
             return FromLines(lines);
         }
 
+        void AddSectors(AttemptReport report)
+        {
+            if (report.rooms.Count == 0) return;
+            int last = report.rooms.Max(r => r.Sector);
+            foreach (var group in report.rooms.GroupBy(r => r.Sector))
+            {
+                if (!sectors.TryGetValue(group.Key, out var stat)) sectors[group.Key] = stat = new SectorStat { sector = group.Key };
+                stat.visits++;
+                if (group.Key == last && !IsWin(report))
+                {
+                    if (report.outcome == AttemptReport.Death) stat.deaths++;
+                    continue;
+                }
+                // Venceu o setor: há sala de um setor seguinte, ou a partida terminou em vitória.
+                float seconds = group.Sum(r => r.seconds);
+                stat.clears++;
+                stat.clearSeconds += seconds;
+                stat.bestClearSeconds = stat.clears == 1 ? seconds : Math.Min(stat.bestClearSeconds, seconds);
+            }
+        }
+
         void Add(AttemptReport report)
         {
             attempts.Add(report);
+            AddSectors(report);
             for (int i = 0; i < report.rooms.Count; i++)
             {
                 var r = report.rooms[i];
-                string name = string.IsNullOrEmpty(r.room) ? "sala " + r.index : r.room;
-                if (!rooms.TryGetValue(name, out var stat)) rooms[name] = stat = new RoomStat { name = name };
+                string name = RoomKey(r.Sector, string.IsNullOrEmpty(r.room) ? "sala " + r.index : r.room);
+                if (!rooms.TryGetValue(name, out var stat)) rooms[name] = stat = new RoomStat { name = name, sector = r.Sector };
                 stat.visits++;
                 stat.damage += r.damageTaken;
                 if (r.cleared) { stat.clears++; stat.clearSeconds += r.seconds; }
@@ -111,9 +153,12 @@ namespace LastResort.Core
             else
             {
                 sb.AppendLine("  média de qualquer tentativa: " + Time(AveragePlaySeconds));
+                foreach (var s in sectors.Values)
+                    sb.AppendLine("  setor " + s.sector + ": " + s.visits + " entradas, " + s.clears + " vencidos, " + s.deaths + " mortes"
+                        + (s.clears > 0 ? "; tempo para vencer: média " + Time(s.AverageClearSeconds) + ", melhor " + Time(s.bestClearSeconds) + "  [meta: 8 a 12 min]" : ""));
                 if (Wins > 0)
-                    sb.AppendLine("  vitória: média " + Time(WinAveragePlaySeconds) + " de jogo (" + Time(WinAverageRealSeconds)
-                        + " de relógio), melhor " + Time(WinBestPlaySeconds) + "  [meta: 8 a 12 min]");
+                    sb.AppendLine("  partida vencida" + (CycleWins < Wins ? " (nas versões antigas, só o setor 1)" : "") + ": média " + Time(WinAveragePlaySeconds) + " de jogo (" + Time(WinAverageRealSeconds)
+                        + " de relógio), melhor " + Time(WinBestPlaySeconds));
                 else sb.AppendLine("  sem vitória ainda");
             }
             sb.AppendLine();

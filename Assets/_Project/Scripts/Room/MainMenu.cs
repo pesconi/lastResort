@@ -175,8 +175,8 @@ namespace LastResort.Room
 
         static string Summary(ProgressData data)
         {
-            string line = "Tentativas: " + data.attempts + "    Memórias: " + data.unlockedMemories.Count + "/" + StoryProgress.BossMemory;
-            if (data.bestDepth >= 0) line += "    Sala mais funda: " + (data.bestDepth + 1);
+            string line = "Tentativas: " + data.attempts + "    Memórias: " + data.unlockedMemories.Count + "/" + StoryProgress.TotalMemories;
+            if (data.bestDepth >= 0) line += "    Mais longe: setor " + data.deepestSector + ", sala " + (data.bestDepth + 1);
             if (data.bestClearSeconds > 0f) line += "    Melhor tempo: " + FormatTime(data.bestClearSeconds);
             return line;
         }

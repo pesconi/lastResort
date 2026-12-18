@@ -3,7 +3,7 @@ using System.Collections.Generic;
 
 namespace LastResort.Core
 {
-    /// <summary>Momentos do setor 1 em que a Voz fala.</summary>
+    /// <summary>Momentos em que a Voz fala.</summary>
     public enum VoiceEvent
     {
         FirstStart,
@@ -26,13 +26,35 @@ namespace LastResort.Core
         public List<int> seenMemories = new List<int>();
         public List<string> voiceIds = new List<string>();
         public List<int> voiceCounts = new List<int>();
-        /// <summary>Sala mais profunda (índice na sequência) atingida em qualquer tentativa; -1 = nenhuma terminou.</summary>
+        /// <summary>Setor mais fundo atingido em qualquer tentativa; 0 = nenhuma terminou (save versão 2).</summary>
+        public int deepestSector;
+        /// <summary>Sala mais profunda (índice na sequência) atingida dentro de <see cref="deepestSector"/>; -1 = nenhuma.</summary>
         public int bestDepth = -1;
         public int attempts;
-        /// <summary>Tentativas que chegaram ao fim do setor (fatia 3.5).</summary>
+        /// <summary>Setores vencidos, somando todas as tentativas (fatia 3.5).</summary>
         public int sectorsCompleted;
-        /// <summary>Tentativa completa mais rápida, em segundos de jogo; 0 = nenhuma ainda (fatia 3.5).</summary>
+        /// <summary>Setor 1 vencido mais rápido, em segundos de jogo; 0 = nenhum ainda (fatia 3.5).</summary>
         public float bestClearSeconds;
+        /// <summary>Ciclo inteiro mais rápido, em segundos de jogo; 0 = nenhum ainda (save versão 2).</summary>
+        public float bestCycleSeconds;
+        /// <summary>Reservado para as melhorias permanentes do corpo (fatia 4.1b); a 4.1 só guarda e devolve.</summary>
+        public BodyProgress body = new BodyProgress();
+    }
+
+    /// <summary>Moeda e compras das melhorias do corpo (fatia 4.1b). Nada no jogo usa ainda.</summary>
+    [Serializable]
+    public sealed class BodyProgress
+    {
+        public int currency;
+        public List<BodyPurchase> purchases = new List<BodyPurchase>();
+    }
+
+    /// <summary>Uma melhoria do corpo comprada e quantas vezes.</summary>
+    [Serializable]
+    public sealed class BodyPurchase
+    {
+        public string id;
+        public int level;
     }
 
     /// <summary>Resultado de uma tentativa que acabou (morte ou fim do setor).</summary>
@@ -54,20 +76,38 @@ namespace LastResort.Core
     }
 
     /// <summary>
-    /// Regras da bíblia para as memórias 1 a 7 do setor 1 (lógica pura, sem Unity):
-    /// 1 = primeira reimpressão; 2, 3, 5 e 6 = "Avanço" (uma tentativa que foi mais longe que a anterior), nesta ordem;
-    /// 4 = metade do setor; 7 = vencer o chefão. Morrer sem avançar não libera memória, só rende fala da Voz.
+    /// Regras da bíblia para as memórias (lógica pura, sem Unity). A 1 sai na primeira reimpressão; as outras vêm dos
+    /// gatilhos de cada setor (<see cref="SectorMemories"/>): entrar, metade, vencer o chefão e "Avanço". Uma tentativa que
+    /// foi mais longe que a melhor anterior libera a próxima memória de avanço, uma só, na porta do setor seguinte ou na
+    /// reimpressão, o que vier primeiro. Morrer sem avançar não libera memória, só rende fala da Voz.
     /// </summary>
     public sealed class StoryProgress
     {
         public const int FirstReprintMemory = 1;
         public const int MidpointMemory = 4;
         public const int BossMemory = 7;
-        public static readonly int[] AdvanceOrder = { 2, 3, 5, 6 };
+        /// <summary>Memórias do primeiro ciclo inteiro.</summary>
+        public const int TotalMemories = 22;
 
-        public StoryProgress(ProgressData data = null) => Data = data ?? new ProgressData();
+        // A melhor marca quando a tentativa em curso teve a primeira conferência; nula entre tentativas.
+        CycleDepth? baseline;
+        bool advancedThisAttempt;
+
+        public StoryProgress(ProgressData data = null, IReadOnlyList<SectorMemories> sectors = null)
+        {
+            Data = data ?? new ProgressData();
+            Sectors = sectors ?? SectorMemories.FirstSectorOnly();
+        }
 
         public ProgressData Data { get; }
+
+        /// <summary>Gatilhos de memória de cada setor, na ordem (posição 0 = setor 1).</summary>
+        public IReadOnlyList<SectorMemories> Sectors { get; set; }
+
+        /// <summary>O mais longe que qualquer tentativa foi.</summary>
+        public CycleDepth Best => Data.bestDepth < 0 || Data.deepestSector <= 0 ? CycleDepth.None : new CycleDepth(Data.deepestSector, Data.bestDepth);
+
+        SectorMemories MemoriesOf(int sector) => Sectors != null && sector >= 1 && sector <= Sectors.Count ? Sectors[sector - 1] : null;
 
         /// <summary>Algo do progresso mudou (o salvamento em disco escuta para gravar).</summary>
         public event Action Changed;
@@ -80,10 +120,10 @@ namespace LastResort.Core
         public bool IsUnlocked(int memory) => Data.unlockedMemories.Contains(memory);
         public bool IsSeen(int memory) => Data.seenMemories.Contains(memory);
 
-        /// <summary>Libera uma memória; falso se já estava liberada.</summary>
+        /// <summary>Libera uma memória; falso se já estava liberada (ou se o número não existe: 0 = gatilho sem memória).</summary>
         public bool Unlock(int memory)
         {
-            if (IsUnlocked(memory)) return false;
+            if (memory < 1 || memory > TotalMemories || IsUnlocked(memory)) return false;
             Data.unlockedMemories.Add(memory);
             Notify();
             return true;
@@ -108,42 +148,72 @@ namespace LastResort.Core
             return list;
         }
 
-        /// <summary>O jogador entrou numa sala da sequência; na metade do setor libera a memória 4.</summary>
-        public bool OnRoomEntered(int index, int sequenceLength)
+        /// <summary>O jogador entrou numa sala da sequência do setor; na metade libera a memória dela.</summary>
+        public bool OnRoomEntered(CycleDepth at, int sequenceLength)
         {
-            if (sequenceLength < 2 || index < MidpointRoom(sequenceLength)) return false;
-            return Unlock(MidpointMemory);
+            if (sequenceLength < 2 || at.Room < MidpointRoom(sequenceLength)) return false;
+            return Unlock(MemoriesOf(at.Sector)?.midpoint ?? 0);
         }
 
-        /// <summary>O chefão do setor 1 caiu: libera a memória 7.</summary>
-        public bool OnBossDefeated() => Unlock(BossMemory);
+        /// <summary>O chefão do setor caiu: libera a memória dele.</summary>
+        public bool OnBossDefeated(int sector) => Unlock(MemoriesOf(sector)?.boss ?? 0);
 
         /// <summary>
-        /// A tentativa acabou. <paramref name="depth"/> é a sala mais funda que ela alcançou. A reimpressão libera a
-        /// memória 1; ir além da melhor marca anterior libera a próxima memória de avanço.
+        /// O jogador passou pela porta para <paramref name="nextSector"/> sem morrer. Conta o setor vencido, guarda a marca e
+        /// libera a memória de entrada e, se a tentativa já foi mais longe que a melhor anterior, a de avanço.
         /// </summary>
-        public AttemptResult EndAttempt(int depth, bool completedSector)
+        public AttemptResult OnSectorDoor(int nextSector)
+        {
+            Data.sectorsCompleted++;
+            int advance = Reach(new CycleDepth(nextSector, 0));
+            Unlock(MemoriesOf(nextSector)?.entry ?? 0);
+            Notify();
+            return new AttemptResult(advancedThisAttempt, advance, null);
+        }
+
+        /// <summary>
+        /// A tentativa acabou em <paramref name="depth"/>, por morte ou por vencer o último setor (<paramref name="completed"/>).
+        /// A reimpressão libera a memória 1; ir além da melhor marca anterior libera a próxima de avanço, se a porta de um
+        /// setor ainda não a liberou nesta mesma tentativa.
+        /// </summary>
+        public AttemptResult EndAttempt(CycleDepth depth, bool completed)
         {
             Data.attempts++;
             Unlock(FirstReprintMemory);
-
-            bool first = Data.bestDepth < 0;
-            bool advanced = !first && depth > Data.bestDepth;
-            if (depth > Data.bestDepth) Data.bestDepth = depth;
-
-            int advanceMemory = 0;
-            if (advanced)
-                foreach (int memory in AdvanceOrder)
-                    if (Unlock(memory))
-                    {
-                        advanceMemory = memory;
-                        break;
-                    }
-
-            if (completedSector) Data.sectorsCompleted++;
+            int advance = Reach(depth);
+            bool advanced = advancedThisAttempt;
+            AbandonAttempt();
+            if (completed) Data.sectorsCompleted++;
             Notify();
-            VoiceEvent? voice = completedSector ? (VoiceEvent?)null : advanced ? VoiceEvent.DeathAdvance : VoiceEvent.DeathNoAdvance;
-            return new AttemptResult(advanced, advanceMemory, voice);
+            VoiceEvent? voice = completed ? (VoiceEvent?)null : advanced ? VoiceEvent.DeathAdvance : VoiceEvent.DeathNoAdvance;
+            return new AttemptResult(advanced, advance, voice);
+        }
+
+        /// <summary>A tentativa em curso foi largada (menu): a próxima se compara com a marca como ela está.</summary>
+        public void AbandonAttempt()
+        {
+            baseline = null;
+            advancedThisAttempt = false;
+        }
+
+        /// <summary>
+        /// Registra a marca e devolve a memória de avanço liberada (0 = nenhuma). A comparação é com a melhor marca de ANTES
+        /// da tentativa; a primeira tentativa de todas só fixa a marca.
+        /// </summary>
+        int Reach(CycleDepth depth)
+        {
+            baseline ??= Best;
+            if (depth > Best)
+            {
+                Data.deepestSector = depth.Sector;
+                Data.bestDepth = depth.Room;
+            }
+            if (advancedThisAttempt || baseline.Value.IsNone || !(depth > baseline.Value)) return 0;
+            advancedThisAttempt = true;
+            for (int sector = 1; sector <= depth.Sector; sector++)
+                foreach (int memory in MemoriesOf(sector)?.advance ?? Array.Empty<int>())
+                    if (Unlock(memory)) return memory;
+            return 0;
         }
 
         /// <summary>Quantas vezes a fala já foi dita.</summary>
@@ -166,7 +236,16 @@ namespace LastResort.Core
             Notify();
         }
 
-        /// <summary>Anota o tempo de uma tentativa completa; true se é o novo recorde.</summary>
+        /// <summary>Anota o tempo de um ciclo inteiro vencido; true se é o novo recorde.</summary>
+        public bool RecordCycleTime(float seconds)
+        {
+            if (seconds <= 0f || (Data.bestCycleSeconds > 0f && seconds >= Data.bestCycleSeconds)) return false;
+            Data.bestCycleSeconds = seconds;
+            Notify();
+            return true;
+        }
+
+        /// <summary>Anota o tempo até vencer o setor 1; true se é o novo recorde.</summary>
         public bool RecordClearTime(float seconds)
         {
             if (seconds <= 0f || (Data.bestClearSeconds > 0f && seconds >= Data.bestClearSeconds)) return false;
