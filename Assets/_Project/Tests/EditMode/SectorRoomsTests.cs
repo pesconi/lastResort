@@ -95,6 +95,27 @@ namespace LastResort.Tests
             }
         }
 
+        /// <summary>3.7e: a faixa de luz do topo de cada pilar acompanha o pilar; nenhuma flutua numa sala sem pilares.</summary>
+        [Test]
+        public void PillarStripsFollowTheirPillars()
+        {
+            var all = scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToArray();
+            var strips = all.Where(t => t.name == "Faixa").ToArray();
+            Assert.AreEqual(2, strips.Length, "esperadas 2 faixas (uma por pilar)");
+            foreach (var layout in layouts)
+            {
+                var pillars = layout.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("Pilar ")).ToArray();
+                var own = strips.Where(t => t.IsChildOf(layout.transform)).ToArray();
+                Assert.AreEqual(pillars.Length, own.Length, layout.DisplayName + ": faixas e pilares em número diferente");
+                foreach (var strip in own)
+                {
+                    var pillar = pillars.Single(t => Mathf.Abs(t.position.x - strip.position.x) < 0.01f && Mathf.Abs(t.position.z - strip.position.z) < 0.01f);
+                    Assert.That(Mathf.Abs(strip.position.y - pillar.position.y) <= pillar.lossyScale.y * 0.5f + 0.1f, layout.DisplayName + ": faixa fora da altura do pilar");
+                }
+            }
+            Assert.That(strips.All(t => layouts.Any(l => t.IsChildOf(l.transform))), "faixa fora de qualquer sala");
+        }
+
         static int EnemyCount(RoomLayout layout) =>
             layout.ChaserSpawns.Length + layout.ShooterSpawns.Length + layout.RamSpawns.Length;
     }

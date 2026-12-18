@@ -1,3 +1,4 @@
+using System.Linq;
 using System.Collections.Generic;
 using LastResort.Combat;
 using LastResort.Enemies;
@@ -174,6 +175,9 @@ namespace LastResort.EditorTools
             for (int i = 0; i < Specs.Length; i++) layouts[i] = BuildLayout(i, Specs[i], root, obstacle);
             Find("Pilar A").transform.SetParent(layouts[1].transform, true);
             Find("Pilar B").transform.SetParent(layouts[1].transform, true);
+            // As faixas de luz do topo dos pilares (criadas em Arena pela Etapa 2) vão junto: sem o pilar embaixo, flutuam.
+            foreach (var strip in Find("Arena").GetComponentsInChildren<Transform>(true).Where(t => t.name == "Faixa" && t.parent.name == "Arena").ToArray())
+                strip.SetParent(layouts[1].transform, true);
             BuildCapsule(layouts[0].transform, trim, cold);
 
             var exit = BuildDoor(player.transform, trim, cold, warm);
