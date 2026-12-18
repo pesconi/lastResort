@@ -89,6 +89,7 @@ namespace LastResort.EditorTools
                 }
                 list.Add(memory);
             }
+            list.AddRange(Etapa4_2.EnsureMemories()); // 8 a 22 (fatia 4.2)
             var catalog = LoadOrCreate<MemoryCatalog>(DataDir, "CatalogoMemorias", null);
             catalog.memories = list.ToArray();
             EditorUtility.SetDirty(catalog);
@@ -127,8 +128,9 @@ namespace LastResort.EditorTools
         // ================================================================== Ilustração provisória
 
         /// <summary>Quadro quente genérico (degradê, vinheta e manchas), diferente a cada número. Só marca o lugar da arte final.</summary>
-        static Sprite CreateIllustration(int number)
+        internal static Sprite CreateIllustration(int number, Color? dark = null, Color? light = null, float hue = 0.05f)
         {
+            Color darkEnd = dark ?? new Color(0.40f, 0.20f, 0.12f), lightEnd = light ?? new Color(0.85f, 0.58f, 0.36f);
             string path = ArtDir + "/Memoria" + number.ToString("00") + "_placeholder.png";
             const int W = 640, H = 360;
             var px = new Color[W * H];
@@ -136,12 +138,12 @@ namespace LastResort.EditorTools
             var blobs = new (Vector2 c, float r, Color col)[4];
             for (int i = 0; i < blobs.Length; i++)
                 blobs[i] = (new Vector2(rng.Next(W / 5, W * 4 / 5), rng.Next(H / 5, H * 4 / 5)), rng.Next(60, 150),
-                    Color.HSVToRGB(0.05f + 0.04f * (float)rng.NextDouble(), 0.45f, 0.95f));
+                    Color.HSVToRGB(hue + 0.04f * (float)rng.NextDouble(), 0.45f, 0.95f));
             for (int y = 0; y < H; y++)
             for (int x = 0; x < W; x++)
             {
                 float u = x / (float)W, v = y / (float)H;
-                Color c = Color.Lerp(new Color(0.40f, 0.20f, 0.12f), new Color(0.85f, 0.58f, 0.36f), v * 0.7f + 0.15f);
+                Color c = Color.Lerp(darkEnd, lightEnd, v * 0.7f + 0.15f);
                 foreach (var b in blobs)
                 {
                     float d = (new Vector2(x, y) - b.c).sqrMagnitude / (2f * b.r * b.r);
@@ -346,12 +348,12 @@ namespace LastResort.EditorTools
 
         static void CheckSectorEnd(List<string> errors, StoryProgress story, List<int> observed)
         {
-            // A tentativa 4 foi mais longe que todas: libera a 3; a 4 (metade) e a 7 (chefão) completam a fila.
-            var expected = new[] { 3, 4, 7 };
+            // A tentativa 4 foi mais longe que todas: libera a 3; a 4 (metade), a 7 (chefão) e a 8 (porta do setor 2, fatia 4.2) completam a fila.
+            var expected = new[] { 3, 4, 7, 8 };
             foreach (int number in expected)
                 if (!story.IsSeen(number)) errors.Add("Memória " + number + " não foi vista na entrada do setor 2");
-            var tail = observed.GetRange(Mathf.Max(0, observed.Count - 3), Mathf.Min(3, observed.Count));
-            if (string.Join(",", tail) != "3,4,7") errors.Add("Ordem das memórias do fim: " + string.Join(",", tail));
+            var tail = observed.GetRange(Mathf.Max(0, observed.Count - 4), Mathf.Min(4, observed.Count));
+            if (string.Join(",", tail) != "3,4,7,8") errors.Add("Ordem das memórias do fim: " + string.Join(",", tail));
             if (Time.timeScale != 1f) errors.Add("O jogo ficou parado depois das memórias");
         }
 
@@ -373,7 +375,7 @@ namespace LastResort.EditorTools
 
         // ================================================================== Utilidades
 
-        static void EnsureFolder(string path)
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             string parent = Path.GetDirectoryName(path).Replace('\\', '/');
@@ -381,7 +383,7 @@ namespace LastResort.EditorTools
             AssetDatabase.CreateFolder(parent, Path.GetFileName(path));
         }
 
-        static T LoadOrCreate<T>(string dir, string name, System.Action<T> init) where T : ScriptableObject
+        internal static T LoadOrCreate<T>(string dir, string name, System.Action<T> init) where T : ScriptableObject
         {
             string path = dir + "/" + name + ".asset";
             var asset = AssetDatabase.LoadAssetAtPath<T>(path);

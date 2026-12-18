@@ -24,6 +24,9 @@ namespace LastResort.Data
 
         [TextArea(2, 4)] public string[] narration = new string[0];
 
+        [Tooltip("Fala da Voz que desmente a memória quando ela fecha (setor 3: \"interferência do inimigo, não confie\"). Vazia = a Voz não comenta.")]
+        public VoiceLineData doubtLine;
+
         [Header("Ritmo (segundos reais)")]
         [Min(0.5f)] public float secondsPerLine = 3.2f;
         [Min(0f)] public float fadeSeconds = 0.8f;

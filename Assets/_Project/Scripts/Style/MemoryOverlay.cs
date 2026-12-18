@@ -51,6 +51,8 @@ namespace LastResort.Style
         public int CurrentNumber => IsShowing && current != null ? current.number : 0;
 
         public bool IsShowing { get; private set; }
+        /// <summary>A memória acabou de fechar (a Voz do setor 3 a desmente).</summary>
+        public event System.Action<MemoryData> Closed;
         /// <summary>Quantas vezes abriu desde o início da cena (usado pela fumaça).</summary>
         public int ShowCount { get; private set; }
 
@@ -116,6 +118,7 @@ namespace LastResort.Style
             Hide();
             if (catalog != null && current != null && StoryState.Progress.IsUnlocked(current.number))
                 StoryState.Progress.MarkSeen(current.number);
+            if (catalog != null && current != null) Closed?.Invoke(current);
             if (catalog != null && StartNext()) return;
             Time.timeScale = 1f;
         }

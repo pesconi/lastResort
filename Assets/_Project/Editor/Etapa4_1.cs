@@ -62,6 +62,7 @@ namespace LastResort.EditorTools
             });
             var second = Provisional(2, build(2, GreySpecs(2)));
             var third = Provisional(3, build(3, GreySpecs(3)));
+            Etapa4_2.WireSectors(second, third); // memórias 8 a 22 e Voz (fatia 4.2)
             return Ensure<SectorCatalog>("CatalogoSetores", c => c.sectors = new[] { first, second, third });
 
             // Sem memórias nem falas: os números 8 a 22 e a Voz entram na fatia 4.2, quando existirem no catálogo.

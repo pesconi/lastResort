@@ -23,6 +23,7 @@ namespace LastResort.Room
         VoiceCatalog Catalog => director != null && director.Sector != null ? director.Sector.voice : null;
 
         VoiceLineData line;
+        readonly Queue<VoiceLineData> queued = new Queue<VoiceLineData>();
         float shownAt = -1f;
         GUIStyle label, mark;
 
@@ -36,11 +37,13 @@ namespace LastResort.Room
         void OnEnable()
         {
             if (director != null) director.Cleared += OnCleared;
+            if (memory != null) memory.Closed += OnMemoryClosed;
         }
 
         void OnDisable()
         {
             if (director != null) director.Cleared -= OnCleared;
+            if (memory != null) memory.Closed -= OnMemoryClosed;
         }
 
         void Start()
@@ -50,6 +53,23 @@ namespace LastResort.Room
             if (pending.HasValue) Say(pending.Value);
             else if (RunState.IsCapsule && StoryState.Progress.Data.attempts == 0) Say(VoiceEvent.FirstStart);
             else if (RunState.IsBossRoom) Say(VoiceEvent.BossIntro);
+            else if (RunState.Sector > 1 && RunState.Index == 0) Say(VoiceEvent.SectorEntry);
+            else if (RunState.Sector > 1) Say(VoiceEvent.EnemyNoise); // sala de combate: o ruído vira palavras (setor 2) ou frases (setor 3)
+        }
+
+        /// <summary>Memória com fala que a desmente: entra depois da que já está na faixa.</summary>
+        void OnMemoryClosed(MemoryData data)
+        {
+            if (data == null || data.doubtLine == null) return;
+            if (line == null)
+            {
+                line = data.doubtLine;
+                shownAt = -1f;
+            }
+            else queued.Enqueue(data.doubtLine);
+            SpokenCount++;
+            AudioService.Play(SoundCue.VoiceLine);
+            StoryState.Progress.RecordVoice(data.doubtLine.id);
         }
 
         void OnCleared()
@@ -106,7 +126,11 @@ namespace LastResort.Room
                 shownAt = Time.unscaledTime;
                 if (line.audio != null) AudioSource.PlayClipAtPoint(line.audio, Camera.main != null ? Camera.main.transform.position : Vector3.zero);
             }
-            if (Time.unscaledTime - shownAt > line.seconds) line = null;
+            if (Time.unscaledTime - shownAt > line.seconds)
+            {
+                line = queued.Count > 0 ? queued.Dequeue() : null;
+                shownAt = -1f;
+            }
         }
 
         void OnGUI()
@@ -123,7 +147,7 @@ namespace LastResort.Room
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
             GUI.DrawTexture(area, Texture2D.whiteTexture);
             GUI.color = previous;
-            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 16f), "VOZ" + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : ""), mark);
+            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 16f), (line.voiceEvent == VoiceEvent.EnemyNoise ? "RUÍDO" : "VOZ") + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : ""), mark);
             GUI.Label(new Rect(area.x + 12f, area.y + 22f, area.width - 24f, area.height - 26f), line.text, label);
         }
     }

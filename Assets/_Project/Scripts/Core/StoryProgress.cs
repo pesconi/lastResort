@@ -13,6 +13,10 @@ namespace LastResort.Core
         BossDefeated,
         /// <summary>Dica fixa da cápsula: vá até a porta. Não conta como fala da história.</summary>
         Objective,
+        /// <summary>Entrada de um setor depois do primeiro (a Voz comenta onde o jogador chegou).</summary>
+        SectorEntry,
+        /// <summary>Ruído dos inimigos virando palavras (setor 2) ou frases (setor 3), na faixa da Voz, ao entrar numa sala de combate.</summary>
+        EnemyNoise,
     }
 
     /// <summary>
@@ -86,6 +90,10 @@ namespace LastResort.Core
         public const int FirstReprintMemory = 1;
         public const int MidpointMemory = 4;
         public const int BossMemory = 7;
+        /// <summary>A esposa, diante dela a caminho do botão (a fatia 4.3 dispara; nenhuma regra de avanço a libera).</summary>
+        public const int WifeMemory = 21;
+        /// <summary>Depois de apertar o botão: fecha o primeiro ciclo (os créditos da fatia 4.3 disparam).</summary>
+        public const int FinalMemory = 22;
         /// <summary>Memórias do primeiro ciclo inteiro.</summary>
         public const int TotalMemories = 22;
 
