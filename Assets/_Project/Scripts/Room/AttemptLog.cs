@@ -1,6 +1,7 @@
 using System;
 using LastResort.Combat;
 using LastResort.Core;
+using LastResort.Data;
 using UnityEngine;
 
 namespace LastResort.Room
@@ -45,6 +46,7 @@ namespace LastResort.Room
                 {
                     startedAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"),
                     seed = RunState.Seed,
+                    bodyLevels = BodyShop.Snapshot(BodyState.Data),
                 };
             }
             CloseRoom();
@@ -86,6 +88,18 @@ namespace LastResort.Room
             Current.rooms[Current.rooms.Count - 1].waves = count;
         }
 
+        /// <summary>O jogador comprou uma melhoria do corpo: a tentativa passa a levá-la.</summary>
+        public static void BodyChanged()
+        {
+            if (Current != null) Current.bodyLevels = BodyShop.Snapshot(BodyState.Data);
+        }
+
+        /// <summary>A tentativa ganhou moeda do corpo (sala ou chefão).</summary>
+        public static void CurrencyEarned(int amount)
+        {
+            if (Current != null) Current.currencyEarned += amount;
+        }
+
         /// <summary>O jogador escolheu uma melhoria na tela que abre ao limpar a sala; fica na sala recém-limpa.</summary>
         public static void UpgradeChosen(string name)
         {
@@ -101,6 +115,7 @@ namespace LastResort.Room
             var report = Current;
             report.outcome = outcome;
             report.deathCause = outcome == AttemptReport.Death ? lastSource ?? "desconhecido" : "";
+            report.currencyBalance = BodyState.Currency;
             report.realSeconds = Time.realtimeSinceStartup - startReal;
             report.playSeconds = Time.time - startPlay;
             Current = null;

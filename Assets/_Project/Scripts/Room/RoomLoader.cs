@@ -54,7 +54,9 @@ namespace LastResort.Room
 
         void Start()
         {
-            // As melhorias da tentativa valem em toda sala; a vida levada entra depois, já com o máximo novo.
+            // As melhorias do corpo valem desde a cápsula e as da tentativa em toda sala; a vida levada entra depois, já com o máximo novo.
+            var body = BodyState.Modifiers();
+            if (body.Count > 0) player.ApplyBody(body);
             if (RunState.Upgrades.Count > 0) player.ApplyUpgrades(RunState.Upgrades);
             if (RunState.CarriedHealth > 0) player.Combatant.Health.SetCurrent(RunState.CarriedHealth);
         }

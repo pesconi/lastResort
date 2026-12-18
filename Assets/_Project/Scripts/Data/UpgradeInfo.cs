@@ -165,7 +165,7 @@ namespace LastResort.Data
         }
 
         // Menor é melhor nos tempos de preparo, recuperação, recarga e atordoamento.
-        static bool IsBetter(UpgradeStat stat, float before, float after)
+        public static bool IsBetter(UpgradeStat stat, float before, float after)
         {
             bool lowerIsBetter = stat == UpgradeStat.AttackWindup || stat == UpgradeStat.AttackRecovery
                                  || stat == UpgradeStat.DodgeCooldown || stat == UpgradeStat.StaggerTime;

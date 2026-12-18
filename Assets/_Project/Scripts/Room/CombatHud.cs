@@ -55,11 +55,19 @@ namespace LastResort.Room
             }
             string message = director.Status switch
             {
-                RoomDirector.Outcome.PlayerDied => "Morreu. Reimprimindo...",
+                RoomDirector.Outcome.PlayerDied => "Morreu. Reimprimindo..." + DeathYield(),
                 RoomDirector.Outcome.Cleared => "Sala limpa",
                 _ => null,
             };
             if (message != null) GUI.Label(new Rect(0, 0, Screen.width, Screen.height * 0.6f), message, centered);
+        }
+
+        /// <summary>Quanto a tentativa que acabou de terminar rendeu para o corpo.</summary>
+        static string DeathYield()
+        {
+            var last = AttemptLog.Last;
+            if (last == null || BodyState.Catalog == null) return "";
+            return "\nA tentativa rendeu +" + last.currencyEarned + " " + BodyState.CurrencyName + " (saldo " + BodyState.Currency + ")";
         }
 
         string RoomLine()

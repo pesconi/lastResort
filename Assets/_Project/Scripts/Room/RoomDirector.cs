@@ -123,6 +123,11 @@ namespace LastResort.Room
             AudioService.Play(SoundCue.RoomCleared);
             RunStats.AddClear();
             AttemptLog.RoomCleared();
+            if (RunState.HasRun && exit != null)
+            {
+                if (RunState.IsBossRoom) BodyState.BossDefeated();
+                else BodyState.RoomCleared();
+            }
             if (RunState.IsBossRoom) StoryState.BossDefeated(RunState.Sector);
             Cleared?.Invoke();
             if (exit != null)

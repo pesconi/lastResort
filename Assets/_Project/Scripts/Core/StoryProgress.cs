@@ -37,11 +37,11 @@ namespace LastResort.Core
         public float bestClearSeconds;
         /// <summary>Ciclo inteiro mais rápido, em segundos de jogo; 0 = nenhum ainda (save versão 2).</summary>
         public float bestCycleSeconds;
-        /// <summary>Reservado para as melhorias permanentes do corpo (fatia 4.1b); a 4.1 só guarda e devolve.</summary>
+        /// <summary>Moeda e melhorias permanentes do corpo (fatia 4.1b).</summary>
         public BodyProgress body = new BodyProgress();
     }
 
-    /// <summary>Moeda e compras das melhorias do corpo (fatia 4.1b). Nada no jogo usa ainda.</summary>
+    /// <summary>Moeda e compras das melhorias do corpo (fatia 4.1b).</summary>
     [Serializable]
     public sealed class BodyProgress
     {
@@ -113,6 +113,9 @@ namespace LastResort.Core
         public event Action Changed;
 
         void Notify() => Changed?.Invoke();
+
+        /// <summary>Quem mexeu em <see cref="ProgressData.body"/> (moeda, compras) avisa para o salvamento gravar.</summary>
+        public void NotifyChanged() => Notify();
 
         /// <summary>Sala em que o setor chega à metade: a de índice (tamanho / 2) da sequência.</summary>
         public static int MidpointRoom(int sequenceLength) => sequenceLength / 2;

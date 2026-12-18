@@ -26,6 +26,17 @@ namespace LastResort.Data
             return result;
         }
 
+        /// <summary>Cópia dos ajustes de base com uma lista de modificadores aplicada (as melhorias do corpo).</summary>
+        public static PlayerTuning ApplyModifiers(PlayerTuning baseTuning, IReadOnlyList<UpgradeModifier> modifiers)
+        {
+            var result = Object.Instantiate(baseTuning);
+            result.name = baseTuning.name + " (corpo)";
+            if (modifiers != null)
+                foreach (var m in modifiers) Modify(result, m);
+            Clamp(result);
+            return result;
+        }
+
         static float Op(float value, in UpgradeModifier m) =>
             m.operation == UpgradeOperation.Multiply ? value * m.value : value + m.value;
 

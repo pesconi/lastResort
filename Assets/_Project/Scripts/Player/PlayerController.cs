@@ -44,24 +44,42 @@ namespace LastResort.Player
         /// <summary>Números em uso agora: os de base com as melhorias da tentativa aplicadas.</summary>
         public PlayerTuning Tuning => tuning;
 
-        /// <summary>Números sem melhorias (o asset). A tela de escolha calcula o antes e o depois sobre eles.</summary>
-        public PlayerTuning BaseTuning => baseTuning != null ? baseTuning : tuning;
+        /// <summary>
+        /// Números de partida: o asset com as melhorias do corpo (comprados entre tentativas) já aplicadas, sem as da tentativa.
+        /// A tela de escolha calcula o antes e o depois sobre eles.
+        /// </summary>
+        public PlayerTuning BaseTuning => bodyTuning != null ? bodyTuning : baseTuning != null ? baseTuning : tuning;
+        /// <summary>O asset sem corpo nem melhorias (a tela de compra calcula o antes e o depois do corpo sobre ele).</summary>
+        public PlayerTuning BaseTuningWithoutBody => baseTuning != null ? baseTuning : tuning;
         public bool IsDodging => state == State.Dodging;
         public GameObject SwingVisual => swingVisual;
         public UpgradeEffects Effects { get; private set; }
 
-        PlayerTuning baseTuning;
+        PlayerTuning baseTuning;   // o asset
+        PlayerTuning bodyTuning;   // o asset + melhorias do corpo (cópia); nulo sem compras
+        IReadOnlyList<UpgradeData> lastUpgrades;
+
+        /// <summary>Melhorias do corpo que valem desde o começo da tentativa. Chame antes de <see cref="ApplyUpgrades"/>.</summary>
+        public void ApplyBody(IReadOnlyList<UpgradeModifier> modifiers)
+        {
+            if (IsDead) return;
+            if (baseTuning == null) baseTuning = tuning;
+            if (bodyTuning != null) Destroy(bodyTuning);
+            bodyTuning = modifiers != null && modifiers.Count > 0 ? UpgradeMath.ApplyModifiers(baseTuning, modifiers) : null;
+            ApplyUpgrades(lastUpgrades);
+        }
 
         /// <summary>
-        /// Refaz os números a partir dos de base com estas melhorias. Ganho de vida máxima entra também na vida atual;
-        /// perda só limita a vida atual ao novo máximo.
+        /// Refaz os números a partir dos de base (com o corpo) com estas melhorias. Ganho de vida máxima entra também na vida
+        /// atual; perda só limita a vida atual ao novo máximo.
         /// </summary>
         public void ApplyUpgrades(IReadOnlyList<UpgradeData> upgrades)
         {
             if (IsDead) return;
+            lastUpgrades = upgrades;
             if (baseTuning == null) baseTuning = tuning;
-            else Destroy(tuning);
-            tuning = UpgradeMath.Apply(baseTuning, upgrades);
+            else if (tuning != baseTuning) Destroy(tuning);
+            tuning = UpgradeMath.Apply(BaseTuning, upgrades);
 
             var health = combatant.Health;
             int current = health.Current, oldMax = health.Max;
@@ -84,7 +102,9 @@ namespace LastResort.Player
 
         void OnDestroy()
         {
-            if (baseTuning != null) Destroy(tuning); // a cópia da tentativa; o asset de base fica intacto
+            // As cópias da tentativa e do corpo; o asset de base fica intacto.
+            if (baseTuning != null && tuning != baseTuning) Destroy(tuning);
+            if (bodyTuning != null) Destroy(bodyTuning);
         }
 
         void OnEnable()

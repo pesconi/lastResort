@@ -60,6 +60,12 @@ namespace LastResort.Core
         public string outcome;
         /// <summary>Quem deu o golpe final (vazio se não morreu).</summary>
         public string deathCause;
+        /// <summary>Moeda do corpo ganha nesta tentativa (0 em linhas antigas).</summary>
+        public int currencyEarned;
+        /// <summary>Melhorias do corpo que a tentativa levava ao começar, ex.: "casco:2;reflexo:1" (vazio em linhas antigas).</summary>
+        public string bodyLevels;
+        /// <summary>Saldo da moeda ao fim da tentativa (0 em linhas antigas).</summary>
+        public int currencyBalance;
         public List<RoomReport> rooms = new List<RoomReport>();
 
         public string ToJsonLine() => JsonUtility.ToJson(this, false);

@@ -138,12 +138,12 @@ namespace LastResort.EditorTools
 
         // ================================================================== Fumaça
 
-        const string OldSaveArg = "-lr-save";
-        const string OldSave = "{\"version\":1,\"progress\":{\"unlockedMemories\":[1,2],\"seenMemories\":[1,2],"
+        internal const string OldSaveArg = "-lr-save";
+        internal const string OldSave = "{\"version\":1,\"progress\":{\"unlockedMemories\":[1,2],\"seenMemories\":[1,2],"
             + "\"voiceIds\":[\"voz_inicio\",\"voz_morte_a\"],\"voiceCounts\":[1,3],\"bestDepth\":4,\"attempts\":3,\"sectorsCompleted\":0,\"bestClearSeconds\":0.0}}";
 
         [Serializable]
-        sealed class SaveFile
+        internal sealed class SaveFile
         {
             public int version;
             public ProgressData progress;

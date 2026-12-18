@@ -373,3 +373,34 @@ Depois de jogar a 3.7a, o dono respondeu: **armadilhas são necessárias** (D-4a
 - **Testes automáticos rodam sem som** (pedido do dono, 2026-12-18, passado pelo maestro): em batch ou com `-lr-autoplay`, o `AudioService` só conta os pedidos e a saída fica em volume 0, o que cala também a Voz. Som só com `-lr-som`, quando o teste for de áudio. Nada muda para quem joga, e `opcoes.json` não é tocado.
 - **Validação**: 270 testes EditMode; `Etapa4_1.SmokeTest` e as 15 fumaças anteriores com saída 0; o `.exe` com o piloto (`-lr-autoplay`) atravessou os setores 1 a 3 e recomeçou no 1 sem exceções; capturas vistas. Falta o dono jogar.
 - **Pacote**: `C:\Projects\lastResort-builds\LastResort-teste-4-1.zip`. Capturas em `C:\Projects\lastResort-builds\capturas-4-1`.
+
+## Entrega 4.1b: melhorias permanentes do corpo (2026-12-18)
+
+- **Escopo**: as 10 melhorias do corpo da D-4b, compradas entre tentativas com uma moeda ganha ao limpar salas e vencer chefões; tela de compra na cápsula; valem desde o começo de toda tentativa, somadas às da tentativa; a morte mantém moeda e compras e zera só as melhorias da tentativa. As 20 melhorias da tentativa, as ondas e os inimigos não mudaram.
+- **Moeda (provisória)**: "Fragmentos" (`Dados/Resources/CatalogoCorpo`, campo `currencyName`). A história só diz que a primeira árvore "é do corpo, dada pelos criadores" e que cada corpo "sai corrigido com o que o anterior aprendeu"; o nome e os textos não inventam fato novo.
+- **Ganho** (também no catálogo): **5 por sala de combate limpa** e **20 pelo chefão** (a sala do chefão não soma os 5). Entra no saldo na hora, não ao fim da tentativa: morrer não perde o que foi ganho. Cápsula e entradas de setor não rendem.
+- **Conta (referência medida: partidas de 36 s a 213 s, 3 a 7 salas limpas, a melhor chegou ao chefão 1)**: uma tentativa comum rende 15 a 35; a melhor, com o chefão, 55. O primeiro nível mais barato custa 20: sai em **1 tentativa de 4+ salas ou em 2 tentativas de 2 a 3 salas**. Cada melhoria tem 3 níveis com preço crescente; o corpo inteiro custa 1565 (soma abaixo), ou seja ~60 tentativas comuns ou ~22 se vencer o setor 1 toda vez, mais os setores 2 e 3 quando tiverem salas de verdade. Isso é só ponto de partida: **a 4.10 ajusta preços e ganho com a medida** (a medição agora grava `currencyEarned`, `bodyLevels` e `currencyBalance` por tentativa).
+- **Tamanho do ganho**: cada nível é pequeno e sensível (4% a 10% do número), e o corpo completo fica limitado (teste `AllTenAtMaxLevel_StayInsideSanityBounds`: no máximo +30% de vida e +40% de dano). O chefe e as ondas não mudam, então o jogo continua "Difícil, mas justo".
+- **As 10 melhorias propostas** (o dono pode trocar qualquer uma; tudo em `Dados/Corpo/*.asset`, sem tocar no código; preços dos níveis 1/2/3):
+
+| # | Nome | Efeito por nível | Preços |
+|---|---|---|---|
+| 1 | Casco de série | +10 de vida máxima | 20 / 40 / 70 |
+| 2 | Articulação calibrada | atordoamento 15% menor | 20 / 40 / 70 |
+| 3 | Lâmina calibrada | +2 de dano do golpe | 30 / 60 / 100 |
+| 4 | Reflexo corrigido | recarga da esquiva 8% menor | 25 / 50 / 80 |
+| 5 | Passo ajustado | 4% mais rápido | 25 / 50 / 80 |
+| 6 | Pele curada | +0,08 s de intocável depois de um golpe | 30 / 55 / 90 |
+| 7 | Apoio de golpe | recuperação do golpe 6% menor | 25 / 50 / 80 |
+| 8 | Ombro reforçado | empurrão 8% maior | 20 / 40 / 70 |
+| 9 | Braço de série | +0,1 m de alcance | 25 / 45 / 75 |
+| 10 | Sensor de esquiva | +0,015 s de intocável na esquiva (limitado à duração da esquiva) | 35 / 65 / 100 |
+
+- **Cobertura do corpo**: vida, golpe (dano, alcance, recuperação, empurrão), esquiva (recarga, janela), movimento e reação ao dano. Nada de arma (4.3b) nem de memória (4.2).
+- **Como funciona**: `Data/BodyUpgradeData` (nome, texto, preços por nível, modificadores por nível), `Data/BodyCatalog` (lista + ganhos + nome da moeda) em `Resources`, regras puras em `Data/BodyShop` (ganho, compra, modificadores, antes e depois), ligação ao save e à medição em `Room/BodyState`. Os modificadores entram no mesmo `UpgradeMath` das melhorias da tentativa: `PlayerController.ApplyBody` refaz o número de base e as melhorias da tentativa se somam por cima (a tela de escolha da tentativa já mostra o antes e o depois contando o corpo). Moeda e compras ficam em `body` do save versão 2 (a 4.1 já reservava o espaço; nenhum campo novo, sem nova versão); o `Sanitize` do save descarta compra repetida, nível menor que 1 e saldo negativo.
+- **Tela de compra** (`Room/BodyShopScreen`): só na cápsula; abre com **B** (teclado) ou **Y/triângulo** (controle) e fecha com Esc, B/Y ou Backspace. Não abre sozinha e não bloqueia a porta; a cápsula só mostra uma linha discreta com o saldo e a dica, abaixo da dica da porta. Cima/baixo escolhe, Enter ou A/X compra, mouse também. Padrão da 3.7c: ícone, texto, "antes → depois" sobre os números reais; preço em verde se dá, vermelho se falta; sem moeda a compra é recusada com a mensagem de quanto falta. A tecla é fixa (como M e 1 a 3), não entra na tela de Controles.
+- **Tela de morte**: a mensagem "Morreu. Reimprimindo..." agora diz quanto a tentativa rendeu e o saldo; a cápsula seguinte repete "a tentativa anterior rendeu +N" por 12 s.
+- **Medição**: `AttemptReport` ganhou `currencyEarned`, `bodyLevels` (ex. "casco:2;reflexo:1", o que a tentativa levava) e `currencyBalance`; linhas antigas continuam legíveis (campos ausentes = 0 ou vazio; teste `OldMeasurementLine_StillReads...`).
+- **Progresso do dono**: nenhum teste grava em `persistentDataPath` (`Persistence.FolderOverride`). Conferido com uma cópia do `progresso-dono-real.json` (versão 1) na fumaça e em teste com um save versão 2 sem compras: memórias, falas e contadores intactos, cópia `.v1` fiel.
+- **Validação**: testes EditMode (`BodyTests`: custo e efeito de cada uma das 10 em 3 níveis, compra recusada sem moeda e no nível máximo, compras no save, save de versão 1 e versão 2 sem compras, morte mantém compras, linhas antigas da medição) e `Etapa4_1b.SmokeTest` (ganha 20 limpando 4 salas, morre, o saldo continua, compra sem moeda recusada, compra o casco e o corpo muda na hora, limpa outra sala, morre, e a tentativa seguinte já começa com a melhoria e tudo gravado em disco e na medição). Capturas em `C:\Projects\lastResort-builds\capturas-4-1b`.
+- **Para a 4.10**: o dono ainda não jogou com a moeda; medir quantas tentativas ele leva para a primeira compra (meta: 1 ou 2), ajustar `perRoomCleared`, `perBossDefeated` e os preços nos assets.
