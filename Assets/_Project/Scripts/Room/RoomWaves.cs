@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Enemies;
@@ -26,7 +27,6 @@ namespace LastResort.Room
         int current;       // onda em curso (0 = primeira)
         int nextPoint;
         float spawnAt = -1f;
-        int baseChasers, baseShooters, baseRams;
 
         public int TotalWaves => plan.Count;
         /// <summary>Onda em curso, de 1 a <see cref="TotalWaves"/>; 0 se a sala não tem ondas.</summary>
@@ -39,22 +39,19 @@ namespace LastResort.Room
         {
             var layout = loader.Current;
             if (layout == null) return;
-            baseChasers = Count(layout.ChaserSpawns);
-            baseShooters = Count(layout.ShooterSpawns);
-            baseRams = Count(layout.RamSpawns);
-            var all = new List<Transform>();
-            AddPoints(all, layout.ChaserSpawns);
-            AddPoints(all, layout.ShooterSpawns);
-            AddPoints(all, layout.RamSpawns);
-            points = all.ToArray();
+            // O plano conta por papel: leve = perseguidores, de longe = atiradores, pesado = aríetes.
+            var light = layout.PointsOf(EnemyRole.Light);
+            var ranged = layout.PointsOf(EnemyRole.Ranged);
+            var heavy = layout.PointsOf(EnemyRole.Heavy);
+            points = light.Concat(ranged).Concat(heavy).ToArray();
             if (points.Length == 0) return;
 
-            plan = RoomWavePlanner.Plan(baseChasers, baseShooters, baseRams, RunState.HasRun ? RunState.Seed : 0, RunState.Index, tuning.Rules());
+            plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, RunState.HasRun ? RunState.Seed : 0, RunState.Index, tuning.Rules());
             if (plan.Count == 0) return;
             AttemptLog.RoomWaves(plan.Count);
 
             // O que a onda 1 tem além da sala original (o +1 das salas vazias) entra já na carga.
-            SpawnGroup(plan[0].chasers - baseChasers, plan[0].shooters - baseShooters, plan[0].rams - baseRams);
+            SpawnGroup(plan[0].chasers - light.Length, plan[0].shooters - ranged.Length, plan[0].rams - heavy.Length);
         }
 
         /// <summary>Chamado pelo diretor quando a onda em curso acabou. Verdadeiro se há onda a vir (a sala ainda não está limpa).</summary>
@@ -83,9 +80,10 @@ namespace LastResort.Room
 
         void SpawnGroup(int chasers, int shooters, int rams)
         {
-            for (int i = 0; i < chasers; i++) Spawn(loader.ChaserTemplate);
-            for (int i = 0; i < shooters; i++) Spawn(loader.ShooterTemplate);
-            for (int i = 0; i < rams; i++) Spawn(loader.RamTemplate);
+            // A vez é a posição no grupo: com mais de um tipo do mesmo papel, a onda os mistura.
+            for (int i = 0; i < chasers; i++) Spawn(loader.PickTemplate(EnemyRole.Light, i));
+            for (int i = 0; i < shooters; i++) Spawn(loader.PickTemplate(EnemyRole.Ranged, i));
+            for (int i = 0; i < rams; i++) Spawn(loader.PickTemplate(EnemyRole.Heavy, i));
         }
 
         void Spawn(EnemyBrain template)
@@ -118,14 +116,6 @@ namespace LastResort.Room
             }
             nextPoint = (nextPoint + 1) % points.Length;
             return farthest;
-        }
-
-        static int Count(Transform[] t) => t == null ? 0 : System.Array.FindAll(t, x => x != null).Length;
-
-        static void AddPoints(List<Transform> into, Transform[] t)
-        {
-            if (t == null) return;
-            foreach (var p in t) if (p != null) into.Add(p);
         }
     }
 }

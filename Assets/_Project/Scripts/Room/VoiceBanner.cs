@@ -15,10 +15,12 @@ namespace LastResort.Room
     /// </summary>
     public sealed class VoiceBanner : MonoBehaviour
     {
-        [SerializeField] private VoiceCatalog catalog;
         [SerializeField] private RoomDirector director;
         [Tooltip("Tela de memória (opcional): a Voz espera ela fechar.")]
         [SerializeField] private MemoryOverlay memory;
+
+        /// <summary>As falas do setor; sem elas, a Voz fica calada.</summary>
+        VoiceCatalog Catalog => director != null && director.Sector != null ? director.Sector.voice : null;
 
         VoiceLineData line;
         float shownAt = -1f;
@@ -46,7 +48,7 @@ namespace LastResort.Room
             if (!RunState.HasRun) return;
             var pending = StoryState.TakeVoice();
             if (pending.HasValue) Say(pending.Value);
-            else if (RunState.Index == 0 && StoryState.Progress.Data.attempts == 0) Say(VoiceEvent.FirstStart);
+            else if (RunState.IsCapsule && StoryState.Progress.Data.attempts == 0) Say(VoiceEvent.FirstStart);
             else if (RunState.IsBossRoom) Say(VoiceEvent.BossIntro);
         }
 
@@ -58,6 +60,7 @@ namespace LastResort.Room
         /// <summary>Escolhe a fala menos dita do evento, anota e coloca na tela.</summary>
         public void Say(VoiceEvent voiceEvent)
         {
+            var catalog = Catalog;
             if (catalog == null) return;
             var options = catalog.ForEvent(voiceEvent);
             var ids = new List<string>(options.Count);
@@ -78,6 +81,7 @@ namespace LastResort.Room
         /// </summary>
         public bool ShowHint(VoiceEvent voiceEvent)
         {
+            var catalog = Catalog;
             if (catalog == null) return false;
             var options = catalog.ForEvent(voiceEvent);
             if (options.Count == 0) return false;

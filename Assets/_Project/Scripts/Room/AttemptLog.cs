@@ -17,6 +17,8 @@ namespace LastResort.Room
 
         /// <summary>Tentativa sendo medida; nula fora de uma.</summary>
         public static AttemptReport Current { get; private set; }
+        /// <summary>Tempo de jogo da tentativa até agora; 0 fora de uma.</summary>
+        public static float PlaySeconds => Current == null ? 0f : Time.time - startPlay;
         /// <summary>A última tentativa terminada (para a tela de fim e as fumaças).</summary>
         public static AttemptReport Last { get; private set; }
 
@@ -43,13 +45,17 @@ namespace LastResort.Room
                 {
                     startedAt = DateTime.Now.ToString("yyyy-MM-ddTHH:mm:ss"),
                     seed = RunState.Seed,
-                    sequenceLength = RunState.Sequence.Length,
                 };
             }
             CloseRoom();
             roomStartPlay = Time.time;
-            Current.deepestRoom = Mathf.Max(Current.deepestRoom, RunState.Index);
-            Current.rooms.Add(new RoomReport { index = RunState.Index, room = roomName });
+            if (Current.deepestSector != RunState.Sector)
+            {
+                Current.deepestSector = RunState.Sector;
+                Current.sequenceLength += RunState.Sequence.Length;
+            }
+            Current.deepestRoom = RunState.Index; // só se anda para a frente
+            Current.rooms.Add(new RoomReport { sector = RunState.Sector, index = RunState.Index, room = roomName });
         }
 
         /// <summary>O jogador levou um golpe.</summary>

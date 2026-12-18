@@ -9,7 +9,7 @@ namespace LastResort.Room
     /// </summary>
     public sealed class BossHud : MonoBehaviour
     {
-        [SerializeField] private string bossName = "Chefe de segurança";
+        [SerializeField] private RoomDirector director;
 
         GUIStyle nameStyle;
         string phaseLine = string.Empty;
@@ -24,7 +24,7 @@ namespace LastResort.Room
             if (shownPhase != boss.Phase)
             {
                 shownPhase = boss.Phase;
-                phaseLine = bossName + "  ·  fase " + (boss.Phase + 1) + " de " + boss.PhaseCount;
+                phaseLine = (director != null && director.Sector != null ? director.Sector.bossName : "Chefão") + "  ·  fase " + (boss.Phase + 1) + " de " + boss.PhaseCount;
             }
 
             float width = Mathf.Min(640f, Screen.width * 0.6f);

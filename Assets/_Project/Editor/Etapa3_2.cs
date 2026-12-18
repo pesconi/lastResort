@@ -228,9 +228,9 @@ namespace LastResort.EditorTools
                 {
                     if (screen == null) { errors.Add("Sem tela de melhorias na cena"); Finish(errors); return; }
                     if (inRoom < 0.5f) return;
-                    int seed = FindSeedWithRamFirst(RunState.PoolSize);
+                    int seed = FindSeedWithRamFirst(RunState.Plan);
                     if (seed < 0) { errors.Add("Nenhuma semente com o Aríete na primeira sala"); Finish(errors); return; }
-                    RunState.NewRun(RunState.PoolSize, seed);
+                    RunState.NewRun(RunState.Plan, seed);
                     left = director;
                     Teleport(player, director.Exit.PassPoint);
                     step = 1;
@@ -349,11 +349,11 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Sala com Aríete logo depois da cápsula (Esteira = 4, Pilha de carga = 5).</summary>
-        static int FindSeedWithRamFirst(int poolSize)
+        static int FindSeedWithRamFirst(SectorPlan plan)
         {
             for (int seed = 1; seed < 10000; seed++)
             {
-                var seq = SectorGenerator.Generate(seed, poolSize);
+                var seq = SectorGenerator.Generate(seed, plan);
                 if (seq.Length > 2 && (seq[1] == 4 || seq[1] == 5)) return seed;
             }
             return -1;

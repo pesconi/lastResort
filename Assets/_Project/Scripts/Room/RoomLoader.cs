@@ -1,4 +1,7 @@
+using System;
 using System.Collections.Generic;
+using System.Linq;
+using LastResort.Data;
 using LastResort.Enemies;
 using LastResort.Player;
 using UnityEngine;
@@ -6,42 +9,47 @@ using UnityEngine;
 namespace LastResort.Room
 {
     /// <summary>
-    /// Monta a sala da vez a cada carga da cena do setor: liga só o layout sorteado (com a malha de navegação
-    /// dele), cria os inimigos a partir dos moldes e devolve ao jogador a vida trazida da sala anterior.
-    /// O índice 0 de <see cref="layouts"/> é a cápsula de impressão; com chefão, o último é a sala dele.
+    /// Monta a sala da vez a cada carga da cena: acha o setor da tentativa no catálogo, cria o prefab da sala sorteada
+    /// (com a malha de navegação dela), cria os inimigos a partir dos moldes e devolve ao jogador a vida trazida da sala
+    /// anterior. Não conhece nenhum setor, sala ou inimigo em particular: tudo vem dos dados.
     /// </summary>
     [DefaultExecutionOrder(-100)]
     public sealed class RoomLoader : MonoBehaviour
     {
+        /// <summary>O molde (inativo na cena) de um tipo de inimigo.</summary>
+        [Serializable]
+        public struct EnemyTemplate
+        {
+            public EnemyDefinition definition;
+            public EnemyBrain template;
+        }
+
         [SerializeField] private RoomDirector director;
         [SerializeField] private PlayerController player;
-        [SerializeField] private RoomLayout[] layouts = new RoomLayout[0];
+        [SerializeField] private SectorCatalog campaign;
         [Tooltip("Moldes inativos na cena; cada sala clona quantos precisar.")]
-        [SerializeField] private EnemyBrain chaserTemplate;
-        [SerializeField] private EnemyBrain shooterTemplate;
-        [SerializeField] private EnemyBrain ramTemplate;
-        [Tooltip("Molde do chefão (opcional). Com ele, o último layout é a sala do chefão, sempre a última do setor.")]
-        [SerializeField] private EnemyBrain bossTemplate;
+        [SerializeField] private EnemyTemplate[] templates = new EnemyTemplate[0];
+        [Tooltip("Onde a sala da vez é criada.")]
+        [SerializeField] private Transform roomParent;
 
         public RoomLayout Current { get; private set; }
-        public EnemyBrain ChaserTemplate => chaserTemplate;
-        public EnemyBrain ShooterTemplate => shooterTemplate;
-        public EnemyBrain RamTemplate => ramTemplate;
+        public SectorDefinition Sector { get; private set; }
 
         void Awake()
         {
-            if (bossTemplate != null) RunState.Ensure(layouts.Length - 2, layouts.Length - 1);
-            else RunState.Ensure(layouts.Length - 1);
-            int room = Mathf.Clamp(RunState.CurrentRoom, 0, layouts.Length - 1);
-            for (int i = 0; i < layouts.Length; i++) layouts[i].gameObject.SetActive(i == room);
-            Current = layouts[room];
+            StoryState.UseSectors(campaign.Memories());
+            Sector = campaign.Find(RunState.Sector);
+            if (!RunState.HasRun || Sector == null || !Sector.Plan.Equals(RunState.Plan))
+            {
+                Sector = campaign.First;
+                RunState.NewRun(Sector.Plan);
+            }
+            Current = Instantiate(Sector.rooms[RunState.CurrentRoom], roomParent);
 
             var enemies = new List<EnemyBrain>();
-            Spawn(chaserTemplate, Current.ChaserSpawns, enemies);
-            Spawn(shooterTemplate, Current.ShooterSpawns, enemies);
-            Spawn(ramTemplate, Current.RamSpawns, enemies);
-            Spawn(bossTemplate, Current.BossSpawns, enemies);
-            director.SetEnemies(enemies.ToArray());
+            foreach (var spawn in Current.Spawns) Spawn(Template(spawn.enemy), spawn.point, enemies);
+            foreach (var point in Current.BossSpawns) Spawn(Template(Sector.boss), point, enemies);
+            director.Setup(campaign, Sector, Current.DisplayName, enemies.ToArray());
         }
 
         void Start()
@@ -51,17 +59,32 @@ namespace LastResort.Room
             if (RunState.CarriedHealth > 0) player.Combatant.Health.SetCurrent(RunState.CarriedHealth);
         }
 
-        static void Spawn(EnemyBrain template, Transform[] points, List<EnemyBrain> into)
+        /// <summary>
+        /// Molde de um inimigo do papel pedido: em rodízio (<paramref name="turn"/>) entre os que a sala tem ou, se ela não
+        /// tem nenhum, entre os do setor. Nulo se o setor também não tem.
+        /// </summary>
+        public EnemyBrain PickTemplate(EnemyRole role, int turn)
         {
-            if (template == null) return;
-            foreach (var point in points)
-            {
-                if (point == null) continue;
-                var enemy = Instantiate(template, point.position, point.rotation);
-                enemy.name = template.name;
-                enemy.gameObject.SetActive(true);
-                into.Add(enemy);
-            }
+            var options = Current.EnemiesOf(role);
+            if (options.Length == 0) options = Sector.enemies.Where(e => e != null && e.role == role).ToArray();
+            return options.Length == 0 ? null : Template(options[turn % options.Length]);
+        }
+
+        EnemyBrain Template(EnemyDefinition definition)
+        {
+            foreach (var pair in templates)
+                if (pair.definition == definition && pair.template != null) return pair.template;
+            Debug.LogError("[RoomLoader] Sem molde na cena para o inimigo " + (definition != null ? definition.name : "(vazio)"));
+            return null;
+        }
+
+        static void Spawn(EnemyBrain template, Transform point, List<EnemyBrain> into)
+        {
+            if (template == null || point == null) return;
+            var enemy = Instantiate(template, point.position, point.rotation);
+            enemy.name = template.name;
+            enemy.gameObject.SetActive(true);
+            into.Add(enemy);
         }
     }
 }

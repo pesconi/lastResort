@@ -67,11 +67,11 @@ namespace LastResort.EditorTools
 
         /// <summary>
         /// Liga as formações no molde do chefe (uma linha de aviso como molde, as outras duas do leque fixo saem), sobe o
-        /// teto do pool e põe as placas na sala do chefão. Chamado por <see cref="Etapa3.CreateScene"/>.
+        /// teto do pool. Chamado por <see cref="Etapa3.CreateScene"/>.
         /// </summary>
-        public static void Wire(BossEnemy boss, RoomLayout bossLayout)
+        public static void Wire(BossEnemy boss)
         {
-            var (patterns, traps) = EnsureAssets();
+            var patterns = EnsureAssets().Item1;
 
             var burst = boss.transform.Find("Aviso Rajada");
             var ray = burst != null ? burst.Find("Leque 1") : null;
@@ -97,6 +97,12 @@ namespace LastResort.EditorTools
             }
             else Debug.LogError("[Etapa3_7d] Chefe sem pool de projéteis");
 
+        }
+
+        /// <summary>Põe as placas numa sala de chefão.</summary>
+        internal static void BuildTraps(RoomLayout bossLayout)
+        {
+            var traps = EnsureAssets().Item2;
             var mat = TrapMaterial();
             var root = new GameObject("Armadilhas").transform;
             root.SetParent(bossLayout.transform, false);

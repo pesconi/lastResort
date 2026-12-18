@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using LastResort.Core;
 using UnityEngine;
 
@@ -11,16 +12,22 @@ namespace LastResort.Room
     {
         public static StoryProgress Progress { get; private set; } = new StoryProgress();
 
+        static IReadOnlyList<SectorMemories> sectors;
+
         /// <summary>Fala da Voz a dizer ao começar a próxima cena (a que a morte ou o fim do setor deixou).</summary>
         public static VoiceEvent? PendingVoice { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => Reset();
+        static void ResetStatics()
+        {
+            sectors = null;
+            Reset();
+        }
 
         public static void Reset(ProgressData data = null)
         {
             if (Progress != null) Progress.Changed -= Persistence.Save;
-            Progress = new StoryProgress(data);
+            Progress = new StoryProgress(data, sectors);
             Progress.Changed += Persistence.Save;
             PendingVoice = null;
         }
@@ -29,6 +36,19 @@ namespace LastResort.Room
         public static void RoomEntered(CycleDepth at, int sequenceLength) => Progress.OnRoomEntered(at, sequenceLength);
 
         public static void BossDefeated(int sector) => Progress.OnBossDefeated(sector);
+
+        /// <summary>Passou pela porta para o setor <paramref name="next"/>, na mesma tentativa.</summary>
+        public static void SectorPassed(int next) => Progress.OnSectorDoor(next);
+
+        /// <summary>A tentativa foi largada pelo menu, sem morte nem fim.</summary>
+        public static void AttemptAbandoned() => Progress.AbandonAttempt();
+
+        /// <summary>Gatilhos de memória dos setores da campanha (valem também para progressos carregados depois).</summary>
+        public static void UseSectors(IReadOnlyList<SectorMemories> campaign)
+        {
+            sectors = campaign;
+            Progress.Sectors = campaign;
+        }
 
         /// <summary>A tentativa acabou em <paramref name="depth"/> (morte, ou fim do último setor com <paramref name="completed"/>).</summary>
         public static AttemptResult AttemptEnded(CycleDepth depth, bool completed)

@@ -110,9 +110,9 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Liga memórias e Voz à sala do setor (chamada por <see cref="Etapa3.CreateScene"/>).</summary>
-        public static void Wire(GameObject sala, RoomDirector director, SectorEndScreen endScreen)
+        public static void Wire(GameObject sala, RoomDirector director, CycleEndScreen endScreen)
         {
-            var (memories, voice) = EnsureStory();
+            var memories = EnsureStory().memories;
             var overlay = Object.FindAnyObjectByType<MemoryOverlay>();
             if (overlay == null)
             {
@@ -121,7 +121,7 @@ namespace LastResort.EditorTools
             }
             Etapa3.Set(overlay, ("catalog", memories), ("director", director));
             Etapa3.Set(endScreen, ("memory", overlay));
-            Etapa3.Set(sala.AddComponent<VoiceBanner>(), ("catalog", voice), ("director", director), ("memory", overlay));
+            Etapa3.Set(sala.AddComponent<VoiceBanner>(), ("director", director), ("memory", overlay));
         }
 
         // ================================================================== Ilustração provisória
@@ -201,7 +201,7 @@ namespace LastResort.EditorTools
                 var player = Object.FindAnyObjectByType<PlayerController>();
                 var memory = Object.FindAnyObjectByType<MemoryOverlay>();
                 var banner = Object.FindAnyObjectByType<VoiceBanner>();
-                var end = Object.FindAnyObjectByType<SectorEndScreen>();
+                var end = Object.FindAnyObjectByType<CycleEndScreen>();
                 if (director == null || player == null || memory == null || banner == null || end == null)
                 {
                     missing = "director=" + (director != null) + " player=" + (player != null) + " memory=" + (memory != null)
@@ -244,7 +244,7 @@ namespace LastResort.EditorTools
                 bool full = attempts >= stopAt.Length - 1;
 
                 // Marcos do setor: a memória 4 só entra na metade; a 7, só com o chefão vencido.
-                if (!midChecked && inRoom > 0.3f && index > 0 && !player.IsDead)
+                if (!midChecked && RunState.Sector == 1 && inRoom > 0.3f && index > 0 && !player.IsDead)
                 {
                     midChecked = true;
                     bool expect = index >= StoryProgress.MidpointRoom(length);
@@ -256,15 +256,15 @@ namespace LastResort.EditorTools
 
                 if (finalPhase)
                 {
-                    // A tela de fim só pode abrir depois da fila de memórias.
-                    if (end.IsShowing)
+                    // A entrada do setor 2 mostra a fila de memórias antes de soltar o jogo.
+                    if (RunState.Sector == 2 && inRoom > 0.5f && story.Pending().Count == 0)
                     {
                         CheckSectorEnd(errors, story, observed);
                         Finish(errors);
                     }
                     else if (now - endWait > 20f)
                     {
-                        errors.Add("A tela de fim do setor não abriu");
+                        errors.Add("A porta do chefão não levou ao setor 2 com as memórias vistas");
                         Finish(errors);
                     }
                     return;
@@ -316,7 +316,7 @@ namespace LastResort.EditorTools
         static void CheckArrival(List<string> errors, StoryProgress story, MemoryOverlay memory, VoiceBanner banner, int attempts,
             ref string firstDeathVoice)
         {
-            if (RunState.Index != 0) return;
+            if (!RunState.IsCapsule) return;
             switch (attempts)
             {
                 case 0:
@@ -349,11 +349,10 @@ namespace LastResort.EditorTools
             // A tentativa 4 foi mais longe que todas: libera a 3; a 4 (metade) e a 7 (chefão) completam a fila.
             var expected = new[] { 3, 4, 7 };
             foreach (int number in expected)
-                if (!story.IsSeen(number)) errors.Add("Memória " + number + " não foi vista antes da tela de fim");
+                if (!story.IsSeen(number)) errors.Add("Memória " + number + " não foi vista na entrada do setor 2");
             var tail = observed.GetRange(Mathf.Max(0, observed.Count - 3), Mathf.Min(3, observed.Count));
             if (string.Join(",", tail) != "3,4,7") errors.Add("Ordem das memórias do fim: " + string.Join(",", tail));
-            if (story.Pending().Count != 0) errors.Add("Memória pendente com a tela de fim aberta");
-            if (Time.timeScale != 0f) errors.Add("O jogo não parou no fim do setor");
+            if (Time.timeScale != 1f) errors.Add("O jogo ficou parado depois das memórias");
         }
 
         internal static void KillAll()

@@ -13,7 +13,7 @@ namespace LastResort.Room
         [SerializeField] private RoomExit exit;
         [SerializeField] private Transform player;
         [SerializeField] private VoiceBanner voice;
-        [Tooltip("Raiz da seta (dentro do layout da cápsula); os filhos são os chevrons, da cápsula até a porta.")]
+        [Tooltip("Raiz da seta; os filhos são os chevrons, da cápsula até a porta.")]
         [SerializeField] private Transform arrow;
         [SerializeField] private Light doorLight;
         [Tooltip("A porta conta como alcançada a esta distância.")]
@@ -35,7 +35,7 @@ namespace LastResort.Room
 
         void Start()
         {
-            active = RunState.HasRun && RunState.Index == 0;
+            active = RunState.IsCapsule;
             if (arrow != null) arrow.gameObject.SetActive(active);
             if (!active) enabled = false;
             else if (doorLight != null) doorLight.intensity = pulseIntensity;

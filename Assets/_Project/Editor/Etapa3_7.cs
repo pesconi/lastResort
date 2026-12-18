@@ -51,14 +51,14 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Liga na cena do setor a seta, a luz pulsante e as ondas do chefão. Chamado por <see cref="Etapa3.CreateScene"/>.</summary>
-        public static void Wire(GameObject sala, RoomLayout capsuleLayout, RoomExit exit, PlayerController player)
+        public static void Wire(GameObject sala, RoomExit exit, PlayerController player)
         {
             var tuning = EnsureAssets();
             var loader = sala.GetComponent<RoomLoader>();
             Etapa3.Set(sala.AddComponent<BossWaves>(), ("tuning", tuning), ("loader", loader), ("player", player));
 
             var cold = AssetDatabase.LoadAssetAtPath<Material>("Assets/_Project/Materiais/Estilo/FaixaFria.mat");
-            var arrow = BuildArrow(capsuleLayout.transform, cold);
+            var arrow = BuildArrow(cold);
             var doorLight = exit.transform.Find("Aberta/Luz Porta");
             var banner = sala.GetComponent<VoiceBanner>();
             Etapa3.Set(sala.AddComponent<ObjectiveBeacon>(), ("exit", exit), ("player", player.transform), ("voice", banner),
@@ -66,10 +66,9 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Chevrons frios no chão, da cápsula até a porta, todos apontando para o norte (a porta).</summary>
-        static Transform BuildArrow(Transform parent, Material cold)
+        static Transform BuildArrow(Material cold)
         {
             var root = new GameObject("Seta Objetivo").transform;
-            root.SetParent(parent, false);
             for (float z = -3.2f; z <= 6.4f; z += 1.6f)
             {
                 var chevron = new GameObject("Chevron").transform;
@@ -241,12 +240,11 @@ namespace LastResort.EditorTools
                     return;
                 }
 
-                // Passo 5: o setor termina como antes.
+                // Passo 5: a porta leva ao setor seguinte.
                 if (step == 5)
                 {
-                    var end = Object.FindAnyObjectByType<SectorEndScreen>();
-                    if (end != null && end.IsShowing) { Finish(errors); return; }
-                    if (now - stepStart > 15f) Fail("A tela de fim do setor não abriu");
+                    if (RunState.Sector == 2) { Finish(errors); return; }
+                    if (now - stepStart > 15f) Fail("A porta do chefão não levou ao setor 2");
                 }
 
                 void Fail(string message)

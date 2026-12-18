@@ -8,6 +8,17 @@ namespace LastResort.Core
         public const float DefaultMaster = 0.7f;
         public const float MaxPitchVariation = 0.5f;
 
+        /// <summary>Pede som num teste automático (só quando o teste for de áudio).</summary>
+        public const string SoundArg = "-lr-som";
+        public const string AutoPlayArg = "-lr-autoplay";
+
+        /// <summary>Teste automático (batch ou piloto) roda mudo, a não ser que peça som; o jogo normal nunca é mudo por isto.</summary>
+        public static bool IsMutedRun(bool batchMode, string[] args)
+        {
+            bool Has(string arg) => args != null && Array.IndexOf(args, arg) >= 0;
+            return (batchMode || Has(AutoPlayArg)) && !Has(SoundArg);
+        }
+
         /// <summary>Volume entre 0 e 1; valor inválido (NaN, infinito) vira o padrão.</summary>
         public static float ClampVolume(float volume)
         {

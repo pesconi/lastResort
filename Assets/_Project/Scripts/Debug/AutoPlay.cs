@@ -31,14 +31,20 @@ namespace LastResort.Diagnostics
         int sceneLoads;
         string lastScene = "";
 
+        /// <summary>Nunca mexe nos arquivos reais do jogador: a pasta troca antes de o menu abrir, porque ele já lê o progresso.</summary>
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void UseOwnFolder()
+        {
+            if (System.Array.IndexOf(System.Environment.GetCommandLineArgs(), LastResort.Core.AudioMath.AutoPlayArg) >= 0)
+                Persistence.FolderOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "lastresort-autoplay");
+        }
+
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
         {
             if (instance != null) return;
             var args = System.Environment.GetCommandLineArgs();
-            if (System.Array.IndexOf(args, "-lr-autoplay") < 0) return;
-            // Nunca mexe nos arquivos de progresso/medição reais do jogador.
-            Persistence.FolderOverride = System.IO.Path.Combine(System.IO.Path.GetTempPath(), "lastresort-autoplay");
+            if (System.Array.IndexOf(args, LastResort.Core.AudioMath.AutoPlayArg) < 0) return;
             instance = Create();
             for (int i = 0; i < args.Length - 1; i++)
             {
@@ -90,7 +96,7 @@ namespace LastResort.Diagnostics
             if (Time.realtimeSinceStartup > nextLog)
             {
                 nextLog = Time.realtimeSinceStartup + 10f;
-                Debug.Log("[AutoPlay] cena " + SceneManager.GetActiveScene().name + " sala " + RunState.Index + " estado " + director.Status + " timeScale " + Time.timeScale + " cargas " + sceneLoads);
+                Debug.Log("[AutoPlay] cena " + SceneManager.GetActiveScene().name + " setor " + RunState.Sector + " sala " + RunState.Index + " estado " + director.Status + " timeScale " + Time.timeScale + " cargas " + sceneLoads);
             }
             var memory = FindAnyObjectByType<MemoryOverlay>();
             if (memory != null && memory.IsShowing)
@@ -98,7 +104,7 @@ namespace LastResort.Diagnostics
                 memory.Skip();
                 return;
             }
-            var endScreen = FindAnyObjectByType<SectorEndScreen>();
+            var endScreen = FindAnyObjectByType<CycleEndScreen>();
             if (endScreen != null && endScreen.IsShowing)
             {
                 endScreen.Restart();
@@ -110,10 +116,10 @@ namespace LastResort.Diagnostics
                 upgrade.Choose(Random.Range(0, upgrade.Offers.Count));
                 return;
             }
-            var sectorEnd = FindAnyObjectByType<SectorEndScreen>();
-            if (director.Status == RoomDirector.Outcome.SectorComplete)
+            var sectorEnd = FindAnyObjectByType<CycleEndScreen>();
+            if (director.Status == RoomDirector.Outcome.CycleComplete)
             {
-                director.RestartSector();
+                director.RestartCycle();
                 return;
             }
             if (director.Status == RoomDirector.Outcome.PlayerDied) return;
@@ -140,7 +146,7 @@ namespace LastResort.Diagnostics
                 foreach (var e in FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None))
                 {
                     var ag = e.GetComponent<UnityEngine.AI.NavMeshAgent>();
-                    if (!ag.isOnNavMesh) Debug.LogWarning("[AutoPlay] FORA DA NAVMESH no quadro " + Time.frameCount + ": " + e.name + " sala " + RunState.Index);
+                    if (!ag.isOnNavMesh) Debug.LogWarning("[AutoPlay] FORA DA NAVMESH no quadro " + Time.frameCount + ": " + e.name + " setor " + RunState.Sector + " sala " + RunState.Index);
                 }
             }
             var alive = new List<EnemyBrain>();

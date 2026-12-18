@@ -35,7 +35,7 @@ namespace LastResort.Feedback
         /// <summary>Todo pedido de som (inclusive os silenciados): para testes e fumaças.</summary>
         public static event Action<SoundCue> CuePlayed;
 
-        /// <summary>Só conta e avisa, sem tocar (testes e fumaças sem placa de som).</summary>
+        /// <summary>Só conta e avisa, sem tocar. É o padrão nos testes automáticos (<see cref="AudioMath.IsMutedRun"/>).</summary>
         public static bool Silent { get; set; }
 
         /// <summary>Catálogo em uso; sem definir, vem de <c>Resources</c>.</summary>
@@ -78,7 +78,9 @@ namespace LastResort.Feedback
             master = AudioMath.DefaultMaster;
             sources = null;
             nextSource = 0;
-            Silent = false;
+            Silent = AudioMath.IsMutedRun(Application.isBatchMode, Environment.GetCommandLineArgs());
+            // Também na saída: cala o que não passa por aqui (o áudio da Voz) e a fumaça que liga as fontes de propósito.
+            if (Silent) AudioListener.volume = 0f;
             CuePlayed = null;
             ResetCounts();
         }

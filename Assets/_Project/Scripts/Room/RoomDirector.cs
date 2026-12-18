@@ -13,11 +13,11 @@ namespace LastResort.Room
     /// Fluxo da sala: liga os inimigos ao jogador e reimprime a sala (recarrega a cena)
     /// quando o jogador morre ou quando todos os inimigos caem.
     /// Com uma porta (<see cref="exit"/>), a sala faz parte de um setor: limpa, a porta abre e passar por ela
-    /// leva à sala seguinte; morrer começa uma tentativa nova na cápsula (<see cref="RunState"/>).
+    /// leva à sala seguinte (na do chefão, ao setor seguinte); morrer começa uma tentativa nova na cápsula (<see cref="RunState"/>).
     /// </summary>
     public sealed class RoomDirector : MonoBehaviour
     {
-        public enum Outcome { Fighting, PlayerDied, Cleared, SectorComplete }
+        public enum Outcome { Fighting, PlayerDied, Cleared, CycleComplete }
 
         [SerializeField] private RoomTuning tuning;
         [SerializeField] private PlayerController player;
@@ -40,11 +40,25 @@ namespace LastResort.Room
         /// <summary>O último inimigo da sala caiu (não dispara na cápsula, que já começa limpa).</summary>
         public event System.Action Cleared;
 
-        /// <summary>O jogador passou pela porta da sala do chefão vencido: fim do setor (a tela de fim assume).</summary>
-        public event System.Action SectorEnded;
+        /// <summary>O jogador passou pela porta do chefão do último setor: fim do ciclo (a tela de fim assume).</summary>
+        public event System.Action CycleEnded;
 
-        /// <summary>Inimigos criados na carga da sala (chamar antes do Start).</summary>
-        public void SetEnemies(EnemyBrain[] list) => enemies = list;
+        /// <summary>Setor da sala; nulo nas cenas soltas, sem <see cref="RoomLoader"/>.</summary>
+        public SectorDefinition Sector { get; private set; }
+        /// <summary>Para onde leva a porta do chefão; nulo no último setor.</summary>
+        public SectorDefinition NextSector => campaign != null ? campaign.After(Sector) : null;
+
+        SectorCatalog campaign;
+        string roomName;
+
+        /// <summary>O que o <see cref="RoomLoader"/> montou (chamado no Awake dele, antes do Start daqui).</summary>
+        public void Setup(SectorCatalog sectors, SectorDefinition sector, string room, EnemyBrain[] spawned)
+        {
+            campaign = sectors;
+            Sector = sector;
+            roomName = room;
+            enemies = spawned;
+        }
 
         /// <summary>Inimigo criado depois da carga (onda seguinte): passa a contar para limpar a sala.</summary>
         public void Register(EnemyBrain enemy)
@@ -70,9 +84,8 @@ namespace LastResort.Room
             if (exit == null) return;
             if (RunState.HasRun)
             {
-                StoryState.RoomEntered(new CycleDepth(1, RunState.Index), RunState.Sequence.Length);
-                var loader = FindAnyObjectByType<RoomLoader>();
-                AttemptLog.EnterRoom(loader != null && loader.Current != null ? loader.Current.DisplayName : "sala " + RunState.CurrentRoom);
+                StoryState.RoomEntered(RunState.Depth, RunState.Sequence.Length);
+                AttemptLog.EnterRoom(string.IsNullOrEmpty(roomName) ? "sala " + RunState.CurrentRoom : roomName);
                 Combatant.AnyHit += OnAnyHit;
             }
             exit.Passed += OnExitPassed;
@@ -110,7 +123,7 @@ namespace LastResort.Room
             AudioService.Play(SoundCue.RoomCleared);
             RunStats.AddClear();
             AttemptLog.RoomCleared();
-            if (RunState.IsBossRoom) StoryState.BossDefeated(1);
+            if (RunState.IsBossRoom) StoryState.BossDefeated(RunState.Sector);
             Cleared?.Invoke();
             if (exit != null)
             {
@@ -128,7 +141,7 @@ namespace LastResort.Room
             if (exit != null)
             {
                 AttemptLog.End(AttemptReport.Death);
-                StoryState.AttemptEnded(new CycleDepth(1, RunState.Index), false);
+                StoryState.AttemptEnded(RunState.Depth, false);
                 RunState.Reprint();
             }
             restartAt = Time.unscaledTime + tuning.restartAfterDeath;
@@ -139,22 +152,37 @@ namespace LastResort.Room
             if (Status != Outcome.Cleared) return;
             if (RunState.IsBossRoom && RunState.IsLastRoom)
             {
-                // A porta do setor 2 fica para a etapa 4: por ora, fim do setor e recomeço.
-                Status = Outcome.SectorComplete;
-                var report = AttemptLog.End(AttemptReport.SectorComplete);
-                StoryState.AttemptEnded(new CycleDepth(1, RunState.Index), true);
-                if (report != null) StoryState.Progress.RecordClearTime(report.playSeconds);
-                SectorEnded?.Invoke();
+                var next = NextSector;
+                if (next != null) EnterSector(next);
+                else EndCycle();
                 return;
             }
             RunState.Advance(player.Combatant.Health.Current);
             Reload();
         }
 
-        /// <summary>Depois do fim do setor: tentativa nova, de volta à cápsula.</summary>
-        public void RestartSector()
+        /// <summary>A porta do chefão: a mesma tentativa segue no setor seguinte, com a vida e as melhorias.</summary>
+        void EnterSector(SectorDefinition next)
         {
-            if (Status != Outcome.SectorComplete) return;
+            if (Sector == campaign.First) StoryState.Progress.RecordClearTime(AttemptLog.PlaySeconds);
+            StoryState.SectorPassed(next.number);
+            RunState.EnterSector(next.Plan, player.Combatant.Health.Current);
+            Reload();
+        }
+
+        void EndCycle()
+        {
+            Status = Outcome.CycleComplete;
+            var report = AttemptLog.End(AttemptReport.CycleComplete);
+            StoryState.AttemptEnded(RunState.Depth, true);
+            if (report != null) StoryState.Progress.RecordCycleTime(report.playSeconds);
+            CycleEnded?.Invoke();
+        }
+
+        /// <summary>Depois do fim do ciclo: tentativa nova, de volta à cápsula do primeiro setor.</summary>
+        public void RestartCycle()
+        {
+            if (Status != Outcome.CycleComplete) return;
             RunState.Reprint();
             Reload();
         }
@@ -162,8 +190,11 @@ namespace LastResort.Room
         /// <summary>Larga a tentativa e volta ao menu (pausa ou tela de fim). Conta como tentativa encerrada se ainda estava em curso.</summary>
         public void QuitToMenu(string menuScene)
         {
-            if (exit != null && Status != Outcome.SectorComplete && Status != Outcome.PlayerDied && RunState.HasRun)
+            if (exit != null && Status != Outcome.CycleComplete && Status != Outcome.PlayerDied && RunState.HasRun)
+            {
                 AttemptLog.End(AttemptReport.Abandoned);
+                StoryState.AttemptAbandoned();
+            }
             RunState.Abandon();
             Persistence.Stop();
             Time.timeScale = 1f;
@@ -174,14 +205,17 @@ namespace LastResort.Room
         {
             if (Status == Outcome.Fighting || Time.unscaledTime < restartAt) return;
             if (Status == Outcome.Cleared && exit != null) return;
-            if (Status == Outcome.SectorComplete) return;
+            if (Status == Outcome.CycleComplete) return;
             Reload();
         }
 
         void Reload()
         {
             Time.timeScale = 1f;
-            SceneManager.LoadScene(gameObject.scene.buildIndex);
+            // O setor da tentativa pode ter mudado (porta do chefão, reimpressão) e cada setor diz qual é a cena dele.
+            var sector = campaign != null ? campaign.Find(RunState.Sector) : null;
+            if (sector != null) SceneManager.LoadScene(sector.sceneName);
+            else SceneManager.LoadScene(gameObject.scene.buildIndex);
         }
     }
 }

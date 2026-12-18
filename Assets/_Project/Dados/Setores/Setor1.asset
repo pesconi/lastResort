@@ -1,0 +1,43 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: e933f578d1baf394e8c0f4212dcf551e, type: 3}
+  m_Name: Setor1
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.SectorDefinition
+  number: 1
+  sceneName: Setor1
+  rooms:
+  - {fileID: 3707576641339349240, guid: ca5f50e0f8431c54d8b95c7c510dbed6, type: 3}
+  - {fileID: 4743714665813657696, guid: 8df018232b3327f4891768427661b8b0, type: 3}
+  - {fileID: 5797065002725412936, guid: 858f733ead1b9f34ab9acff7d3170dbc, type: 3}
+  - {fileID: 3695983696539139045, guid: 999904d9b8dd74b40ad153efae23bcf1, type: 3}
+  - {fileID: 2513868516597690466, guid: 09e35034b86fa8d45b088bddc066841e, type: 3}
+  - {fileID: 6392576605176503904, guid: efdd00938aea3694da2bd6a2fd5bf800, type: 3}
+  - {fileID: 2896271236978589074, guid: 28fdd18780cd2e34780b4357d44a1caf, type: 3}
+  - {fileID: 7615180575486772744, guid: 8200f4c3b4ab23547b24620c49f3f1a2, type: 3}
+  - {fileID: 7233611162062265756, guid: 655e91fbdfdb9bb468cf73d56770e25f, type: 3}
+  - {fileID: 5237289452150719291, guid: 924cc1e853afe454aabdf4a87334faa2, type: 3}
+  - {fileID: 7226489234346799565, guid: 19547e21545d18449a60f1ceedf52e14, type: 3}
+  - {fileID: 828904051512507592, guid: c69b78baff593cc4081a4b58943619dc, type: 3}
+  minRooms: 8
+  maxRooms: 10
+  enemies:
+  - {fileID: 11400000, guid: e8d904edeeb278d4fb3383d6c75cd432, type: 2}
+  - {fileID: 11400000, guid: 21f13c6a6b39b4244a6766832af450dc, type: 2}
+  - {fileID: 11400000, guid: a7ebb37dfec87c24298cc668c88600c0, type: 2}
+  boss: {fileID: 11400000, guid: 75a64ab62b119e441892b7eb6603cd74, type: 2}
+  bossName: "Chefe de seguran\xE7a"
+  memories:
+    entry: 0
+    midpoint: 4
+    boss: 7
+    advance: 02000000030000000500000006000000i
+  voice: {fileID: 11400000, guid: f71b8faa40d2478468447071930458e5, type: 2}

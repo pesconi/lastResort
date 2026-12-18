@@ -33,8 +33,8 @@ namespace LastResort.EditorTools
                 if (step == 0 && t > 2.5f)
                 {
                     Shoot(cam, rt, dir, "01_primeira_sala.png");
-                    foreach (var l in Object.FindObjectsByType<RoomLayout>(FindObjectsInactive.Include, FindObjectsSortMode.None))
-                        l.gameObject.SetActive(l.DisplayName == "Porão de carga");
+                    foreach (var l in Object.FindObjectsByType<RoomLayout>()) Object.Destroy(l.gameObject);
+                    Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(Etapa4_1.RoomsDir + "/Setor1/Sala_01.prefab"));
                     step++;
                 }
                 else if (step == 1 && t > 3.5f)

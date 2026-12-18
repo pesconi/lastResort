@@ -14,7 +14,7 @@ namespace LastResort.Room
 
         GUIStyle label, centered, hintStyle;
         string roomLine = string.Empty;
-        int shownIndex = -1, shownRuns = -1;
+        int shownSector = -1, shownIndex = -1, shownRuns = -1;
         string stats = string.Empty;
         int shownDeaths = -1, shownClears = -1;
 
@@ -47,8 +47,8 @@ namespace LastResort.Room
                 if (director.Status == RoomDirector.Outcome.Cleared)
                 {
                     string hint = !RunState.IsLastRoom ? "Porta aberta: siga para a próxima sala"
-                        : RunState.IsBossRoom ? "Chefe vencido: a porta leva ao fim do setor"
-                        : "Fim do setor por enquanto: a porta reimprime o setor";
+                        : director.NextSector != null ? "Chefão vencido: a porta leva ao setor " + director.NextSector.number
+                        : "Chefão vencido: a porta leva ao fim do ciclo";
                     GUI.Label(new Rect(0, Screen.height * 0.12f, Screen.width, 40), hint, hintStyle);
                     return;
                 }
@@ -64,14 +64,15 @@ namespace LastResort.Room
 
         string RoomLine()
         {
-            if (shownIndex != RunState.Index || shownRuns != RunState.Runs)
+            if (shownSector != RunState.Sector || shownIndex != RunState.Index || shownRuns != RunState.Runs)
             {
+                shownSector = RunState.Sector;
                 shownIndex = RunState.Index;
                 shownRuns = RunState.Runs;
-                roomLine = RunState.Index == 0
-                    ? "Cápsula de impressão    (setor de " + RunState.Sequence.Length + " salas)"
-                    : RunState.IsBossRoom ? "Sala " + RunState.Index + " de " + (RunState.Sequence.Length - 1) + ": chefão"
-                    : "Sala " + RunState.Index + " de " + (RunState.Sequence.Length - 1);
+                string room = RunState.Index == 0
+                    ? (RunState.IsCapsule ? "cápsula de impressão" : "entrada") + "    (" + RunState.Sequence.Length + " salas)"
+                    : "sala " + RunState.Index + " de " + (RunState.Sequence.Length - 1) + (RunState.IsBossRoom ? " (chefão)" : "");
+                roomLine = "Setor " + RunState.Sector + ": " + room;
             }
             return roomLine;
         }

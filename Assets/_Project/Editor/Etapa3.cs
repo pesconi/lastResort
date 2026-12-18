@@ -14,21 +14,20 @@ using UnityEngine.AI;
 namespace LastResort.EditorTools
 {
     /// <summary>
-    /// Fatia 3.1: monta a cena do setor 1 (Setor1.unity) a partir da cena de estilo da etapa 2. A casca da sala
-    /// (chão, paredes, cenário, luz, pós) é a mesma; cada sala feita à mão é um layout com obstáculos, pontos de
-    /// inimigo e malha de navegação próprios. A sala da vez é escolhida em jogo por <see cref="RoomLoader"/>.
+    /// Fatia 3.1: monta a cena dos setores (Setor1.unity) a partir da cena de estilo da etapa 2. A casca da sala
+    /// (chão, paredes, cenário, luz, pós) é a mesma; cada sala feita à mão é um prefab com obstáculos, pontos de
+    /// inimigo e malha de navegação próprios (fatia 4.1), listado no <c>SectorDefinition</c> do setor dela. A sala da vez é escolhida em jogo por <see cref="RoomLoader"/>.
     /// </summary>
     public static class Etapa3
     {
         public const string ScenePath = "Assets/Scenes/Setor1.unity";
-        const string NavMeshDir = "Assets/Scenes/Setor1";
         const string StyleMaterialDir = "Assets/_Project/Materiais/Estilo";
         const int PlayerLayer = 8, EnemyLayer = 9, ProjectileLayer = 10;
 
         static readonly Vector3 DoorPosition = new Vector3(0f, 0f, 8.2f);
 
         /// <summary>Uma sala do conjunto: nome, obstáculos (centro do chão e tamanho) e pontos de inimigo.</summary>
-        sealed class LayoutSpec
+        internal sealed class LayoutSpec
         {
             public string name;
             public (Vector3 position, Vector3 size)[] blocks = new (Vector3, Vector3)[0];
@@ -40,7 +39,7 @@ namespace LastResort.EditorTools
         }
 
         // O índice 0 é a cápsula de impressão. O jogador entra pelo sul (0, -5) e sai pela porta norte.
-        static readonly LayoutSpec[] Specs =
+        internal static readonly LayoutSpec[] Specs =
         {
             new LayoutSpec { name = "Cápsula de impressão" },
             new LayoutSpec
@@ -170,42 +169,71 @@ namespace LastResort.EditorTools
                 return;
             }
 
-            var root = new GameObject("Salas").transform;
-            var layouts = new RoomLayout[Specs.Length];
-            for (int i = 0; i < Specs.Length; i++) layouts[i] = BuildLayout(i, Specs[i], root, obstacle);
-            Find("Pilar A").transform.SetParent(layouts[1].transform, true);
-            Find("Pilar B").transform.SetParent(layouts[1].transform, true);
-            // As faixas de luz do topo dos pilares (criadas em Arena pela Etapa 2) vão junto: sem o pilar embaixo, flutuam.
-            foreach (var strip in Find("Arena").GetComponentsInChildren<Transform>(true).Where(t => t.name == "Faixa" && t.parent.name == "Arena").ToArray())
-                strip.SetParent(layouts[1].transform, true);
-            BuildCapsule(layouts[0].transform, trim, cold);
-
             var exit = BuildDoor(player.transform, trim, cold, warm);
-            BakeAll(layouts);
+            var types = Etapa4_1.EnsureEnemies();
+            var sector1 = BuildRooms(1, Specs, obstacle, types, layouts =>
+            {
+                Find("Pilar A").transform.SetParent(layouts[1].transform, true);
+                Find("Pilar B").transform.SetParent(layouts[1].transform, true);
+                // As faixas de luz do topo dos pilares (criadas em Arena pela Etapa 2) vão junto: sem o pilar embaixo, flutuam.
+                foreach (var strip in Find("Arena").GetComponentsInChildren<Transform>(true).Where(t => t.name == "Faixa" && t.parent.name == "Arena").ToArray())
+                    strip.SetParent(layouts[1].transform, true);
+                BuildCapsule(layouts[0].transform, trim, cold);
+            });
+            var campaign = Etapa4_1.EnsureCampaign(types, sector1, (number, specs) => BuildRooms(number, specs, obstacle, types, null));
 
             var sala = Find("Sala");
             var director = sala.GetComponent<RoomDirector>();
             Set(director, ("enemies", new Object[0]), ("exit", exit));
             var loader = sala.AddComponent<RoomLoader>();
-            Set(loader, ("director", director), ("player", player), ("layouts", (Object[])layouts),
-                ("chaserTemplate", chaser), ("shooterTemplate", shooter), ("ramTemplate", ram), ("bossTemplate", boss));
+            Set(loader, ("director", director), ("player", player), ("campaign", campaign), ("roomParent", new GameObject("Salas").transform));
+            SetPairs(loader, "templates", "definition", "template", new (Object, Object)[]
+            {
+                (types.chaser, chaser), (types.shooter, shooter), (types.ram, ram), (types.boss, boss),
+            });
             Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
-            var endScreen = sala.AddComponent<SectorEndScreen>();
+            var endScreen = sala.AddComponent<CycleEndScreen>();
             Set(endScreen, ("director", director));
-            sala.AddComponent<BossHud>();
+            Set(sala.AddComponent<BossHud>(), ("director", director));
             Etapa3_4.Wire(sala, director, endScreen);
             Etapa3_5.Wire(sala, director);
-            Etapa3_7.Wire(sala, layouts[0], exit, player);
-            Etapa3_7d.Wire(boss, layouts[Specs.Length - 1]);
+            Etapa3_7.Wire(sala, exit, player);
+            Etapa3_7d.Wire(boss);
             Etapa3_7b.Wire(sala, director, player);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
             AssetDatabase.SaveAssets();
-            Debug.Log("[Etapa3] Cena criada: " + ScenePath + " com " + (Specs.Length - 2) + " salas de combate, a cápsula e a sala do chefão.");
+            Debug.Log("[Etapa3] Cena criada: " + ScenePath + "; salas por setor: " + string.Join(", ", campaign.sectors.Select(s => s.rooms.Length)));
         }
 
-        static RoomLayout BuildLayout(int index, LayoutSpec spec, Transform parent, Material obstacle)
+        /// <summary>
+        /// Monta as salas de um setor dentro da casca aberta, assa a malha de cada uma, salva cada sala como prefab em
+        /// <c>Salas/SetorN</c> e as tira da cena. A última é a do chefão e ganha as placas de armadilha.
+        /// </summary>
+        static RoomLayout[] BuildRooms(int sector, LayoutSpec[] specs, Material obstacle, Etapa4_1.EnemyTypes types, System.Action<RoomLayout[]> decorate)
+        {
+            string dir = Etapa4_1.RoomsDir + "/Setor" + sector;
+            EnsureFolder(dir);
+            var root = new GameObject("Salas do setor " + sector).transform;
+            var layouts = specs.Select((spec, i) => BuildLayout(i, spec, root, obstacle, types)).ToArray();
+            decorate?.Invoke(layouts);
+            Etapa3_7d.BuildTraps(layouts[layouts.Length - 1]);
+            BakeAll(layouts, dir);
+
+            var prefabs = new RoomLayout[layouts.Length];
+            for (int i = 0; i < layouts.Length; i++)
+            {
+                layouts[i].transform.SetParent(null, true);
+                layouts[i].gameObject.SetActive(true); // o prefab nasce ligado: a malha entra quando a sala é criada
+                prefabs[i] = PrefabUtility.SaveAsPrefabAsset(layouts[i].gameObject, dir + "/Sala_" + i.ToString("00") + ".prefab").GetComponent<RoomLayout>();
+                Object.DestroyImmediate(layouts[i].gameObject);
+            }
+            Object.DestroyImmediate(root.gameObject);
+            return prefabs;
+        }
+
+        static RoomLayout BuildLayout(int index, LayoutSpec spec, Transform parent, Material obstacle, Etapa4_1.EnemyTypes types)
         {
             var go = new GameObject("Layout " + index.ToString("00") + " " + spec.name);
             go.transform.SetParent(parent, false);
@@ -224,8 +252,9 @@ namespace LastResort.EditorTools
             var rams = Points(go.transform, "Ponto Ariete", spec.rams);
             var bosses = Points(go.transform, "Ponto Chefe", spec.bosses);
             var adds = Points(go.transform, "Ponto Add", spec.adds);
-            Set(layout, ("displayName", spec.name), ("chaserSpawns", (Object[])chasers), ("shooterSpawns", (Object[])shooters),
-                ("ramSpawns", (Object[])rams), ("bossSpawns", (Object[])bosses), ("addSpawns", (Object[])adds));
+            Set(layout, ("displayName", spec.name), ("bossSpawns", (Object[])bosses), ("addSpawns", (Object[])adds));
+            SetPairs(layout, "spawns", "enemy", "point", chasers.Select(p => ((Object)types.chaser, (Object)p))
+                .Concat(shooters.Select(p => ((Object)types.shooter, (Object)p))).Concat(rams.Select(p => ((Object)types.ram, (Object)p))).ToArray());
 
             var surface = go.AddComponent<NavMeshSurface>();
             surface.collectObjects = CollectObjects.All;
@@ -309,16 +338,15 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Assa a malha de cada sala com só ela ligada e grava cada uma como asset.</summary>
-        static void BakeAll(RoomLayout[] layouts)
+        static void BakeAll(RoomLayout[] layouts, string dir)
         {
-            EnsureFolder(NavMeshDir);
             foreach (var layout in layouts) layout.gameObject.SetActive(false);
             for (int i = 0; i < layouts.Length; i++)
             {
                 layouts[i].gameObject.SetActive(true);
                 var surface = layouts[i].GetComponent<NavMeshSurface>();
                 surface.BuildNavMesh();
-                string path = NavMeshDir + "/NavMesh_" + i.ToString("00") + ".asset";
+                string path = dir + "/NavMesh_" + i.ToString("00") + ".asset";
                 AssetDatabase.DeleteAsset(path);
                 AssetDatabase.CreateAsset(surface.navMeshData, path);
                 surface.RemoveData();
@@ -519,12 +547,27 @@ namespace LastResort.EditorTools
                         break;
                     case Object obj: prop.objectReferenceValue = obj; break;
                     case string text: prop.stringValue = text; break;
+                    case int number: prop.intValue = number; break;
                 }
             }
             so.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        static void EnsureFolder(string path)
+        /// <summary>Preenche uma lista de pares (dois campos por item).</summary>
+        static void SetPairs(Object target, string list, string first, string second, (Object, Object)[] pairs)
+        {
+            var so = new SerializedObject(target);
+            var prop = so.FindProperty(list);
+            prop.arraySize = pairs.Length;
+            for (int i = 0; i < pairs.Length; i++)
+            {
+                prop.GetArrayElementAtIndex(i).FindPropertyRelative(first).objectReferenceValue = pairs[i].Item1;
+                prop.GetArrayElementAtIndex(i).FindPropertyRelative(second).objectReferenceValue = pairs[i].Item2;
+            }
+            so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        internal static void EnsureFolder(string path)
         {
             if (AssetDatabase.IsValidFolder(path)) return;
             int slash = path.LastIndexOf('/');

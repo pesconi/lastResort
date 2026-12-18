@@ -274,14 +274,13 @@ namespace LastResort.EditorTools
                 }
                 float inRoom = now - roomStart;
 
-                // Passo 6: depois de recomeçar, a cena nova tem de ser a cápsula de uma tentativa nova.
-                if (step == 6)
+                // Passo 5: a porta do chefão leva à entrada do setor 2, na mesma tentativa.
+                if (step == 5)
                 {
                     if (!fresh) return;
-                    if (RunState.Index != 0) errors.Add("O recomeço não voltou à cápsula (sala " + RunState.Index + ")");
-                    if (RunState.Runs != runsAtEnd + 1) errors.Add("O recomeço não abriu tentativa nova");
-                    if (Time.timeScale != 1f) errors.Add("O jogo continuou parado depois do recomeço");
-                    if (BossEnemy.Active != null) errors.Add("Chefão vivo na cápsula");
+                    if (RunState.Sector != 2 || RunState.Index != 0) errors.Add("A porta não levou à entrada do setor 2 (" + RunState.Depth + ")");
+                    if (RunState.Runs != runsAtEnd) errors.Add("A porta começou outra tentativa");
+                    if (BossEnemy.Active != null) errors.Add("Chefão vivo na entrada do setor 2");
                     Finish(errors);
                     return;
                 }
@@ -397,29 +396,11 @@ namespace LastResort.EditorTools
                     }
                     if (upgrades != null && upgrades.IsShowing) errors.Add("Tela de melhoria depois do chefão");
                     if (!director.Exit.IsOpen) { Fail("A porta não abriu depois do chefão"); return; }
-                    Teleport(player, director.Exit.PassPoint);
-                    step = 5;
-                    stepStart = now;
-                    return;
-                }
-
-                // Passo 5: fim do setor (o jogo para) e recomeço.
-                if (step == 5)
-                {
-                    var end = Object.FindAnyObjectByType<SectorEndScreen>();
-                    if (end == null) { Fail("Sem tela de fim do setor na cena"); return; }
-                    if (!end.IsShowing)
-                    {
-                        if (now - stepStart > 15f) Fail("A tela de fim do setor não abriu (" + director.Status + ")");
-                        return;
-                    }
-                    if (now - stepStart < 0.3f) return;
-                    if (director.Status != RoomDirector.Outcome.SectorComplete) errors.Add("Fim do setor com estado " + director.Status);
-                    if (Time.timeScale != 0f) errors.Add("O jogo não parou no fim do setor");
                     runsAtEnd = RunState.Runs;
                     left = director;
-                    end.Restart();
-                    step = 6;
+                    Teleport(player, director.Exit.PassPoint);
+                    step = 5;
+                    return;
                 }
 
                 void Watch(BossEnemy b, List<string> errs)

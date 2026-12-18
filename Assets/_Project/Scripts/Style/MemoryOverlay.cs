@@ -66,12 +66,12 @@ namespace LastResort.Style
 
         void OnEnable()
         {
-            if (director != null) director.SectorEnded += ShowPending;
+            if (director != null) director.CycleEnded += ShowPending;
         }
 
         void OnDisable()
         {
-            if (director != null) director.SectorEnded -= ShowPending;
+            if (director != null) director.CycleEnded -= ShowPending;
         }
 
         void Apply(MemoryData data)
@@ -103,11 +103,7 @@ namespace LastResort.Style
             {
                 int number = queue.Dequeue();
                 var data = catalog.Find(number);
-                if (data == null)
-                {
-                    StoryState.Progress.MarkSeen(number);
-                    continue;
-                }
+                if (data == null) continue; // sem conteúdo ainda: fica pendente até a memória existir no catálogo
                 Apply(data);
                 Show();
                 return true;

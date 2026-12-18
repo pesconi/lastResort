@@ -14,7 +14,7 @@ namespace LastResort.EditorTools
 {
     /// <summary>
     /// Fatia 3.5: loop completo. Cena do menu (primeira do build), pausa no setor e a fumaça que joga
-    /// menu → tentativa inteira → fim do setor → menu → continuar, conferindo o progresso salvo em disco.
+    /// menu → ciclo inteiro → tela de fim → menu → continuar, conferindo o progresso salvo em disco.
     /// </summary>
     public static class Etapa3_5
     {
@@ -55,15 +55,18 @@ namespace LastResort.EditorTools
 
         // ================================================================== Fumaça
 
+        /// <summary>Setores do ciclo.</summary>
+        const int Sectors = 3;
+
         enum Phase { Menu, Run, BackInMenu, Continued }
 
         /// <summary>
-        /// Sem -quit. Menu → jogo novo → setor inteiro com jogador automático → tela de fim → menu → continuar.
+        /// Sem -quit. Menu → jogo novo → os setores todos com jogador automático → tela de fim → menu → continuar.
         /// Confere o save (lido de novo do disco), o relatório de medição e a pausa. Usa uma pasta temporária.
         /// </summary>
         public static void SmokeTest()
         {
-            const float Timeout = 240f;
+            const float Timeout = 420f;
             string folder = Path.Combine(Path.GetTempPath(), "lastresort-fumaca-" + System.Guid.NewGuid().ToString("N"));
             var phase = Phase.Menu;
             float start = -1f, roomStart = 0f, endWait = -1f, phaseStart = 0f;
@@ -117,9 +120,9 @@ namespace LastResort.EditorTools
                         var data = StoryState.Progress.Data;
                         if (!Persistence.Enabled) errors.Add("Continuar não ligou o save");
                         if (Persistence.LastLoadStatus != LoadStatus.Loaded) errors.Add("Continuar não leu o save (" + Persistence.LastLoadStatus + ")");
-                        if (data.attempts != 1 || data.sectorsCompleted != 1) errors.Add("Progresso errado ao continuar: " + data.attempts + " tentativas, " + data.sectorsCompleted + " setores");
+                        if (data.attempts != 1 || data.sectorsCompleted != Sectors) errors.Add("Progresso errado ao continuar: " + data.attempts + " tentativas, " + data.sectorsCompleted + " setores");
                         if (!StoryState.Progress.IsUnlocked(StoryProgress.BossMemory)) errors.Add("Memória do chefão perdida ao continuar");
-                        if (RunState.Index != 0) errors.Add("Continuar não começou na cápsula");
+                        if (!RunState.IsCapsule) errors.Add("Continuar não começou na cápsula");
                         Finish(errors);
                         return;
                 }
@@ -128,7 +131,7 @@ namespace LastResort.EditorTools
                 var director = Object.FindAnyObjectByType<RoomDirector>();
                 var player = Object.FindAnyObjectByType<PlayerController>();
                 var memory = Object.FindAnyObjectByType<MemoryOverlay>();
-                var end = Object.FindAnyObjectByType<SectorEndScreen>();
+                var end = Object.FindAnyObjectByType<CycleEndScreen>();
                 var pause = Object.FindAnyObjectByType<PauseScreen>();
                 if (director == null || player == null || memory == null || end == null || pause == null)
                 {
@@ -162,7 +165,7 @@ namespace LastResort.EditorTools
                     }
                     else if (now - endWait > 20f)
                     {
-                        errors.Add("A tela de fim do setor não abriu");
+                        errors.Add("A tela de fim do ciclo não abriu");
                         Finish(errors);
                     }
                     return;
@@ -189,7 +192,7 @@ namespace LastResort.EditorTools
                 if (!canLeave || doorTaken) return;
                 doorTaken = true;
                 Etapa3_4.Teleport(player, director.Exit.PassPoint);
-                if (RunState.IsBossRoom && RunState.IsLastRoom)
+                if (RunState.IsBossRoom && director.NextSector == null)
                 {
                     finalPhase = true;
                     endWait = now;
@@ -208,7 +211,7 @@ namespace LastResort.EditorTools
             }
         }
 
-        /// <summary>Lê de novo do disco o progresso e o relatório da tentativa que acabou de vencer o setor.</summary>
+        /// <summary>Lê de novo do disco o progresso e o relatório da tentativa que acabou de vencer o ciclo.</summary>
         static void CheckSaved(List<string> errors, List<string> visited)
         {
             var data = ProgressStore.Load(Persistence.ProgressPath, out var status);
@@ -218,21 +221,21 @@ namespace LastResort.EditorTools
                 return;
             }
             if (data.attempts != 1) errors.Add("Tentativas salvas: " + data.attempts);
-            if (data.sectorsCompleted != 1) errors.Add("Setores completos salvos: " + data.sectorsCompleted);
+            if (data.sectorsCompleted != Sectors) errors.Add("Setores completos salvos: " + data.sectorsCompleted);
             // Sem morrer, a tentativa libera só a memória da metade e a do chefão (as outras vêm das reimpressões).
             if (!data.unlockedMemories.Contains(StoryProgress.MidpointMemory) || !data.unlockedMemories.Contains(StoryProgress.BossMemory))
                 errors.Add("Memórias salvas: " + string.Join(",", data.unlockedMemories));
             if (data.seenMemories.Count != data.unlockedMemories.Count) errors.Add("Memórias vistas salvas: " + string.Join(",", data.seenMemories));
-            if (data.bestClearSeconds <= 0f) errors.Add("Tempo do setor não foi salvo");
+            if (data.bestClearSeconds <= 0f || data.bestCycleSeconds <= data.bestClearSeconds) errors.Add("Tempos do setor 1 e do ciclo salvos: " + data.bestClearSeconds + " e " + data.bestCycleSeconds);
             if (data.voiceIds.Count == 0) errors.Add("Falas vistas não foram salvas");
 
             if (!File.Exists(Persistence.ReportPath)) { errors.Add("Relatório de medição não foi gravado"); return; }
             var lines = File.ReadAllLines(Persistence.ReportPath).Where(l => l.Trim().Length > 0).ToArray();
             if (lines.Length != 1) { errors.Add("Relatório com " + lines.Length + " linhas (esperada 1)"); return; }
             var report = JsonUtility.FromJson<AttemptReport>(lines[0]);
-            if (report.outcome != AttemptReport.SectorComplete) errors.Add("Desfecho no relatório: " + report.outcome);
+            if (report.outcome != AttemptReport.CycleComplete) errors.Add("Desfecho no relatório: " + report.outcome);
             if (report.rooms.Count != visited.Count) errors.Add("Relatório com " + report.rooms.Count + " salas; visitadas " + visited.Count);
-            if (report.roomsCleared != visited.Count - 1) errors.Add("Salas limpas no relatório: " + report.roomsCleared);
+            if (report.roomsCleared != visited.Count - Sectors) errors.Add("Salas limpas no relatório: " + report.roomsCleared);
             if (report.playSeconds <= 0f) errors.Add("Tempo de jogo zerado no relatório");
             for (int i = 0; i < report.rooms.Count && i < visited.Count; i++)
                 if (report.rooms[i].room != visited[i]) errors.Add("Sala " + i + " no relatório: " + report.rooms[i].room + " (era " + visited[i] + ")");

@@ -37,7 +37,7 @@ namespace LastResort.EditorTools
                 if (!attached && frame >= 3 && Object.FindAnyObjectByType<MainMenu>() != null)
                 {
                     Persistence.FolderOverride = folder;
-                    AudioService.Silent = false;
+                    AudioService.Silent = false; // exercita as fontes de verdade; a saída continua em volume 0 no batch
                     bot = AutoPlay.Attach(4f);
                     attached = true;
                 }

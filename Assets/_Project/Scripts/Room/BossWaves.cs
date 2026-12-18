@@ -54,8 +54,8 @@ namespace LastResort.Room
             if (wave.Total == 0) return;
             var points = loader.Current != null ? loader.Current.AddSpawns : null;
             if (points == null || points.Length == 0) return;
-            for (int i = 0; i < wave.chasers; i++) Spawn(loader.ChaserTemplate, points, boss.Phase);
-            for (int i = 0; i < wave.shooters; i++) Spawn(loader.ShooterTemplate, points, boss.Phase);
+            for (int i = 0; i < wave.chasers; i++) Spawn(loader.PickTemplate(EnemyRole.Light, i), points, boss.Phase);
+            for (int i = 0; i < wave.shooters; i++) Spawn(loader.PickTemplate(EnemyRole.Ranged, i), points, boss.Phase);
             MaxAliveSeen = Mathf.Max(MaxAliveSeen, adds.Count);
         }
 

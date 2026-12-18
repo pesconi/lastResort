@@ -6,23 +6,26 @@ using UnityEngine;
 namespace LastResort.Room
 {
     /// <summary>
-    /// A tentativa em andamento: a sequência sorteada de salas, em qual delas o jogador está e a vida que ele
+    /// A tentativa em andamento: o setor, a sequência sorteada de salas dele, em qual delas o jogador está e a vida que ele
     /// leva para a próxima. Vive entre recargas de cena (estático, como <see cref="RunStats"/>). Morrer
-    /// começa uma tentativa nova, que volta à cápsula de impressão.
+    /// começa uma tentativa nova, que volta à cápsula de impressão do primeiro setor.
     /// </summary>
     public static class RunState
     {
         /// <summary>Vida a levar para a próxima sala; negativo = vida cheia.</summary>
         public static int CarriedHealth { get; set; } = -1;
+        /// <summary>Semente do setor atual (no primeiro, a da tentativa).</summary>
         public static int Seed { get; private set; }
         public static int[] Sequence { get; private set; }
         public static int Index { get; private set; }
-        public static int PoolSize { get; private set; }
-        /// <summary>Sala do chefão, a última de toda tentativa; negativo = setor sem chefão.</summary>
-        public static int BossRoom { get; private set; } = -1;
+        /// <summary>O setor em que a tentativa está (número e regras do sorteio).</summary>
+        public static SectorPlan Plan { get; private set; }
+        public static int Sector => Plan.Number;
         /// <summary>Quantas tentativas começaram desde que o jogo abriu.</summary>
         public static int Runs { get; private set; }
 
+        static SectorPlan firstPlan;
+        static int runSeed;
         static readonly List<UpgradeData> upgrades = new List<UpgradeData>();
         /// <summary>Melhorias escolhidas nesta tentativa, na ordem. Zeram quando uma tentativa nova começa.</summary>
         public static IReadOnlyList<UpgradeData> Upgrades => upgrades;
@@ -35,6 +38,8 @@ namespace LastResort.Room
 
         public static bool HasRun => Sequence != null;
         public static int CurrentRoom => HasRun ? Sequence[Index] : SectorGenerator.Capsule;
+        /// <summary>Setor e sala em que a tentativa está.</summary>
+        public static CycleDepth Depth => new CycleDepth(Sector, Index);
         public static bool IsLastRoom => HasRun && Index >= Sequence.Length - 1;
 
         /// <summary>Volta ao estado de antes de qualquer tentativa (para testes).</summary>
@@ -46,19 +51,11 @@ namespace LastResort.Room
             Sequence = null;
             Index = 0;
             Seed = 0;
-            PoolSize = 0;
-            BossRoom = -1;
+            Plan = firstPlan = default;
+            runSeed = 0;
             Runs = 0;
             CarriedHealth = -1;
             upgrades.Clear();
-        }
-
-        /// <summary>Garante uma tentativa com este conjunto de salas (começa uma se não houver).</summary>
-        public static void Ensure(int poolSize, int bossRoom = -1)
-        {
-            if (HasRun && PoolSize == poolSize && BossRoom == bossRoom) return;
-            BossRoom = bossRoom;
-            NewRun(poolSize);
         }
 
         /// <summary>Larga a tentativa em curso (volta ao menu): a próxima cena do setor sorteia uma nova.</summary>
@@ -71,33 +68,50 @@ namespace LastResort.Room
         }
 
         /// <summary>A sala atual é a do chefão.</summary>
-        public static bool IsBossRoom => HasRun && BossRoom >= 0 && CurrentRoom == BossRoom;
+        public static bool IsBossRoom => HasRun && Plan.HasBoss && CurrentRoom == Plan.BossRoom;
 
-        /// <summary>Sorteia uma sequência nova e volta para a cápsula, com vida cheia.</summary>
-        public static void NewRun(int poolSize) => NewRun(poolSize, Random.Range(0, int.MaxValue));
+        /// <summary>Está na cápsula de impressão, onde toda tentativa começa.</summary>
+        public static bool IsCapsule => HasRun && Index == 0 && Sector == firstPlan.Number;
 
-        /// <summary>Tentativa nova com uma semente escolhida (a mesma semente dá a mesma sequência).</summary>
-        public static void NewRun(int poolSize, int seed)
+        /// <summary>Tentativa nova a partir deste setor (o primeiro do ciclo), com vida cheia e sem melhorias.</summary>
+        public static void NewRun(in SectorPlan first) => NewRun(first, Random.Range(0, int.MaxValue));
+
+        /// <summary>Tentativa nova com uma semente escolhida (a mesma semente dá as mesmas sequências em todos os setores).</summary>
+        public static void NewRun(in SectorPlan first, int seed)
         {
-            PoolSize = poolSize;
-            Seed = seed;
-            Sequence = BossRoom >= 0 ? SectorGenerator.GenerateWithBoss(Seed, poolSize, BossRoom) : SectorGenerator.Generate(Seed, poolSize);
-            Index = 0;
+            firstPlan = first;
+            runSeed = seed;
+            Draw(first, seed);
             CarriedHealth = -1;
             upgrades.Clear();
             Runs++;
         }
 
-        /// <summary>Reimpressão depois da morte: tentativa nova, de volta à cápsula.</summary>
-        public static void Reprint() => NewRun(PoolSize > 0 ? PoolSize : 1);
+        /// <summary>A tentativa continua no setor seguinte: sorteia as salas dele e leva a vida e as melhorias.</summary>
+        public static void EnterSector(in SectorPlan next, int healthLeft)
+        {
+            Draw(next, unchecked(runSeed * 31 + next.Number * 7919) & int.MaxValue);
+            CarriedHealth = healthLeft;
+        }
 
-        /// <summary>Passa para a sala seguinte. Depois da última (sem chefão), começa outra tentativa.</summary>
+        static void Draw(in SectorPlan plan, int seed)
+        {
+            Plan = plan;
+            Seed = seed;
+            Sequence = SectorGenerator.Generate(seed, plan);
+            Index = 0;
+        }
+
+        /// <summary>Reimpressão (morte ou fim do ciclo): tentativa nova, de volta à cápsula do primeiro setor.</summary>
+        public static void Reprint() => NewRun(firstPlan);
+
+        /// <summary>Passa para a sala seguinte do setor. Depois da última, começa outra tentativa.</summary>
         public static void Advance(int healthLeft)
         {
             if (!HasRun) return;
             if (IsLastRoom)
             {
-                NewRun(PoolSize);
+                Reprint();
                 return;
             }
             Index++;

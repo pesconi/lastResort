@@ -52,6 +52,19 @@ namespace LastResort.Tests
         }
 
         [Test]
+        public void IsMutedRun_TesteAutomaticoRodaSemSom()
+        {
+            var none = new[] { "LastResort.exe" };
+            var pilot = new[] { "LastResort.exe", "-lr-autoplay" };
+            Assert.IsFalse(AudioMath.IsMutedRun(false, none), "quem joga ouve o jogo");
+            Assert.IsFalse(AudioMath.IsMutedRun(false, null));
+            Assert.IsTrue(AudioMath.IsMutedRun(true, none), "batch");
+            Assert.IsTrue(AudioMath.IsMutedRun(false, pilot), "piloto automático");
+            Assert.IsFalse(AudioMath.IsMutedRun(true, new[] { "Unity.exe", "-lr-som" }), "teste de áudio pede som");
+            Assert.IsFalse(AudioMath.IsMutedRun(false, new[] { "LastResort.exe", "-lr-autoplay", "-lr-som" }));
+        }
+
+        [Test]
         public void Gain_EOProdutoDosDoisVolumes()
         {
             Assert.AreEqual(0.35f, AudioMath.Gain(0.7f, 0.5f), 1e-6f);

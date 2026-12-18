@@ -19,9 +19,25 @@ namespace LastResort.Room
         /// <summary>Pasta no lugar de <c>Application.persistentDataPath</c> (testes e fumaças). Não zera ao entrar em Play.</summary>
         public static string FolderOverride { get; set; }
 
+        /// <summary>
+        /// A pasta do jogador. No Editor em batch (testes, fumaças, capturas) é uma pasta temporária do processo: o menu já lê
+        /// o disco ao abrir, antes de a fumaça escolher a pasta dela, e essa leitura migra o save e grava a cópia dele.
+        /// </summary>
+        static string DefaultFolder
+        {
+            get
+            {
+#if UNITY_EDITOR
+                if (Application.isBatchMode)
+                    return Path.Combine(Path.GetTempPath(), "lastresort-batch-" + System.Diagnostics.Process.GetCurrentProcess().Id);
+#endif
+                return Application.persistentDataPath;
+            }
+        }
+
         public static LoadStatus LastLoadStatus { get; private set; } = LoadStatus.Missing;
 
-        public static string Folder => string.IsNullOrEmpty(FolderOverride) ? Application.persistentDataPath : FolderOverride;
+        public static string Folder => string.IsNullOrEmpty(FolderOverride) ? DefaultFolder : FolderOverride;
         public static string ProgressPath => Path.Combine(Folder, ProgressStore.FileName);
         public static string ReportPath => Path.Combine(Folder, ReportFile);
         public static bool HasSave => ProgressStore.Exists(ProgressPath);

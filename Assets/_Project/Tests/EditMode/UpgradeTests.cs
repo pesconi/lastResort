@@ -129,7 +129,7 @@ namespace LastResort.Tests
         [Test]
         public void RunState_MelhoriasZeramNaReimpressao()
         {
-            RunState.NewRun(5, 7);
+            RunState.NewRun(new LastResort.Core.SectorPlan(1, 5), 7);
             RunState.AddUpgrade(Upgrade());
             RunState.Advance(80);
             Assert.AreEqual(1, RunState.Upgrades.Count, "a melhoria vale nas salas seguintes");

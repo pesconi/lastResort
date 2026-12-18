@@ -51,7 +51,7 @@ namespace LastResort.EditorTools
         [MenuItem("LastResort/Resumo da medição (tentativas.jsonl local)")]
         public static void SummaryFromLocal()
         {
-            Print(new[] { Path.Combine(Application.persistentDataPath, "medicao", "tentativas.jsonl") });
+            Print(new[] { Persistence.ReportPath });
         }
 
         /// <summary>
@@ -64,7 +64,7 @@ namespace LastResort.EditorTools
             int i = System.Array.IndexOf(args, SummaryArg);
             var paths = i >= 0 && i + 1 < args.Length
                 ? args[i + 1].Split(new[] { ';' }, System.StringSplitOptions.RemoveEmptyEntries).Select(p => p.Trim()).ToArray()
-                : new[] { Path.Combine(Application.persistentDataPath, "medicao", "tentativas.jsonl") };
+                : new[] { Persistence.ReportPath };
             Print(paths);
             if (Application.isBatchMode) EditorApplication.Exit(0);
         }
