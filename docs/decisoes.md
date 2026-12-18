@@ -251,6 +251,8 @@ Responda: A, B ou C, ou "explica melhor".
 ```text
 DECISÃO D-4b — Quando entram as 4 armas e as 10 melhorias permanentes
 
+[DECIDIDO em 2026-12-18: A (dono), relatado pelo maestro. As 4 armas e as 10 melhorias permanentes do corpo entram na etapa 4, em duas fatias: 4.1b e 4.3b. Texto aprovado abaixo, sem mudança.]
+
 O que você está aprovando: "As 4 armas (2 de perto, 2 de longe) e as 10 melhorias
 permanentes do corpo (compradas entre tentativas) entram na etapa 4, em duas fatias: as
 melhorias do corpo logo depois da ligação entre setores (4.1b), e as armas antes dos
