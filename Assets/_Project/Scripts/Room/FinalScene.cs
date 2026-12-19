@@ -40,6 +40,8 @@ namespace LastResort.Room
         public FinalSequence Sequence { get; } = new FinalSequence();
         public bool Active => room != null;
         public FinalRoom Room => room;
+        /// <summary>Os créditos cobrem a tela (o HUD some).</summary>
+        public static bool CreditsShowing { get; private set; }
 
         void Start()
         {
@@ -64,6 +66,12 @@ namespace LastResort.Room
         }
 
         void OnDestroy()
+        {
+            CreditsShowing = false;
+            Release();
+        }
+
+        void Release()
         {
             if (memory != null) memory.Closed -= OnMemoryClosed;
         }
@@ -93,6 +101,7 @@ namespace LastResort.Room
         {
             if (room == null) return;
             float since = Time.unscaledTime - stageStart;
+            CreditsShowing = Sequence.Stage == FinalStage.Credits;
             switch (Sequence.Stage)
             {
                 case FinalStage.Corridor:

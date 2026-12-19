@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using LastResort.Core;
 using LastResort.Data;
 using LastResort.Enemies;
 using LastResort.Player;
@@ -34,12 +35,28 @@ namespace LastResort.Room
         [Tooltip("Corredor do final trágico (fatia 4.3), montado no lugar da sala quando a tentativa venceu o último chefão.")]
         [SerializeField] private RoomLayout finalRoom;
 
+        /// <summary>Atalho de teste (<c>-lr-teste</c>): no começo da partida, vai ao setor pedido ou ao corredor do final.</summary>
+        void ApplyTestStart()
+        {
+            if (!TestStart.Active || RunState.HasRun) return;
+            var first = campaign.First;
+            RunState.NewRun(first.Plan);
+            if (TestStart.Sector == 1) return;
+            // O mesmo caminho da porta do chefão: sorteia as salas do setor e libera a memória de entrada dele.
+            for (int number = 2; number <= TestStart.Sector; number++) RunState.EnterSector(campaign.Find(number).Plan, -1);
+            if (TestStart.Mode != TestStartMode.Final) StoryState.SectorPassed(TestStart.Sector);
+            if (TestStart.Mode != TestStartMode.Final) return;
+            while (!RunState.IsLastRoom) RunState.Advance(-1);
+            RunState.EnterFinal(-1);
+        }
+
         public RoomLayout Current { get; private set; }
         public SectorDefinition Sector { get; private set; }
 
         void Awake()
         {
             StoryState.UseSectors(campaign.Memories());
+            ApplyTestStart();
             Sector = campaign.Find(RunState.Sector);
             if (!RunState.HasRun || Sector == null || !Sector.Plan.Equals(RunState.Plan))
             {
@@ -62,6 +79,7 @@ namespace LastResort.Room
             var body = BodyState.Modifiers();
             if (body.Count > 0) player.ApplyBody(body);
             if (RunState.Upgrades.Count > 0) player.ApplyUpgrades(RunState.Upgrades);
+            if (TestStart.Active) player.Combatant.Health.Reset(TestStart.Health); // só no atalho de teste: vida de sobra para atravessar
             if (RunState.CarriedHealth > 0) player.Combatant.Health.SetCurrent(RunState.CarriedHealth);
         }
 

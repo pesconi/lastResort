@@ -25,7 +25,7 @@ namespace LastResort.Room
         [SerializeField] private GameObject[] capsules = new GameObject[0];
         [SerializeField] private Light[] lights = new Light[0];
         [SerializeField] private Color filterLight = new Color(0.55f, 0.85f, 1f);
-        [SerializeField] private Color revealLight = new Color(1f, 0.45f, 0.25f);
+        [SerializeField] private Color revealLight = new Color(1f, 0.72f, 0.5f);
 
         AudioSource noise;
         float[] baseIntensity;
@@ -96,7 +96,11 @@ namespace LastResort.Room
                 if (face != null)
                 {
                     face.gameObject.SetActive(true);
-                    if (Camera.main != null) face.rotation = Camera.main.transform.rotation; // de frente para a câmera isométrica
+                    if (Camera.main != null)
+                    {
+                        face.rotation = Camera.main.transform.rotation; // de frente para a câmera isométrica
+                        face.position -= Camera.main.transform.forward * 0.6f; // à frente da cabeça (que é uma esfera)
+                    }
                 }
                 foreach (var capsule in capsules) if (capsule != null) capsule.SetActive(true);
                 if (buttonGlow != null) buttonGlow.enabled = false;

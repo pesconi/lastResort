@@ -1,0 +1,81 @@
+using System;
+using System.IO;
+using UnityEngine;
+
+namespace LastResort.Core
+{
+    /// <summary>Onde o atalho de teste começa a partida.</summary>
+    public enum TestStartMode { Sector1, Sector2, Sector3, Final }
+
+    /// <summary>
+    /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final</c>: o jogo abre
+    /// o menu, começa sozinho uma partida nova no setor pedido (ou direto no corredor do final) e dá vida de sobra
+    /// para atravessar. Não existe no menu e não muda nenhum número de combate. Tudo vai para uma pasta própria
+    /// (<c>teste/</c> dentro da pasta do jogo): o progresso e a medição reais nunca são lidos, gravados nem alterados.
+    /// </summary>
+    public static class TestStart
+    {
+        public const string Argument = "-lr-teste";
+        public const string FolderName = "teste";
+        /// <summary>Vida máxima do jogador no atalho (só ferramenta de teste).</summary>
+        public const int Health = 400;
+
+        /// <summary>O atalho está ligado nesta execução.</summary>
+        public static bool Active { get; private set; }
+        public static TestStartMode Mode { get; private set; }
+
+        static bool pending;
+
+        /// <summary>Lê o argumento e, se houver, aponta o jogo para a pasta própria antes de qualquer leitura de disco.</summary>
+        public static bool Parse(string[] args, out TestStartMode mode)
+        {
+            mode = TestStartMode.Sector1;
+            int at = Array.IndexOf(args, Argument);
+            if (at < 0 || at + 1 >= args.Length) return false;
+            switch (args[at + 1].ToLowerInvariant())
+            {
+                case "setor1": mode = TestStartMode.Sector1; return true;
+                case "setor2": mode = TestStartMode.Sector2; return true;
+                case "setor3": mode = TestStartMode.Sector3; return true;
+                case "final": mode = TestStartMode.Final; return true;
+                default: return false;
+            }
+        }
+
+        /// <summary>Pasta própria do atalho dentro de <paramref name="gameFolder"/>.</summary>
+        public static string FolderIn(string gameFolder) => Path.Combine(gameFolder, FolderName);
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetStatics()
+        {
+            Active = pending = false;
+        }
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
+        static void Init()
+        {
+            if (!Parse(Environment.GetCommandLineArgs(), out var mode)) return;
+            Activate(mode, FolderIn(Application.persistentDataPath));
+        }
+
+        /// <summary>Liga o atalho: pasta própria e partida pendente (a fumaça chama direto com uma pasta temporária).</summary>
+        public static void Activate(TestStartMode mode, string folder)
+        {
+            Active = pending = true;
+            Mode = mode;
+            LastResort.Room.Persistence.FolderOverride = folder;
+            Debug.Log("[TESTE] Atalho de teste: " + mode + " (pasta " + folder + ")");
+        }
+
+        /// <summary>O menu pergunta uma vez: há partida de teste para começar?</summary>
+        public static bool TakePending()
+        {
+            bool was = pending;
+            pending = false;
+            return was;
+        }
+
+        /// <summary>O setor da partida de teste (1 a 3).</summary>
+        public static int Sector => Mode switch { TestStartMode.Sector2 => 2, TestStartMode.Sector3 => 3, TestStartMode.Final => 3, _ => 1 };
+    }
+}

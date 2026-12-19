@@ -26,10 +26,10 @@ namespace LastResort.EditorTools
         static Material EnsureHumanMaterial()
         {
             var mat = AssetDatabase.LoadAssetAtPath<Material>(HumanMaterialPath);
-            if (mat != null) return mat;
+            if (mat != null) { mat.SetColor("_BaseColor", new Color(0.5f, 0.42f, 0.42f)); EditorUtility.SetDirty(mat); return mat; }
             var shader = Shader.Find("Universal Render Pipeline/Lit");
             mat = new Material(shader) { name = "Esposa" };
-            mat.SetColor("_BaseColor", new Color(0.78f, 0.55f, 0.46f));
+            mat.SetColor("_BaseColor", new Color(0.5f, 0.42f, 0.42f));
             mat.SetFloat("_Smoothness", 0.15f);
             AssetDatabase.CreateAsset(mat, HumanMaterialPath);
             return mat;
@@ -90,8 +90,8 @@ namespace LastResort.EditorTools
             }
             var faceGo = new GameObject("Rosto");
             faceGo.transform.SetParent(wife, false);
-            faceGo.transform.localPosition = new Vector3(0f, 1.8f, 0.05f);
-            faceGo.transform.localScale = Vector3.one * 0.62f;
+            faceGo.transform.localPosition = new Vector3(0f, 1.9f, 0.12f);
+            faceGo.transform.localScale = Vector3.one * 0.95f;
             var faceSprite = faceGo.AddComponent<SpriteRenderer>();
 
             // O botão: pedestal e disco quente (some quando apertado).
@@ -117,8 +117,8 @@ namespace LastResort.EditorTools
                     Etapa3.Deco(PrimitiveType.Cube, "Haste", capsule, new Vector3(Mathf.Cos(angle) * 0.5f, 1.2f, Mathf.Sin(angle) * 0.5f), new Vector3(0.06f, 2.1f, 0.06f), cold);
                 }
                 bool girl = side < 0f;
-                Etapa3.Deco(PrimitiveType.Capsule, "Corpo", capsule, new Vector3(0f, girl ? 0.8f : 0.72f, 0f), girl ? new Vector3(0.34f, 0.5f, 0.3f) : new Vector3(0.3f, 0.45f, 0.26f), human);
-                Etapa3.Deco(PrimitiveType.Sphere, "Cabeca", capsule, new Vector3(0f, girl ? 1.45f : 1.3f, 0f), Vector3.one * (girl ? 0.3f : 0.28f), human);
+                Etapa3.Deco(PrimitiveType.Capsule, "Corpo", capsule, new Vector3(0f, girl ? 0.8f : 0.72f, 0f), girl ? new Vector3(0.34f, 0.5f, 0.3f) : new Vector3(0.3f, 0.45f, 0.26f), warm);
+                Etapa3.Deco(PrimitiveType.Sphere, "Cabeca", capsule, new Vector3(0f, girl ? 1.45f : 1.3f, 0f), Vector3.one * (girl ? 0.3f : 0.28f), warm);
                 capsules.Add(capsule.gameObject);
             }
 
@@ -350,6 +350,186 @@ namespace LastResort.EditorTools
                 Debug.Log("[Etapa4_3] Memórias vistas: " + string.Join(",", seenMemories));
                 Debug.Log("[Etapa4_3] Erros: " + errors.Count);
                 foreach (var e in errors) Debug.Log("[Etapa4_3] " + e);
+                Persistence.FolderOverride = null;
+                try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
+                EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
+            }
+        }
+
+        /// <summary>
+        /// Sem -quit. O atalho de teste (<c>-lr-teste</c>) começa no setor 2, no setor 3 e no corredor do final; confere a vida de
+        /// sobra, a memória de entrada, a pasta própria (nada na pasta real) e o save separado. Pasta temporária.
+        /// </summary>
+        public static void AtalhoSmokeTest()
+        {
+            const float Timeout = 120f;
+            string folder = Path.Combine(Path.GetTempPath(), "lastresort-atalho-" + System.Guid.NewGuid().ToString("N"));
+            var modes = new[] { TestStartMode.Sector2, TestStartMode.Sector3, TestStartMode.Final };
+            int index = 0;
+            float start = -1f, since = 0f;
+            bool inGame = false, done = false;
+            var seen = new List<int>();
+
+            SmokeRunner.Run(Etapa3_5.MenuScenePath, "Etapa4_3a", int.MaxValue, (frame, errors) =>
+            {
+                if (done) return;
+                float now = Time.unscaledTime;
+                if (start < 0f) start = now;
+                if (now - start > Timeout) { errors.Add("Tempo esgotado (modo " + index + ")"); Finish(errors); return; }
+                var menu = Object.FindAnyObjectByType<MainMenu>();
+                var director = Object.FindAnyObjectByType<RoomDirector>();
+                var player = Object.FindAnyObjectByType<PlayerController>();
+                var memory = Object.FindAnyObjectByType<MemoryOverlay>();
+                if (!inGame)
+                {
+                    if (menu == null || frame < 3 || now - since < 0.5f) return;
+                    var arg = new[] { "jogo.exe", TestStart.Argument, new[] { "setor2", "setor3", "final" }[index] };
+                    if (!TestStart.Parse(arg, out var parsed) || parsed != modes[index]) errors.Add("O argumento não foi lido: " + arg[2]);
+                    TestStart.Activate(modes[index], folder);
+                    menu.StartTestIfPending();
+                    inGame = true;
+                    since = now;
+                    return;
+                }
+                if (director == null || player == null || now - since < 1f) return;
+                if (memory != null && memory.IsShowing && memory.CurrentNumber != 0 && !seen.Contains(memory.CurrentNumber)) seen.Add(memory.CurrentNumber);
+                var mode = modes[index];
+                if (Persistence.Folder != folder) errors.Add("O atalho não usou a pasta própria: " + Persistence.Folder);
+                if (!File.Exists(Path.Combine(folder, ProgressStore.FileName))) errors.Add("O atalho não criou o save na pasta própria");
+                if (player.Combatant.Health.Max != TestStart.Health) errors.Add("Vida do atalho: " + player.Combatant.Health.Max);
+                int sector = mode == TestStartMode.Sector2 ? 2 : 3;
+                if (RunState.Sector != sector) errors.Add(mode + ": setor " + RunState.Sector);
+                if (mode == TestStartMode.Final)
+                {
+                    if (!director.IsFinal || Object.FindAnyObjectByType<FinalScene>() == null || !Object.FindAnyObjectByType<FinalScene>().Active) errors.Add("O atalho do final não abriu o corredor");
+                }
+                else
+                {
+                    if (!RunState.HasRun || RunState.Index != 0 || director.IsFinal) errors.Add(mode + ": não começou na entrada do setor");
+                    int entry = mode == TestStartMode.Sector2 ? 8 : 15;
+                    if (!seen.Contains(entry)) { if (now - since < 4f) return; errors.Add("A memória de entrada " + entry + " não abriu"); }
+                }
+                index++;
+                if (index >= modes.Length) { Finish(errors); return; }
+                director.QuitToMenu("Menu");
+                inGame = false;
+                since = now;
+            }, null);
+
+            void Finish(List<string> errors)
+            {
+                done = true;
+                Debug.Log("[Etapa4_3a] Memórias vistas: " + string.Join(",", seen));
+                Debug.Log("[Etapa4_3a] Erros: " + errors.Count);
+                foreach (var e in errors) Debug.Log("[Etapa4_3a] " + e);
+                Persistence.FolderOverride = null;
+                try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
+                EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
+            }
+        }
+
+        const string CaptureDir = @"C:\Projects\lastResort-builds\capturas-4-3";
+
+        /// <summary>Capturas do final (pelo atalho de teste, pasta temporária): corredor, memória 21, esposa, filtro caído, memória 22 e créditos.</summary>
+        public static void Capturas()
+        {
+            Directory.CreateDirectory(CaptureDir);
+            string folder = Path.Combine(Path.GetTempPath(), "lastresort-captura-" + System.Guid.NewGuid().ToString("N"));
+            var files = new[] { "01_corredor_inicio.png", "02_memoria_21_sem_hud.png", "03_esposa_de_frente.png", "04_filtro_caido.png", "05_memoria_22.png", "06_creditos.png" };
+            float start = -1f, shotAt = -1f, since = 0f;
+            int shot = 0;
+            bool done = false, started = false, pressed = false;
+
+            SmokeRunner.Run(Etapa3_5.MenuScenePath, "Capturas4_3", int.MaxValue, (frame, errors) =>
+            {
+                if (done) return;
+                float now = Time.unscaledTime;
+                if (start < 0f) start = now;
+                if (now - start > 150f) { errors.Add("Tempo esgotado na captura " + shot); Finish(errors); return; }
+                var menu = Object.FindAnyObjectByType<MainMenu>();
+                var final = Object.FindAnyObjectByType<FinalScene>();
+                var player = Object.FindAnyObjectByType<PlayerController>();
+                var memory = Object.FindAnyObjectByType<MemoryOverlay>();
+                if (!started)
+                {
+                    if (menu == null || frame < 3) return;
+                    started = true;
+                    TestStart.Activate(TestStartMode.Final, folder);
+                    menu.StartTestIfPending();
+                    since = now;
+                    return;
+                }
+                if (final == null || !final.Active || player == null || now - since < 1.5f) return;
+                player.Combatant.ExternalInvulnerable = true;
+                var stage = final.Sequence.Stage;
+                switch (shot)
+                {
+                    case 0: // corredor, de longe
+                        if (shotAt < 0f) shotAt = now;
+                        if (now - shotAt > 0.8f) { Capture(files[shot]); shot++; shotAt = -1f; Etapa3_4.Teleport(player, final.Room.Wife.position - Vector3.forward * 3.5f); }
+                        return;
+                    case 1: // memória 21 (sem barra de vida nem dicas por cima)
+                        if (memory.IsShowing && memory.CurrentNumber == StoryProgress.WifeMemory)
+                        {
+                            if (shotAt < 0f) shotAt = now;
+                            if (now - shotAt > 4.5f) { Capture(files[shot]); shot++; shotAt = -1f; }
+                        }
+                        else if (memory.IsShowing) memory.Skip();
+                        return;
+                    case 2: // esposa de frente, filtro de pé
+                        if (stage == FinalStage.WifeMemory) { if (memory.IsShowing && now - shotAt > 0f) memory.Skip(); return; }
+                        if (memory.IsShowing) return;
+                        if (shotAt < 0f) shotAt = now;
+                        if (now - shotAt > 1.2f) { Capture(files[shot]); shot++; shotAt = -1f; }
+                        return;
+                    case 3: // filtro caído
+                        if (!pressed)
+                        {
+                            Etapa3_4.Teleport(player, final.Room.Button.position - Vector3.forward * 1.0f);
+                            pressed = final.PressButton();
+                            shotAt = -1f;
+                            return;
+                        }
+                        if (stage == FinalStage.Reveal)
+                        {
+                            if (shotAt < 0f) shotAt = now;
+                            if (now - shotAt > 3.6f) { Capture(files[shot]); shot++; shotAt = -1f; }
+                        }
+                        return;
+                    case 4: // memória 22
+                        if (memory.IsShowing && memory.CurrentNumber == StoryProgress.FinalMemory)
+                        {
+                            if (shotAt < 0f) shotAt = now;
+                            if (now - shotAt > 4.5f) { Capture(files[shot]); shot++; shotAt = -1f; memory.Skip(); }
+                        }
+                        return;
+                    case 5: // créditos
+                        if (memory.IsShowing) return;
+                        if (stage == FinalStage.Credits)
+                        {
+                            if (shotAt < 0f) shotAt = now;
+                            if (now - shotAt > 4f) { Capture(files[shot]); shot++; shotAt = now; }
+                        }
+                        return;
+                    default:
+                        if (now - shotAt > 1.5f) Finish(errors); // a captura é gravada no fim do quadro
+                        return;
+                }
+            }, null);
+
+            void Capture(string name)
+            {
+                var window = EditorWindow.GetWindow(System.Type.GetType("UnityEditor.GameView,UnityEditor"));
+                window.position = new Rect(0, 0, 1920, 1110);
+                window.Repaint();
+                ScreenCapture.CaptureScreenshot(Path.Combine(CaptureDir, name));
+            }
+
+            void Finish(List<string> errors)
+            {
+                done = true;
+                Debug.Log("[Etapa4_3c] Capturas em " + CaptureDir + "; erros: " + errors.Count);
+                foreach (var e in errors) Debug.Log("[Etapa4_3c] " + e);
                 Persistence.FolderOverride = null;
                 try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
                 EditorApplication.Exit(errors.Count == 0 ? 0 : 1);

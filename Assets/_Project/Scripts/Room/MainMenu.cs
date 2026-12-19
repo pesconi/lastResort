@@ -40,9 +40,16 @@ namespace LastResort.Room
             Persistence.Stop();
             Refresh();
             selected = hasSave ? Continue : Play;
+            StartTestIfPending();
         }
 
         void OnDisable() => controls.Close();
+
+        /// <summary>Atalho de teste (<c>-lr-teste</c>): se foi pedido, começa já a partida nova na pasta própria dele.</summary>
+        public void StartTestIfPending()
+        {
+            if (LastResort.Core.TestStart.TakePending()) PlayNew(true);
+        }
 
         /// <summary>Relê o disco (o que mostra e se dá para continuar).</summary>
         public void Refresh()

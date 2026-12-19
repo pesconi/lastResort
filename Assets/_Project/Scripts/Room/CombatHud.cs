@@ -20,7 +20,7 @@ namespace LastResort.Room
 
         void OnGUI()
         {
-            if (LastResort.Style.MemoryOverlay.AnyShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
+            if (LastResort.Style.MemoryOverlay.AnyShowing || FinalScene.CreditsShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
             if (player == null) return;
             if (label == null)
             {
