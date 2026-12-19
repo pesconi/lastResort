@@ -440,3 +440,11 @@ Números aprovados pelo dono, nos assets de `Assets/_Project/Dados` e nos gerado
 - **Atalho de teste** `-lr-teste soldador`: sala 3 do setor 1 com Soldador em toda onda, vida 400, pasta própria (usado por `Teste - Soldador.bat`).
 - **Sons** provisórios por código (`soldador-aviso`, `fogo-acende`), no padrão da 3.6c.
 - **Dificuldade (indicativo, sem mudar os números aprovados)**: o piloto automático `-lr-autoplay` deixa o jogador invulnerável, então não mede mortes; ele só confirmou a estabilidade (70 salas nos três setores, sem exceções). A conta dos tempos de reação: Atirador, da mira travada ao impacto a 9 m passam ~0,6 s (antes ~1,1 s) e ele atira a cada 1,55 s (antes 2,35 s): apertado, mas dá para sair de lado ou esquivar; Aríete: tempos iguais, 2 acertos matam quem tem 100; Perseguidor: aviso igual (0,55 s), mas não dá mais para fugir em linha reta; fogo: 0,8 s de aviso contra ~0,2 s para sair do círculo andando, no máximo 96 de dano se alguém ficasse parado os 4 s. Nenhum golpe ficou sem tempo de reação.
+
+## Inimigos por setor (decisão do dono, 2026-12-19)
+
+- **Palavras do dono**: "Para o setor 2 e 3, temos que ter algo diferente, talvez outros inimigos ou a adesão de um ou outro" e "Sim, concordo e civil armado pode aparece em todos os setores, por que é a última luta da humanidade, eles estão desesperados."
+- **Mistura**: setor 1 = Perseguidor, Atirador, Aríete e Soldador; setor 2 = Escudeiro e Corredor (novos), Atirador e Soldador; setor 3 = Guarda pesado (novo), Perseguidor e Aríete. O Civil armado está nos três, cada vez mais. São 4 inimigos a fazer em vez dos 6 do plano; um terceiro por setor só se o dono sentir repetição ao jogar.
+- **Saem do plano**: Granadeiro (faria o papel do Soldador) e Atirador de precisão (faria o papel do Atirador novo da 3.7f).
+- **Civil armado no setor 1**: poucos, só nas salas do fim, como sombra mais fraca que hesita, sem nenhuma explicação; a pista só se entende no fim. Ocupa vaga, não aumenta o total da onda. A bíblia foi ajustada ("Os defensores").
+- **Entregas**: 4.4 = Escudeiro, Corredor e Civil armado; 4.7 = Guarda pesado e lampejos de rosto. Os chefões 2 e 3 seguem na 4.6 e na 4.9.

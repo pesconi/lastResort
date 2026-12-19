@@ -36,7 +36,7 @@ O "rapto" da família é a evacuação vista ao contrário. Soldados humanos em 
 | A esposa | Vítima raptada pelas sombras | Tripulante acordada. Aparece depois do último chefão e implora que ele pare. Ele nunca a mata |
 | Os filhos | Vítimas raptadas | Estão em criogenia na arca |
 | A Voz | Comando da missão | Elo de controle dos criadores. Tom amigável e acolhedor, mas impõe a vontade e lembra sempre da missão |
-| As sombras | Raça invasora | Tripulação da arca e, mais tarde, civis acordados para lutar |
+| As sombras | Raça invasora | Tripulação da arca e civis acordados para lutar: poucos no começo, cada vez mais |
 | Os criadores | Não aparecem | Raça alienígena que nunca entra em cena; só a Voz e a cápsula |
 
 ### O comandante da arca (último chefão)
@@ -55,7 +55,7 @@ O "rapto" da família é a evacuação vista ao contrário. Soldados humanos em 
 - **A chave (por que um corpo humano).** As portas e o botão leem a assinatura mental do tripulante morto.
 - **O filtro (por que sombras).** Os criadores taparam a percepção dele: humanos aparecem como sombras e a fala vira ruído. As memórias são humanas e verdadeiras, então corroem o filtro por dentro.
 - **As memórias (entrega da história).** São conquistadas por avanço, não por morrer. Uma tentativa que vai mais longe que a anterior libera a próxima memória, exibida na reimpressão seguinte ou na porta do próximo setor, o que vier primeiro. Morrer sem avançar só rende uma fala da Voz.
-- **Os defensores (dificuldade e desgaste).** A tripulação é finita. Nos setores finais aparecem civis recém-acordados, com armas improvisadas.
+- **Os defensores (dificuldade e desgaste).** A tripulação é finita. É a última luta da humanidade, e ela está desesperada: civis recém-acordados, com armas improvisadas, aparecem desde o setor 1, poucos no começo e cada vez mais até o fim.
 
 ## Estrutura: três setores
 
