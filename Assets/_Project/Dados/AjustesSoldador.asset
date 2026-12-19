@@ -1,0 +1,49 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a3bc91f518f1e40ac530ede2b69626, type: 3}
+  m_Name: AjustesSoldador
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.EnemyTuning
+  maxHealth: 90
+  staggerTime: 0.35
+  knockbackTaken: 1
+  knockbackDeceleration: 30
+  armoredWhileAttacking: 1
+  moveSpeed: 3
+  acceleration: 18
+  turnSpeed: 360
+  repathInterval: 0.2
+  attackRange: 9
+  attackCooldown: 1.2
+  trackFraction: 0.7
+  firstAttackDelay: 1.5
+  melee:
+    timing:
+      windup: 0.55
+      active: 0.12
+      recovery: 0.7
+    damage: 34
+    reach: 1.1
+    radius: 1.2
+    arcDegrees: 120
+    knockback: 9
+    lungeDistance: 1.6
+  minDistance: 4
+  shotTiming:
+    windup: 0.8
+    active: 0.05
+    recovery: 0.5
+  projectile:
+    speed: 11
+    lifetime: 2.5
+    radius: 0.25
+    damage: 25
+    knockback: 6

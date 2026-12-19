@@ -57,6 +57,8 @@ namespace LastResort.EditorTools
                 new Def { cue = SoundCue.MenuConfirm, file = "menu-confirmar", volume = 0.7f, pitchVariation = 0f, make = MenuConfirm },
                 new Def { cue = SoundCue.VoiceLine, file = "voz", volume = 0.45f, pitchVariation = 0f, make = Voice },
                 new Def { cue = SoundCue.MemoryShown, file = "memoria", volume = 0.7f, pitchVariation = 0f, make = Memory },
+                new Def { cue = SoundCue.WelderWarning, file = "soldador-aviso", volume = 0.6f, pitchVariation = 0.05f, make = WelderWarning },
+                new Def { cue = SoundCue.FireIgnite, file = "fogo-acende", volume = 0.7f, pitchVariation = 0.08f, make = FireIgnite },
             };
         }
 
@@ -258,6 +260,25 @@ namespace LastResort.EditorTools
             rng = new System.Random(7); var b = Buf(0.28f);
             Tone(b, 0, 0.25f, 1500, 180, Wave.Square, 0.7f, 0.002f, 1.8f);
             Noise(b, 0, 0.03f, 6000, 3000, true, 0.5f, 0.001f, 2f);
+            return b;
+        }
+
+        static float[] WelderWarning()
+        {
+            rng = new System.Random(21); var b = Buf(0.8f);
+            Noise(b, 0, 0.75f, 2500, 6500, false, 0.45f, 0.25f, 0.8f); // chiado de gás subindo
+            Tone(b, 0.55f, 0.2f, 900, 1700, Wave.Square, 0.3f, 0.004f, 1.2f); // faísca do maçarico
+            LowPass(b, 7000);
+            return b;
+        }
+
+        static float[] FireIgnite()
+        {
+            rng = new System.Random(22); var b = Buf(0.6f);
+            Noise(b, 0, 0.5f, 700, 150, false, 0.9f, 0.01f, 1.4f); // ronco da chama
+            Noise(b, 0.05f, 0.4f, 5000, 1500, true, 0.35f, 0.002f, 2.2f); // estalos
+            Tone(b, 0, 0.35f, 110, 70, Wave.Saw, 0.4f, 0.01f, 1.5f);
+            LowPass(b, 4500);
             return b;
         }
 

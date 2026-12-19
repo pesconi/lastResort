@@ -20,5 +20,7 @@ namespace LastResort.Core
         MenuConfirm,
         VoiceLine,
         MemoryShown,
+        WelderWarning,
+        FireIgnite,
     }
 }

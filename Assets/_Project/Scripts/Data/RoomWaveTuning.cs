@@ -23,6 +23,11 @@ namespace LastResort.Data
         [Min(1)] public int maxPerWave = 6;
         [Tooltip("Aríetes por onda (só entram em salas que já têm aríete).")]
         [Min(0)] public int maxRamsPerWave = 1;
+        [Header("Soldador (3.7f)")]
+        [Tooltip("Primeira sala do setor (contando a cápsula como 0) em que o Soldador pode entrar.")]
+        [Min(0)] public int welderMinRoom = 3;
+        [Tooltip("Chance de uma sala elegível ter Soldador (1 por onda, da segunda em diante).")]
+        [Range(0f, 1f)] public float welderRoomChance = 0.5f;
         [Tooltip("Segundos entre cair o último da onda e entrar a seguinte.")]
         [Min(0f)] public float waveDelay = 1.5f;
         [Tooltip("Distância mínima do jogador a um ponto de entrada para ele ser usado.")]
@@ -32,7 +37,7 @@ namespace LastResort.Data
         {
             minWaves = minWaves, maxWaves = Mathf.Max(minWaves, maxWaves), sparseMaxEnemies = sparseMaxEnemies,
             waveScale = waveScale, shooterBias = shooterBias, minWaveSize = minWaveSize, maxPerWave = maxPerWave,
-            maxRamsPerWave = maxRamsPerWave,
+            maxRamsPerWave = maxRamsPerWave, welderMinRoom = welderMinRoom, welderRoomChance = welderRoomChance,
         };
     }
 }

@@ -46,12 +46,15 @@ namespace LastResort.Room
             points = light.Concat(ranged).Concat(heavy).ToArray();
             if (points.Length == 0) return;
 
-            plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, RunState.HasRun ? RunState.Seed : 0, RunState.Index, tuning.Rules());
+            var rules = tuning.Rules();
+            rules.welderForced = TestStart.Active && TestStart.Mode == TestStartMode.Welder;
+            bool welderAllowed = loader.Sector != null && loader.Sector.enemies.Any(e => e != null && e.role == EnemyRole.Welder);
+            plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, RunState.HasRun ? RunState.Seed : 0, RunState.Index, rules, welderAllowed);
             if (plan.Count == 0) return;
             AttemptLog.RoomWaves(plan.Count);
 
             // O que a onda 1 tem além da sala original (o +1 das salas vazias) entra já na carga.
-            SpawnGroup(plan[0].chasers - light.Length, plan[0].shooters - ranged.Length, plan[0].rams - heavy.Length);
+            SpawnGroup(plan[0].chasers - light.Length, plan[0].shooters - ranged.Length, plan[0].rams - heavy.Length, plan[0].welders);
         }
 
         /// <summary>Chamado pelo diretor quando a onda em curso acabou. Verdadeiro se há onda a vir (a sala ainda não está limpa).</summary>
@@ -75,15 +78,16 @@ namespace LastResort.Room
             if (spawnAt < 0f || Time.time < spawnAt) return;
             spawnAt = -1f;
             var wave = plan[current];
-            SpawnGroup(wave.chasers, wave.shooters, wave.rams);
+            SpawnGroup(wave.chasers, wave.shooters, wave.rams, wave.welders);
         }
 
-        void SpawnGroup(int chasers, int shooters, int rams)
+        void SpawnGroup(int chasers, int shooters, int rams, int welders)
         {
             // A vez é a posição no grupo: com mais de um tipo do mesmo papel, a onda os mistura.
             for (int i = 0; i < chasers; i++) Spawn(loader.PickTemplate(EnemyRole.Light, i));
             for (int i = 0; i < shooters; i++) Spawn(loader.PickTemplate(EnemyRole.Ranged, i));
             for (int i = 0; i < rams; i++) Spawn(loader.PickTemplate(EnemyRole.Heavy, i));
+            for (int i = 0; i < welders; i++) Spawn(loader.PickTemplate(EnemyRole.Welder, i));
         }
 
         void Spawn(EnemyBrain template)

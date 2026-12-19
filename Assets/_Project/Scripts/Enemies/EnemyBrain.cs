@@ -175,6 +175,20 @@ namespace LastResort.Enemies
             if (velocity.sqrMagnitude > 0.01f) FaceTowards(velocity, dt);
         }
 
+        const float RetreatStep = 3f;
+
+        /// <summary>Anda para longe do alvo, até onde a malha deixa. Falso se está encurralado (aí luta).</summary>
+        protected bool TryRetreat(Vector3 toTarget, float dt)
+        {
+            Vector3 away = CombatMath.Flatten(-toTarget);
+            if (away == Vector3.zero) return false;
+            Vector3 wanted = transform.position + away * RetreatStep;
+            if (!NavMesh.SamplePosition(wanted, out NavMeshHit hit, 1.5f, NavMesh.AllAreas)) return false;
+            if ((hit.position - transform.position).sqrMagnitude < 1f) return false; // encurralado: luta
+            MoveTo(hit.position, dt);
+            return true;
+        }
+
         protected void Halt()
         {
             if (!AgentUsable) return;

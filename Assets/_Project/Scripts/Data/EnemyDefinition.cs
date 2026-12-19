@@ -3,7 +3,7 @@ using UnityEngine;
 namespace LastResort.Data
 {
     /// <summary>O papel do inimigo na sala: as ondas são planejadas por papel, não por tipo.</summary>
-    public enum EnemyRole { Light, Ranged, Heavy, Boss }
+    public enum EnemyRole { Light, Ranged, Heavy, Boss, Welder }
 
     /// <summary>
     /// Um tipo de inimigo, como dado. As salas e os setores apontam para ele; o molde montado em código fica na cena,

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastResort.Core
 {
     /// <summary>Onde o atalho de teste começa a partida.</summary>
-    public enum TestStartMode { Sector1, Sector2, Sector3, Final }
+    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder }
 
     /// <summary>
     /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final</c>: o jogo abre
@@ -38,6 +38,7 @@ namespace LastResort.Core
                 case "setor2": mode = TestStartMode.Sector2; return true;
                 case "setor3": mode = TestStartMode.Sector3; return true;
                 case "final": mode = TestStartMode.Final; return true;
+                case "soldador": mode = TestStartMode.Welder; return true;
                 default: return false;
             }
         }

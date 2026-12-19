@@ -160,6 +160,7 @@ namespace LastResort.EditorTools
             var chaser = Template("Perseguidor");
             var shooter = Template("Atirador");
             var ram = Etapa3_2.BuildRamTemplate(chaser);
+            var welder = Etapa3_7f.BuildWelderTemplate(chaser);
             var boss = Etapa3_3.BuildBossTemplate(chaser, shooter);
             var catalog = Etapa3_2.EnsureUpgrades();
             var player = Object.FindAnyObjectByType<PlayerController>();
@@ -189,7 +190,7 @@ namespace LastResort.EditorTools
             Set(loader, ("director", director), ("player", player), ("campaign", campaign), ("roomParent", new GameObject("Salas").transform));
             SetPairs(loader, "templates", "definition", "template", new (Object, Object)[]
             {
-                (types.chaser, chaser), (types.shooter, shooter), (types.ram, ram), (types.boss, boss),
+                (types.chaser, chaser), (types.shooter, shooter), (types.ram, ram), (types.boss, boss), (types.welder, welder),
             });
             Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
             var endScreen = sala.AddComponent<CycleEndScreen>();
@@ -202,6 +203,7 @@ namespace LastResort.EditorTools
             Etapa3_7b.Wire(sala, director, player);
             Etapa4_1b.Wire(sala, director, player);
             Etapa4_3.Wire(sala, director, player, loader);
+            Etapa3_7f.Wire(sala, director, player, types, campaign);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
@@ -556,7 +558,7 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Preenche uma lista de pares (dois campos por item).</summary>
-        static void SetPairs(Object target, string list, string first, string second, (Object, Object)[] pairs)
+        internal static void SetPairs(Object target, string list, string first, string second, (Object, Object)[] pairs)
         {
             var so = new SerializedObject(target);
             var prop = so.FindProperty(list);

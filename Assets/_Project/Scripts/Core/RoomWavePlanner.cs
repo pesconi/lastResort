@@ -9,8 +9,12 @@ namespace LastResort.Core
         public readonly int chasers;
         public readonly int shooters;
         public readonly int rams;
-        public RoomWave(int chasers, int shooters, int rams) { this.chasers = chasers; this.shooters = shooters; this.rams = rams; }
-        public int Total => chasers + shooters + rams;
+        public readonly int welders;
+        public RoomWave(int chasers, int shooters, int rams, int welders = 0)
+        {
+            this.chasers = chasers; this.shooters = shooters; this.rams = rams; this.welders = welders;
+        }
+        public int Total => chasers + shooters + rams + welders;
     }
 
     /// <summary>Números do planejador de ondas (vêm de <c>RoomWaveTuning</c>).</summary>
@@ -25,11 +29,18 @@ namespace LastResort.Core
         public int minWaveSize;
         public int maxPerWave;
         public int maxRamsPerWave;
+        /// <summary>Soldador (3.7f): primeira sala (índice) em que pode entrar; 0 desliga.</summary>
+        public int welderMinRoom;
+        /// <summary>Chance de uma sala elegível ter Soldador (0 a 1).</summary>
+        public float welderRoomChance;
+        /// <summary>Só no atalho de teste: o Soldador entra em toda onda, a primeira também.</summary>
+        public bool welderForced;
 
         public static RoomWaveRules Default => new RoomWaveRules
         {
             minWaves = 2, maxWaves = 3, sparseMaxEnemies = 3, waveScale = new[] { 0.8f, 1f },
             shooterBias = 0.15f, minWaveSize = 2, maxPerWave = 6, maxRamsPerWave = 1,
+            welderMinRoom = 3, welderRoomChance = 0.5f,
         };
     }
 
@@ -42,7 +53,8 @@ namespace LastResort.Core
     public static class RoomWavePlanner
     {
         /// <summary>Lista de ondas; vazia para sala sem inimigos de combate (cápsula, chefão).</summary>
-        public static List<RoomWave> Plan(int chasers, int shooters, int rams, int seed, int roomIndex, RoomWaveRules rules)
+        public static List<RoomWave> Plan(int chasers, int shooters, int rams, int seed, int roomIndex, RoomWaveRules rules,
+            bool welderAllowed = false)
         {
             var waves = new List<RoomWave>();
             int baseTotal = chasers + shooters + rams;
@@ -74,7 +86,29 @@ namespace LastResort.Core
                 int sh = (int)Math.Round(rest * Math.Min(1f, shooterShare + rules.shooterBias), MidpointRounding.AwayFromZero);
                 waves.Add(new RoomWave(rest - sh, sh, r));
             }
+            if (welderAllowed) AddWelders(waves, seed, roomIndex, rules);
             return waves;
+        }
+
+        /// <summary>
+        /// Soldador: nas salas elegíveis, no máximo 1 por onda, a partir da segunda (a forçada de teste, em todas). Ocupa
+        /// a vaga de um perseguidor ou atirador, então o total da onda não muda. Sorteio próprio: o das ondas não se mexe.
+        /// </summary>
+        static void AddWelders(List<RoomWave> waves, int seed, int roomIndex, RoomWaveRules rules)
+        {
+            if (!rules.welderForced)
+            {
+                if (rules.welderMinRoom <= 0 || roomIndex < rules.welderMinRoom) return;
+                var rng = new Random(unchecked(seed * 6007 + roomIndex * 31337 + 71));
+                if (rng.NextDouble() >= rules.welderRoomChance) return;
+            }
+            for (int k = rules.welderForced ? 0 : 1; k < waves.Count; k++)
+            {
+                var w = waves[k];
+                if (w.chasers + w.shooters < 2) continue; // a onda não pode ficar só com ele
+                bool fromChaser = w.chasers >= w.shooters;
+                waves[k] = new RoomWave(w.chasers - (fromChaser ? 1 : 0), w.shooters - (fromChaser ? 0 : 1), w.rams, 1);
+            }
         }
     }
 }

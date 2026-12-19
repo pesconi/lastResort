@@ -154,7 +154,7 @@ namespace LastResort.EditorTools
             return brain;
         }
 
-        static Renderer Part(PrimitiveType type, string name, Transform parent, Vector3 position, Vector3 scale,
+        internal static Renderer Part(PrimitiveType type, string name, Transform parent, Vector3 position, Vector3 scale,
             Vector3 euler, Material material)
         {
             var go = GameObject.CreatePrimitive(type);
@@ -170,7 +170,7 @@ namespace LastResort.EditorTools
             return renderer;
         }
 
-        static EnemyTuning LoadOrCreateTuning(string name, System.Action<EnemyTuning> init)
+        internal static EnemyTuning LoadOrCreateTuning(string name, System.Action<EnemyTuning> init)
         {
             string path = DataDir + "/" + name + ".asset";
             var asset = AssetDatabase.LoadAssetAtPath<EnemyTuning>(path);

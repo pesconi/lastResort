@@ -41,6 +41,11 @@ namespace LastResort.Room
             if (!TestStart.Active || RunState.HasRun) return;
             var first = campaign.First;
             RunState.NewRun(first.Plan);
+            if (TestStart.Mode == TestStartMode.Welder)
+            {
+                for (int i = 0; i < 3; i++) RunState.Advance(-1); // uma sala de combate do setor 1
+                return;
+            }
             if (TestStart.Sector == 1) return;
             // O mesmo caminho da porta do chefão: sorteia as salas do setor e libera a memória de entrada dele.
             for (int number = 2; number <= TestStart.Sector; number++) RunState.EnterSector(campaign.Find(number).Plan, -1);
