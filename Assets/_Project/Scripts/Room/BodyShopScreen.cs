@@ -133,6 +133,7 @@ namespace LastResort.Room
 
         void OnGUI()
         {
+            if (LastResort.Style.MemoryOverlay.AnyShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
             if (director == null || player == null || BodyState.Catalog == null) return;
             if (title == null)
             {

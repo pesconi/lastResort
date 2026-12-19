@@ -51,13 +51,15 @@ namespace LastResort.Style
         public int CurrentNumber => IsShowing && current != null ? current.number : 0;
 
         public bool IsShowing { get; private set; }
+        /// <summary>Alguma tela de memória está aberta (o HUD e as dicas somem enquanto isso).</summary>
+        public static bool AnyShowing { get; private set; }
         /// <summary>A memória acabou de fechar (a Voz do setor 3 a desmente).</summary>
         public event System.Action<MemoryData> Closed;
         /// <summary>Quantas vezes abriu desde o início da cena (usado pela fumaça).</summary>
         public int ShowCount { get; private set; }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => shownAtDeaths = 0;
+        static void ResetStatics() { shownAtDeaths = 0; AnyShowing = false; }
 
         void Awake()
         {
@@ -74,6 +76,7 @@ namespace LastResort.Style
         void OnDisable()
         {
             if (director != null) director.CycleEnded -= ShowPending;
+            if (IsShowing) AnyShowing = false;
         }
 
         void Apply(MemoryData data)
@@ -87,7 +90,7 @@ namespace LastResort.Style
             if (stamp != null)
                 stamp.text = data.narrationIsPlaceholder
                     ? "PLACEHOLDER · ilustração e texto provisórios"
-                    : "PLACEHOLDER · ilustração provisória";
+                    : "PLACEHOLDER · ilustração e narração provisórias"; // texto aprovado: só falta a arte e a voz
         }
 
         /// <summary>Mostra, em fila, as memórias liberadas que ainda não foram vistas.</summary>
@@ -140,7 +143,7 @@ namespace LastResort.Style
 
         public void Show()
         {
-            IsShowing = true;
+            IsShowing = AnyShowing = true;
             ShowCount++;
             AudioService.Play(SoundCue.MemoryShown);
             elapsed = 0f;
@@ -170,7 +173,7 @@ namespace LastResort.Style
 
         void Hide()
         {
-            IsShowing = false;
+            IsShowing = AnyShowing = false;
             SetAlpha(0f);
             group.gameObject.SetActive(false);
         }

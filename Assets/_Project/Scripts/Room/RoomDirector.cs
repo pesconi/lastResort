@@ -35,6 +35,8 @@ namespace LastResort.Room
         public Outcome Status { get; private set; } = Outcome.Fighting;
         public int EnemiesLeft => enemiesLeft;
         public bool HasExit => exit != null;
+        /// <summary>A cena é o corredor do final trágico.</summary>
+        public bool IsFinal { get; private set; }
         public RoomExit Exit => exit;
 
         /// <summary>O último inimigo da sala caiu (não dispara na cápsula, que já começa limpa).</summary>
@@ -184,12 +186,29 @@ namespace LastResort.Room
             CycleEnded?.Invoke();
         }
 
-        /// <summary>Depois do fim do ciclo: tentativa nova, de volta à cápsula do primeiro setor.</summary>
+        /// <summary>Depois do último chefão (e das memórias pendentes): vai ao corredor do final trágico.</summary>
+        public void BeginFinal()
+        {
+            if (Status != Outcome.CycleComplete || RunState.InFinal) return;
+            RunState.EnterFinal(player.Combatant.Health.Current);
+            Reload();
+        }
+
+        /// <summary>Do corredor do final: tentativa nova, de volta à cápsula do primeiro setor (usado pelo piloto automático e pelas fumaças).</summary>
         public void RestartCycle()
         {
-            if (Status != Outcome.CycleComplete) return;
+            if (!IsFinal) return;
             RunState.Reprint();
             Reload();
+        }
+
+        /// <summary>O RoomLoader montou o corredor do final: a sala não tem inimigos, porta nem ondas; só a cena do final age.</summary>
+        public void EnterFinalMode()
+        {
+            if (exit != null) exit.gameObject.SetActive(false);
+            exit = null;
+            waves = null;
+            IsFinal = true;
         }
 
         /// <summary>Larga a tentativa e volta ao menu (pausa ou tela de fim). Conta como tentativa encerrada se ainda estava em curso.</summary>

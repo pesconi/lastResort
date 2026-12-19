@@ -17,6 +17,7 @@ namespace LastResort.Room
 
         void OnGUI()
         {
+            if (LastResort.Style.MemoryOverlay.AnyShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
             var boss = BossEnemy.Active;
             if (boss == null || boss.Combatant == null || boss.Combatant.IsDead) return;
             if (nameStyle == null)

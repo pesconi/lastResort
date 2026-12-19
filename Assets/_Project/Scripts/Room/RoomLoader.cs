@@ -31,6 +31,8 @@ namespace LastResort.Room
         [SerializeField] private EnemyTemplate[] templates = new EnemyTemplate[0];
         [Tooltip("Onde a sala da vez é criada.")]
         [SerializeField] private Transform roomParent;
+        [Tooltip("Corredor do final trágico (fatia 4.3), montado no lugar da sala quando a tentativa venceu o último chefão.")]
+        [SerializeField] private RoomLayout finalRoom;
 
         public RoomLayout Current { get; private set; }
         public SectorDefinition Sector { get; private set; }
@@ -44,11 +46,13 @@ namespace LastResort.Room
                 Sector = campaign.First;
                 RunState.NewRun(Sector.Plan);
             }
-            Current = Instantiate(Sector.rooms[RunState.CurrentRoom], roomParent);
+            bool final = RunState.InFinal && finalRoom != null;
+            Current = Instantiate(final ? finalRoom : Sector.rooms[RunState.CurrentRoom], roomParent);
+            if (final) director.EnterFinalMode();
 
             var enemies = new List<EnemyBrain>();
             foreach (var spawn in Current.Spawns) Spawn(Template(spawn.enemy), spawn.point, enemies);
-            foreach (var point in Current.BossSpawns) Spawn(Template(Sector.boss), point, enemies);
+            foreach (var point in Current.BossSpawns) if (!final) Spawn(Template(Sector.boss), point, enemies);
             director.Setup(campaign, Sector, Current.DisplayName, enemies.ToArray());
         }
 

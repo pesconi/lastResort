@@ -48,13 +48,35 @@ namespace LastResort.Room
 
         void Start()
         {
-            if (!RunState.HasRun) return;
+            if (!RunState.HasRun || RunState.InFinal) return; // no corredor do final a Voz só fala quando a cena do final manda
             var pending = StoryState.TakeVoice();
             if (pending.HasValue) Say(pending.Value);
             else if (RunState.IsCapsule && StoryState.Progress.Data.attempts == 0) Say(VoiceEvent.FirstStart);
             else if (RunState.IsBossRoom) Say(VoiceEvent.BossIntro);
             else if (RunState.Sector > 1 && RunState.Index == 0) Say(VoiceEvent.SectorEntry);
             else if (RunState.Sector > 1) Say(VoiceEvent.EnemyNoise); // sala de combate: o ruído vira palavras (setor 2) ou frases (setor 3)
+        }
+
+        /// <summary>Fala avulsa, com texto próprio (o final trágico): fica na tela por <paramref name="seconds"/> e não conta no progresso.</summary>
+        public void SayText(string text, float seconds)
+        {
+            var spoken = ScriptableObject.CreateInstance<VoiceLineData>();
+            spoken.id = "final-" + SpokenCount;
+            spoken.text = text;
+            spoken.seconds = Mathf.Max(1f, seconds);
+            spoken.textIsPlaceholder = true;
+            line = spoken;
+            shownAt = -1f;
+            SpokenCount++;
+            AudioService.Play(SoundCue.VoiceLine);
+        }
+
+        /// <summary>A Voz se cala: tira a fala da tela e esvazia a fila.</summary>
+        public void Silence()
+        {
+            line = null;
+            queued.Clear();
+            shownAt = -1f;
         }
 
         /// <summary>Memória com fala que a desmente: entra depois da que já está na faixa.</summary>
@@ -135,6 +157,7 @@ namespace LastResort.Room
 
         void OnGUI()
         {
+            if (LastResort.Style.MemoryOverlay.AnyShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
             if (line == null || shownAt < 0f) return;
             if (label == null)
             {
@@ -147,7 +170,7 @@ namespace LastResort.Room
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
             GUI.DrawTexture(area, Texture2D.whiteTexture);
             GUI.color = previous;
-            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 16f), (line.voiceEvent == VoiceEvent.EnemyNoise ? "RUÍDO" : "VOZ") + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : ""), mark);
+            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 16f), (line.voiceEvent == VoiceEvent.EnemyNoise ? "RUÍDO" : "VOZ") + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : line.audio == null ? "  ·  áudio provisório" : ""), mark);
             GUI.Label(new Rect(area.x + 12f, area.y + 22f, area.width - 24f, area.height - 26f), line.text, label);
         }
     }

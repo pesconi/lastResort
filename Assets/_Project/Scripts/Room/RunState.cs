@@ -36,6 +36,16 @@ namespace LastResort.Room
             if (upgrade != null) upgrades.Add(upgrade);
         }
 
+        /// <summary>A tentativa venceu o último chefão e está no corredor do final (fatia 4.3).</summary>
+        public static bool InFinal { get; private set; }
+
+        /// <summary>Vai para o corredor do final, levando a vida que sobrou.</summary>
+        public static void EnterFinal(int healthLeft)
+        {
+            InFinal = true;
+            CarriedHealth = healthLeft;
+        }
+
         public static bool HasRun => Sequence != null;
         public static int CurrentRoom => HasRun ? Sequence[Index] : SectorGenerator.Capsule;
         /// <summary>Setor e sala em que a tentativa está.</summary>
@@ -54,6 +64,7 @@ namespace LastResort.Room
             Plan = firstPlan = default;
             runSeed = 0;
             Runs = 0;
+            InFinal = false;
             CarriedHealth = -1;
             upgrades.Clear();
         }
@@ -62,6 +73,7 @@ namespace LastResort.Room
         public static void Abandon()
         {
             Sequence = null;
+            InFinal = false;
             Index = 0;
             CarriedHealth = -1;
             upgrades.Clear();
@@ -80,6 +92,7 @@ namespace LastResort.Room
         public static void NewRun(in SectorPlan first, int seed)
         {
             firstPlan = first;
+            InFinal = false;
             runSeed = seed;
             Draw(first, seed);
             CarriedHealth = -1;

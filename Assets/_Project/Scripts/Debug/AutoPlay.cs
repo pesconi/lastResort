@@ -104,20 +104,13 @@ namespace LastResort.Diagnostics
                 memory.Skip();
                 return;
             }
-            var endScreen = FindAnyObjectByType<CycleEndScreen>();
-            if (endScreen != null && endScreen.IsShowing)
-            {
-                endScreen.Restart();
-                return;
-            }
             var upgrade = FindAnyObjectByType<UpgradeScreen>();
             if (upgrade != null && upgrade.IsShowing)
             {
                 upgrade.Choose(Random.Range(0, upgrade.Offers.Count));
                 return;
             }
-            var sectorEnd = FindAnyObjectByType<CycleEndScreen>();
-            if (director.Status == RoomDirector.Outcome.CycleComplete)
+            if (director.IsFinal)
             {
                 director.RestartCycle();
                 return;

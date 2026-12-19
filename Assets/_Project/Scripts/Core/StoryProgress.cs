@@ -43,6 +43,8 @@ namespace LastResort.Core
         public float bestCycleSeconds;
         /// <summary>Moeda e melhorias permanentes do corpo (fatia 4.1b).</summary>
         public BodyProgress body = new BodyProgress();
+        /// <summary>O final trágico foi visto (fatia 4.3). Ausente nos saves antigos: lê como falso.</summary>
+        public bool firstCycleCompleted;
     }
 
     /// <summary>Moeda e compras das melhorias do corpo (fatia 4.1b).</summary>
@@ -127,6 +129,17 @@ namespace LastResort.Core
 
         /// <summary>Sala em que o setor chega à metade: a de índice (tamanho / 2) da sequência.</summary>
         public static int MidpointRoom(int sequenceLength) => sequenceLength / 2;
+
+        /// <summary>O primeiro ciclo foi concluído (final trágico visto).</summary>
+        public bool FirstCycleCompleted => Data.firstCycleCompleted;
+
+        /// <summary>Marca "primeiro ciclo concluído" e avisa o salvamento.</summary>
+        public void CompleteFirstCycle()
+        {
+            if (Data.firstCycleCompleted) return;
+            Data.firstCycleCompleted = true;
+            Notify();
+        }
 
         public bool IsUnlocked(int memory) => Data.unlockedMemories.Contains(memory);
         public bool IsSeen(int memory) => Data.seenMemories.Contains(memory);

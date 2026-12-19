@@ -145,7 +145,7 @@ namespace LastResort.EditorTools
                     roomStart = now;
                     doorTaken = false;
                     var loader = Object.FindAnyObjectByType<RoomLoader>();
-                    visited.Add(loader != null && loader.Current != null ? loader.Current.DisplayName : "?");
+                    if (!director.IsFinal) visited.Add(loader != null && loader.Current != null ? loader.Current.DisplayName : "?");
                 }
                 float inRoom = now - roomStart;
                 dbg = "inRoom=" + inRoom + " ts=" + Time.timeScale + " fin=" + finalPhase;
@@ -156,10 +156,10 @@ namespace LastResort.EditorTools
 
                 if (finalPhase)
                 {
-                    if (end.IsShowing)
+                    if (director.IsFinal)
                     {
                         CheckSaved(errors, visited);
-                        end.BackToMenu();
+                        director.QuitToMenu("Menu");
                         phase = Phase.BackInMenu;
                         phaseStart = now;
                     }

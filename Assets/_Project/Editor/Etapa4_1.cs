@@ -223,14 +223,12 @@ namespace LastResort.EditorTools
                 }
 
                 if (director.Status == RoomDirector.Outcome.PlayerDied) return;
-                if (director.Status == RoomDirector.Outcome.CycleComplete)
+                if (RunState.InFinal && !director.IsFinal) return;
+                if (director.IsFinal)
                 {
-                    var end = Object.FindAnyObjectByType<CycleEndScreen>();
-                    if (!end.IsShowing) return;
-                    if (Time.timeScale != 0f) return; // LateUpdate para o jogo no mesmo quadro em que a tela abre
                     if (AttemptLog.Last == null || AttemptLog.Last.outcome != AttemptReport.CycleComplete) errors.Add("O ciclo vencido não ficou na medição");
                     step = Step.Restarted;
-                    end.Restart();
+                    director.RestartCycle();
                     left = true;
                     return;
                 }

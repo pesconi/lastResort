@@ -30,7 +30,7 @@ namespace LastResort.EditorTools
         {
             (8, "Sirenes", new[] { "Sirenes. Luzes riscando o céu.", "A cidade inteira parou para olhar." }),
             (9, "Em casa", new[] { "Figuras escuras entram em casa e levam as crianças no colo.", "Elas não resistem.", "Uma abraça a figura. A figura manca." }),
-            (10, "A mão dela", new[] { "Uma sombra puxa minha esposa pela mão.", "Ela olha para trás e grita. Só chega ruído.", "Não é por socorro. É por mim." }),
+            (10, "A mão dela", new[] { "Uma sombra puxa minha esposa pela mão.", "Ela olha para trás e grita. Só chega ruído." }),
             (11, "O veículo", new[] { "Eu corro atrás de um veículo que parte.", "Não alcanço.", "Na lateral dele, um símbolo pintado." }),
             (12, "Sala de controle", new[] { "Uma sala de controle.", "Eu fecho as portas por um painel, uma a uma." }),
             (13, "Eu seguro aqui", new[] { "Um colega ao meu lado.", "\"Vai. Eu seguro aqui.\"" }),
@@ -55,7 +55,7 @@ namespace LastResort.EditorTools
         /// <summary>Falas do setor 2: id, evento, texto, segundos.</summary>
         static readonly (string id, VoiceEvent ev, string text, float seconds)[] Voice2 =
         {
-            ("voz2_entrada", VoiceEvent.SectorEntry, "Setor dois: anéis habitacionais. Os ruídos que você ouve são só do inimigo.", 5f),
+            ("voz2_entrada", VoiceEvent.SectorEntry, "Setor dois. Os ruídos que você ouve são só do inimigo.", 5f),
             ("voz2_chefe_a", VoiceEvent.BossIntro, "Mais um entre você e o botão. Ignore o que ele disser.", 5f),
             ("voz2_chefe_b", VoiceEvent.BossIntro, "Ele vai tentar falar com você. É só ruído.", 5f),
             ("voz2_vitoria_a", VoiceEvent.BossDefeated, "Muito bem. Siga para o próximo setor.", 5f),
@@ -69,7 +69,7 @@ namespace LastResort.EditorTools
         /// <summary>Falas do setor 3: id, evento, texto, segundos.</summary>
         static readonly (string id, VoiceEvent ev, string text, float seconds)[] Voice3 =
         {
-            ("voz3_entrada", VoiceEvent.SectorEntry, "Setor três: criogenia. Se vir rostos ou ouvir vozes, é interferência do inimigo. Não confie.", 6f),
+            ("voz3_entrada", VoiceEvent.SectorEntry, "Setor três. Se vir rostos ou ouvir vozes, é interferência do inimigo. Não confie.", 6f),
             ("voz3_chefe_a", VoiceEvent.BossIntro, "O último obstáculo antes do botão. Ele vai tentar enganar você. Interferência do inimigo. Não confie.", 6f),
             ("voz3_chefe_b", VoiceEvent.BossIntro, "Ele vai parecer alguém que você conhece. Não é. Não confie.", 5f),
             ("voz3_vitoria_a", VoiceEvent.BossDefeated, "Falta pouco. Siga até o botão.", 5f),
@@ -96,7 +96,7 @@ namespace LastResort.EditorTools
                 v.id = d.id;
                 v.voiceEvent = VoiceEvent.SectorEntry;
                 v.text = d.text;
-                v.textIsPlaceholder = true;
+                v.textIsPlaceholder = false; // texto aprovado pelo dono em 2026-12-19
                 v.seconds = 6f;
             })).ToArray();
 
@@ -108,7 +108,7 @@ namespace LastResort.EditorTools
                     m.number = number;
                     m.title = title;
                     m.narration = lines;
-                    m.narrationIsPlaceholder = true;
+                    m.narrationIsPlaceholder = false; // idem
                     m.illustrationIsPlaceholder = true;
                 });
                 if (memory.illustration == null)
@@ -140,7 +140,7 @@ namespace LastResort.EditorTools
                 v.voiceEvent = l.ev;
                 v.text = l.text;
                 v.seconds = l.seconds;
-                v.textIsPlaceholder = true;
+                v.textIsPlaceholder = false; // idem
             })).ToArray();
             var catalog = Etapa3_4.LoadOrCreate<VoiceCatalog>(DataDir, name, null);
             catalog.lines = assets;

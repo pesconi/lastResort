@@ -201,6 +201,7 @@ namespace LastResort.EditorTools
             Etapa3_7d.Wire(boss);
             Etapa3_7b.Wire(sala, director, player);
             Etapa4_1b.Wire(sala, director, player);
+            Etapa4_3.Wire(sala, director, player, loader);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
@@ -508,7 +509,7 @@ namespace LastResort.EditorTools
             return go;
         }
 
-        static Material LoadMat(string name)
+        internal static Material LoadMat(string name)
         {
             var mat = AssetDatabase.LoadAssetAtPath<Material>(StyleMaterialDir + "/" + name + ".mat");
             if (mat == null) Debug.LogError("[Etapa3] Material não encontrado: " + name);
@@ -516,7 +517,7 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Peça só visual, sem colisor (não afeta navegação, visão dos inimigos nem física).</summary>
-        static void Deco(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 scale, Material material)
+        internal static void Deco(PrimitiveType type, string name, Transform parent, Vector3 localPosition, Vector3 scale, Material material)
         {
             var go = GameObject.CreatePrimitive(type);
             go.name = name;

@@ -232,7 +232,6 @@ namespace LastResort.EditorTools
                 }
                 if (memory.IsShowing)
                 {
-                    if (end.IsShowing) errors.Add("Tela de fim aberta por cima da memória");
                     memory.Skip();
                     return;
                 }

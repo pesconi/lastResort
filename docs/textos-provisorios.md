@@ -1,6 +1,6 @@
 # Textos provisórios (para o dono aprovar ou reescrever)
 
-**Aprovação do dono (2026-12-19, "Aprovo com ajustes")**: memórias 8 a 22, falas dos setores 2 e 3 e falas que desmentem as memórias, já com os dois cortes aplicados nas tabelas abaixo (memória 10 sem a última linha; entradas dos setores sem "anéis habitacionais" nem "criogenia"). Os assets do jogo ainda têm a versão anterior: a 4.3 aplica os cortes e tira o selo só do texto aprovado. Continuam provisórios: memórias 1 a 7, falas do setor 1 e todas as ilustrações e narrações.
+**Aprovação do dono (2026-12-19, "Aprovo com ajustes")**: memórias 8 a 22, falas dos setores 2 e 3 e falas que desmentem as memórias, com os dois cortes (memória 10 sem a última linha; entradas dos setores sem "anéis habitacionais" nem "criogenia"). **Aplicado no jogo na 4.3**: assets e gerador com a versão aprovada; o selo da tela de memória e o rótulo da Voz agora dizem só o que ainda é provisório (nas memórias 8 a 22: "ilustração e narração provisórias"; nas falas aprovadas: "áudio provisório"). Continuam provisórios, com selo inteiro: memórias 1 a 7, falas do setor 1, todas as ilustrações e narrações. Os textos da 4.3 (Voz do final e créditos) estão no fim deste arquivo.
 
 O texto desta lista foi escrito só com o que `docs/historia.md` diz que cada memória mostra, sem fato novo. Para aprovar, basta dizer "aprovado" (o selo PLACEHOLDER sai); para reescrever, mande o texto novo. Nomes de personagens não aparecem porque a bíblia os deixa em aberto.
 
@@ -88,3 +88,15 @@ Dita quando a memória 15, 16, 17, 18, 19 ou 20 fecha (15, 17 e 19 usam a primei
 | --- | --- |
 | `voz_duvida_a` | Interferência do inimigo. Não confie no que viu. |
 | `voz_duvida_b` | O inimigo mexe com a sua cabeça. Não confie nessas imagens. |
+
+## Final trágico (fatia 4.3) — provisório
+
+Só o que a bíblia traz ("Final trágico" em `docs/historia.md`). Os textos das memórias 21 e 22 já estão na tabela de memórias acima. Nomes de personagens não aparecem.
+
+| Onde | Quando | Texto | Onde mora |
+| --- | --- | --- | --- |
+| Voz | Logo depois de apertar o botão, quando o filtro cai; some em seguida e a Voz não fala mais | Missão cumprida. | `FinalScene.VoiceText` (`Scripts/Room/FinalScene.cs`) |
+| Dica do botão | Perto do botão, depois da memória 21 | Apertar o botão  [E / X] | `FinalScene.OnGUI` |
+| Créditos | Depois da memória 22 | LASTRESORT / (nome provisório) / Um jogo da / JUNGLE DEGREE / Fim do primeiro ciclo / Créditos provisórios | `FinalScene.Credits` |
+
+A esposa é uma sombra que treme e faz um ruído de choro abafado gerado por código (`FinalRoom`); o rosto dela, as cápsulas dos filhos e o "filtro caído" são figuras simples feitas por código. Tudo isso é arte e som provisórios.

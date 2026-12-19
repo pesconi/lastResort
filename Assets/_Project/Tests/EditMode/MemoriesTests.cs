@@ -28,7 +28,8 @@ namespace LastResort.Tests
                 Assert.IsNotNull(m.illustration, "ilustração da " + n);
                 Assert.IsNotEmpty(m.narration, "narração da " + n);
                 Assert.IsTrue(m.illustrationIsPlaceholder, "ilustração provisória da " + n);
-                if (n >= 2) Assert.IsTrue(m.narrationIsPlaceholder, "texto provisório da " + n);
+                if (n >= 2 && n <= 7) Assert.IsTrue(m.narrationIsPlaceholder, "texto provisório da " + n);
+                if (n >= 8) Assert.IsFalse(m.narrationIsPlaceholder, "texto aprovado da " + n);
             }
             Assert.AreEqual(22, Memories.memories.Select(m => m.number).Distinct().Count());
         }
@@ -160,7 +161,7 @@ namespace LastResort.Tests
                 Assert.IsNotNull(voice, "Voz do setor " + number);
                 foreach (var ev in new[] { VoiceEvent.SectorEntry, VoiceEvent.BossIntro, VoiceEvent.BossDefeated, VoiceEvent.EnemyNoise })
                     Assert.IsNotEmpty(voice.ForEvent(ev), "setor " + number + " sem " + ev);
-                Assert.IsTrue(voice.lines.All(l => l.textIsPlaceholder), "textos provisórios");
+                Assert.IsTrue(voice.lines.All(l => !l.textIsPlaceholder), "textos aprovados em 2026-12-19");
                 Assert.AreEqual(voice.lines.Length, voice.lines.Select(l => l.id).Distinct().Count());
             }
             var words = sectors[1].voice.ForEvent(VoiceEvent.EnemyNoise);
