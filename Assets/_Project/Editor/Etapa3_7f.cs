@@ -343,5 +343,128 @@ namespace LastResort.EditorTools
                 EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
             }
         }
+
+        static Vector3 Spot(Vector3 entry, float x)
+        {
+            var want = entry + new Vector3(x, 0f, 2.5f);
+            return NavMesh.SamplePosition(want, out var hit, 2f, NavMesh.AllAreas) ? hit.position : want;
+        }
+
+        const string CaptureDir = @"C:\Projects\lastResort-builds\capturas-3-7f";
+
+        /// <summary>Capturas (pelo atalho de teste, pasta temporária): o Soldador, o aviso, o fogo e os quatro inimigos juntos.</summary>
+        public static void Capturas()
+        {
+            Directory.CreateDirectory(CaptureDir);
+            string folder = Path.Combine(Path.GetTempPath(), "lastresort-captura-" + System.Guid.NewGuid().ToString("N"));
+            float start = -1f, since = 0f, shotAt = -1f;
+            int shot = 0;
+            bool inGame = false, done = false, prepared = false;
+            Vector3 entry = Vector3.zero;
+            WelderEnemy welder = null;
+            var line = new List<EnemyBrain>();
+
+            SmokeRunner.Run(Etapa3_5.MenuScenePath, "Capturas3_7f", int.MaxValue, (frame, errors) =>
+            {
+                if (done) return;
+                float now = Time.unscaledTime;
+                if (start < 0f) start = now;
+                if (now - start > 120f) { errors.Add("Tempo esgotado na captura " + shot); Finish(errors); return; }
+                var menu = Object.FindAnyObjectByType<MainMenu>();
+                var director = Object.FindAnyObjectByType<RoomDirector>();
+                var player = Object.FindAnyObjectByType<PlayerController>();
+                var loader = Object.FindAnyObjectByType<RoomLoader>();
+                var memory = Object.FindAnyObjectByType<MemoryOverlay>();
+                if (!inGame)
+                {
+                    if (menu == null || frame < 3) return;
+                    TestStart.Activate(TestStartMode.Welder, folder);
+                    menu.StartTestIfPending();
+                    inGame = true;
+                    since = now;
+                    return;
+                }
+                if (director == null || player == null || loader == null || now - since < 1.5f) return;
+                if (memory != null && memory.IsShowing) { memory.Skip(); return; }
+                var field = FireField.Instance;
+                if (!prepared)
+                {
+                    foreach (var w in Object.FindObjectsByType<WelderEnemy>()) if (w.gameObject.activeInHierarchy) welder = w;
+                    if (welder == null) { errors.Add("Sem Soldador"); Finish(errors); return; }
+                    Object.FindAnyObjectByType<RoomWaves>()?.SkipRemaining();
+                    foreach (var e in Object.FindObjectsByType<EnemyBrain>())
+                        if (e != welder && e.gameObject.activeInHierarchy && !e.Combatant.IsDead) Kill(e);
+                    player.Combatant.Health.Reset(100000);
+                    entry = player.transform.position;
+                    prepared = true;
+                    return;
+                }
+                switch (shot)
+                {
+                    case 0: // o Soldador de perto, antes de marcar
+                        if (shotAt < 0f) { Teleport(player, welder.transform.position + new Vector3(-2.6f, 0f, -2.6f)); shotAt = now; }
+                        if (now - shotAt > 0.6f) { Capture("01_soldador.png"); shot++; shotAt = -1f; }
+                        return;
+                    case 1: // o aviso (anel e miolo a meio)
+                        foreach (var p in field.Patches)
+                            if (p != null && p.State == TrapState.Warn && shotAt < 0f) shotAt = now - 0.0f;
+                        if (shotAt > 0f)
+                        {
+                            foreach (var p in field.Patches) if (p != null && p.State == TrapState.Warn) { if (now - shotAt > 0.45f) { Capture("02_aviso.png"); shot++; shotAt = -1f; } return; }
+                            shotAt = -1f;
+                        }
+                        return;
+                    case 2: // o fogo aceso
+                        foreach (var p in field.Patches)
+                            if (p != null && p.State == TrapState.Active) { if (shotAt < 0f) shotAt = now; if (now - shotAt > 0.6f) { Capture("03_fogo.png"); shot++; shotAt = -1f; } return; }
+                        return;
+                    case 3: // os quatro juntos, parados em fila no vão livre diante da entrada
+                        if (shotAt < 0f)
+                        {
+                            welder.enabled = false;
+                            var roles = new[] { EnemyRole.Light, EnemyRole.Ranged, EnemyRole.Heavy };
+                            var spots = new[] { -3.6f, -1.2f, 1.2f, 3.6f };
+                            for (int i = 0; i < roles.Length; i++)
+                            {
+                                var template = loader.PickTemplate(roles[i], 0);
+                                var e = Object.Instantiate(template, Spot(entry, spots[i]), Quaternion.Euler(0f, 180f, 0f));
+                                e.gameObject.SetActive(true);
+                                director.Register(e);
+                                line.Add(e);
+                            }
+                            var wAgent = welder.GetComponent<NavMeshAgent>();
+                            if (wAgent.isOnNavMesh) wAgent.Warp(Spot(entry, spots[3]));
+                            welder.transform.rotation = Quaternion.Euler(0f, 180f, 0f);
+                            Teleport(player, entry);
+                            shotAt = now;
+                            return;
+                        }
+                        foreach (var e in line) if (e != null) e.enabled = false; // posam parados
+                        if (now - shotAt > 1.0f) { Capture("04_quatro_inimigos.png"); shot++; shotAt = now; }
+                        return;
+                    default:
+                        if (now - shotAt > 1.5f) Finish(errors);
+                        return;
+                }
+            }, null);
+
+            void Capture(string name)
+            {
+                var window = EditorWindow.GetWindow(System.Type.GetType("UnityEditor.GameView,UnityEditor"));
+                window.position = new Rect(0, 0, 1920, 1110);
+                window.Repaint();
+                ScreenCapture.CaptureScreenshot(Path.Combine(CaptureDir, name));
+            }
+
+            void Finish(List<string> errors)
+            {
+                done = true;
+                Debug.Log("[Capturas3_7f] Capturas em " + CaptureDir + "; erros: " + errors.Count);
+                foreach (var e in errors) Debug.Log("[Capturas3_7f] " + e);
+                Persistence.FolderOverride = null;
+                try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
+                EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
+            }
+        }
     }
 }
