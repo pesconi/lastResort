@@ -1,6 +1,8 @@
 # Textos provisórios (para o dono aprovar ou reescrever)
 
-Tudo aqui é **provisório**: escrito só com o que `docs/historia.md` diz que cada memória mostra, sem fato novo. Para aprovar, basta dizer "aprovado" (o selo PLACEHOLDER sai); para reescrever, mande o texto novo. Nomes de personagens não aparecem porque a bíblia os deixa em aberto.
+**Aprovação do dono (2026-12-19, "Aprovo com ajustes")**: memórias 8 a 22, falas dos setores 2 e 3 e falas que desmentem as memórias, já com os dois cortes aplicados nas tabelas abaixo (memória 10 sem a última linha; entradas dos setores sem "anéis habitacionais" nem "criogenia"). Os assets do jogo ainda têm a versão anterior: a 4.3 aplica os cortes e tira o selo só do texto aprovado. Continuam provisórios: memórias 1 a 7, falas do setor 1 e todas as ilustrações e narrações.
+
+O texto desta lista foi escrito só com o que `docs/historia.md` diz que cada memória mostra, sem fato novo. Para aprovar, basta dizer "aprovado" (o selo PLACEHOLDER sai); para reescrever, mande o texto novo. Nomes de personagens não aparecem porque a bíblia os deixa em aberto.
 
 Onde mora cada texto: a memória `N` é o asset `Assets/_Project/Dados/MemoriaNN.asset` (campo `narration`; título em `title`; catálogo em `CatalogoMemorias.asset`). A ilustração provisória é `Assets/_Project/Arte/Memorias/MemoriaNN_placeholder.png` (gerada por código; para trocar, aponte `illustration` para a arte nova). Cada fala da Voz é um asset em `Assets/_Project/Dados/Voz/<id>.asset` (campo `text`); os catálogos por setor são `VozSetor1.asset`, `VozSetor2.asset` e `VozSetor3.asset` em `Dados/`. Os gatilhos de cada memória estão em `Dados/Setores/SetorN.asset` (campo `memories`). Quando o texto for aprovado, desmarque `narrationIsPlaceholder` (memória) ou `textIsPlaceholder` (fala).
 
@@ -17,7 +19,7 @@ Onde mora cada texto: a memória `N` é o asset `Assets/_Project/Dados/MemoriaNN
 | 7 | Vestiário | Vencer o chefão 1 | Eu e um homem grande, rindo num vestiário. / Os trajes pesados pendurados. |
 | 8 | Sirenes | Entrar no setor 2 | Sirenes. Luzes riscando o céu. / A cidade inteira parou para olhar. |
 | 9 | Em casa | Avanço | Figuras escuras entram em casa e levam as crianças no colo. / Elas não resistem. / Uma abraça a figura. A figura manca. |
-| 10 | A mão dela | Avanço | Uma sombra puxa minha esposa pela mão. / Ela olha para trás e grita. Só chega ruído. / Não é por socorro. É por mim. |
+| 10 | A mão dela | Avanço | Uma sombra puxa minha esposa pela mão. / Ela olha para trás e grita. Só chega ruído. |
 | 11 | O veículo | Avanço | Eu corro atrás de um veículo que parte. / Não alcanço. / Na lateral dele, um símbolo pintado. |
 | 12 | Sala de controle | Metade do setor 2 | Uma sala de controle. / Eu fecho as portas por um painel, uma a uma. |
 | 13 | Eu seguro aqui | Avanço | Um colega ao meu lado. / "Vai. Eu seguro aqui." |
@@ -54,7 +56,7 @@ As memórias 15 a 20 (setor 3) fecham com uma fala da Voz que as desmente (ver "
 
 | id | Quando aparece | Texto |
 | --- | --- | --- |
-| `voz2_entrada` | Ao entrar no setor | Setor dois: anéis habitacionais. Os ruídos que você ouve são só do inimigo. |
+| `voz2_entrada` | Ao entrar no setor | Setor dois. Os ruídos que você ouve são só do inimigo. |
 | `voz2_chefe_a` | Ao entrar na sala do chefão | Mais um entre você e o botão. Ignore o que ele disser. |
 | `voz2_chefe_b` | Ao entrar na sala do chefão | Ele vai tentar falar com você. É só ruído. |
 | `voz2_vitoria_a` | Ao vencer o chefão | Muito bem. Siga para o próximo setor. |
@@ -68,7 +70,7 @@ As memórias 15 a 20 (setor 3) fecham com uma fala da Voz que as desmente (ver "
 
 | id | Quando aparece | Texto |
 | --- | --- | --- |
-| `voz3_entrada` | Ao entrar no setor | Setor três: criogenia. Se vir rostos ou ouvir vozes, é interferência do inimigo. Não confie. |
+| `voz3_entrada` | Ao entrar no setor | Setor três. Se vir rostos ou ouvir vozes, é interferência do inimigo. Não confie. |
 | `voz3_chefe_a` | Ao entrar na sala do chefão | O último obstáculo antes do botão. Ele vai tentar enganar você. Interferência do inimigo. Não confie. |
 | `voz3_chefe_b` | Ao entrar na sala do chefão | Ele vai parecer alguém que você conhece. Não é. Não confie. |
 | `voz3_vitoria_a` | Ao vencer o chefão | Falta pouco. Siga até o botão. |
