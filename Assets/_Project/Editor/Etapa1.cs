@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using LastResort.Combat;
+using LastResort.Core;
 using LastResort.Data;
 using LastResort.Enemies;
 using LastResort.Feedback;
@@ -49,7 +50,7 @@ namespace LastResort.EditorTools
             EnsureLayers();
             var mats = CreateMaterials();
             var playerTuning = LoadOrCreate<PlayerTuning>("AjustesJogador", null);
-            var chaserTuning = LoadOrCreate<EnemyTuning>("AjustesPerseguidor", null);
+            var chaserTuning = LoadOrCreate<EnemyTuning>("AjustesPerseguidor", ChaserDefaults);
             var shooterTuning = LoadOrCreate<EnemyTuning>("AjustesAtirador", ShooterDefaults);
             var feedbackTuning = LoadOrCreate<FeedbackTuning>("AjustesImpacto", null);
             var roomTuning = LoadOrCreate<RoomTuning>("AjustesSala", null);
@@ -85,14 +86,23 @@ namespace LastResort.EditorTools
             Debug.Log("[Etapa1] Cena criada: " + ScenePath);
         }
 
-        static void ShooterDefaults(EnemyTuning t)
+        // Etapa 3.7f: inimigos do setor 1 mais perigosos (números aprovados pelo dono em 2026-12-19).
+        internal static void ChaserDefaults(EnemyTuning t)
+        {
+            t.moveSpeed = 6.5f; // a do jogador é 6: correr em linha reta não salva mais
+            t.melee.damage = 25;
+        }
+
+        internal static void ShooterDefaults(EnemyTuning t)
         {
             t.maxHealth = 50;
-            t.moveSpeed = 3.5f;
+            t.moveSpeed = 5f;
             t.attackRange = 9f;
-            t.attackCooldown = 1f;
+            t.attackCooldown = 0.5f;
             t.firstAttackDelay = 1.5f;
             t.trackFraction = 0.7f;
+            t.shotTiming = new AttackTiming(0.6f, 0.05f, 0.4f);
+            t.projectile.speed = 22f;
         }
 
         // ---------- Projeto ----------

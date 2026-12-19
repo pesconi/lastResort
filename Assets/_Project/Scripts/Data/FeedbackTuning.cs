@@ -17,6 +17,12 @@ namespace LastResort.Data
         [Min(0f)] public float shakeTaken = 0.35f;
         [Min(0.01f)] public float shakeDuration = 0.18f;
 
+        [Header("Golpe pesado (Aríete): empurrão a partir deste valor")]
+        [Min(0f)] public float heavyKnockback = 15f;
+        [Min(0f)] public float heavyHitStopTaken = 0.22f;
+        [Min(0f)] public float heavyShakeTaken = 0.9f;
+        [Min(0.01f)] public float heavyShakeDuration = 0.35f;
+
         [Header("Flash de dano")]
         public Color flashColor = Color.white;
         [Min(0f)] public float flashDuration = 0.1f;

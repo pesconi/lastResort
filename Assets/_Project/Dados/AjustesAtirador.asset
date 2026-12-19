@@ -17,12 +17,12 @@ MonoBehaviour:
   knockbackTaken: 1
   knockbackDeceleration: 30
   armoredWhileAttacking: 1
-  moveSpeed: 3.5
+  moveSpeed: 5
   acceleration: 30
   turnSpeed: 540
   repathInterval: 0.2
   attackRange: 9
-  attackCooldown: 1
+  attackCooldown: 0.5
   trackFraction: 0.7
   firstAttackDelay: 1.5
   melee:
@@ -38,11 +38,11 @@ MonoBehaviour:
     lungeDistance: 1.6
   minDistance: 4.5
   shotTiming:
-    windup: 0.8
+    windup: 0.6
     active: 0.05
-    recovery: 0.5
+    recovery: 0.4
   projectile:
-    speed: 11
+    speed: 22
     lifetime: 2.5
     radius: 0.25
     damage: 25

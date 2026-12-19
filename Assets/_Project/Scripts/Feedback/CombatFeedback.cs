@@ -32,7 +32,15 @@ namespace LastResort.Feedback
             float stop = playerHurt ? tuning.hitStopTaken : result.killed ? tuning.hitStopKill : tuning.hitStopDealt;
             float shake = playerHurt ? tuning.shakeTaken : result.killed ? tuning.shakeKill : tuning.shakeDealt;
 
-            if (cameraShake != null) cameraShake.Shake(shake, tuning.shakeDuration);
+            float shakeTime = tuning.shakeDuration;
+            if (playerHurt && result.hit.knockback >= tuning.heavyKnockback)
+            {
+                stop = tuning.heavyHitStopTaken;
+                shake = tuning.heavyShakeTaken;
+                shakeTime = tuning.heavyShakeDuration;
+            }
+
+            if (cameraShake != null) cameraShake.Shake(shake, shakeTime);
             HitStop(stop);
         }
 

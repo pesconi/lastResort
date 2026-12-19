@@ -73,11 +73,11 @@ namespace LastResort.EditorTools
             t.melee = new MeleeAttackData
             {
                 timing = new AttackTiming(0.95f, 0.45f, 1.2f),
-                damage = 28,
+                damage = 56, // 3.7f: nunca mata quem está com a vida cheia (100)
                 reach = 0.9f,
                 radius = 0.75f,
                 arcDegrees = 120f,
-                knockback = 12f,
+                knockback = 20f,
                 lungeDistance = 6f,
             };
         }
