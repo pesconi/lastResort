@@ -105,7 +105,9 @@ namespace LastResort.Room
             var rng = new System.Random(unchecked((RunState.HasRun ? RunState.Seed : 0) * 911 + RunState.Index * 57 + CurrentWave * 13 + index));
             int size = rng.Next(mix.swarmSizeMin, Mathf.Max(mix.swarmSizeMin, mix.swarmSizeMax) + 1);
             var template = loader.PickTemplate(EnemyRole.Swarm, index);
-            for (int i = 0; i < size; i++) Spawn(template);
+            var group = new SwarmGroup(template != null ? template.SwarmMaxAttackers : 2);
+            for (int i = 0; i < size; i++)
+                if (Spawn(template) is RunnerEnemy runner) runner.JoinSwarm(group);
         }
 
         void SpawnGroup(int chasers, int shooters, int rams, int welders)
@@ -117,15 +119,16 @@ namespace LastResort.Room
             for (int i = 0; i < welders; i++) Spawn(loader.PickTemplate(EnemyRole.Welder, i));
         }
 
-        void Spawn(EnemyBrain template)
+        EnemyBrain Spawn(EnemyBrain template)
         {
-            if (template == null) return;
+            if (template == null) return null;
             var point = PickPoint();
             var enemy = Instantiate(template, point.position, point.rotation);
             enemy.name = template.name + " (onda " + CurrentWave + ")";
             enemy.gameObject.SetActive(true);
             director.Register(enemy);
             ExtraSpawned++;
+            return enemy;
         }
 
         /// <summary>Próximo ponto em rodízio que não esteja em cima do jogador; se todos estiverem, o mais longe dele.</summary>

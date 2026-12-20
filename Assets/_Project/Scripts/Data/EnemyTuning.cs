@@ -60,5 +60,23 @@ namespace LastResort.Data
             damage = 25,
             knockback = 6f,
         };
+
+        [Header("Escudo (4.4)")]
+        [Tooltip("Arco da frente que bloqueia golpes sem dano (graus); 0 = sem escudo.")]
+        [Range(0f, 360f)] public float blockArcDegrees = 0f;
+
+        [Header("Bando (4.4)")]
+        [Tooltip("Quantos do mesmo bando podem atacar ao mesmo tempo; os outros cercam.")]
+        [Min(1)] public int swarmMaxAttackers = 2;
+        [Tooltip("Raio em que os que esperam cercam o alvo.")]
+        [Min(1f)] public float surroundRadius = 3.2f;
+
+        [Header("Hesitação (4.4)")]
+        [Tooltip("Chance de parar ou recuar um instante antes de atacar (0 = não hesita).")]
+        [Range(0f, 1f)] public float hesitateChance = 0f;
+        [Tooltip("Entre as hesitações, a parcela que é recuo (o resto é parada).")]
+        [Range(0f, 1f)] public float hesitateRetreatShare = 0.5f;
+        [Min(0f)] public float hesitateMin = 0.35f;
+        [Min(0f)] public float hesitateMax = 0.9f;
     }
 }

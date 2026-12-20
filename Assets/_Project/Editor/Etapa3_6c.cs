@@ -59,6 +59,10 @@ namespace LastResort.EditorTools
                 new Def { cue = SoundCue.MemoryShown, file = "memoria", volume = 0.7f, pitchVariation = 0f, make = Memory },
                 new Def { cue = SoundCue.WelderWarning, file = "soldador-aviso", volume = 0.6f, pitchVariation = 0.05f, make = WelderWarning },
                 new Def { cue = SoundCue.FireIgnite, file = "fogo-acende", volume = 0.7f, pitchVariation = 0.08f, make = FireIgnite },
+                new Def { cue = SoundCue.ShieldBlock, file = "escudo-bloqueio", volume = 0.8f, pitchVariation = 0.06f, make = ShieldBlock },
+                new Def { cue = SoundCue.ShieldWarning, file = "escudeiro-aviso", volume = 0.65f, pitchVariation = 0.04f, make = ShieldWarning },
+                new Def { cue = SoundCue.RunnerWarning, file = "corredor-aviso", volume = 0.45f, pitchVariation = 0.1f, make = RunnerWarning },
+                new Def { cue = SoundCue.CivilianWarning, file = "civil-aviso", volume = 0.4f, pitchVariation = 0.08f, make = CivilianWarning },
             };
         }
 
@@ -269,6 +273,42 @@ namespace LastResort.EditorTools
             Noise(b, 0, 0.75f, 2500, 6500, false, 0.45f, 0.25f, 0.8f); // chiado de gás subindo
             Tone(b, 0.55f, 0.2f, 900, 1700, Wave.Square, 0.3f, 0.004f, 1.2f); // faísca do maçarico
             LowPass(b, 7000);
+            return b;
+        }
+
+        // 4.4: o clangor do escudo é seco e metálico, bem diferente do acerto na carne (EnemyHit).
+        static float[] ShieldBlock()
+        {
+            rng = new System.Random(31); var b = Buf(0.4f);
+            Tone(b, 0, 0.3f, 1250, 1100, Wave.Square, 0.5f, 0.001f, 2.4f);
+            Tone(b, 0, 0.25f, 1870, 1700, Wave.Square, 0.3f, 0.001f, 2.8f);
+            Noise(b, 0, 0.05f, 7000, 4000, true, 0.6f, 0.001f, 2.5f);
+            return b;
+        }
+
+        static float[] ShieldWarning()
+        {
+            rng = new System.Random(32); var b = Buf(0.7f);
+            Tone(b, 0, 0.65f, 90, 150, Wave.Saw, 0.7f, 0.2f, 1f);
+            Noise(b, 0.3f, 0.3f, 400, 200, false, 0.4f, 0.1f, 1.2f);
+            LowPass(b, 1200);
+            return b;
+        }
+
+        static float[] RunnerWarning()
+        {
+            rng = new System.Random(33); var b = Buf(0.25f);
+            Tone(b, 0, 0.2f, 700, 1500, Wave.Square, 0.4f, 0.01f, 1.6f);
+            LowPass(b, 5000);
+            return b;
+        }
+
+        static float[] CivilianWarning()
+        {
+            rng = new System.Random(34); var b = Buf(0.45f);
+            Noise(b, 0, 0.4f, 900, 300, false, 0.45f, 0.15f, 1.3f);
+            Tone(b, 0.1f, 0.3f, 200, 150, Wave.Square, 0.2f, 0.05f, 1.5f);
+            LowPass(b, 2500);
             return b;
         }
 

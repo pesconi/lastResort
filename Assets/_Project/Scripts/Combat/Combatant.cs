@@ -30,6 +30,13 @@ namespace LastResort.Combat
         public bool ExternalInvulnerable { get; set; }
         public bool IsInvulnerable => ExternalInvulnerable || invulnerableLeft > 0f;
 
+        /// <summary>Quem pode barrar golpes antes do dano (o escudo do Escudeiro). Nulo = nada barra.</summary>
+        public IHitGuard Guard { get; set; }
+
+        /// <summary>Um golpe foi barrado pela guarda (sem dano).</summary>
+        public event Action<HitInfo> Blocked;
+        public static event Action<Combatant, HitInfo> AnyBlock;
+
         public event Action<HitResult> Damaged;
         public event Action Died;
 
@@ -37,7 +44,7 @@ namespace LastResort.Combat
         public static event Action<Combatant, HitResult> AnyHit;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => AnyHit = null;
+        static void ResetStatics() { AnyHit = null; AnyBlock = null; }
 
         public void Initialize(int maxHealth, float invulnerableAfterHitSeconds)
         {
@@ -50,6 +57,12 @@ namespace LastResort.Combat
         public bool ReceiveHit(in HitInfo hit)
         {
             if (health.IsDead || hit.attacker == team || IsInvulnerable) return false;
+            if (Guard != null && Guard.Blocks(hit))
+            {
+                Blocked?.Invoke(hit);
+                AnyBlock?.Invoke(this, hit);
+                return true; // o golpe acertou o escudo: gasta-se, mas sem dano
+            }
             int dealt = health.Apply(hit.damage);
             invulnerableLeft = invulnerableAfterHit;
             var result = new HitResult(hit, dealt, health.IsDead);

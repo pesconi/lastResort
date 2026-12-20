@@ -33,6 +33,7 @@ namespace LastResort.Enemies
         bool ready;
 
         public Combatant Combatant => self;
+        public int SwarmMaxAttackers => tuning.swarmMaxAttackers;
         public event Action<EnemyBrain> Defeated;
 
         protected bool CanStartAttack => attackCooldown.IsReady && !attack.IsRunning;

@@ -22,5 +22,9 @@ namespace LastResort.Core
         MemoryShown,
         WelderWarning,
         FireIgnite,
+        ShieldBlock,
+        ShieldWarning,
+        RunnerWarning,
+        CivilianWarning,
     }
 }
