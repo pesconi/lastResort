@@ -41,7 +41,7 @@ namespace LastResort.Room
             if (!TestStart.Active || RunState.HasRun) return;
             var first = campaign.First;
             RunState.NewRun(first.Plan);
-            if (TestStart.Mode == TestStartMode.Welder || TestStart.Mode == TestStartMode.NewEnemies)
+            if (TestStart.Mode == TestStartMode.Welder || TestStart.Mode == TestStartMode.NewEnemies || TestStart.Mode == TestStartMode.Guard)
             {
                 for (int i = 0; i < 3; i++) RunState.Advance(-1); // uma sala de combate do setor 1
                 return;
@@ -63,7 +63,10 @@ namespace LastResort.Room
         public RoomLayout Current { get; private set; }
 
         /// <summary>Atalho <c>-lr-teste inimigos</c>: a sala de combate traz os três inimigos novos juntos.</summary>
-        public static bool NewEnemiesTest => TestStart.Active && TestStart.Mode == TestStartMode.NewEnemies;
+        public static bool NewEnemiesTest => TestStart.Active && (TestStart.Mode == TestStartMode.NewEnemies || TestStart.Mode == TestStartMode.Guard);
+
+        /// <summary>Atalho <c>-lr-teste guarda</c> (4.7): a sala de combate traz o Guarda pesado com Civis, Perseguidor e Aríete.</summary>
+        public static bool GuardTest => TestStart.Active && TestStart.Mode == TestStartMode.Guard;
 
         /// <summary>A onda 1 desta sala nasce do planejador (<c>RoomWaves</c>), não dos pontos da sala.</summary>
         public bool PlannerOwnsFirstWave =>

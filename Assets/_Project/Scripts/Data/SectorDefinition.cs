@@ -23,6 +23,8 @@ namespace LastResort.Data
         public EnemyDefinition[] enemies = new EnemyDefinition[0];
         [Tooltip("Quem entra nas ondas além da sala original (4.4); desligado = o sorteio antigo.")]
         public WaveMix mix;
+        [Tooltip("Lampejos de rosto numa sombra (4.7); desligado = nenhum.")]
+        public FaceFlashRules faceFlash;
         public EnemyDefinition boss;
         public string bossName = "Chefão";
         public SectorMemories memories = new SectorMemories();

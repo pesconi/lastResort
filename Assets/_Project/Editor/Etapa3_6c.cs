@@ -63,6 +63,8 @@ namespace LastResort.EditorTools
                 new Def { cue = SoundCue.ShieldWarning, file = "escudeiro-aviso", volume = 0.65f, pitchVariation = 0.04f, make = ShieldWarning },
                 new Def { cue = SoundCue.RunnerWarning, file = "corredor-aviso", volume = 0.45f, pitchVariation = 0.1f, make = RunnerWarning },
                 new Def { cue = SoundCue.CivilianWarning, file = "civil-aviso", volume = 0.4f, pitchVariation = 0.08f, make = CivilianWarning },
+                new Def { cue = SoundCue.GuardWarning, file = "guarda-aviso", volume = 0.75f, pitchVariation = 0.04f, make = GuardWarning },
+                new Def { cue = SoundCue.GuardLand, file = "guarda-queda", volume = 1f, pitchVariation = 0.05f, make = GuardLand },
             };
         }
 
@@ -308,6 +310,25 @@ namespace LastResort.EditorTools
             rng = new System.Random(34); var b = Buf(0.45f);
             Noise(b, 0, 0.4f, 900, 300, false, 0.45f, 0.15f, 1.3f);
             Tone(b, 0.1f, 0.3f, 200, 150, Wave.Square, 0.2f, 0.05f, 1.5f);
+            LowPass(b, 2500);
+            return b;
+        }
+
+        // 4.7: o Guarda é grave e pesado; o aviso sobe como um motor hidráulico e a queda é um baque seco com poeira.
+        static float[] GuardWarning()
+        {
+            rng = new System.Random(35); var b = Buf(1.2f);
+            Tone(b, 0, 1.1f, 60, 130, Wave.Saw, 0.7f, 0.4f, 0.9f, 7f, 0.05f);
+            Noise(b, 0, 1.1f, 300, 1100, false, 0.35f, 0.5f, 0.9f);
+            LowPass(b, 1000);
+            return b;
+        }
+
+        static float[] GuardLand()
+        {
+            rng = new System.Random(36); var b = Buf(0.8f);
+            Tone(b, 0, 0.5f, 90, 35, Wave.Sine, 1f, 0.002f, 2.2f);
+            Noise(b, 0, 0.45f, 1800, 120, false, 0.9f, 0.002f, 2f);
             LowPass(b, 2500);
             return b;
         }

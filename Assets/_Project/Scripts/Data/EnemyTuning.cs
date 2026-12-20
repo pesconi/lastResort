@@ -78,5 +78,24 @@ namespace LastResort.Data
         [Range(0f, 1f)] public float hesitateRetreatShare = 0.5f;
         [Min(0f)] public float hesitateMin = 0.35f;
         [Min(0f)] public float hesitateMax = 0.9f;
+
+        [Header("Salto (4.7)")]
+        [Tooltip("Menor e maior distância até o alvo para saltar.")]
+        [Min(0f)] public float jumpMinRange = 4.5f;
+        [Min(0f)] public float jumpMaxRange = 11f;
+        [Tooltip("Aviso (a marca no chão), voo e abertura depois da queda.")]
+        public AttackTiming jumpTiming = new AttackTiming(1.2f, 0.5f, 1.7f);
+        [Tooltip("A marca acompanha o jogador até esta fração do aviso; depois fica fixa (tempo de sair).")]
+        [Range(0f, 1f)] public float jumpLockFraction = 0.35f;
+        [Min(0.5f)] public float jumpRadius = 2.6f;
+        [Min(0)] public int jumpDamage = 32;
+        [Min(0f)] public float jumpKnockback = 12f;
+        [Min(0f)] public float jumpPeak = 2.4f;
+        [Tooltip("Pausa mínima entre dois saltos (s).")]
+        [Min(0f)] public float jumpCooldown = 5f;
+        [Tooltip("A queda não vale mais perto que isto do vão da porta.")]
+        [Min(0f)] public float jumpDoorClearance = 3.5f;
+        [Tooltip("Folga de chão andável em volta do ponto da queda.")]
+        [Min(0f)] public float jumpClearance = 0.5f;
     }
 }

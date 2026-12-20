@@ -26,5 +26,7 @@ namespace LastResort.Core
         ShieldWarning,
         RunnerWarning,
         CivilianWarning,
+        GuardWarning,
+        GuardLand,
     }
 }

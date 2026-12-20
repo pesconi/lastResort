@@ -54,7 +54,9 @@ namespace LastResort.Room
             var mix = loader.Sector != null ? loader.Mix : default;
             plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, seed, RunState.Index, rules, welderAllowed, mix);
             if (plan.Count == 0) return;
-            if (RoomLoader.NewEnemiesTest) // atalho de teste: os três inimigos novos e um atirador por trás do escudo, em toda onda
+            if (RoomLoader.GuardTest) // atalho -lr-teste guarda: o Guarda e os companheiros dele, em duas ondas
+                plan = new List<RoomWave> { new RoomWave(1, 0, 1, 0, 0, 0, 2, 1), new RoomWave(1, 0, 0, 0, 0, 0, 2, 1) };
+            else if (RoomLoader.NewEnemiesTest) // atalho de teste: os três inimigos novos e um atirador por trás do escudo, em toda onda
                 plan = new List<RoomWave> { new RoomWave(0, 1, 0, 0, 1, 1, 1), new RoomWave(0, 1, 0, 0, 1, 1, 1) };
 
             // Com a mistura do setor a sala original não gerou ninguém: a onda 1 nasce inteira daqui. Senão, só o que ela
@@ -97,6 +99,7 @@ namespace LastResort.Room
             SpawnGroup(wave.chasers, wave.shooters, wave.rams, wave.welders);
             for (int i = 0; i < wave.shields; i++) Spawn(loader.PickTemplate(EnemyRole.Shield, i));
             for (int i = 0; i < wave.civilians; i++) Spawn(loader.PickTemplate(EnemyRole.Civilian, i));
+            for (int i = 0; i < wave.guards; i++) Spawn(loader.PickTemplate(EnemyRole.Guard, i));
             for (int i = 0; i < wave.swarms; i++) SpawnSwarm(i);
         }
 

@@ -14,13 +14,16 @@ namespace LastResort.Core
         /// <summary>Bandos de Corredor (cada um com vários corpos, mas só <see cref="WaveMix.SwarmSlots"/> vagas).</summary>
         public readonly int swarms;
         public readonly int civilians;
-        public RoomWave(int chasers, int shooters, int rams, int welders = 0, int shields = 0, int swarms = 0, int civilians = 0)
+        /// <summary>Guarda pesado (4.7).</summary>
+        public readonly int guards;
+        public RoomWave(int chasers, int shooters, int rams, int welders = 0, int shields = 0, int swarms = 0, int civilians = 0, int guards = 0)
         {
+            this.guards = guards;
             this.chasers = chasers; this.shooters = shooters; this.rams = rams; this.welders = welders;
             this.shields = shields; this.swarms = swarms; this.civilians = civilians;
         }
         /// <summary>Vagas da onda: o bando conta como 2, o Civil ocupa a vaga de outro e entra aqui.</summary>
-        public int Total => chasers + shooters + rams + welders + shields + swarms * WaveMix.SwarmSlots + civilians;
+        public int Total => chasers + shooters + rams + welders + shields + swarms * WaveMix.SwarmSlots + civilians + guards;
     }
 
     /// <summary>Números do planejador de ondas (vêm de <c>RoomWaveTuning</c>).</summary>
@@ -121,7 +124,13 @@ namespace LastResort.Core
             for (int k = 0; k < waves.Count; k++)
             {
                 var w = waves[k];
-                int c = w.chasers, s = w.shooters, r = w.rams, sh = 0, sw = 0, cv = 0;
+                int c = w.chasers, s = w.shooters, r = w.rams, sh = 0, sw = 0, cv = 0, gd = 0;
+                if (mix.replaceShooters) { c += s; s = 0; }
+                if (mix.guardMaxPerWave > 0 && rng.NextDouble() < mix.guardChance)
+                {
+                    // Ocupa a vaga de um perseguidor, deixando ao menos um (o Perseguidor segue no setor).
+                    while (gd < mix.guardMaxPerWave && c > 1) { c--; gd++; }
+                }
                 if (mix.replaceRams) { sh += r; r = 0; }
                 if (mix.replaceChasers)
                 {
@@ -139,13 +148,13 @@ namespace LastResort.Core
                 {
                     while (cv < mix.civilianMaxPerWave && !mix.replaceChasers)
                     {
-                        if (c > 0) c--;
+                        if (c > (mix.guardMaxPerWave > 0 ? 1 : 0)) c--; // setor com Guarda: sempre sobra um Perseguidor
                         else if (s > 1) s--;
                         else break;
                         cv++;
                     }
                 }
-                waves[k] = new RoomWave(c, s, r, 0, sh, sw, cv);
+                waves[k] = new RoomWave(c, s, r, 0, sh, sw, cv, gd);
             }
         }
 
@@ -167,7 +176,7 @@ namespace LastResort.Core
                 if (w.chasers + w.shooters < 2) continue; // a onda não pode ficar só com ele
                 bool fromChaser = w.chasers >= w.shooters;
                 waves[k] = new RoomWave(w.chasers - (fromChaser ? 1 : 0), w.shooters - (fromChaser ? 0 : 1), w.rams, 1,
-                    w.shields, w.swarms, w.civilians);
+                    w.shields, w.swarms, w.civilians, w.guards);
             }
         }
     }

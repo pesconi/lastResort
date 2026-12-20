@@ -38,6 +38,12 @@ namespace LastResort.Enemies
 
         protected bool CanStartAttack => attackCooldown.IsReady && !attack.IsRunning;
 
+        /// <summary>O inimigo está no meio de um golpe (aviso, impacto ou recuperação).</summary>
+        public bool IsAttacking => attack.IsRunning;
+
+        /// <summary>O inimigo está no aviso de um golpe (a marca ou a tira do chão está acesa).</summary>
+        public bool IsWindingUp => attack.Phase == AttackPhase.Windup;
+
         protected virtual void Awake()
         {
             agent = GetComponent<NavMeshAgent>();

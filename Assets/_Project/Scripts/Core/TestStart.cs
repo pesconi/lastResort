@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastResort.Core
 {
     /// <summary>Onde o atalho de teste começa a partida.</summary>
-    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies, Boss2 }
+    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies, Boss2, Guard }
 
     /// <summary>
     /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final|soldador|inimigos</c>: o jogo abre
@@ -47,6 +47,7 @@ namespace LastResort.Core
                 case "soldador": mode = TestStartMode.Welder; return true;
                 case "inimigos": mode = TestStartMode.NewEnemies; return true;
                 case "chefao2": mode = TestStartMode.Boss2; return true;
+                case "guarda": mode = TestStartMode.Guard; return true;
                 default: return false;
             }
         }

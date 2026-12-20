@@ -27,6 +27,7 @@ MonoBehaviour:
   - {fileID: 11400000, guid: 21f13c6a6b39b4244a6766832af450dc, type: 2}
   - {fileID: 11400000, guid: a7ebb37dfec87c24298cc668c88600c0, type: 2}
   - {fileID: 11400000, guid: 493ea56a2bf64ae4daa2173899f49dc0, type: 2}
+  - {fileID: 11400000, guid: 617ade5ed7c25544da0e2f7604839270, type: 2}
   mix:
     active: 1
     replaceChasers: 0
@@ -40,6 +41,18 @@ MonoBehaviour:
     civilianMinRoom: 1
     civilianRoomChance: 1
     civilianMaxPerWave: 4
+    replaceShooters: 1
+    guardMaxPerWave: 1
+    guardChance: 0.6
+  faceFlash:
+    enabled: 1
+    firstDelayMin: 9
+    firstDelayMax: 16
+    gapMin: 14
+    gapMax: 28
+    durationMin: 0.22
+    durationMax: 0.34
+    maxPerRoom: 3
   boss: {fileID: 11400000, guid: 75a64ab62b119e441892b7eb6603cd74, type: 2}
   bossName: "Chef\xE3o do setor 3 (provis\xF3rio)"
   memories:
@@ -48,3 +61,14 @@ MonoBehaviour:
     boss: 0
     advance: 10000000110000001200000014000000i
   voice: {fileID: 11400000, guid: 7e9428fc16c0dcc4da4c25fb33f82eab, type: 2}
+  look:
+    enabled: 0
+    ambient: {r: 0.07, g: 0.09, b: 0.12, a: 1}
+    fog: {r: 0.07, g: 0.09, b: 0.12, a: 1}
+    lightColor: {r: 1, g: 1, b: 1, a: 1}
+    lightMix: 0.6
+    glowTint: {r: 1, g: 1, b: 1, a: 1}
+    surfaceTint: {r: 1, g: 1, b: 1, a: 1}
+    colorFilter: {r: 0.88, g: 0.96, b: 1.05, a: 1}
+    shadowTone: {r: 0.32, g: 0.5, b: 0.58, a: 1}
+    saturation: -30

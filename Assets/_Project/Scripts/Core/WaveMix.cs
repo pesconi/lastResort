@@ -25,6 +25,11 @@ namespace LastResort.Core
         public int civilianMinRoom;
         public float civilianRoomChance;
         public int civilianMaxPerWave;
+        /// <summary>Os atiradores da sala viram perseguidores (setor 3: a decisão do dono não lista o Atirador).</summary>
+        public bool replaceShooters;
+        /// <summary>Guarda pesado (4.7): máximo por onda e chance de a onda ter um; ocupa a vaga de um perseguidor.</summary>
+        public int guardMaxPerWave;
+        public float guardChance;
 
         public const int SwarmSlots = 2;
 
@@ -37,6 +42,6 @@ namespace LastResort.Core
         };
 
         /// <summary>O setor troca papéis em toda sala (o planejador monta a onda 1 inteira).</summary>
-        public bool AlwaysTakesOver => active && (replaceChasers || replaceRams);
+        public bool AlwaysTakesOver => active && (replaceChasers || replaceRams || replaceShooters || guardMaxPerWave > 0);
     }
 }
