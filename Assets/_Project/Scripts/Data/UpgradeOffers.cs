@@ -7,6 +7,8 @@ namespace LastResort.Data
     {
         public readonly List<UpgradePick> cards = new List<UpgradePick>();
         public bool dilemma;
+        /// <summary>A fusão que entrou na oferta (4.3d), ou nula.</summary>
+        public UpgradeData fusion;
     }
 
     /// <summary>
@@ -22,10 +24,39 @@ namespace LastResort.Data
         /// <param name="lastWasDilemma">A oferta anterior da tentativa foi dilema.</param>
         public static UpgradeOffer Plan(IReadOnlyList<UpgradeData> catalog, IReadOnlyList<UpgradePick> taken, PlayerTuning baseTuning,
             UpgradeRules rules, int count, int offerNumber, bool lastWasDilemma, System.Random random)
+            => Plan(catalog, null, null, taken, baseTuning, rules, count, offerNumber, lastWasDilemma, random);
+
+        /// <summary>
+        /// Com fusões (4.3d): a fusão liberada (as duas melhorias pegas) e ainda não oferecida entra garantida; a que já foi
+        /// oferecida e não foi pega volta com <see cref="UpgradeRules.fusionReofferChance"/>. No máximo uma fusão por oferta,
+        /// no lugar de uma carta (as outras ficam para as ofertas seguintes), e uma oferta com fusão nunca é dilema.
+        /// </summary>
+        public static UpgradeOffer Plan(IReadOnlyList<UpgradeData> catalog, IReadOnlyList<UpgradeData> fusions, IReadOnlyCollection<UpgradeData> offeredFusions,
+            IReadOnlyList<UpgradePick> taken, PlayerTuning baseTuning, UpgradeRules rules, int count, int offerNumber, bool lastWasDilemma, System.Random random)
+        {
+            rules = rules != null ? rules : UpgradeRules.CreateDefault();
+            UpgradeData fusion = null;
+            foreach (var pending in FusionInfo.Pending(fusions, taken))
+            {
+                bool seen = offeredFusions != null && System.Linq.Enumerable.Contains(offeredFusions, pending);
+                if (!seen) { fusion = pending; break; }
+            }
+            if (fusion == null)
+                foreach (var pending in FusionInfo.Pending(fusions, taken))
+                    if (random.NextDouble() < rules.fusionReofferChance) { fusion = pending; break; }
+
+            if (fusion == null || count < 2) return PlanCommon(catalog, taken, baseTuning, rules, count, offerNumber, lastWasDilemma, random, true);
+            var offer = PlanCommon(catalog, taken, baseTuning, rules, count - 1, offerNumber, lastWasDilemma, random, false);
+            offer.fusion = fusion;
+            offer.cards.Insert(random.Next(offer.cards.Count + 1), new UpgradePick(fusion, 1));
+            return offer;
+        }
+
+        static UpgradeOffer PlanCommon(IReadOnlyList<UpgradeData> catalog, IReadOnlyList<UpgradePick> taken, PlayerTuning baseTuning,
+            UpgradeRules rules, int count, int offerNumber, bool lastWasDilemma, System.Random random, bool allowDilemma)
         {
             var offer = new UpgradeOffer();
             if (catalog == null || count <= 0) return offer;
-            rules = rules != null ? rules : UpgradeRules.CreateDefault();
 
             var commons = new List<UpgradeData>();
             var pacts = new List<UpgradeData>();
@@ -40,7 +71,7 @@ namespace LastResort.Data
                 else if (level < u.MaxLevel(rules.maxLevel) && (baseTuning == null || Changes(baseTuning, taken, new UpgradePick(u, level + 1)))) commons.Add(u);
             }
 
-            bool dilemma = pacts.Count >= count && offerNumber >= rules.dilemmaFromOffer
+            bool dilemma = allowDilemma && pacts.Count >= count && offerNumber >= rules.dilemmaFromOffer
                            && !(rules.noBackToBackDilemma && lastWasDilemma)
                            && random.NextDouble() < rules.dilemmaChance;
             if (dilemma)

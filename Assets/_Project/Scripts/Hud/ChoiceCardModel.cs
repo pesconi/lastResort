@@ -48,9 +48,12 @@ namespace LastResort.Hud
         public int gainedLevel;
         public string noLevelText = "";
         public string name, levelLine, description, preview = "";
+        /// <summary>Fusão: "Liberada por: A + B" e as etiquetas, para a carta dourada (vazio nas outras).</summary>
+        public string fusionNote = "";
         public readonly List<ChoiceRow> rows = new List<ChoiceRow>();
 
         public bool IsPact => tier == CardTier.Pact;
+        public bool IsFusion => tier == CardTier.Fusion;
         public ChoiceStyle Style => ChoiceStyles.Of(tier);
 
         /// <summary>Estado de cada quadradinho: já tinha (cheio), o que se ganha ao escolher (contorno branco) ou vazio.</summary>
@@ -66,13 +69,20 @@ namespace LastResort.Hud
                 pick = pick,
                 tier = ChoiceStyles.TierOf(pick),
                 tierLabel = UpgradeInfo.QualityHeader(pick, rules),
-                squares = pick.IsPact ? 0 : 3,
-                gainedLevel = pick.IsPact ? 0 : Mathf.Clamp(pick.level, 1, 3),
-                noLevelText = pick.IsPact ? "SEM NÍVEL" : "",
+                squares = pick.IsPact || pick.IsFusion ? 0 : 3,
+                gainedLevel = pick.IsPact || pick.IsFusion ? 0 : Mathf.Clamp(pick.level, 1, 3),
+                noLevelText = pick.IsPact || pick.IsFusion ? "SEM NÍVEL" : "",
                 name = pick.data.displayName,
                 levelLine = UpgradeInfo.LevelArrow(pick),
                 description = pick.data.description,
             };
+            if (pick.IsFusion)
+            {
+                model.description = FusionInfo.Effect(pick.data.fusionEffect, pick.data.fusionTuning);
+                string tags = FusionInfo.TagLine(pick.data);
+                model.fusionNote = "Liberada por\n" + FusionInfo.Requirement(pick.data) + (tags.Length > 0 ? "\n" + tags : "");
+                return model;
+            }
             var lines = UpgradeInfo.Describe(baseTuning, taken, pick);
             foreach (var line in lines) model.rows.Add(ChoiceRow.From(line));
             if (pick.IsPact)

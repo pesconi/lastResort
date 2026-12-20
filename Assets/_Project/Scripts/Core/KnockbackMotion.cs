@@ -7,6 +7,9 @@ namespace LastResort.Core
     {
         Vector3 velocity;
 
+        /// <summary>Velocidade do empurrão agora (m/s).</summary>
+        public float Speed => velocity.magnitude;
+
         public bool IsMoving => velocity.sqrMagnitude > 0.0001f;
 
         public void Apply(Vector3 direction, float speed)

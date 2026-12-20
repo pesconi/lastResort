@@ -73,6 +73,29 @@ namespace LastResort.Enemies
 
         public void SetTarget(Combatant newTarget) => target = newTarget;
 
+        /// <summary>
+        /// Um inimigo empurrado bateu na parede (ou no limite da NavMesh) com esta velocidade (m/s) no momento da batida; uma vez por
+        /// empurrão. Quem escuta (a fusão Contra a parede, 4.3d) não deve mexer no inimigo dentro do evento: o empurrão ainda está no
+        /// meio do quadro dele.
+        /// </summary>
+        public static event System.Action<Combatant, float> WallSlam;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetWallSlam() => WallSlam = null;
+
+        bool slamReported;
+
+        /// <summary>O passo deste quadro (<paramref name="push"/> a partir de <paramref name="before"/>) encontra o limite da malha: batida.</summary>
+        void CheckWallSlam(Vector3 push, Vector3 before, float speed)
+        {
+            if (slamReported || WallSlam == null) return;
+            push.y = 0f;
+            if (push.sqrMagnitude < 0.000001f) return;
+            if (!NavMesh.Raycast(before, before + push, out _, NavMesh.AllAreas)) return;
+            slamReported = true;
+            WallSlam(self, speed);
+        }
+
         void Start()
         {
             if (self.IsDead) return;
@@ -95,8 +118,14 @@ namespace LastResort.Enemies
             if (self.IsDead || dt <= 0f || !AgentUsable) return;
 
             agent.speed = MoveSpeed;
+            float pushSpeed = knockback.Speed;
             Vector3 push = knockback.Tick(dt, tuning.knockbackDeceleration);
-            if (push != Vector3.zero) agent.Move(push);
+            if (push != Vector3.zero)
+            {
+                Vector3 before = transform.position;
+                CheckWallSlam(push, before, pushSpeed);
+                agent.Move(push);
+            }
 
             if (staggerLeft > 0f)
             {
@@ -236,6 +265,7 @@ namespace LastResort.Enemies
             bool armored = tuning.armoredWhileAttacking && attack.IsRunning && attack.Phase != AttackPhase.Recovery;
             if (armored) return;
             if (attack.IsRunning) FinishAttack();
+            if (result.hit.direction.sqrMagnitude > 0.0001f) slamReported = false; // empurrão novo; o dano da batida vem sem direção
             knockback.Apply(result.hit.direction, result.hit.knockback * tuning.knockbackTaken);
             staggerLeft = tuning.staggerTime;
             Halt();

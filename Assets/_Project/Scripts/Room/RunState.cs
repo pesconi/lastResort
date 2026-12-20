@@ -36,6 +36,9 @@ namespace LastResort.Room
         public static int OffersOpened { get; private set; }
         /// <summary>A última oferta da tentativa foi dilema (nunca dois seguidos).</summary>
         public static bool LastOfferWasDilemma { get; private set; }
+        static readonly List<UpgradeData> offeredFusions = new List<UpgradeData>();
+        /// <summary>As fusões que já apareceram numa oferta desta tentativa (a liberada é garantida só na primeira vez).</summary>
+        public static IReadOnlyList<UpgradeData> OfferedFusions => offeredFusions;
 
         /// <summary>Guarda a carta escolhida; vale até o fim da tentativa.</summary>
         public static void AddPick(in UpgradePick pick) => upgrades.Add(pick);
@@ -47,10 +50,11 @@ namespace LastResort.Room
         }
 
         /// <summary>Uma oferta foi aberta: conta para o dilema e para a semente do sorteio.</summary>
-        public static void NoteOffer(bool dilemma)
+        public static void NoteOffer(bool dilemma, UpgradeData fusion = null)
         {
             OffersOpened++;
             LastOfferWasDilemma = dilemma;
+            if (fusion != null && !offeredFusions.Contains(fusion)) offeredFusions.Add(fusion);
         }
 
         /// <summary>A tentativa venceu o último chefão e está no corredor do final (fatia 4.3).</summary>
@@ -101,6 +105,7 @@ namespace LastResort.Room
             upgrades.Clear();
             OffersOpened = 0;
             LastOfferWasDilemma = false;
+            offeredFusions.Clear();
         }
 
         /// <summary>A sala atual é a do chefão.</summary>

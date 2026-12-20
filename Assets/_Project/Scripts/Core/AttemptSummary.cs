@@ -158,6 +158,7 @@ namespace LastResort.Core
                 Bump(offered, c.name);
                 if (c.pact) PactsOffered++;
                 if (!c.chosen) continue;
+                if (c.fusion) continue; // fusão não tem nível nem qualidade
                 if (c.pact) PactsChosen++;
                 int level = c.level < 1 ? 1 : c.level;
                 chosenLevels.TryGetValue(level, out int n);

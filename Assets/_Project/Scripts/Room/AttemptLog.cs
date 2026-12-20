@@ -116,7 +116,7 @@ namespace LastResort.Room
             room.dilemma = dilemma;
             room.offers.Clear();
             foreach (var c in cards)
-                room.offers.Add(new OfferCardReport { name = c.data.displayName, level = c.level, quality = QualityName(c), pact = c.IsPact });
+                room.offers.Add(new OfferCardReport { name = c.data.displayName, level = c.level, quality = QualityName(c), pact = c.IsPact, fusion = c.IsFusion });
         }
 
         /// <summary>A carta escolhida: nome, nível e qualidade, e a marca na lista do que foi oferecido.</summary>

@@ -33,6 +33,10 @@ namespace LastResort.Data
         [Tooltip("O dilema só pode acontecer a partir desta oferta da tentativa (a 1ª é sempre comum).")]
         [Min(1)] public int dilemmaFromOffer = 2;
 
+        [Header("Fusões (4.3d)")]
+        [Tooltip("A fusão liberada vem garantida na oferta seguinte; se não for pega, volta nas próximas com esta chance.")]
+        [Range(0f, 1f)] public float fusionReofferChance = 0.5f;
+
         public float StrengthOf(UpgradeQuality quality) =>
             quality == UpgradeQuality.Rare ? rareStrength : quality == UpgradeQuality.Weak ? weakStrength : 1f;
 

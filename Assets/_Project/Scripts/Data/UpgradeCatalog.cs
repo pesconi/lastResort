@@ -11,6 +11,8 @@ namespace LastResort.Data
         [Min(1)] public int offerCount = 3;
         [Tooltip("Regras de nível, qualidade, pacto e dilema (Dados/AjustesMelhorias). Vazio = números padrão.")]
         public UpgradeRules rules;
+        [Tooltip("As fusões (4.3d): fora da lista comum; a oferta as traz quando as duas melhorias que elas pedem foram pegas.")]
+        public UpgradeData[] fusions = new UpgradeData[0];
 
         UpgradeRules fallback;
         public UpgradeRules RulesOrDefault => rules != null ? rules : (fallback != null ? fallback : (fallback = UpgradeRules.CreateDefault()));

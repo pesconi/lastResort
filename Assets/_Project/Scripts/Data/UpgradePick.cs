@@ -28,6 +28,7 @@ namespace LastResort.Data
         }
 
         public bool IsPact => data != null && data.isPact;
+        public bool IsFusion => data != null && data.isFusion;
     }
 
     /// <summary>

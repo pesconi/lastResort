@@ -37,6 +37,9 @@ namespace LastResort.Core
             if (elapsed >= duration) End();
         }
 
+        /// <summary>Deixa a esquiva pronta de novo na hora (a fusão Ceifa). Não interrompe uma esquiva em curso.</summary>
+        public void Recharge() => cooldown.Reset();
+
         /// <summary>Encerra a esquiva antes da hora (por exemplo, ao morrer) e começa a recarga.</summary>
         public void End()
         {

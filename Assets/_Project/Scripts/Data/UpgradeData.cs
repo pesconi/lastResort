@@ -65,10 +65,20 @@ namespace LastResort.Data
         public UpgradeLevelStep[] extraLevels = new UpgradeLevelStep[0];
         [Tooltip("Pacto: ganho grande com custo claro. Aparece só uma vez por tentativa, sem nível nem qualidade.")]
         public bool isPact;
+        [Header("Etiquetas e fusão (4.3d)")]
+        [Tooltip("De que parte do jogador a melhoria cuida. Duas melhorias certas liberam uma fusão.")]
+        public UpgradeTag[] tags = new UpgradeTag[0];
+        [Tooltip("Fusão: efeito novo (não só número), dourada, sem nível nem qualidade, uma vez por tentativa. Os números dela ficam em Dados/AjustesFusoes.")]
+        public bool isFusion;
+        [Tooltip("Fusão: as duas melhorias (em qualquer nível) que a liberam.")]
+        public UpgradeData[] requires = new UpgradeData[0];
+        public FusionEffect fusionEffect;
+        [Tooltip("Fusão: o asset com os números (Dados/AjustesFusoes).")]
+        public FusionTuning fusionTuning;
 
-        /// <summary>Até que nível dá para subir (pacto e melhoria sem tabela: 1).</summary>
+        /// <summary>Até que nível dá para subir (pacto, fusão e melhoria sem tabela: 1).</summary>
         public int MaxLevel(int rulesMax) =>
-            isPact || extraLevels == null ? 1 : Math.Max(1, Math.Min(rulesMax, 1 + extraLevels.Length));
+            isPact || isFusion || extraLevels == null ? 1 : Math.Max(1, Math.Min(rulesMax, 1 + extraLevels.Length));
 
         /// <summary>O degrau do nível pedido (1 = <see cref="modifiers"/>; sem tabela para o nível, o do 1).</summary>
         public UpgradeModifier[] StepModifiers(int level)

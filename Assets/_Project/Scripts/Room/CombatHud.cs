@@ -39,6 +39,8 @@ namespace LastResort.Room
         struct Tile
         {
             public RectTransform frame;
+            public CutPanel panel;
+            public Color edge;
             public RectTransform icon;
             public UpgradeData upgrade;
             public Text badge;
@@ -228,6 +230,7 @@ namespace LastResort.Room
             if (weaponName.text != player.WeaponName) weaponName.text = player.WeaponName;
 
             if (shownUpgrades != RunState.Upgrades.Count || shownUpgradeRun != RunState.Runs) BuildTiles();
+            PulseFusionTiles();
             RefreshSector();
             RefreshMessages();
         }
@@ -246,16 +249,31 @@ namespace LastResort.Room
             {
                 var stat = stack.Upgrade.modifiers.Length > 0 ? stack.Upgrade.modifiers[0].stat : UpgradeStat.Damage;
                 var frame = HudUi.Panel("Melhoria", upgradeColumn, new Rect(0, 0, 72, 72), 14f);
-                frame.Style(14f, 2.5f, HudUi.PanelFill, UpgradeInfo.ColorOf(UpgradeInfo.CategoryOf(stat)));
+                var edge = stack.Upgrade.isFusion ? UpgradeIcons.FusionColor : UpgradeInfo.ColorOf(UpgradeInfo.CategoryOf(stat));
+                frame.Style(14f, 2.5f, HudUi.PanelFill, edge);
                 var icon = HudUi.Add<RawImage>("Icone", frame.rectTransform, new Rect(0, 0, 1, 1), Color.white);
                 icon.texture = UpgradeIcons.For(stack.Upgrade);
                 var badge = HudUi.Write("Vezes", frame.rectTransform, new Rect(0, 0, 1, 1), 22, Color.white, TextAnchor.LowerRight);
                 badge.text = stack.Badge;
                 badge.fontStyle = FontStyle.Bold;
-                tiles.Add(new Tile { frame = frame.rectTransform, icon = icon.rectTransform, upgrade = stack.Upgrade, badge = badge });
+                tiles.Add(new Tile { frame = frame.rectTransform, panel = frame, edge = edge, icon = icon.rectTransform, upgrade = stack.Upgrade, badge = badge });
             }
             upgradeColumn.gameObject.SetActive(tiles.Count > 0);
             LayoutTiles();
+        }
+
+        /// <summary>A moldura da fusão acende quando o efeito dispara e fica forte enquanto ele está armado (ex.: o golpe da Corrida).</summary>
+        void PulseFusionTiles()
+        {
+            var effects = player != null ? player.Fusions : null;
+            for (int i = 0; i < tiles.Count; i++)
+            {
+                var t = tiles[i];
+                if (t.upgrade == null || !t.upgrade.isFusion || t.panel == null) continue;
+                float glow = effects != null ? effects.Glow(t.upgrade.fusionEffect, Time.unscaledTime) : 0f;
+                t.panel.Style(14f, 2.5f + 3f * glow, Color.Lerp(HudUi.PanelFill, new Color(0.35f, 0.26f, 0.05f, 0.95f), glow),
+                    Color.Lerp(t.edge * 0.85f, Color.white, glow * 0.6f));
+            }
         }
 
         void LayoutTiles()

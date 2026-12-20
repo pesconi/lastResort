@@ -15,6 +15,8 @@ namespace LastResort.Core
         /// <summary>"comum", "rara" ou "fraca".</summary>
         public string quality;
         public bool pact;
+        /// <summary>Fusão (4.3d); linhas antigas ficam falsas.</summary>
+        public bool fusion;
         public bool chosen;
     }
 

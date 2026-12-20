@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace LastResort.Hud
 {
-    /// <summary>A faixa da carta na tela de escolha. Dourado (<see cref="Fusion"/>) fica pronto como dado para as fusões da 4.3d e ainda não é usado.</summary>
+    /// <summary>A faixa da carta na tela de escolha. Dourado (<see cref="Fusion"/>) é a faixa das fusões (4.3d).</summary>
     public enum CardTier { Common, Rare, Pact, Fusion }
 
     /// <summary>Cores de uma faixa: borda, brilho, rótulo e fundo da faixa de cima. O rótulo escrito vai sempre junto (a cor nunca é a única pista).</summary>
@@ -37,8 +37,8 @@ namespace LastResort.Hud
         public static ChoiceStyle Of(CardTier tier) =>
             tier == CardTier.Rare ? Rare : tier == CardTier.Pact ? Pact : tier == CardTier.Fusion ? Fusion : Common;
 
-        /// <summary>Pacto vermelho, rara ciano; comum e fraca azul-acinzentado (a fraca se diz "FRACA" no rótulo).</summary>
+        /// <summary>Fusão dourada, pacto vermelho, rara ciano; comum e fraca azul-acinzentado (a fraca se diz "FRACA" no rótulo).</summary>
         public static CardTier TierOf(UpgradePick pick) =>
-            pick.IsPact ? CardTier.Pact : pick.quality == UpgradeQuality.Rare ? CardTier.Rare : CardTier.Common;
+            pick.IsFusion ? CardTier.Fusion : pick.IsPact ? CardTier.Pact : pick.quality == UpgradeQuality.Rare ? CardTier.Rare : CardTier.Common;
     }
 }

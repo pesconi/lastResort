@@ -1,0 +1,26 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: df056984a047f4b4d8768ebd5af86e96, type: 3}
+  m_Name: FusaoParede
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.UpgradeData
+  displayName: Contra a parede
+  description: Inimigo empurrado contra a parede leva 30 de dano.
+  modifiers: []
+  extraLevels: []
+  isPact: 0
+  tags: 
+  isFusion: 1
+  requires:
+  - {fileID: 11400000, guid: c79db6282ca25754c91df2ea40b25f9f, type: 2}
+  - {fileID: 11400000, guid: 560cb4c9896e54141b8ecba65a9457fe, type: 2}
+  fusionEffect: 2
+  fusionTuning: {fileID: 11400000, guid: b7508fc9275891d42b45eb08961f3957, type: 2}

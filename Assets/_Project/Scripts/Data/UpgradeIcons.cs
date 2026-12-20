@@ -18,9 +18,24 @@ namespace LastResort.Data
         /// <summary>Ícone da melhoria (desenho do primeiro número que ela muda). Nunca devolve nulo.</summary>
         public static Texture2D For(UpgradeData upgrade)
         {
+            if (upgrade != null && upgrade.isFusion) return ForFusion(upgrade.fusionEffect);
             var stat = upgrade != null && upgrade.modifiers != null && upgrade.modifiers.Length > 0
                 ? upgrade.modifiers[0].stat : UpgradeStat.Damage;
             return For(stat);
+        }
+
+        /// <summary>Cor das fusões: dourado (o mesmo da faixa FUSÃO da tela de escolha).</summary>
+        public static readonly Color FusionColor = new Color(1f, 0.82f, 0.32f);
+
+        static readonly Dictionary<FusionEffect, Texture2D> fusionCache = new Dictionary<FusionEffect, Texture2D>();
+
+        /// <summary>Ícone dourado da fusão: um desenho próprio por efeito.</summary>
+        public static Texture2D ForFusion(FusionEffect effect)
+        {
+            if (fusionCache.TryGetValue(effect, out var existing) && existing != null) return existing;
+            var tex = Render(FusionGlyph(effect), FusionColor, "Icone fusao " + effect);
+            fusionCache[effect] = tex;
+            return tex;
         }
 
         public static Texture2D For(UpgradeStat stat)
@@ -47,11 +62,12 @@ namespace LastResort.Data
             return n;
         }
 
-        static Texture2D Draw(UpgradeStat stat)
+        static Texture2D Draw(UpgradeStat stat) =>
+            Render(GlyphOf(stat), UpgradeInfo.ColorOf(UpgradeInfo.CategoryOf(stat)), "Icone " + stat);
+
+        static Texture2D Render(Func<float, float, float> glyph, Color color, string name)
         {
-            var glyph = GlyphOf(stat);
-            var color = UpgradeInfo.ColorOf(UpgradeInfo.CategoryOf(stat));
-            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = "Icone " + stat, hideFlags = HideFlags.HideAndDontSave };
+            var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = name, hideFlags = HideFlags.HideAndDontSave };
             var pixels = new Color32[Size * Size];
             for (int y = 0; y < Size; y++)
                 for (int x = 0; x < Size; x++)
@@ -126,6 +142,31 @@ namespace LastResort.Data
             // Hexágono de ponta para cima: dentro quando está abaixo das três faixas de meia-largura r·√3/2.
             float apothem = r * 0.8660254f;
             return Mathf.Abs(u) <= apothem && Mathf.Abs(u * 0.5f + v * 0.8660254f) <= apothem && Mathf.Abs(u * 0.5f - v * 0.8660254f) <= apothem;
+        }
+
+        static Func<float, float, float> FusionGlyph(FusionEffect effect)
+        {
+            switch (effect)
+            {
+                case FusionEffect.Corrida: // raio com seta para a frente
+                    return (u, v) => Mathf.Min(Poly(u, v, false, .1f, .46f, -.2f, .04f, .08f, .04f, -.16f, -.46f), Poly(u, v, false, .2f, -.1f, .42f, -.3f, .2f, -.5f));
+                case FusionEffect.Ariete: // empurrão contra parede
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.42f, 0f, .16f, 0f), Poly(u, v, false, -.04f, .2f, .16f, 0f, -.04f, -.2f)), Seg(u, v, .38f, -.44f, .38f, .44f));
+                case FusionEffect.Armadura: // escudo com cruz
+                    return (u, v) => Mathf.Min(Poly(u, v, true, 0f, .46f, .34f, .32f, .3f, -.1f, 0f, -.46f, -.3f, -.1f, -.34f, .32f),
+                        Mathf.Min(Seg(u, v, 0f, -.2f, 0f, .24f), Seg(u, v, -.22f, .02f, .22f, .02f)));
+                case FusionEffect.LaminaFantasma: // lâmina atravessando um anel
+                    return (u, v) => Mathf.Min(Ring(u, v, 0f, 0f, .3f), Mathf.Min(Seg(u, v, -.44f, -.44f, .44f, .44f), Seg(u, v, -.3f, -.18f, -.18f, -.3f)));
+                case FusionEffect.Eco: // dois cortes em arco
+                    return (u, v) => Mathf.Min(Arc(u, v, 0f, -.5f, .8f, 60f, 120f), Arc(u, v, 0f, -.74f, .8f, 60f, 120f));
+                case FusionEffect.Ceifa: // foice: cabo e lâmina curva
+                    return (u, v) => Mathf.Min(Seg(u, v, -.3f, -.44f, .06f, .3f), Arc(u, v, .0f, .02f, .34f, 0f, 150f));
+                case FusionEffect.Combo: // setas encadeadas
+                    return (u, v) => Mathf.Min(Poly(u, v, false, -.44f, .2f, -.22f, 0f, -.44f, -.2f), Mathf.Min(Poly(u, v, false, -.08f, .2f, .14f, 0f, -.08f, -.2f), Poly(u, v, false, .28f, .2f, .5f, 0f, .28f, -.2f)));
+                case FusionEffect.Revide: // onda saindo do centro
+                    return (u, v) => Mathf.Min(Mathf.Min(Ring(u, v, 0f, 0f, .16f), Ring(u, v, 0f, 0f, .3f)), Ring(u, v, 0f, 0f, .44f));
+            }
+            return (u, v) => Ring(u, v, 0f, 0f, .3f);
         }
 
         static Func<float, float, float> GlyphOf(UpgradeStat stat)

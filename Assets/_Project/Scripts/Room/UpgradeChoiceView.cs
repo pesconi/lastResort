@@ -181,6 +181,14 @@ namespace LastResort.Room
             description.horizontalOverflow = HorizontalWrapMode.Wrap;
             description.text = model.description;
 
+            if (!string.IsNullOrEmpty(model.fusionNote))
+            {
+                var note = HudUi.Write("Fusao", card.root, new Rect(parts.description.x, parts.description.yMax + 14f, parts.description.width, 110f), 20, style.label,
+                    TextAnchor.UpperCenter, spacing: 1f, bold: false);
+                note.horizontalOverflow = HorizontalWrapMode.Wrap;
+                note.text = model.fusionNote;
+            }
+
             int section = 0;
             for (int i = 0; i < model.rows.Count; i++)
             {

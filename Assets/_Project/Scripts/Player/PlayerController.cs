@@ -1,4 +1,5 @@
 using LastResort.Feedback;
+using LastResort.Enemies;
 using System.Collections.Generic;
 using LastResort.Combat;
 using LastResort.Core;
@@ -31,6 +32,18 @@ namespace LastResort.Player
         readonly ActionTimeline attack = new ActionTimeline();
         readonly DodgeState dodge = new DodgeState();
         readonly MeleeSweep sweep = new MeleeSweep();
+        // Fusões (4.3d)
+        readonly FusionState fusions = new FusionState();
+        readonly MeleeSweep ecoSweep = new MeleeSweep();
+        readonly MeleeSweep ghostSweep = new MeleeSweep();
+        readonly Collider[] pulseBuffer = new Collider[24];
+        float strikeMultiplier = 1f;
+        int hitsThisSwing;
+        bool ceifaDone, ecoPending;
+        float ecoLeft;
+        bool revidePending;
+        Vector3 revideFrom;
+        int pendingSlams;
         KnockbackMotion knockback;
         State state;
         float staggerLeft;
@@ -38,6 +51,8 @@ namespace LastResort.Player
         Vector3 dodgeDirection;
 
         public Combatant Combatant => combatant;
+        /// <summary>Estado das fusões da tentativa (a HUD lê o brilho de cada uma).</summary>
+        public FusionState Fusions => fusions;
         public float DodgeReadiness => dodge.ReadyProgress;
         public bool IsDead => state == State.Dead;
         /// <summary>Nome da arma em uso (HUD).</summary>
@@ -79,6 +94,7 @@ namespace LastResort.Player
         {
             if (IsDead) return;
             lastUpgrades = upgrades;
+            fusions.Set(upgrades);
             if (baseTuning == null) baseTuning = tuning;
             else if (tuning != baseTuning) Destroy(tuning);
             tuning = UpgradeMath.Apply(BaseTuning, upgrades);
@@ -113,12 +129,14 @@ namespace LastResort.Player
         {
             combatant.Damaged += OnDamaged;
             combatant.Died += OnDied;
+            EnemyBrain.WallSlam += OnWallSlam;
         }
 
         void OnDisable()
         {
             combatant.Damaged -= OnDamaged;
             combatant.Died -= OnDied;
+            EnemyBrain.WallSlam -= OnWallSlam;
         }
 
         void Update()
@@ -127,6 +145,8 @@ namespace LastResort.Player
             if (state == State.Dead || dt <= 0f) return;
 
             dodge.Tick(dt);
+            fusions.Tick(dt);
+            RunPendingFusions();
             Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
             Vector3 motion = knockback.Tick(dt, tuning.knockbackDeceleration);
 
@@ -162,6 +182,7 @@ namespace LastResort.Player
         Vector3 UpdateAttack(float dt)
         {
             var attackData = tuning.attack;
+            if (strikeMultiplier != 1f) attackData.damage = Mathf.RoundToInt(attackData.damage * strikeMultiplier);
             if (attack.Phase == AttackPhase.Recovery && tuning.dodgeCancelsRecovery
                 && input.ConsumeDodge(tuning.inputBuffer))
             {
@@ -174,15 +195,39 @@ namespace LastResort.Player
             }
 
             AttackPhase before = attack.Phase;
-            PhaseEvents events = attack.Tick(dt);
+            // Combo: o golpe que acertou recupera mais depressa.
+            float tickDt = before == AttackPhase.Recovery ? dt * fusions.RecoverySpeed(hitsThisSwing > 0) : dt;
+            PhaseEvents events = attack.Tick(tickDt);
             if ((events & PhaseEvents.EnteredActive) != 0)
             {
                 sweep.Begin();
                 if (swingVisual != null) swingVisual.SetActive(true);
             }
             if (attack.Phase == AttackPhase.Active || (events & PhaseEvents.EnteredActive) != 0)
-                sweep.Sweep(transform, Team.Player, attackData, enemyMask);
-            if ((events & PhaseEvents.EnteredRecovery) != 0 && swingVisual != null) swingVisual.SetActive(false);
+            {
+                hitsThisSwing += sweep.Sweep(transform, Team.Player, attackData, enemyMask);
+                if (fusions.CeifaTriggers(hitsThisSwing, ceifaDone))
+                {
+                    ceifaDone = true;
+                    dodge.Recharge();
+                    fusions.Signal(FusionEffect.Ceifa, Time.unscaledTime);
+                    Pulse(transform.position, 1.6f, UpgradeInfo.DodgeColor);
+                }
+            }
+            if ((events & PhaseEvents.EnteredRecovery) != 0)
+            {
+                if (fusions.Has(FusionEffect.Eco))
+                {
+                    ecoPending = true; // o golpe continua à mostra até o segundo corte
+                    ecoLeft = fusions.Tuning.ecoDelay;
+                }
+                else if (swingVisual != null) swingVisual.SetActive(false);
+            }
+            if (ecoPending)
+            {
+                ecoLeft -= dt;
+                if (ecoLeft <= 0f || (events & PhaseEvents.Finished) != 0) FireEco(attackData);
+            }
             if ((events & PhaseEvents.Finished) != 0)
             {
                 EndAttack();
@@ -203,6 +248,7 @@ namespace LastResort.Player
                 EndDodge();
                 return Vector3.zero;
             }
+            if (fusions.Has(FusionEffect.LaminaFantasma)) GhostCut();
             return dodgeDirection * (tuning.dodgeSpeed * dt);
         }
 
@@ -213,6 +259,8 @@ namespace LastResort.Player
             facing = dodgeDirection;
             body.excludeLayers = enemyMask; // atravessa inimigos durante a esquiva
             state = State.Dodging;
+            ghostSweep.Begin();
+            fusions.OnDodgeStarted(tuning.dodgeDuration, Time.unscaledTime);
             AudioService.Play(SoundCue.PlayerDodge);
             return true;
         }
@@ -229,6 +277,10 @@ namespace LastResort.Player
             Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
             facing = AimDirection(moveDir);
             attack.Start(tuning.attack.timing);
+            strikeMultiplier = fusions.TakeStrikeMultiplier(Time.unscaledTime);
+            hitsThisSwing = 0;
+            ceifaDone = false;
+            ecoPending = false;
             state = State.Attacking;
             AudioService.Play(SoundCue.PlayerSwing);
         }
@@ -236,6 +288,8 @@ namespace LastResort.Player
         void EndAttack()
         {
             attack.Cancel();
+            ecoPending = false;
+            strikeMultiplier = 1f;
             if (swingVisual != null) swingVisual.SetActive(false);
             if (state == State.Attacking) state = State.Free;
         }
@@ -274,6 +328,98 @@ namespace LastResort.Player
             dodge.End();
             staggerLeft = tuning.staggerTime;
             state = State.Staggered;
+            AfterHitFusions(result);
+        }
+
+        // ---------------------------------------------------------------- fusões (4.3d)
+
+        Material PulseMaterial
+        {
+            get
+            {
+                var r = swingVisual != null ? swingVisual.GetComponent<Renderer>() : null;
+                return r != null ? r.sharedMaterial : null;
+            }
+        }
+
+        void Pulse(Vector3 at, float radius, Color color, float seconds = 0.35f) => FusionPulse.Spawn(PulseMaterial, at, radius, color, seconds);
+
+        /// <summary>Armadura cura na hora; Revide só é marcado aqui (o dano sai no quadro seguinte, fora do golpe do inimigo).</summary>
+        void AfterHitFusions(HitResult result)
+        {
+            if (fusions.Has(FusionEffect.Armadura))
+            {
+                var h = combatant.Health;
+                h.SetCurrent(h.Current + fusions.Tuning.armaduraHeal);
+                fusions.Signal(FusionEffect.Armadura, Time.unscaledTime);
+                Pulse(transform.position, 1.2f, UpgradeInfo.BodyColor);
+            }
+            if (fusions.Has(FusionEffect.Revide))
+            {
+                revidePending = true;
+                revideFrom = transform.position;
+            }
+        }
+
+        void OnWallSlam(Combatant enemy, float speed)
+        {
+            if (enemy == null || !fusions.Has(FusionEffect.Ariete) || speed < fusions.Tuning.arieteMinSpeed) return;
+            if (slams.Count < 8) slams.Add(enemy);
+        }
+
+        readonly List<Combatant> slams = new List<Combatant>();
+
+        void RunPendingFusions()
+        {
+            if (revidePending)
+            {
+                revidePending = false;
+                var t = fusions.Tuning;
+                int n = Physics.OverlapSphereNonAlloc(revideFrom + Vector3.up, t.revideRadius, pulseBuffer, enemyMask, QueryTriggerInteraction.Ignore);
+                for (int i = 0; i < n; i++)
+                {
+                    if (!CombatantRegistry.TryGet(pulseBuffer[i], out var target) || target.Team == Team.Player) continue;
+                    Vector3 away = CombatMath.Flatten(target.transform.position - revideFrom);
+                    if (away == Vector3.zero) away = facing;
+                    target.ReceiveHit(new HitInfo(Team.Player, t.revideDamage, away, t.revideKnockback, "Revide"));
+                }
+                fusions.Signal(FusionEffect.Revide, Time.unscaledTime);
+                Pulse(revideFrom, t.revideRadius, new Color(1f, 0.82f, 0.32f), 0.4f);
+            }
+            if (slams.Count > 0)
+            {
+                foreach (var enemy in slams)
+                {
+                    if (enemy == null || enemy.IsDead) continue;
+                    enemy.ReceiveHit(new HitInfo(Team.Player, fusions.Tuning.arieteDamage, Vector3.zero, 0f, "Aríete"));
+                    Pulse(enemy.transform.position, 1.1f, new Color(1f, 0.82f, 0.32f), 0.3f);
+                }
+                slams.Clear();
+                fusions.Signal(FusionEffect.Ariete, Time.unscaledTime);
+            }
+        }
+
+        void FireEco(MeleeAttackData strike)
+        {
+            ecoPending = false;
+            var echo = strike;
+            echo.damage = fusions.EcoDamage(strike.damage);
+            ecoSweep.Begin();
+            ecoSweep.Sweep(transform, Team.Player, echo, enemyMask);
+            fusions.Signal(FusionEffect.Eco, Time.unscaledTime);
+            if (swingVisual != null) swingVisual.SetActive(false);
+            Pulse(transform.position + facing * strike.reach, strike.radius + 0.6f, UpgradeInfo.AttackColor, 0.25f);
+        }
+
+        void GhostCut()
+        {
+            var t = fusions.Tuning;
+            var cut = new MeleeAttackData { damage = t.fantasmaDamage, reach = 0f, radius = t.fantasmaRadius, arcDegrees = 360f, knockback = 0f };
+            if (ghostSweep.Sweep(transform, Team.Player, cut, enemyMask) > 0)
+            {
+                fusions.Signal(FusionEffect.LaminaFantasma, Time.unscaledTime);
+                Pulse(transform.position, t.fantasmaRadius + 0.5f, UpgradeInfo.DodgeColor, 0.25f);
+            }
         }
 
         void OnDied()

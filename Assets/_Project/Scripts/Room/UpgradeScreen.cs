@@ -85,6 +85,15 @@ namespace LastResort.Room
 
         void Start()
         {
+            // Atalho de teste "fusoes" (4.3d): a tentativa já começa com as duas melhorias de cada fusão.
+            if (TestStart.FusionTest && catalog != null && RunState.OffersOpened == 0 && RunState.Upgrades.Count == 0)
+            {
+                foreach (var fusion in catalog.fusions)
+                    if (fusion != null && fusion.requires != null)
+                        foreach (var need in fusion.requires)
+                            if (need != null && RunState.Upgrades.LevelOf(need) == 0) RunState.AddUpgrade(need);
+                if (player != null) player.ApplyUpgrades(RunState.Upgrades);
+            }
             // Atalho de teste "melhorias": várias ofertas seguidas logo na cápsula.
             if (TestStart.UpgradeBurst && RunState.OffersOpened < TestStart.UpgradeBurstOffers) Open();
         }
@@ -99,11 +108,11 @@ namespace LastResort.Room
             {
                 // Só no atalho de teste: pacto e dilema mais frequentes para ver todos os casos em poucas ofertas (o asset não muda).
                 rules = Instantiate(rules);
-                rules.pactChance = TestStart.BurstPactChance;
-                rules.dilemmaChance = TestStart.BurstDilemmaChance;
+                rules.pactChance = TestStart.FusionTest ? 0f : TestStart.BurstPactChance;
+                rules.dilemmaChance = TestStart.FusionTest ? 0f : TestStart.BurstDilemmaChance;
             }
             int seed = RunState.Seed ^ (RunState.Index * 7919) ^ RunState.Upgrades.Count ^ (RunState.OffersOpened * 104729);
-            var offer = UpgradeOffers.Plan(catalog.upgrades, RunState.Upgrades.Picks, player.BaseTuning, rules, catalog.offerCount,
+            var offer = UpgradeOffers.Plan(catalog.upgrades, catalog.fusions, RunState.OfferedFusions, RunState.Upgrades.Picks, player.BaseTuning, rules, catalog.offerCount,
                 RunState.OffersOpened + 1, RunState.LastOfferWasDilemma, new System.Random(seed));
             if (offer.cards.Count == 0) return;
             offers.Clear();
@@ -119,7 +128,7 @@ namespace LastResort.Room
             var rules2 = catalog.RulesOrDefault;
             foreach (var card in cards) models.Add(ChoiceCardModel.Build(player.BaseTuning, RunState.Upgrades.Picks, card, rules2));
             IsDilemma = offer.dilemma;
-            RunState.NoteOffer(offer.dilemma);
+            RunState.NoteOffer(offer.dilemma, offer.fusion);
             AttemptLog.UpgradesOffered(cards, offer.dilemma);
             selected = 0;
             openedAt = Time.unscaledTime;

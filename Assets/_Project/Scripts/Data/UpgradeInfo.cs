@@ -145,6 +145,7 @@ namespace LastResort.Data
         /// <summary>Cabeçalho da carta: "PACTO", ou a qualidade com o que ela faz ao efeito ("RARA +50%").</summary>
         public static string QualityHeader(UpgradePick pick, UpgradeRules rules)
         {
+            if (pick.IsFusion) return "FUSÃO";
             if (pick.IsPact) return "PACTO";
             float pct = (pick.strength - 1f) * 100f;
             string delta = Mathf.Abs(pct) < 0.5f ? "" : "  " + (pct > 0 ? "+" : "−") + Mathf.RoundToInt(Mathf.Abs(pct)) + "%";
@@ -153,7 +154,7 @@ namespace LastResort.Data
 
         /// <summary>Linha de nível da tela refinada (4.3e): "Nível I" na primeira vez, "Nível I → II" depois; pacto: "Vale até o fim da tentativa".</summary>
         public static string LevelArrow(UpgradePick pick) =>
-            pick.IsPact ? "Vale até o fim da tentativa"
+            pick.IsPact || pick.IsFusion ? "Vale até o fim da tentativa"
             : pick.level <= 1 ? "Nível I" : "Nível " + Roman(pick.level - 1) + " → " + Roman(pick.level);
 
         /// <summary>Linha de nível da carta: "Nível I" na primeira vez, "Nível II (sobe de I)" depois.</summary>
