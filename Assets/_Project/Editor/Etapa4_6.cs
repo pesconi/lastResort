@@ -417,5 +417,170 @@ namespace LastResort.EditorTools
                 EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
             }
         }
+
+        // ================================================================== Capturas
+
+        /// <summary>Salas do setor 2 (objetos do chão mais visíveis): as mesmas capturas da 4.5, em outra pasta.</summary>
+        public static void CapturasSalas()
+        {
+            Etapa4_5.CaptureDir = Path.Combine(CaptureDir, "salas");
+            Etapa4_5.Capturas();
+        }
+
+        /// <summary>
+        /// Capturas do chefão 2 pelo atalho de teste (pasta temporária, vida de sobra, tempo parado só no instante da foto): de perto,
+        /// o aviso de cada gesto, as barreiras em aviso e de pé, a troca de fase com o chamado na faixa.
+        /// </summary>
+        public static void Capturas()
+        {
+            Directory.CreateDirectory(CaptureDir);
+            string folder = Path.Combine(Path.GetTempPath(), "lastresort-captura46-" + System.Guid.NewGuid().ToString("N"));
+            float start = -1f, lastPoke = 0f, shotAt = -1f, phaseAt = -1f;
+            bool started = false, done = false;
+            int step = 0, holdFrames = 0;
+            DuelistEnemy duelist = null;
+            DuelistMove seenMove = DuelistMove.None;
+            string pending = null;
+            bool closeUp = false;
+            var cam = (Transform: (Transform)null, size: 0f, pos: Vector3.zero);
+            // O que fotografar, na ordem: nome do arquivo, gesto que o dispara (None = depende do passo) e a fase em que precisa estar.
+            var plan = new (string file, DuelistMove move, int phase, bool close)[]
+            {
+                ("01_colega_de_perto", DuelistMove.Slash, 0, true),
+                ("02_aviso_golpe", DuelistMove.Slash, 0, false),
+                ("03_aviso_golpe_final", DuelistMove.Finisher, 0, false),
+                ("04_aviso_avanco", DuelistMove.Dash, 0, false),
+                ("05_aviso_recuo_com_tiro", DuelistMove.Backshot, 0, false),
+                ("06_aviso_eu_seguro_aqui_e_barreira_marcada", DuelistMove.Hold, 1, false),
+                ("07_barreiras_de_pe", DuelistMove.None, 1, false),
+                ("08_troca_de_fase_chamado_na_faixa", DuelistMove.None, 2, false),
+                ("09_fase_3_leque_de_tiros", DuelistMove.Backshot, 2, false),
+            };
+
+            SmokeRunner.Run(Etapa3_5.MenuScenePath, "Capturas4_6", int.MaxValue, (frame, errors) =>
+            {
+                if (done) return;
+                float now = Time.unscaledTime;
+                if (start < 0f) start = now;
+                if (now - start > 360f) { errors.Add("Tempo esgotado no passo " + step); Finish(errors); return; }
+                var menu = Object.FindAnyObjectByType<MainMenu>();
+                var director = Object.FindAnyObjectByType<RoomDirector>();
+                var player = Object.FindAnyObjectByType<PlayerController>();
+                if (!started)
+                {
+                    if (menu == null || frame < 3) return;
+                    Persistence.FolderOverride = folder;
+                    TestStart.Activate(TestStartMode.Boss2, folder);
+                    menu.StartTestIfPending();
+                    started = true;
+                    return;
+                }
+                if (menu != null || director == null || player == null) return;
+                var memory = Object.FindAnyObjectByType<MemoryOverlay>();
+                if (memory != null && memory.IsShowing) { memory.Skip(); return; }
+                player.Combatant.Health.Reset(100000);
+                if (duelist == null)
+                {
+                    duelist = BossBrain.Current as DuelistEnemy;
+                    if (duelist == null) return;
+                    duelist.MoveStarted += move => seenMove = move;
+                    var waves = Object.FindAnyObjectByType<BossWaves>();
+                    if (waves != null) waves.enabled = false; // o primeiro plano é só o colega
+                    cam = (Camera.main.transform, Camera.main.orthographicSize, Camera.main.transform.position);
+                    lastPoke = now;
+                    return;
+                }
+                if (step >= plan.Length) { Finish(errors); return; }
+
+                // Foto em curso: o tempo fica parado alguns quadros e depois volta.
+                if (shotAt >= 0f)
+                {
+                    holdFrames++;
+                    if (holdFrames == 4) Capture(pending);
+                    if (holdFrames < 9) return;
+                    Time.timeScale = 1f;
+                    if (closeUp) { cam.Transform.position = cam.pos; Camera.main.orthographicSize = cam.size; closeUp = false; }
+                    shotAt = -1f;
+                    step++;
+                    seenMove = DuelistMove.None;
+                    return;
+                }
+
+                var item = plan[step];
+                if (duelist.Phase < item.phase)
+                {
+                    float limit = item.phase == 1 ? 0.65f : 0.32f;
+                    if (duelist.Current == DuelistMove.None) { DamageBelow(duelist, limit); phaseAt = now; }
+                    return;
+                }
+                if (item.file.StartsWith("07"))
+                {
+                    var bars = BossBarriers.Instance;
+                    if (bars != null && bars.Raised >= 1 && bars.Alive >= 1) Freeze(item.file, false);
+                    else KeepClose(player, now, ref lastPoke);
+                    return;
+                }
+                if (item.file.StartsWith("08"))
+                {
+                    // O chamado nasce na troca da fase 2 para a 3: fotografa a faixa uns instantes depois dela começar.
+                    var banner = Object.FindAnyObjectByType<VoiceBanner>();
+                    if (banner != null && banner.LastEvent == VoiceEvent.BossCall && banner.Current != null && now - phaseAt > 1.2f) Freeze(item.file, false);
+                    return;
+                }
+                if (seenMove == item.move && duelist.IsWindingUp) { Freeze(item.file, item.close); return; }
+                if (item.move == DuelistMove.Dash && duelist.Current == DuelistMove.None && now - lastPoke > 0.5f)
+                {
+                    lastPoke = now + 3f;
+                    Teleport(player, Etapa3_3.Farthest(duelist.transform.position));
+                    return;
+                }
+                KeepClose(player, now, ref lastPoke);
+
+                void Freeze(string file, bool close)
+                {
+                    pending = file;
+                    shotAt = now;
+                    holdFrames = 0;
+                    Time.timeScale = 0f;
+                    if (close)
+                    {
+                        closeUp = true;
+                        // A câmera é fixa: desloca-a para o chefe ficar no centro e aproxima.
+                        var c = Camera.main;
+                        Vector3 f = c.transform.forward;
+                        Vector3 look = c.transform.position + f * (-c.transform.position.y / f.y);
+                        c.transform.position += duelist.transform.position - look;
+                        c.orthographicSize = 3.2f;
+                    }
+                }
+            }, null);
+
+            void KeepClose(PlayerController player, float now, ref float poke)
+            {
+                if (duelist.Current != DuelistMove.None || duelist.IsWindingUp || now - poke < 2.2f) return;
+                poke = now;
+                Vector3 p = duelist.transform.position + duelist.transform.forward * 2.4f;
+                Teleport(player, UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : p);
+            }
+
+            void Capture(string name)
+            {
+                var window = EditorWindow.GetWindow(System.Type.GetType("UnityEditor.GameView,UnityEditor"));
+                window.position = new Rect(0, 0, 1920, 1110);
+                window.Repaint();
+                ScreenCapture.CaptureScreenshot(Path.Combine(CaptureDir, name + ".png"));
+            }
+
+            void Finish(List<string> errors)
+            {
+                done = true;
+                Time.timeScale = 1f;
+                Debug.Log("[Capturas4_6] Capturas em " + CaptureDir + " (" + step + " de " + plan.Length + "); erros: " + errors.Count);
+                foreach (var e in errors) Debug.Log("[Capturas4_6] " + e);
+                Persistence.FolderOverride = null;
+                try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
+                EditorApplication.Exit(errors.Count == 0 && step >= plan.Length ? 0 : 1);
+            }
+        }
     }
 }

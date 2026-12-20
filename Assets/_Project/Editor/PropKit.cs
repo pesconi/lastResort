@@ -35,11 +35,12 @@ namespace LastResort.EditorTools
                 window = Mat(dir, "JanelaCabine", Unlit, new Color(1.3f, 0.95f, 0.5f), 0f, 0f),
                 locker = Mat(dir, "Armario", Lit, new Color(0.3f, 0.34f, 0.36f), 0.3f, 0.3f),
                 lockerDoor = Mat(dir, "ArmarioPorta", Lit, new Color(0.08f, 0.09f, 0.1f), 0f, 0.1f),
-                mug = Mat(dir, "Caneca", Lit, new Color(0.55f, 0.52f, 0.45f), 0f, 0.3f),
-                bag = Mat(dir, "Mochila", Lit, new Color(0.2f, 0.27f, 0.2f), 0f, 0.1f),
-                shoe = Mat(dir, "Sapato", Lit, new Color(0.12f, 0.1f, 0.09f), 0f, 0.2f),
-                toy = Mat(dir, "Brinquedo", Lit, new Color(0.5f, 0.42f, 0.18f), 0f, 0.3f),
-                cloth = Mat(dir, "Roupa", Lit, new Color(0.3f, 0.3f, 0.34f), 0f, 0.05f),
+                // 4.6: objetos humanos do chão em material sem luz e de cor clara e fosca, para não sumirem no escuro (e sem brilho de item de pegar).
+                mug = Mat(dir, "Caneca", Unlit, new Color(0.82f, 0.8f, 0.72f), 0f, 0f),
+                bag = Mat(dir, "Mochila", Unlit, new Color(0.45f, 0.62f, 0.52f), 0f, 0f),
+                shoe = Mat(dir, "Sapato", Unlit, new Color(0.78f, 0.76f, 0.72f), 0f, 0f),
+                toy = Mat(dir, "Brinquedo", Unlit, new Color(0.82f, 0.74f, 0.58f), 0f, 0f),
+                cloth = Mat(dir, "Roupa", Unlit, new Color(0.64f, 0.68f, 0.76f), 0f, 0f),
             };
         }
 

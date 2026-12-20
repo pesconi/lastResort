@@ -143,7 +143,7 @@ namespace LastResort.EditorTools
             return sector;
         }
 
-        const string CaptureDir = @"C:\Projects\lastResort-builds\capturas-4-5";
+        internal static string CaptureDir = @"C:\Projects\lastResort-builds\capturas-4-5";
 
         static void Teleport(PlayerController player, Vector3 point)
         {
