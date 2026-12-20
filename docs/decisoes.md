@@ -508,3 +508,10 @@ Números são ponto de partida (asset `Dados/AjustesGuarda`, seção "Salto (4.7
 - **Soldador sem mancha** (causa inferida da geometria, não reproduzida com diagnóstico): Soldador em (-2,28; 2,12) e jogador em (0; -1), a 3,86 m (< `minDistance` 4), com a pilha no meio e sem linha de visão. Abaixo de 4 m ele recuava; passando de 4 m, sem ver, voltava a andar até o jogador; oscilava na fronteira e nunca atacava. O Atirador tem a mesma lógica. Correção: só recua quem enxerga o alvo (`Core/RetreatRules`) e o recuo seguido é limitado (`Core/RetreatLimiter`: 1,5 s recuando, depois 3 s lutando mesmo perto), para o vai-e-volta com visão em torno de uma quina. Nenhum número de inimigo mudou (as duas constantes do limitador são do comportamento, não da dificuldade). Testes em `Retreat48Tests` (a geometria da falha com colisor real, a malha da pilha montada no teste).
 - **Risco registrado, não corrigido** (chefões e Duelista): `BossEnemy`/`DuelistEnemy` também investem em linha reta contra o alvo e podem ficar presos do mesmo jeito se a malha cortar a linha perto de uma quina; as salas dos chefões não têm pilhas, então sem evidência de ocorrência. Se aparecer, usar `NavLine`.
 
+
+## Conferência do maestro: inimigos travados (2026-12-20)
+
+Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com os scripts de inimigo de antes (`aa6120c`) e de depois (`0fb5238`) da correção:
+
+- **Aríete: causa e correção confirmadas.** Pilha de carga (semente 2000213663): travou em 4 de 8 antes e em 0 de 9 depois. Doca (semente 29796357): travou em 4 de 4 antes (com o Soldador posto na posição da falha) e em 0 de 6 depois. O defeito existia em pelo menos duas salas do setor 1.
+- **Soldador parado: causa NÃO confirmada.** Posto na posição da falha original, (-2,28; 2,12) contra (0; -1), na Pilha de carga e na Doca, ele atacou nas duas versões. A sala da falha original não foi registrada. A correção do recuo fica como prevenção, e ele não falhou em nenhuma execução posterior a ela. Se voltar a falhar, a fumaça agora imprime sala e semente: comece por elas.
