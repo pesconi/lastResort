@@ -64,6 +64,15 @@ namespace LastResort.Enemies
             HideWarnings();
         }
 
+        void LateUpdate()
+        {
+            // O vão da porta fechada é malha navegável: o colega não pode parar nem lutar ali.
+            Vector3 p = transform.position;
+            if (p.z <= duelist.arenaMaxZ || !agent.enabled || !agent.isOnNavMesh) return;
+            p.z = duelist.arenaMaxZ;
+            agent.Warp(NavMesh.SamplePosition(p, out var hit, 1.5f, NavMesh.AllAreas) && hit.position.z <= duelist.arenaMaxZ + 0.2f ? hit.position : p);
+        }
+
         protected override void OnEnable()
         {
             base.OnEnable();

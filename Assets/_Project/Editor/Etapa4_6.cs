@@ -175,14 +175,18 @@ namespace LastResort.EditorTools
         internal static void Wire(GameObject sala, RoomDirector director, PlayerController player)
         {
             var tuning = LoadOrCreate<BarrierTuning>("AjustesBarreiras", null);
-            var wall = Etapa4_4.Mat("BarreiraParede", new Color(0.30f, 0.32f, 0.36f));
+            var wall = Etapa4_4.Mat("BarreiraParede", new Color(0.26f, 0.42f, 0.58f));
+            var edge = Etapa4_4.Mat("BarreiraBorda", new Color(0.45f, 0.95f, 1f));
             var field = sala.GetComponent<FireField>();
             Material warn = field != null ? field.WarnMaterial : Etapa4_4.Mat("AvisoBarreira", new Color(0.35f, 0.9f, 1f));
             var barriers = sala.AddComponent<BossBarriers>();
-            Etapa3.Set(barriers, ("tuning", tuning), ("player", player), ("director", director), ("warnMaterial", warn), ("wallMaterial", wall));
+            Etapa3.Set(barriers, ("tuning", tuning), ("player", player), ("director", director), ("warnMaterial", warn), ("wallMaterial", wall), ("edgeMaterial", edge));
             var waves = sala.GetComponent<BossWaves>();
             if (waves == null) Debug.LogError("[Etapa4_6] Sem BossWaves na cena (a Etapa3_7.Wire deveria tê-lo criado).");
         }
+
+        /// <summary>A porta fica em z 8,2; o colega não pode passar daqui (vão da porta fechada).</summary>
+        const float DoorLineZ = 7.75f;
 
         // ================================================================== Fumaça
 
@@ -225,6 +229,7 @@ namespace LastResort.EditorTools
             string folder = Path.Combine(Path.GetTempPath(), "lastresort-4-6-" + System.Guid.NewGuid().ToString("N"));
             float start = -1f, phaseStart = 0f, lastPoke = 0f, killedAt = -1f;
             bool done = false, started = false, hooked = false, initDone = false;
+            float maxBossZ = -99f, maxBossX = 0f;
             int dodgesSeen = 0, longestCombo = 0, projectilesFired = 0, raisedBeforePhase3 = 0;
             float dodgeBurstAt = -10f;
             int stage = 0; // 0,1,2 = fase em curso; 3 = vencido; 4 = porta
@@ -309,6 +314,7 @@ namespace LastResort.EditorTools
                 if (duelist != null)
                 {
                     dodgesSeen = Mathf.Max(dodgesSeen, duelist.Dodges);
+                    maxBossZ = Mathf.Max(maxBossZ, duelist.transform.position.z); maxBossX = Mathf.Max(maxBossX, Mathf.Abs(duelist.transform.position.x));
                     longestCombo = Mathf.Max(longestCombo, duelist.LongestCombo);
                     projectilesFired = Mathf.Max(projectilesFired, duelist.ProjectilesFired);
                 }
@@ -397,6 +403,8 @@ namespace LastResort.EditorTools
                 if (callsOk < 1) errors.Add("O chamado não apareceu na faixa com o nome coberto");
                 if (missingWarning > 0) errors.Add("Golpes sem aviso: " + string.Join("; ", warnErrors.Distinct()));
                 if (hitsInWindup > 0) errors.Add("Dano do chefão durante o aviso: " + hitsInWindup);
+                Debug.Log("[Etapa4_6] Posição máxima do colega: z " + maxBossZ.ToString("F2") + ", |x| " + maxBossX.ToString("F2"));
+                if (maxBossZ > DoorLineZ) errors.Add("O colega entrou no vão da porta (z " + maxBossZ.ToString("F2") + ")");
                 if (dodgesSeen > 6) errors.Add("Esquivas demais: " + duelist.Dodges);
                 if (dodgesSeen < 1) errors.Add("Três golpes seguidos não fizeram o colega esquivar");
                 if (longestCombo > 3) errors.Add("Sequência maior que 3: " + longestCombo);
@@ -559,7 +567,10 @@ namespace LastResort.EditorTools
             {
                 if (duelist.Current != DuelistMove.None || duelist.IsWindingUp || now - poke < 2.2f) return;
                 poke = now;
-                Vector3 p = duelist.transform.position + duelist.transform.forward * 2.4f;
+                // Rumo ao centro da arena (nunca "à frente", que pode cair atrás da porta).
+                Vector3 toCenter = -duelist.transform.position; toCenter.y = 0f;
+                Vector3 dir = toCenter.sqrMagnitude > 1f ? toCenter.normalized : duelist.transform.forward;
+                Vector3 p = duelist.transform.position + dir * 2.4f;
                 Teleport(player, UnityEngine.AI.NavMesh.SamplePosition(p, out var hit, 2f, UnityEngine.AI.NavMesh.AllAreas) ? hit.position : p);
             }
 

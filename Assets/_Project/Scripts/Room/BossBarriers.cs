@@ -21,6 +21,9 @@ namespace LastResort.Room
         sealed class Wall
         {
             public GameObject root, warning, body;
+            public Transform top, base_, postA, postB;
+            public Renderer[] edges;
+            public float upElapsed;
             public BarrierLife life;
             public readonly List<FireShape> shape = new List<FireShape>();
             public Vector3 center;
@@ -33,6 +36,10 @@ namespace LastResort.Room
         [SerializeField] private RoomDirector director;
         [SerializeField] private Material warnMaterial;
         [SerializeField] private Material wallMaterial;
+        [Tooltip("Borda acesa da parede de pé (cor do aviso), para ela ser lida de longe.")]
+        [SerializeField] private Material edgeMaterial;
+        [Tooltip("Nos últimos segundos de vida a borda pisca, avisando que a parede vai cair.")]
+        [SerializeField] private float blinkSeconds = 0.8f;
         [Tooltip("Camadas de quem conta como \"alguém no lugar\" (jogador e inimigos).")]
         [SerializeField] private LayerMask occupants = 1 << 8;
 
@@ -128,6 +135,24 @@ namespace LastResort.Room
             wall.body.GetComponent<Renderer>().sharedMaterial = wallMaterial;
             wall.body.GetComponent<Collider>().enabled = false;
             wall.body.SetActive(false);
+            Transform Edge(string name, Vector3 scale)
+            {
+                var e = GameObject.CreatePrimitive(PrimitiveType.Cube);
+                e.name = name;
+                Destroy(e.GetComponent<Collider>());
+                e.transform.SetParent(wall.body.transform, false);
+                var er = e.GetComponent<Renderer>();
+                er.sharedMaterial = edgeMaterial != null ? edgeMaterial : wallMaterial;
+                er.shadowCastingMode = ShadowCastingMode.Off;
+                e.transform.localScale = scale;
+                return e.transform;
+            }
+            // Os filhos herdam a escala do corpo: as bordas são recalculadas em SetRise.
+            wall.top = Edge("Borda Topo", Vector3.one);
+            wall.base_ = Edge("Borda Base", Vector3.one);
+            wall.postA = Edge("Poste A", Vector3.one);
+            wall.postB = Edge("Poste B", Vector3.one);
+            wall.edges = new[] { wall.top.GetComponent<Renderer>(), wall.base_.GetComponent<Renderer>(), wall.postA.GetComponent<Renderer>(), wall.postB.GetComponent<Renderer>() };
             SetRise(wall, 0f);
             return wall;
         }
@@ -137,6 +162,19 @@ namespace LastResort.Room
             float h = Mathf.Max(0.05f, tuning.height * t);
             wall.body.transform.localScale = new Vector3(tuning.thickness, h, tuning.length);
             wall.body.transform.localPosition = new Vector3(0f, h * 0.5f, 0f);
+            // Bordas em metros reais, divididas pela escala do corpo (os filhos herdam a escala).
+            const float edge = 0.14f, out_ = 0.08f;
+            Vector3 sc = wall.body.transform.localScale;
+            void Place(Transform t, Vector3 pos, Vector3 size)
+            {
+                t.localPosition = new Vector3(pos.x / sc.x, pos.y / sc.y, pos.z / sc.z);
+                t.localScale = new Vector3(size.x / sc.x, size.y / sc.y, size.z / sc.z);
+            }
+            float w = tuning.thickness + out_, l = tuning.length + out_;
+            Place(wall.top, new Vector3(0f, h * 0.5f, 0f), new Vector3(w, edge, l));
+            Place(wall.base_, new Vector3(0f, -h * 0.5f + edge * 0.5f, 0f), new Vector3(w, edge, l));
+            Place(wall.postA, new Vector3(0f, 0f, l * 0.5f - edge * 0.5f), new Vector3(w, h, edge));
+            Place(wall.postB, new Vector3(0f, 0f, -l * 0.5f + edge * 0.5f), new Vector3(w, h, edge));
         }
 
         void Update()
@@ -158,6 +196,10 @@ namespace LastResort.Room
                 {
                     wall.rise = Mathf.MoveTowards(wall.rise, 1f, Time.deltaTime / 0.25f);
                     SetRise(wall, wall.rise);
+                    wall.upElapsed += Time.deltaTime;
+                    bool ending = tuning.upSeconds - wall.upElapsed < blinkSeconds;
+                    bool lit = !ending || Mathf.FloorToInt(Time.time * 10f) % 2 == 0; // pisca a 5 Hz no fim
+                    foreach (var e in wall.edges) e.enabled = lit;
                 }
                 if (wall.life.State == BarrierState.Gone)
                 {

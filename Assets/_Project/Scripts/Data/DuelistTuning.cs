@@ -75,6 +75,8 @@ namespace LastResort.Data
         [Min(0f)] public float dodgeCooldown = 5f;
         [Min(0)] public int dodgesPerPhase = 2;
         [Min(0f)] public float dodgeDistance = 4f;
+        [Tooltip("Limite do colega rumo à porta (a porta fica em z 8,2): ele não luta nem pára no vão dela.")]
+        public float arenaMaxZ = 7.6f;
         public AttackTiming dodgeTiming = new AttackTiming(0.05f, 0.22f, 0.25f);
 
         public DuelistRules Rules => new DuelistRules
