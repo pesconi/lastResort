@@ -361,7 +361,7 @@ namespace LastResort.EditorTools
             Object.FindAnyObjectByType<RoomWaves>()?.SkipRemaining(); // 3.7b: limpar de uma vez, sem esperar as ondas
             foreach (var enemy in Object.FindObjectsByType<EnemyBrain>())
                 if (enemy.gameObject.activeInHierarchy && !enemy.Combatant.IsDead)
-                    enemy.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, Vector3.forward, 0f));
+                    enemy.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, enemy.transform.forward, 0f)); // por trás: o Escudeiro (4.4) barra golpes de frente
         }
 
         internal static void Teleport(PlayerController player, Vector3 point)

@@ -28,6 +28,14 @@ namespace LastResort.Core
 
         public const int SwarmSlots = 2;
 
+        /// <summary>Só o atalho de teste (<c>-lr-teste inimigos</c>): bando de 5 e um Escudeiro por onda.</summary>
+        public static WaveMix TestRoom => new WaveMix
+        {
+            active = true, replaceChasers = true, replaceRams = true,
+            shieldMaxPerWave = 1, shieldChance = 1f, swarmMaxPerWave = 1, swarmChance = 1f, swarmSizeMin = 5, swarmSizeMax = 5,
+            civilianMinRoom = 0, civilianRoomChance = 1f, civilianMaxPerWave = 1,
+        };
+
         /// <summary>O setor troca papéis em toda sala (o planejador monta a onda 1 inteira).</summary>
         public bool AlwaysTakesOver => active && (replaceChasers || replaceRams);
     }

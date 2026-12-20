@@ -69,7 +69,7 @@ namespace LastResort.Room
             room.hitsTaken++;
             Current.damageTaken += result.damageDealt;
             Current.hitsTaken++;
-            lastSource = string.IsNullOrEmpty(result.hit.source) ? "desconhecido" : result.hit.source;
+            lastSource = DeathCauseName.Clean(result.hit.source);
         }
 
         public static void RoomCleared()

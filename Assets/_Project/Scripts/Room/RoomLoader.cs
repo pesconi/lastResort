@@ -41,7 +41,7 @@ namespace LastResort.Room
             if (!TestStart.Active || RunState.HasRun) return;
             var first = campaign.First;
             RunState.NewRun(first.Plan);
-            if (TestStart.Mode == TestStartMode.Welder)
+            if (TestStart.Mode == TestStartMode.Welder || TestStart.Mode == TestStartMode.NewEnemies)
             {
                 for (int i = 0; i < 3; i++) RunState.Advance(-1); // uma sala de combate do setor 1
                 return;
@@ -56,6 +56,16 @@ namespace LastResort.Room
         }
 
         public RoomLayout Current { get; private set; }
+
+        /// <summary>Atalho <c>-lr-teste inimigos</c>: a sala de combate traz os três inimigos novos juntos.</summary>
+        public static bool NewEnemiesTest => TestStart.Active && TestStart.Mode == TestStartMode.NewEnemies;
+
+        /// <summary>A onda 1 desta sala nasce do planejador (<c>RoomWaves</c>), não dos pontos da sala.</summary>
+        public bool PlannerOwnsFirstWave =>
+            NewEnemiesTest || RoomWavePlanner.TakesOver(Sector.mix, RunState.HasRun ? RunState.Seed : 0, RunState.Index);
+
+        /// <summary>A mistura em vigor (a do setor; no atalho de teste dos inimigos novos, a de teste).</summary>
+        public WaveMix Mix => NewEnemiesTest ? WaveMix.TestRoom : Sector.mix;
         public SectorDefinition Sector { get; private set; }
 
         void Awake()
@@ -74,7 +84,7 @@ namespace LastResort.Room
 
             var enemies = new List<EnemyBrain>();
             // Setor com mistura: o planejador monta a onda 1 inteira (RoomWaves), então os inimigos da sala não nascem aqui.
-            if (final || Current.Spawns.Count == 0 || !RoomWavePlanner.TakesOver(Sector.mix, RunState.HasRun ? RunState.Seed : 0, RunState.Index))
+            if (final || Current.Spawns.Count == 0 || !PlannerOwnsFirstWave)
                 foreach (var spawn in Current.Spawns) Spawn(Template(spawn.enemy), spawn.point, enemies);
             foreach (var point in Current.BossSpawns) if (!final) Spawn(Template(Sector.boss), point, enemies);
             director.Setup(campaign, Sector, Current.DisplayName, enemies.ToArray());
@@ -98,6 +108,7 @@ namespace LastResort.Room
         {
             var options = Current.EnemiesOf(role);
             if (options.Length == 0) options = Sector.enemies.Where(e => e != null && e.role == role).ToArray();
+            if (options.Length == 0 && NewEnemiesTest) options = templates.Select(t => t.definition).Where(e => e != null && e.role == role).ToArray();
             return options.Length == 0 ? null : Template(options[turn % options.Length]);
         }
 

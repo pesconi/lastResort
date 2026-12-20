@@ -28,7 +28,7 @@ namespace LastResort.EditorTools
 
         internal struct EnemyTypes
         {
-            public EnemyDefinition chaser, shooter, ram, boss, welder;
+            public EnemyDefinition chaser, shooter, ram, boss, welder, shield, runner, civilian;
         }
 
         internal static EnemyTypes EnsureEnemies() => new EnemyTypes
@@ -38,6 +38,9 @@ namespace LastResort.EditorTools
             ram = EnsureEnemy("Ariete", "Aríete", EnemyRole.Heavy),
             boss = EnsureEnemy("ChefeSeguranca", "Chefe de segurança", EnemyRole.Boss),
             welder = EnsureEnemy("Soldador", "Soldador", EnemyRole.Welder),
+            shield = EnsureEnemy("Escudeiro", "Escudeiro", EnemyRole.Shield),
+            runner = EnsureEnemy("Corredor", "Corredor", EnemyRole.Swarm),
+            civilian = EnsureEnemy("CivilArmado", "Civil armado", EnemyRole.Civilian),
         };
 
         static EnemyDefinition EnsureEnemy(string file, string displayName, EnemyRole role) =>

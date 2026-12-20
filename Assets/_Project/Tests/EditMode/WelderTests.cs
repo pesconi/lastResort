@@ -148,13 +148,13 @@ namespace LastResort.Tests
         }
 
         [Test]
-        public void WelderRoleExistsAndIsOnlyInSector1()
+        public void WelderRoleExistsInSectors1And2NotIn3()
         {
             var s1 = AssetDatabase.LoadAssetAtPath<SectorDefinition>("Assets/_Project/Dados/Setores/Setor1.asset");
             var s2 = AssetDatabase.LoadAssetAtPath<SectorDefinition>("Assets/_Project/Dados/Setores/Setor2.asset");
             var s3 = AssetDatabase.LoadAssetAtPath<SectorDefinition>("Assets/_Project/Dados/Setores/Setor3.asset");
             Assert.IsTrue(s1.enemies.Any(e => e.role == EnemyRole.Welder));
-            Assert.IsFalse(s2.enemies.Any(e => e.role == EnemyRole.Welder));
+            Assert.IsTrue(s2.enemies.Any(e => e.role == EnemyRole.Welder), "4.4: o Soldador entra no setor 2");
             Assert.IsFalse(s3.enemies.Any(e => e.role == EnemyRole.Welder));
         }
     }

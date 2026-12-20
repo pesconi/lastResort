@@ -51,13 +51,15 @@ namespace LastResort.Room
             rules.welderForced = TestStart.Active && TestStart.Mode == TestStartMode.Welder;
             bool welderAllowed = loader.Sector != null && loader.Sector.enemies.Any(e => e != null && e.role == EnemyRole.Welder);
             int seed = RunState.HasRun ? RunState.Seed : 0;
-            var mix = loader.Sector != null ? loader.Sector.mix : default;
+            var mix = loader.Sector != null ? loader.Mix : default;
             plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, seed, RunState.Index, rules, welderAllowed, mix);
             if (plan.Count == 0) return;
+            if (RoomLoader.NewEnemiesTest) // atalho de teste: os três inimigos novos e um atirador por trás do escudo, em toda onda
+                plan = new List<RoomWave> { new RoomWave(0, 1, 0, 0, 1, 1, 1), new RoomWave(0, 1, 0, 0, 1, 1, 1) };
 
             // Com a mistura do setor a sala original não gerou ninguém: a onda 1 nasce inteira daqui. Senão, só o que ela
             // tem além da sala original (o +1 das salas vazias) entra já na carga.
-            if (RoomWavePlanner.TakesOver(mix, seed, RunState.Index)) SpawnWave(plan[0]);
+            if (loader.PlannerOwnsFirstWave) SpawnWave(plan[0]);
             else SpawnGroup(plan[0].chasers - light.Length, plan[0].shooters - ranged.Length, plan[0].rams - heavy.Length, plan[0].welders);
         }
 
@@ -101,7 +103,7 @@ namespace LastResort.Room
         /// <summary>Um bando de Corredor: tamanho sorteado (de forma determinista) entre o mínimo e o máximo do setor.</summary>
         void SpawnSwarm(int index)
         {
-            var mix = loader.Sector.mix;
+            var mix = loader.Mix;
             var rng = new System.Random(unchecked((RunState.HasRun ? RunState.Seed : 0) * 911 + RunState.Index * 57 + CurrentWave * 13 + index));
             int size = rng.Next(mix.swarmSizeMin, Mathf.Max(mix.swarmSizeMin, mix.swarmSizeMax) + 1);
             var template = loader.PickTemplate(EnemyRole.Swarm, index);

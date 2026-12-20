@@ -161,6 +161,9 @@ namespace LastResort.EditorTools
             var shooter = Template("Atirador");
             var ram = Etapa3_2.BuildRamTemplate(chaser);
             var welder = Etapa3_7f.BuildWelderTemplate(chaser);
+            var shield = Etapa4_4.BuildShieldTemplate(chaser);
+            var runner = Etapa4_4.BuildRunnerTemplate(chaser);
+            var civilian = Etapa4_4.BuildCivilianTemplate(chaser);
             var boss = Etapa3_3.BuildBossTemplate(chaser, shooter);
             var catalog = Etapa3_2.EnsureUpgrades();
             var player = Object.FindAnyObjectByType<PlayerController>();
@@ -191,6 +194,7 @@ namespace LastResort.EditorTools
             SetPairs(loader, "templates", "definition", "template", new (Object, Object)[]
             {
                 (types.chaser, chaser), (types.shooter, shooter), (types.ram, ram), (types.boss, boss), (types.welder, welder),
+                (types.shield, shield), (types.runner, runner), (types.civilian, civilian),
             });
             Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
             var endScreen = sala.AddComponent<CycleEndScreen>();
@@ -204,6 +208,7 @@ namespace LastResort.EditorTools
             Etapa4_1b.Wire(sala, director, player);
             Etapa4_3.Wire(sala, director, player, loader);
             Etapa3_7f.Wire(sala, director, player, types, campaign);
+            Etapa4_4.Wire(types, campaign);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();

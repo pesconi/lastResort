@@ -449,3 +449,19 @@ Números aprovados pelo dono, nos assets de `Assets/_Project/Dados` e nos gerado
 - **Saem do plano**: Granadeiro (faria o papel do Soldador) e Atirador de precisão (faria o papel do Atirador novo da 3.7f).
 - **Civil armado no setor 1**: poucos, só nas salas do fim, como sombra mais fraca que hesita, sem nenhuma explicação; a pista só se entende no fim. Ocupa vaga, não aumenta o total da onda. A bíblia foi ajustada ("Os defensores").
 - **Entregas**: 4.4 = Escudeiro, Corredor e Civil armado; 4.7 = Guarda pesado e lampejos de rosto. Os chefões 2 e 3 seguem na 4.6 e na 4.9.
+
+## Etapa 4.4: Escudeiro, Corredor e Civil armado (números e porquês, 2026-12-20)
+
+Números são ponto de partida (assets em `Dados/AjustesEscudeiro|Corredor|Civil`); nenhum número de inimigo, jogador, chefão ou melhoria já existente mudou.
+
+- **Escudeiro**: vida 120, velocidade 3, gira a 110 °/s, escudo de 120° na frente. Golpe de escudo 20 com aviso de 0,7 s e recuperação de 0,95 s: a guarda só abre aí, então a janela de punir é longa de propósito (a outra resposta é dar a volta, porque ele gira devagar). Bloqueio: o escudo (peça cinza) pisca em branco e toca `ShieldBlock`, diferente de acertar (som e clarão de dano).
+- **Corredor**: vida 20 (1 golpe de 25 sem melhorias), velocidade 7,5, dano 10, **aviso de 0,4 s** (o pedido mínimo era 0,35 s; a retomada dizia 0,25 s, que a 7,5 m/s o jogador não leria). Bando de 4 ou 5, no máximo 2 atacando, o resto cerca a 3,4 m; o bando conta 2 vagas na onda.
+- **Civil armado**: vida 40, velocidade 3,5, dano 12, aviso de 0,55 s, hesita em 50% das vezes antes de atacar (parada ou recuo de 0,35 a 0,9 s). Ocupa vaga, não soma ao total. Nenhum texto novo.
+- **Silhuetas**: Escudeiro largo com escudo-torre e capacete; Corredor pequeno, curvado para a frente, braços para trás; Civil magro de casaco longo com um cano na mão. Andares próprios (`LumberGait` com números diferentes). Distinguíveis entre si e dos quatro antigos nas capturas de `capturas-4-4`.
+- **Onde aparecem** (`SectorDefinition.mix`): setor 1 = mistura de antes + Civil só da sala 7 em diante (chance 0,5, máx. 1 por onda); as salas sem Civil saem idênticas ao plano antigo (teste com os assets reais). Setor 2 = Escudeiro (máx. 2), bando (máx. 1, 4 a 5), Civil (chance 0,8, máx. 1), Atirador e Soldador (máx. 1); sem Perseguidor nem Aríete nas ondas (continuam na lista do setor só para os reforços do chefão, que não mudam). Setor 3 = Perseguidor, Aríete, Atirador e até 4 Civis por onda em toda sala (o Atirador fica: as salas provisórias têm pontos dele).
+- **Causas de morte legíveis**: o nome do objeto do inimigo ("Molde Escudeiro (onda 2)") virava a causa; `Core/DeathCauseName.Clean` guarda só "Escudeiro", "Corredor", "Civil armado" (e "Perseguidor" etc. também, que antes saíam com "Molde ").
+- **Onda 1 no `Awake`** (da 4.4 parte 1): `RoomLoader.PlannerOwnsFirstWave` decide; a porta não abre antes da hora (o diretor conta os registrados no `Start`) e nada nasce a menos de 3 m do jogador (conferido na fumaça).
+- **Atalho `-lr-teste inimigos`**: sala de combate do setor 1 com Escudeiro, bando de 5, Civil e Atirador em toda onda (2 ondas); pasta `teste/` própria.
+- **Fumaça antiga alterada**: só o ajudante `Etapa3_4.KillAll` (usado pela `Etapa4_1.SmokeTest` e outras) e o piloto `AutoPlay` passaram a bater por trás ao limpar a sala: o Escudeiro do setor 2 barra golpe de frente (a `Etapa4_1.SmokeTest` travou na sala 1 do setor 2 por isso); nenhuma verificação mudou. Teste antigo alterado: `WelderTests.WelderRoleExistsInSectors1And2NotIn3` (o Soldador agora também está no setor 2, como pedido).
+- **Fica para a 4.5**: objetos humanos pelo chão (contornos de gente caída, pertences) nas salas do setor 2.
+

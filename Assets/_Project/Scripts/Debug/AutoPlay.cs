@@ -160,7 +160,7 @@ namespace LastResort.Diagnostics
                 nextKill = Time.time + 0.4f;
                 var e = alive[Random.Range(0, alive.Count)];
                 var dir = (e.transform.position - player.transform.position); dir.y = 0f;
-                e.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, dir.sqrMagnitude < 0.01f ? Vector3.forward : dir.normalized, 8f, "AutoPlay"));
+                e.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, e.transform.forward, 8f, "AutoPlay")); // por trás: o Escudeiro (4.4) barra golpes de frente
                 if (alive.Count == 1) roomsSeen++;
             }
         }

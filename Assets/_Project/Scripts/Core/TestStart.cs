@@ -5,10 +5,10 @@ using UnityEngine;
 namespace LastResort.Core
 {
     /// <summary>Onde o atalho de teste começa a partida.</summary>
-    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder }
+    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies }
 
     /// <summary>
-    /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final</c>: o jogo abre
+    /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final|soldador|inimigos</c>: o jogo abre
     /// o menu, começa sozinho uma partida nova no setor pedido (ou direto no corredor do final) e dá vida de sobra
     /// para atravessar. Não existe no menu e não muda nenhum número de combate. Tudo vai para uma pasta própria
     /// (<c>teste/</c> dentro da pasta do jogo): o progresso e a medição reais nunca são lidos, gravados nem alterados.
@@ -39,6 +39,7 @@ namespace LastResort.Core
                 case "setor3": mode = TestStartMode.Sector3; return true;
                 case "final": mode = TestStartMode.Final; return true;
                 case "soldador": mode = TestStartMode.Welder; return true;
+                case "inimigos": mode = TestStartMode.NewEnemies; return true;
                 default: return false;
             }
         }
