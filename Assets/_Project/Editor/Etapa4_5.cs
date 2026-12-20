@@ -109,9 +109,11 @@ namespace LastResort.EditorTools
         };
 
         /// <summary>Veste os blocos de uma sala do setor 2 com as peças e põe os objetos do chão.</summary>
-        internal static void Dress(RoomLayout layout, Etapa3.LayoutSpec spec)
+        internal static void Dress(RoomLayout layout, Etapa3.LayoutSpec spec) => Dress(PropKit.Habitat(MaterialDir), layout, spec);
+
+        /// <summary>O mesmo para qualquer setor: o kit de peças diz a cara dele.</summary>
+        internal static void Dress(PropKit kit, RoomLayout layout, Etapa3.LayoutSpec spec)
         {
-            var kit = PropKit.Habitat(MaterialDir);
             var root = new GameObject("Peças").transform;
             root.SetParent(layout.transform, false);
             var blocks = layout.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Bloco").ToArray();
@@ -157,9 +159,14 @@ namespace LastResort.EditorTools
         /// Capturas (setor 2 pelo atalho de teste, pasta temporária): cada uma das 12 salas, com inimigos nas de combate (mistura
         /// de Corredor, Civil, Escudeiro, Atirador) e o chefão na arena, vistas pela câmera do jogo com a luz do setor.
         /// </summary>
-        public static void Capturas()
+        public static void Capturas() =>
+            RunCapturas("Capturas4_5", CaptureDir, TestStartMode.Sector2, (role, k) =>
+                role == EnemyRole.Light ? (k % 2 == 0 ? EnemyRole.Swarm : EnemyRole.Civilian) : role == EnemyRole.Heavy ? EnemyRole.Shield : role);
+
+        /// <summary>Capturas das salas de um setor; <paramref name="pickRole"/> diz o que nasce em cada ponto (índice na sala).</summary>
+        internal static void RunCapturas(string tag, string captureDir, TestStartMode mode, System.Func<EnemyRole, int, EnemyRole> pickRole)
         {
-            Directory.CreateDirectory(CaptureDir);
+            Directory.CreateDirectory(captureDir);
             string folder = Path.Combine(Path.GetTempPath(), "lastresort-captura-" + System.Guid.NewGuid().ToString("N"));
             float start = -1f, roomAt = -1f;
             int room = -1;
@@ -169,7 +176,7 @@ namespace LastResort.EditorTools
             Transform roomParent = null;
             var spawned = new List<EnemyBrain>();
 
-            SmokeRunner.Run(Etapa3_5.MenuScenePath, "Capturas4_5", int.MaxValue, (frame, errors) =>
+            SmokeRunner.Run(Etapa3_5.MenuScenePath, tag, int.MaxValue, (frame, errors) =>
             {
                 if (done) return;
                 float now = Time.unscaledTime;
@@ -183,7 +190,7 @@ namespace LastResort.EditorTools
                 if (!inGame)
                 {
                     if (menu == null || frame < 3) return;
-                    TestStart.Activate(TestStartMode.Sector2, folder);
+                    TestStart.Activate(mode, folder);
                     menu.StartTestIfPending();
                     inGame = true;
                     since = now;
@@ -229,7 +236,7 @@ namespace LastResort.EditorTools
 
                 void Add(EnemyRole role, Vector3 at, int k)
                 {
-                    var pick = role == EnemyRole.Light ? (k % 2 == 0 ? EnemyRole.Swarm : EnemyRole.Civilian) : role == EnemyRole.Heavy ? EnemyRole.Shield : role;
+                    var pick = role == EnemyRole.Boss ? role : pickRole(role, k);
                     var template = pick == EnemyRole.Boss ? Object.FindObjectsByType<BossEnemy>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault() : loader.PickTemplate(pick, 0);
                     if (template == null) { errors.Add("Sem molde para " + pick); return; }
                     var e = Object.Instantiate(template, at, Quaternion.Euler(0f, 180f, 0f));
@@ -246,14 +253,14 @@ namespace LastResort.EditorTools
                 var window = EditorWindow.GetWindow(System.Type.GetType("UnityEditor.GameView,UnityEditor"));
                 window.position = new Rect(0, 0, 1920, 1110);
                 window.Repaint();
-                ScreenCapture.CaptureScreenshot(Path.Combine(CaptureDir, name));
+                ScreenCapture.CaptureScreenshot(Path.Combine(captureDir, name));
             }
 
             void Finish(List<string> errors)
             {
                 done = true;
-                Debug.Log("[Capturas4_5] Capturas em " + CaptureDir + "; erros: " + errors.Count);
-                foreach (var e in errors) Debug.Log("[Capturas4_5] " + e);
+                Debug.Log("[" + tag + "] Capturas em " + captureDir + "; erros: " + errors.Count);
+                foreach (var e in errors) Debug.Log("[" + tag + "] " + e);
                 Persistence.FolderOverride = null;
                 try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
                 EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
@@ -261,16 +268,23 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>
-        /// Fumaça da 4.5 (sem <c>-quit</c>): o piloto automático atravessa o setor 2 inteiro, em tentativas novas (sementes
-        /// diferentes), até ter passado pelas 12 salas e pelo chefão; a cada sala confere que todo inimigo nasce na malha, tem
-        /// caminho até o jogador e que o jogador tem caminho até a porta. Falha com aviso de NavMesh, sala sem caminho ou tempo
-        /// esgotado. Ao passar do chefão vai ao setor 3, e confere as memórias 12 e 14.
+        /// Fumaça da 4.5 (sem <c>-quit</c>): o piloto automático atravessa o setor 2 inteiro, até ter passado pelas 12 salas e
+        /// pelo chefão, vai ao setor 3 e confere as memórias 12 e 14. O que ela confere está em <see cref="RunSectorSmoke"/>.
         /// </summary>
-        public static void SmokeTest()
+        public static void SmokeTest() =>
+            RunSectorSmoke("Etapa4_5", 2, TestStartMode.Sector2, () => RunState.Sector == 3, new[] { 12, 14 }, "o setor 3");
+
+        /// <summary>
+        /// O piloto atravessa o setor em tentativas novas (sementes diferentes) até ter passado pelas 12 salas e saído dele; a
+        /// cada sala confere que todo inimigo nasce na malha, tem caminho até o jogador e que o jogador tem caminho até a porta.
+        /// Falha com aviso de NavMesh, sala sem caminho ou tempo esgotado. <paramref name="left"/> diz se a porta do chefão
+        /// foi atravessada, e <paramref name="memories"/> o que já deve ter saído então.
+        /// </summary>
+        internal static void RunSectorSmoke(string tag, int number, TestStartMode mode, System.Func<bool> left, int[] memories, string after)
         {
             const float Timeout = 520f;
             const int MaxAttempts = 8;
-            string folder = Path.Combine(Path.GetTempPath(), "lastresort-4-5-" + System.Guid.NewGuid().ToString("N"));
+            string folder = Path.Combine(Path.GetTempPath(), "lastresort-" + tag + "-" + System.Guid.NewGuid().ToString("N"));
             float start = -1f;
             bool done = false, attached = false;
             int attempts = 0, navWarnings = 0, crossed = 0;
@@ -284,7 +298,7 @@ namespace LastResort.EditorTools
             };
             Application.logMessageReceived += hook;
 
-            SmokeRunner.Run(Etapa3_5.MenuScenePath, "Etapa4_5", int.MaxValue, (frame, errors) =>
+            SmokeRunner.Run(Etapa3_5.MenuScenePath, tag, int.MaxValue, (frame, errors) =>
             {
                 if (done) return;
                 float now = Time.unscaledTime;
@@ -303,7 +317,7 @@ namespace LastResort.EditorTools
                 {
                     if (menu == null || frame < 3) return;
                     Persistence.FolderOverride = folder;
-                    TestStart.Activate(TestStartMode.Sector2, folder);
+                    TestStart.Activate(mode, folder);
                     menu.StartTestIfPending();
                     bot = AutoPlay.Attach(8f);
                     attached = true;
@@ -313,19 +327,19 @@ namespace LastResort.EditorTools
                 if (menu != null) return; // entre uma tentativa e outra o AutoPlay mantém o menu andando
                 if (director == null || player == null || loader == null) return;
 
-                if (RunState.Sector == 3)
+                if (left())
                 {
                     crossed++;
-                    if (!StoryState.Progress.IsUnlocked(12)) errors.Add("Memória 12 (metade do setor 2) não saiu");
-                    if (!StoryState.Progress.IsUnlocked(14)) errors.Add("Memória 14 (chefão do setor 2) não saiu");
+                    foreach (int memory in memories)
+                        if (!StoryState.Progress.IsUnlocked(memory)) errors.Add("Memória " + memory + " (setor " + number + ") não saiu");
                     if (seen.Count >= 12 || attempts >= MaxAttempts) { Finish(errors); return; }
                     attempts++;
                     Time.timeScale = 1f;
-                    TestStart.Activate(TestStartMode.Sector2, folder);
+                    TestStart.Activate(mode, folder);
                     SceneManager.LoadScene(Etapa3_5.MenuScenePath.Replace("Assets/Scenes/", "").Replace(".unity", ""));
                     return;
                 }
-                if (RunState.Sector != 2) return;
+                if (RunState.Sector != number) return;
                 string name = loader.Current != null ? loader.Current.DisplayName : "";
                 if (name.Length == 0) return;
                 seen.Add(name);
@@ -360,9 +374,9 @@ namespace LastResort.EditorTools
                 Time.timeScale = 1f;
                 if (navWarnings > 0) errors.Add("Avisos de NavMesh: " + navWarnings);
                 if (seen.Count < 12) errors.Add("Só " + seen.Count + "/12 salas vistas (" + string.Join(", ", seen) + ")");
-                if (crossed == 0) errors.Add("Nunca passou do setor 2 para o 3");
-                Debug.Log("[Etapa4_5] Salas vistas: " + seen.Count + "/12 em " + attempts + " tentativas; passagens 2->3: " + crossed + "; erros: " + errors.Count);
-                foreach (var e in errors.Distinct()) Debug.Log("[Etapa4_5] " + e);
+                if (crossed == 0) errors.Add("Nunca passou do setor " + number + " para " + after);
+                Debug.Log("[" + tag + "] Salas vistas: " + seen.Count + "/12 em " + attempts + " tentativas; passagens para " + after + ": " + crossed + "; erros: " + errors.Count);
+                foreach (var e in errors.Distinct()) Debug.Log("[" + tag + "] " + e);
                 Persistence.FolderOverride = null;
                 try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
                 EditorApplication.Exit(errors.Count == 0 ? 0 : 1);

@@ -68,7 +68,8 @@ namespace LastResort.EditorTools
             });
             var rooms2 = build(2, Etapa4_5.Specs);
             var second = Etapa4_6.Configure(Etapa4_5.Configure(Provisional(2, rooms2), rooms2), types);
-            var third = Provisional(3, build(3, GreySpecs(3)));
+            var rooms3 = build(3, Etapa4_8.Specs);
+            var third = Etapa4_8.Configure(Provisional(3, rooms3), rooms3);
             Etapa4_2.WireSectors(second, third); // memórias 8 a 22 e Voz (fatia 4.2)
             Etapa4_6.MarkCallsProvisional(second);
             return Ensure<SectorCatalog>("CatalogoSetores", c => c.sectors = new[] { first, second, third });
@@ -83,51 +84,6 @@ namespace LastResort.EditorTools
                 s.boss = types.boss;
                 s.bossName = "Chefão do setor " + number + " (provisório)";
             });
-        }
-
-        /// <summary>Entrada vazia, três salas cinza e a arena do chefão 1 com outro nome.</summary>
-        static Etapa3.LayoutSpec[] GreySpecs(int sector)
-        {
-            string suffix = " do setor " + sector + " (provisória)";
-            bool second = sector == 2;
-            var arena = Etapa3.Specs[Etapa3.Specs.Length - 1];
-            return new[]
-            {
-                new Etapa3.LayoutSpec { name = "Entrada" + suffix },
-                new Etapa3.LayoutSpec
-                {
-                    name = "Sala A" + suffix,
-                    blocks = second
-                        ? new[] { (new Vector3(-3.5f, 0f, 1f), new Vector3(2f, 1.4f, 4f)), (new Vector3(3.5f, 0f, 1f), new Vector3(2f, 1.4f, 4f)) }
-                        : new[] { (new Vector3(0f, 0f, 2f), new Vector3(6f, 1.4f, 1f)) },
-                    chasers = new[] { new Vector3(-6f, 0f, 6f), new Vector3(6f, 0f, 6f) },
-                    shooters = new[] { new Vector3(0f, 0f, 6.5f) },
-                },
-                new Etapa3.LayoutSpec
-                {
-                    name = "Sala B" + suffix,
-                    blocks = second
-                        ? new[] { (new Vector3(0f, 0f, 2f), new Vector3(2.5f, 1.4f, 2.5f)) }
-                        : new[] { (new Vector3(-4f, 0f, 3f), new Vector3(1.5f, 2f, 1.5f)), (new Vector3(4f, 0f, 0f), new Vector3(1.5f, 2f, 1.5f)) },
-                    shooters = new[] { new Vector3(-6f, 0f, 6f), new Vector3(6f, 0f, 6f) },
-                    rams = new[] { new Vector3(0f, 0f, 6.5f) },
-                },
-                new Etapa3.LayoutSpec
-                {
-                    name = "Sala C" + suffix,
-                    blocks = second
-                        ? new[] { (new Vector3(-5f, 0f, 2f), new Vector3(4f, 0.8f, 0.8f)), (new Vector3(5f, 0f, 2f), new Vector3(4f, 0.8f, 0.8f)) }
-                        : new[]
-                        {
-                            (new Vector3(-5f, 0f, 1f), new Vector3(1.2f, 1.6f, 1.2f)), (new Vector3(0f, 0f, 3f), new Vector3(1.2f, 1.6f, 1.2f)),
-                            (new Vector3(5f, 0f, 1f), new Vector3(1.2f, 1.6f, 1.2f)),
-                        },
-                    chasers = new[] { new Vector3(-6f, 0f, 5f), new Vector3(6f, 0f, 5f) },
-                    shooters = new[] { new Vector3(-3f, 0f, 7f) },
-                    rams = new[] { new Vector3(3f, 0f, 7f) },
-                },
-                new Etapa3.LayoutSpec { name = "Arena" + suffix, blocks = arena.blocks, bosses = arena.bosses, adds = arena.adds },
-            };
         }
 
         static T Ensure<T>(string file, Action<T> init) where T : ScriptableObject
@@ -320,7 +276,10 @@ namespace LastResort.EditorTools
             var data = ProgressStore.Load(Persistence.ProgressPath, out var status);
             if (status != LoadStatus.Loaded) { errors.Add("Save ilegível: " + status); return; }
             Debug.Log("[Etapa4_1] No disco: " + JsonUtility.ToJson(data));
-            if (data.deepestSector != 3 || data.bestDepth != (attempts == 1 ? 1 : 4)) errors.Add("Profundidade no disco: setor " + data.deepestSector + ", sala " + data.bestDepth);
+            // A que vence o ciclo vai até a arena do setor 3, que sorteia de 8 a 10 salas (4.8).
+            bool depthOk = attempts == 1 ? data.bestDepth == 1
+                : data.bestDepth >= SectorGenerator.DefaultMinRooms - 1 && data.bestDepth <= SectorGenerator.DefaultMaxRooms - 1;
+            if (data.deepestSector != 3 || !depthOk) errors.Add("Profundidade no disco: setor " + data.deepestSector + ", sala " + data.bestDepth);
             if (data.attempts != old.attempts + attempts) errors.Add("Tentativas no disco: " + data.attempts);
             if (data.sectorsCompleted != old.sectorsCompleted + sectorsWon) errors.Add("Setores vencidos no disco: " + data.sectorsCompleted);
             if (data.bestClearSeconds <= 0f || (data.bestCycleSeconds > 0f) != (attempts == 2)) errors.Add("Tempos no disco: " + data.bestClearSeconds + " e " + data.bestCycleSeconds);

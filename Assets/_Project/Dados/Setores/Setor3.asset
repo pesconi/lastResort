@@ -20,8 +20,15 @@ MonoBehaviour:
   - {fileID: 525005078593500839, guid: 0eb055fc3bb65b24c8d3d83d465c5c8b, type: 3}
   - {fileID: 3518764583007878692, guid: 8bb1dae62f92d9b48a77f3bcfe58cc11, type: 3}
   - {fileID: 6985237413423943499, guid: e76da9a86ff952a4daa1734330a628c4, type: 3}
-  minRooms: 5
-  maxRooms: 5
+  - {fileID: 250936319849110465, guid: addc59c2b6037ec4981cac532a647af5, type: 3}
+  - {fileID: 6108678502168468096, guid: 42e1419e9f83e4341904047aaffe604a, type: 3}
+  - {fileID: 7781193343648817090, guid: 718c9d65d8298934e810cb51b5a9af64, type: 3}
+  - {fileID: 1079954022529404486, guid: 7ef1a3a892ce2614d893a32e40b4f4e3, type: 3}
+  - {fileID: 2165365491095603421, guid: 96c4176d44aa2b641b950273a5180fb0, type: 3}
+  - {fileID: 1314532704215524310, guid: 2d08ed025f78f2f46be5028990282261, type: 3}
+  - {fileID: 769532319516968414, guid: 12ab681304a0f8a488ea1b9938719b85, type: 3}
+  minRooms: 8
+  maxRooms: 10
   enemies:
   - {fileID: 11400000, guid: e8d904edeeb278d4fb3383d6c75cd432, type: 2}
   - {fileID: 11400000, guid: 21f13c6a6b39b4244a6766832af450dc, type: 2}
@@ -62,13 +69,13 @@ MonoBehaviour:
     advance: 10000000110000001200000014000000i
   voice: {fileID: 11400000, guid: 7e9428fc16c0dcc4da4c25fb33f82eab, type: 2}
   look:
-    enabled: 0
-    ambient: {r: 0.07, g: 0.09, b: 0.12, a: 1}
-    fog: {r: 0.07, g: 0.09, b: 0.12, a: 1}
-    lightColor: {r: 1, g: 1, b: 1, a: 1}
-    lightMix: 0.6
-    glowTint: {r: 1, g: 1, b: 1, a: 1}
-    surfaceTint: {r: 1, g: 1, b: 1, a: 1}
-    colorFilter: {r: 0.88, g: 0.96, b: 1.05, a: 1}
-    shadowTone: {r: 0.32, g: 0.5, b: 0.58, a: 1}
-    saturation: -30
+    enabled: 1
+    ambient: {r: 0.11, g: 0.06, b: 0.115, a: 1}
+    fog: {r: 0.05, g: 0.022, b: 0.055, a: 1}
+    lightColor: {r: 0.88, g: 0.52, b: 0.95, a: 1}
+    lightMix: 0.65
+    glowTint: {r: 1.9, g: 0.55, b: 1.05, a: 1}
+    surfaceTint: {r: 1.35, g: 0.9, b: 1.12, a: 1}
+    colorFilter: {r: 1.06, g: 0.86, b: 1.04, a: 1}
+    shadowTone: {r: 0.55, g: 0.32, b: 0.56, a: 1}
+    saturation: -22

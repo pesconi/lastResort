@@ -515,3 +515,14 @@ Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com 
 
 - **Aríete: causa e correção confirmadas.** Pilha de carga (semente 2000213663): travou em 4 de 8 antes e em 0 de 9 depois. Doca (semente 29796357): travou em 4 de 4 antes (com o Soldador posto na posição da falha) e em 0 de 6 depois. O defeito existia em pelo menos duas salas do setor 1.
 - **Soldador parado: causa NÃO confirmada.** Posto na posição da falha original, (-2,28; 2,12) contra (0; -1), na Pilha de carga e na Doca, ele atacou nas duas versões. A sala da falha original não foi registrada. A correção do recuo fica como prevenção, e ele não falhou em nenhuma execução posterior a ela. Se voltar a falhar, a fumaça agora imprime sala e semente: comece por elas.
+
+
+## Entrega 4.8: 12 salas do setor 3 (decisões técnicas, 2026-12-20)
+
+- **Salas** (`Editor/Etapa4_8.cs`, prefabs em `Salas/Setor3`; a cena sai de `Etapa3_5.CreateAll`): entrada "Antessala da criogenia", 10 de combate (dormitório frio, fileiras de sono, galeria de vigília, berços em escada, casa de refrigeração, triagem do despertar, antecâmara e anel do núcleo, passarela dos dutos, câmara dos lacrados) e a arena "Câmara do núcleo". O setor sorteia 8 a 10 salas. As salas cinza provisórias (`GreySpecs`) saíram.
+- **Feitas para a mistura do setor**: nenhum ponto de Atirador; 4 ou 5 pontos de Perseguidor (o Guarda e os Civis ocupam vagas deles) e 1 ou 2 de Aríete, no máximo 6 por sala (teste `Sector3RoomsSuitItsMix`); meios abertos para o salto marcado e vãos retos para a investida. Nenhum número de inimigo, onda, chefão ou mistura mudou.
+- **Peças** (`Editor/PropKitCryo.cs`, `PropKit` virou `partial`; materiais em `Materiais/Setor3`): cápsulas deitadas em fileira e em pé com figura escura e sem rosto (como o filtro mostra as pessoas), núcleo com anéis acesos, dutos; coluna e tanque do setor 2 reaproveitados com casco frio. Só visual: o colisor é do bloco.
+- **Cor**: violeta puxado ao magenta, para não se confundir com o azul do setor 1 nem com o âmbar do setor 2; avisos de golpe vermelhos seguem legíveis. Setores 1 e 2 sem mudança.
+- **Objetos do chão**: poucos (manta, sapato, mochila, brinquedo), os mesmos tipos do setor 2; nenhum texto nem fato novo de história.
+- **Arena**: chefão provisório e placas de sempre, meio livre para o comandante da 4.9 (cápsulas em pé como cobertura baixa em largura, fileiras encostadas nas laterais, dois pilares do núcleo ao fundo). A porta segue levando ao corredor do final.
+- **Testes**: os da 4.5 passaram a valer para os setores 2 e 3 (rota dupla, peças sem colisor e objetos longe dos pontos); fumaça e capturas da 4.5 viraram `RunSectorSmoke` e `RunCapturas`, usadas pela 4.8. A fumaça `Etapa4_8` vai até o corredor do final.

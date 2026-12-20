@@ -125,35 +125,52 @@ namespace LastResort.Tests
             }
         }
 
-        // ---- Setor 2 (4.5): 12 salas, cada uma com mais de um caminho ao redor dos obstáculos --------------------------
+        // ---- Setores 2 (4.5) e 3 (4.8): 12 salas, cada uma com mais de um caminho ao redor dos obstáculos ----------------
 
         const float Cell = 0.25f, Half = 8.8f;
 
-        static IEnumerable<TestCaseData> Sector2Rooms() =>
-            Enumerable.Range(0, 12).Select(i => new TestCaseData(i).SetName("Sector2RoomHasMoreThanOneRoute(sala " + i + ")"));
+        static IEnumerable<TestCaseData> DressedRooms(string test) =>
+            new[] { 2, 3 }.SelectMany(s => Enumerable.Range(0, 12).Select(i => new TestCaseData(s, i).SetName(test + "(setor " + s + ", sala " + i + ")")));
+        static IEnumerable<TestCaseData> RouteRooms() => DressedRooms("RoomHasMoreThanOneRoute");
+        static IEnumerable<TestCaseData> PropRooms() => DressedRooms("PropsAreVisualOnlyAndClear");
 
         [Test]
-        public void Sector2HasTwelveUniqueRoomsWithItsOwnLook()
+        public void SectorHasTwelveUniqueRoomsWithItsOwnLook([Values(2, 3)] int number)
         {
-            var sector = Catalog.Find(2);
+            var sector = Catalog.Find(number);
             Assert.AreEqual(12, sector.rooms.Length);
             Assert.That(sector.rooms.Select(r => r.DisplayName), Is.Unique);
             Assert.AreEqual(SectorGenerator.DefaultMinRooms, sector.minRooms);
             Assert.AreEqual(SectorGenerator.DefaultMaxRooms, sector.maxRooms);
-            Assert.IsTrue(sector.look.enabled, "setor 2 sem cor própria");
+            Assert.IsTrue(sector.look.enabled, "setor sem cor própria");
             Assert.IsFalse(Catalog.Find(1).look.enabled, "o setor 1 não muda");
-            Assert.IsFalse(Catalog.Find(3).look.enabled, "o setor 3 não muda");
-            // O sorteio do setor 2 passa pelas 12 salas em algum conjunto de sementes.
+            Assert.AreNotEqual(Catalog.Find(2).look.lightColor, Catalog.Find(3).look.lightColor);
+            // O sorteio passa pelas 12 salas em algum conjunto de sementes.
             var visited = new HashSet<int>();
             for (int seed = 0; seed < 50; seed++) foreach (int room in SectorGenerator.Generate(seed, sector.Plan)) visited.Add(room);
             Assert.AreEqual(12, visited.Count);
         }
 
-        /// <summary>As peças são só visuais (sem colisor) e os objetos do chão ficam longe de pontos de inimigo, da entrada e da porta.</summary>
-        [TestCaseSource(nameof(Sector2Rooms))]
-        public void Sector2PropsAreVisualOnlyAndClear(int index)
+        /// <summary>O setor 3 não tem Atirador: nenhuma sala dele tem ponto de um, e todas dão vaga para Guarda e Civis.</summary>
+        [Test]
+        public void Sector3RoomsSuitItsMix()
         {
-            var layout = Catalog.Find(2).rooms[index];
+            var sector = Catalog.Find(3);
+            foreach (var layout in sector.rooms.Skip(1).Take(10))
+            {
+                var roles = layout.Spawns.Select(s => s.enemy.role).ToArray();
+                Assert.That(roles, Has.None.EqualTo(EnemyRole.Ranged), layout.DisplayName);
+                Assert.GreaterOrEqual(roles.Count(r => r == EnemyRole.Light), 4, layout.DisplayName + ": poucas vagas de Perseguidor");
+                Assert.That(roles.Count(r => r == EnemyRole.Heavy), Is.InRange(1, 2), layout.DisplayName + ": Aríetes");
+                Assert.LessOrEqual(roles.Length, 6, layout.DisplayName + ": onda maior que o teto");
+            }
+        }
+
+        /// <summary>As peças são só visuais (sem colisor) e os objetos do chão ficam longe de pontos de inimigo, da entrada e da porta.</summary>
+        [TestCaseSource(nameof(PropRooms))]
+        public void PropsAreVisualOnlyAndClear(int number, int index)
+        {
+            var layout = Catalog.Find(number).rooms[index];
             var props = layout.transform.Find("Peças");
             Assert.IsNotNull(props, layout.DisplayName + ": sem peças");
             Assert.AreEqual(0, props.GetComponentsInChildren<Collider>(true).Length, layout.DisplayName + ": peça com colisor");
@@ -174,10 +191,10 @@ namespace LastResort.Tests
         /// de inimigo e a porta, e continua alcançando depois de fechar qualquer disco de 1 m de raio fora da entrada e da porta,
         /// ou seja, nenhuma passagem única bloqueável e nenhum canto sem saída.
         /// </summary>
-        [TestCaseSource(nameof(Sector2Rooms))]
-        public void Sector2RoomHasMoreThanOneRoute(int index)
+        [TestCaseSource(nameof(RouteRooms))]
+        public void RoomHasMoreThanOneRoute(int number, int index)
         {
-            var layout = Catalog.Find(2).rooms[index];
+            var layout = Catalog.Find(number).rooms[index];
             var blocks = layout.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Bloco")
                 .Select(t => new Bounds(t.position, t.lossyScale + new Vector3(1f, 0f, 1f) * 1.0f)).ToArray(); // + 2 x 0,5 m
             int n = Mathf.RoundToInt(2f * Half / Cell) + 1;

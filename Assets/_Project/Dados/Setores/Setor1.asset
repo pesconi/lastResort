@@ -48,6 +48,18 @@ MonoBehaviour:
     civilianMinRoom: 7
     civilianRoomChance: 0.5
     civilianMaxPerWave: 1
+    replaceShooters: 0
+    guardMaxPerWave: 0
+    guardChance: 0
+  faceFlash:
+    enabled: 0
+    firstDelayMin: 0
+    firstDelayMax: 0
+    gapMin: 0
+    gapMax: 0
+    durationMin: 0
+    durationMax: 0
+    maxPerRoom: 0
   boss: {fileID: 11400000, guid: 75a64ab62b119e441892b7eb6603cd74, type: 2}
   bossName: "Chefe de seguran\xE7a"
   memories:
@@ -56,3 +68,14 @@ MonoBehaviour:
     boss: 7
     advance: 02000000030000000500000006000000i
   voice: {fileID: 11400000, guid: f71b8faa40d2478468447071930458e5, type: 2}
+  look:
+    enabled: 0
+    ambient: {r: 0.07, g: 0.09, b: 0.12, a: 1}
+    fog: {r: 0.07, g: 0.09, b: 0.12, a: 1}
+    lightColor: {r: 1, g: 1, b: 1, a: 1}
+    lightMix: 0.6
+    glowTint: {r: 1, g: 1, b: 1, a: 1}
+    surfaceTint: {r: 1, g: 1, b: 1, a: 1}
+    colorFilter: {r: 0.88, g: 0.96, b: 1.05, a: 1}
+    shadowTone: {r: 0.32, g: 0.5, b: 0.58, a: 1}
+    saturation: -30

@@ -190,7 +190,7 @@ namespace LastResort.EditorTools
                     strip.SetParent(layouts[1].transform, true);
                 BuildCapsule(layouts[0].transform, trim, cold);
             });
-            var campaign = Etapa4_1.EnsureCampaign(types, sector1, (number, specs) => BuildRooms(number, specs, obstacle, types, null, number == 2 ? Etapa4_5.Dress : null));
+            var campaign = Etapa4_1.EnsureCampaign(types, sector1, (number, specs) => BuildRooms(number, specs, obstacle, types, null, number == 2 ? Etapa4_5.Dress : number == 3 ? Etapa4_8.Dress : null));
 
             var sala = Find("Sala");
             var director = sala.GetComponent<RoomDirector>();

@@ -6,10 +6,10 @@ namespace LastResort.EditorTools
 {
     /// <summary>
     /// Peças de cenário por código (primitivas e materiais do projeto), reaproveitáveis entre setores: a 4.5 usa beliches,
-    /// divisórias, mesas, canteiros e tubulação; a 4.8 acrescenta cápsulas de criogenia sem mexer aqui. Tudo é só visual
+    /// divisórias, mesas, canteiros e tubulação; as peças de criogenia e núcleo (4.8) estão em <c>PropKitCryo.cs</c>. Tudo é só visual
     /// (sem colisor); o colisor é do bloco da sala, que a peça veste.
     /// </summary>
-    internal sealed class PropKit
+    internal sealed partial class PropKit
     {
         public Material frame, mattress, blanket, panel, wood, planter, soil, leaf, leafLight, growLight, pipe, window, locker, lockerDoor;
         public Material mug, bag, shoe, toy, cloth;
@@ -66,13 +66,13 @@ namespace LastResort.EditorTools
         public Material BaseOf(string kind) => kind switch
         {
             "bunk" => frame, "partition" => panel, "table" => wood, "bench" => frame, "planter" => planter, "column" => planter,
-            "locker" => locker, "tank" => pipe, _ => frame,
+            "locker" => locker, "tank" => pipe, "core" => coreBody, _ => frame,
         };
 
         /// <summary>Veste um bloco: <paramref name="center"/> é o centro no chão (y = 0) e <paramref name="size"/> o tamanho do colisor.</summary>
         public void Dress(Transform root, string kind, Vector3 center, Vector3 size, Renderer block, int seed)
         {
-            if (block != null) { block.sharedMaterial = BaseOf(kind); if (kind == "column") block.enabled = false; }
+            if (block != null) { block.sharedMaterial = BaseOf(kind); if (kind == "column" || kind == "core") block.enabled = false; }
             switch (kind)
             {
                 case "bunk": Bunk(root, center, size); break;
@@ -83,6 +83,10 @@ namespace LastResort.EditorTools
                 case "column": Column(root, center, size, seed); break;
                 case "locker": Locker(root, center, size); break;
                 case "tank": Tank(root, center, size); break;
+                case "pod": Pods(root, center, size); break;
+                case "upright": Upright(root, center, size); break;
+                case "core": Core(root, center, size); break;
+                case "conduit": Conduit(root, center, size); break;
             }
         }
 
