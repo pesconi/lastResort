@@ -66,15 +66,25 @@ namespace LastResort.Room
         public void Register(EnemyBrain enemy)
         {
             if (enemy == null) return;
-            enemy.SetTarget(player.Combatant);
             enemy.Defeated += OnEnemyDefeated;
             registered.Add(enemy);
+            if (!started) return; // nascido antes do Start (onda 1 de setor com mistura): o Start o conta e dá o alvo
+            enemy.SetTarget(player.Combatant);
             enemiesLeft++;
         }
+
+        bool started;
 
         void Start()
         {
             enemiesLeft = 0;
+            started = true;
+            foreach (var enemy in registered)
+            {
+                if (enemy == null) continue;
+                enemy.SetTarget(player.Combatant);
+                enemiesLeft++;
+            }
             foreach (var enemy in enemies)
             {
                 if (enemy == null) continue;

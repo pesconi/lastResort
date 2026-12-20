@@ -73,7 +73,9 @@ namespace LastResort.Room
             if (final) director.EnterFinalMode();
 
             var enemies = new List<EnemyBrain>();
-            foreach (var spawn in Current.Spawns) Spawn(Template(spawn.enemy), spawn.point, enemies);
+            // Setor com mistura: o planejador monta a onda 1 inteira (RoomWaves), então os inimigos da sala não nascem aqui.
+            if (final || Current.Spawns.Count == 0 || !RoomWavePlanner.TakesOver(Sector.mix, RunState.HasRun ? RunState.Seed : 0, RunState.Index))
+                foreach (var spawn in Current.Spawns) Spawn(Template(spawn.enemy), spawn.point, enemies);
             foreach (var point in Current.BossSpawns) if (!final) Spawn(Template(Sector.boss), point, enemies);
             director.Setup(campaign, Sector, Current.DisplayName, enemies.ToArray());
         }

@@ -35,7 +35,8 @@ namespace LastResort.Room
         public IReadOnlyList<RoomWave> Plan => plan;
         public int ExtraSpawned { get; private set; }
 
-        void Start()
+        // Awake (não Start): o diretor conta no Start dele os inimigos que já nasceram, e a onda 1 de um setor com mistura nasce aqui.
+        void Awake()
         {
             var layout = loader.Current;
             if (layout == null) return;
@@ -49,12 +50,20 @@ namespace LastResort.Room
             var rules = tuning.Rules();
             rules.welderForced = TestStart.Active && TestStart.Mode == TestStartMode.Welder;
             bool welderAllowed = loader.Sector != null && loader.Sector.enemies.Any(e => e != null && e.role == EnemyRole.Welder);
-            plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, RunState.HasRun ? RunState.Seed : 0, RunState.Index, rules, welderAllowed);
+            int seed = RunState.HasRun ? RunState.Seed : 0;
+            var mix = loader.Sector != null ? loader.Sector.mix : default;
+            plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, seed, RunState.Index, rules, welderAllowed, mix);
             if (plan.Count == 0) return;
-            AttemptLog.RoomWaves(plan.Count);
 
-            // O que a onda 1 tem além da sala original (o +1 das salas vazias) entra já na carga.
-            SpawnGroup(plan[0].chasers - light.Length, plan[0].shooters - ranged.Length, plan[0].rams - heavy.Length, plan[0].welders);
+            // Com a mistura do setor a sala original não gerou ninguém: a onda 1 nasce inteira daqui. Senão, só o que ela
+            // tem além da sala original (o +1 das salas vazias) entra já na carga.
+            if (RoomWavePlanner.TakesOver(mix, seed, RunState.Index)) SpawnWave(plan[0]);
+            else SpawnGroup(plan[0].chasers - light.Length, plan[0].shooters - ranged.Length, plan[0].rams - heavy.Length, plan[0].welders);
+        }
+
+        void Start()
+        {
+            if (plan.Count > 0) AttemptLog.RoomWaves(plan.Count);
         }
 
         /// <summary>Chamado pelo diretor quando a onda em curso acabou. Verdadeiro se há onda a vir (a sala ainda não está limpa).</summary>
@@ -78,7 +87,25 @@ namespace LastResort.Room
             if (spawnAt < 0f || Time.time < spawnAt) return;
             spawnAt = -1f;
             var wave = plan[current];
+            SpawnWave(wave);
+        }
+
+        void SpawnWave(RoomWave wave)
+        {
             SpawnGroup(wave.chasers, wave.shooters, wave.rams, wave.welders);
+            for (int i = 0; i < wave.shields; i++) Spawn(loader.PickTemplate(EnemyRole.Shield, i));
+            for (int i = 0; i < wave.civilians; i++) Spawn(loader.PickTemplate(EnemyRole.Civilian, i));
+            for (int i = 0; i < wave.swarms; i++) SpawnSwarm(i);
+        }
+
+        /// <summary>Um bando de Corredor: tamanho sorteado (de forma determinista) entre o mínimo e o máximo do setor.</summary>
+        void SpawnSwarm(int index)
+        {
+            var mix = loader.Sector.mix;
+            var rng = new System.Random(unchecked((RunState.HasRun ? RunState.Seed : 0) * 911 + RunState.Index * 57 + CurrentWave * 13 + index));
+            int size = rng.Next(mix.swarmSizeMin, Mathf.Max(mix.swarmSizeMin, mix.swarmSizeMax) + 1);
+            var template = loader.PickTemplate(EnemyRole.Swarm, index);
+            for (int i = 0; i < size; i++) Spawn(template);
         }
 
         void SpawnGroup(int chasers, int shooters, int rams, int welders)

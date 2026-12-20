@@ -10,11 +10,17 @@ namespace LastResort.Core
         public readonly int shooters;
         public readonly int rams;
         public readonly int welders;
-        public RoomWave(int chasers, int shooters, int rams, int welders = 0)
+        public readonly int shields;
+        /// <summary>Bandos de Corredor (cada um com vários corpos, mas só <see cref="WaveMix.SwarmSlots"/> vagas).</summary>
+        public readonly int swarms;
+        public readonly int civilians;
+        public RoomWave(int chasers, int shooters, int rams, int welders = 0, int shields = 0, int swarms = 0, int civilians = 0)
         {
             this.chasers = chasers; this.shooters = shooters; this.rams = rams; this.welders = welders;
+            this.shields = shields; this.swarms = swarms; this.civilians = civilians;
         }
-        public int Total => chasers + shooters + rams + welders;
+        /// <summary>Vagas da onda: o bando conta como 2, o Civil ocupa a vaga de outro e entra aqui.</summary>
+        public int Total => chasers + shooters + rams + welders + shields + swarms * WaveMix.SwarmSlots + civilians;
     }
 
     /// <summary>Números do planejador de ondas (vêm de <c>RoomWaveTuning</c>).</summary>
@@ -54,7 +60,7 @@ namespace LastResort.Core
     {
         /// <summary>Lista de ondas; vazia para sala sem inimigos de combate (cápsula, chefão).</summary>
         public static List<RoomWave> Plan(int chasers, int shooters, int rams, int seed, int roomIndex, RoomWaveRules rules,
-            bool welderAllowed = false)
+            bool welderAllowed = false, WaveMix mix = default)
         {
             var waves = new List<RoomWave>();
             int baseTotal = chasers + shooters + rams;
@@ -71,6 +77,7 @@ namespace LastResort.Core
                 if (c >= s) s++; else c++;
             }
             waves.Add(new RoomWave(c, s, rams));
+            // Setor com mistura: o total de cada onda é o mesmo; só mudam os papéis.
 
             float ramShare = (float)rams / baseTotal;
             int light = chasers + shooters;
@@ -86,8 +93,60 @@ namespace LastResort.Core
                 int sh = (int)Math.Round(rest * Math.Min(1f, shooterShare + rules.shooterBias), MidpointRounding.AwayFromZero);
                 waves.Add(new RoomWave(rest - sh, sh, r));
             }
+            if (mix.active) ApplyMix(waves, seed, roomIndex, mix, rules.maxPerWave);
             if (welderAllowed) AddWelders(waves, seed, roomIndex, rules);
             return waves;
+        }
+
+        /// <summary>
+        /// Mistura do setor (4.4): troca papéis sem mudar o total de vagas da onda. Sorteio próprio, para o das ondas
+        /// não se mexer. Os perseguidores viram Escudeiro, bando de Corredor (2 vagas) ou Atirador; os aríetes viram
+        /// Escudeiro; o Civil ocupa a vaga de um perseguidor ou de um atirador (sempre sobra 1 atirador ou perseguidor).
+        /// </summary>
+        static bool CivilianRoomRoll(Random rng, int roomIndex, WaveMix mix) =>
+            mix.civilianMaxPerWave > 0 && roomIndex >= mix.civilianMinRoom && rng.NextDouble() < mix.civilianRoomChance;
+
+        /// <summary>
+        /// Esta sala tem as ondas montadas só pelo planejador (a sala original não gera os inimigos)? Verdadeiro nos
+        /// setores que trocam papéis e, nos outros, só na sala que sorteou Civil: as demais ficam como eram.
+        /// </summary>
+        public static bool TakesOver(WaveMix mix, int seed, int roomIndex) =>
+            mix.active && (mix.AlwaysTakesOver
+                || CivilianRoomRoll(new Random(unchecked(seed * 4001 + roomIndex * 7727 + 29)), roomIndex, mix));
+
+        public static void ApplyMix(List<RoomWave> waves, int seed, int roomIndex, WaveMix mix, int maxPerWave = 6)
+        {
+            var rng = new Random(unchecked(seed * 4001 + roomIndex * 7727 + 29));
+            bool civilRoom = CivilianRoomRoll(rng, roomIndex, mix);
+            for (int k = 0; k < waves.Count; k++)
+            {
+                var w = waves[k];
+                int c = w.chasers, s = w.shooters, r = w.rams, sh = 0, sw = 0, cv = 0;
+                if (mix.replaceRams) { sh += r; r = 0; }
+                if (mix.replaceChasers)
+                {
+                    int free = c; c = 0;
+                    if (civilRoom) { cv = Math.Min(mix.civilianMaxPerWave, free); free -= cv; }
+                    while (free > 0)
+                    {
+                        if (free >= WaveMix.SwarmSlots && sw < mix.swarmMaxPerWave && rng.NextDouble() < mix.swarmChance)
+                        { sw++; free -= WaveMix.SwarmSlots; }
+                        else if (sh < mix.shieldMaxPerWave && rng.NextDouble() < mix.shieldChance) { sh++; free--; }
+                        else { s++; free--; }
+                    }
+                }
+                if (civilRoom)
+                {
+                    while (cv < mix.civilianMaxPerWave && !mix.replaceChasers)
+                    {
+                        if (c > 0) c--;
+                        else if (s > 1) s--;
+                        else break;
+                        cv++;
+                    }
+                }
+                waves[k] = new RoomWave(c, s, r, 0, sh, sw, cv);
+            }
         }
 
         /// <summary>
@@ -107,7 +166,8 @@ namespace LastResort.Core
                 var w = waves[k];
                 if (w.chasers + w.shooters < 2) continue; // a onda não pode ficar só com ele
                 bool fromChaser = w.chasers >= w.shooters;
-                waves[k] = new RoomWave(w.chasers - (fromChaser ? 1 : 0), w.shooters - (fromChaser ? 0 : 1), w.rams, 1);
+                waves[k] = new RoomWave(w.chasers - (fromChaser ? 1 : 0), w.shooters - (fromChaser ? 0 : 1), w.rams, 1,
+                    w.shields, w.swarms, w.civilians);
             }
         }
     }

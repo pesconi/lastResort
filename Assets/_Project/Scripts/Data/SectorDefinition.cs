@@ -21,6 +21,8 @@ namespace LastResort.Data
         [Min(3)] public int maxRooms = SectorGenerator.DefaultMaxRooms;
         [Tooltip("Inimigos do setor: servem às ondas quando a sala não tem nenhum do papel pedido, e aos reforços do chefão.")]
         public EnemyDefinition[] enemies = new EnemyDefinition[0];
+        [Tooltip("Quem entra nas ondas além da sala original (4.4); desligado = o sorteio antigo.")]
+        public WaveMix mix;
         public EnemyDefinition boss;
         public string bossName = "Chefão";
         public SectorMemories memories = new SectorMemories();

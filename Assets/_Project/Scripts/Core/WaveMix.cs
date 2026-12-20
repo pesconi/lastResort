@@ -1,0 +1,34 @@
+using System;
+
+namespace LastResort.Core
+{
+    /// <summary>
+    /// Quem entra nas ondas de um setor além da sala original (4.4): é dado do setor, não código por inimigo.
+    /// Um setor sem <see cref="active"/> mantém o sorteio antigo, byte a byte.
+    /// </summary>
+    [Serializable]
+    public struct WaveMix
+    {
+        public bool active;
+        /// <summary>Os perseguidores da sala viram vagas livres para Escudeiro, Corredor (bando) e Atirador.</summary>
+        public bool replaceChasers;
+        /// <summary>Os aríetes da sala viram Escudeiros (mesma vaga).</summary>
+        public bool replaceRams;
+        public int shieldMaxPerWave;
+        public float shieldChance;
+        /// <summary>Bandos de Corredor por onda; cada bando conta como <see cref="SwarmSlots"/> vagas.</summary>
+        public int swarmMaxPerWave;
+        public float swarmChance;
+        public int swarmSizeMin;
+        public int swarmSizeMax;
+        /// <summary>Civil armado: primeira sala (índice) em que pode entrar, chance da sala e máximo por onda.</summary>
+        public int civilianMinRoom;
+        public float civilianRoomChance;
+        public int civilianMaxPerWave;
+
+        public const int SwarmSlots = 2;
+
+        /// <summary>O setor troca papéis em toda sala (o planejador monta a onda 1 inteira).</summary>
+        public bool AlwaysTakesOver => active && (replaceChasers || replaceRams);
+    }
+}
