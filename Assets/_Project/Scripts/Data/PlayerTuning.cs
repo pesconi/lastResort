@@ -30,6 +30,8 @@ namespace LastResort.Data
         [Min(0f)] public float dodgeCooldown = 0.6f;
 
         [Header("Ataque")]
+        [Tooltip("Nome da arma no lugar dela na HUD.")]
+        public string weaponName = "Lâmina";
         public MeleeAttackData attack = new MeleeAttackData
         {
             timing = new AttackTiming(0.12f, 0.1f, 0.25f),

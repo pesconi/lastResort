@@ -154,7 +154,8 @@ namespace LastResort.Room
                 var last = AttemptLog.Last;
                 if (last != null && last.currencyEarned > 0 && Time.timeSinceLevelLoad < 12f)
                     line += "\nA tentativa anterior rendeu +" + last.currencyEarned + " " + BodyState.CurrencyName;
-                GUI.Label(new Rect(0, Screen.height * 0.12f + 34f, Screen.width, 60), line, hint); // logo abaixo da dica da porta; a Voz fica embaixo
+                var below = LastResort.Hud.HudLayout.SubBanner(LastResort.Hud.HudLayout.CanvasSize(Screen.width, Screen.height));
+                GUI.Label(LastResort.Hud.HudLayout.ToScreen(below, Screen.width, Screen.height), line, hint); // logo abaixo do aviso da porta; a Voz fica embaixo
                 return;
             }
 

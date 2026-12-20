@@ -40,6 +40,8 @@ namespace LastResort.Player
         public Combatant Combatant => combatant;
         public float DodgeReadiness => dodge.ReadyProgress;
         public bool IsDead => state == State.Dead;
+        /// <summary>Nome da arma em uso (HUD).</summary>
+        public string WeaponName => tuning.weaponName;
 
         /// <summary>Números em uso agora: os de base com as melhorias da tentativa aplicadas.</summary>
         public PlayerTuning Tuning => tuning;

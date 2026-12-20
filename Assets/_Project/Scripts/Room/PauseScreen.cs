@@ -16,9 +16,11 @@ namespace LastResort.Room
         readonly ControlsScreen controls = new ControlsScreen();
         int selected;
         int openedFrame;
-        GUIStyle title, button, selectedButton;
+        GUIStyle title, button, selectedButton, statsStyle;
 
         public bool IsShowing { get; private set; }
+        /// <summary>A contagem da sessão, que saiu da HUD e fica só aqui.</summary>
+        public string Stats => LastResort.Hud.HudText.PauseStats(RunStats.Clears, RunStats.Deaths);
         /// <summary>Tela de controles aberta por cima da pausa.</summary>
         public ControlsScreen Controls => controls;
 
@@ -102,6 +104,7 @@ namespace LastResort.Room
                 button = new GUIStyle(GUI.skin.button) { fontSize = 20 };
                 selectedButton = new GUIStyle(button) { fontStyle = FontStyle.Bold };
                 selectedButton.normal = selectedButton.hover;
+                statsStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, alignment = TextAnchor.MiddleCenter };
             }
             Color previous = GUI.color;
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
@@ -110,6 +113,7 @@ namespace LastResort.Room
 
             float y = Screen.height * 0.3f, width = 280f, x = (Screen.width - width) * 0.5f;
             GUI.Label(new Rect(0, y, Screen.width, 50), "Pausa", title);
+            GUI.Label(new Rect(0, y + 250, Screen.width, 28), Stats, statsStyle);
             if (GUI.Button(new Rect(x, y + 70, width, 48), "Continuar", selected == 0 ? selectedButton : button)) { AudioService.Play(SoundCue.MenuConfirm); Resume(); }
             if (GUI.Button(new Rect(x, y + 128, width, 48), "Controles", selected == 1 ? selectedButton : button)) { AudioService.Play(SoundCue.MenuConfirm); controls.Open(); }
             if (GUI.Button(new Rect(x, y + 186, width, 48), "Voltar ao menu", selected == 2 ? selectedButton : button)) { AudioService.Play(SoundCue.MenuConfirm); QuitToMenu(); }

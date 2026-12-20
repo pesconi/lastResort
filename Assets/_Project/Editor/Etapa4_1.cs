@@ -60,6 +60,7 @@ namespace LastResort.EditorTools
             var first = Ensure<SectorDefinition>("Setor1", s =>
             {
                 s.number = 1;
+                s.placeName = "Porão";
                 s.rooms = sector1;
                 s.enemies = enemies;
                 s.boss = types.boss;
@@ -80,6 +81,7 @@ namespace LastResort.EditorTools
             SectorDefinition Provisional(int number, RoomLayout[] rooms) => Ensure<SectorDefinition>("Setor" + number, s =>
             {
                 s.number = number;
+                s.placeName = number == 2 ? "Anéis" : "Núcleo";
                 s.rooms = rooms;
                 s.minRooms = s.maxRooms = rooms.Length;
                 s.enemies = enemies;

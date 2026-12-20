@@ -1,0 +1,81 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace LastResort.Hud
+{
+    /// <summary>
+    /// Onde cada peça da HUD fica, em unidades de desenho (tela de referência 1920 x 1080, origem no canto de cima à
+    /// esquerda). A escala é a menor das duas razões (o mesmo que o modo Expand do CanvasScaler): telas mais largas ou
+    /// mais altas só ganham espaço livre, nunca apertam as peças. É a única fonte de posições: o Canvas da HUD e as
+    /// telas em IMGUI (legenda da Voz, dicas) usam estas mesmas contas, e os testes provam que nada se sobrepõe.
+    /// </summary>
+    public static class HudLayout
+    {
+        public const float RefWidth = 1920f, RefHeight = 1080f;
+        public const float UpgradeGap = 10f, UpgradeTitleHeight = 34f;
+        const float Edge = 28f, Bottom = 30f, UpgradeTop = 262f;
+        const int UpgradeColumns = 2;
+        static readonly float[] TileSizes = { 72f, 60f, 48f, 40f, 32f };
+
+        public static float Scale(float screenWidth, float screenHeight) =>
+            Mathf.Max(0.01f, Mathf.Min(screenWidth / RefWidth, screenHeight / RefHeight));
+
+        public static Vector2 CanvasSize(float screenWidth, float screenHeight)
+        {
+            float s = Scale(screenWidth, screenHeight);
+            return new Vector2(screenWidth / s, screenHeight / s);
+        }
+
+        public static Rect Health(Vector2 canvas) => new Rect(Edge, canvas.y - Bottom - 108f, 450f, 108f);
+        public static Rect Weapon(Vector2 canvas) => new Rect(canvas.x - 22f - 260f, canvas.y - Bottom - 100f, 260f, 100f);
+        public static Rect Sector(Vector2 canvas) => new Rect(canvas.x - 22f - 394f, 22f, 394f, 108f);
+        public static Rect Boss(Vector2 canvas) => new Rect((canvas.x - 816f) * 0.5f, 8f, 816f, 104f);
+        /// <summary>Aviso de uma linha abaixo do chefão (porta aberta, sala limpa).</summary>
+        public static Rect Banner(Vector2 canvas) => new Rect((canvas.x - 900f) * 0.5f, 134f, 900f, 46f);
+        /// <summary>Linha de apoio abaixo do aviso (melhorias do corpo na cápsula).</summary>
+        public static Rect SubBanner(Vector2 canvas) => new Rect((canvas.x - 900f) * 0.5f, 184f, 900f, 66f);
+
+        /// <summary>Área reservada à legenda da Voz: entre o painel de vida e o seu espelho do outro lado.</summary>
+        public static Rect Voice(Vector2 canvas)
+        {
+            float width = canvas.x - 2f * (Health(canvas).xMax + 20f);
+            return new Rect((canvas.x - width) * 0.5f, canvas.y - 22f - 150f, width, 150f);
+        }
+
+        /// <summary>Coluna das melhorias: do título até logo acima da vida.</summary>
+        public static Rect Upgrades(Vector2 canvas)
+        {
+            float maxWidth = UpgradeColumns * TileSizes[0] + (UpgradeColumns - 1) * UpgradeGap;
+            return new Rect(32f, UpgradeTop, maxWidth, Health(canvas).y - 16f - UpgradeTop);
+        }
+
+        /// <summary>
+        /// Os quadros das melhorias (relativos ao canto de cima à esquerda de <see cref="Upgrades"/>): uma coluna enquanto
+        /// couber no tamanho cheio; depois duas; quando não cabem, os quadros encolhem. Nunca passam da área.
+        /// </summary>
+        public static List<Rect> UpgradeTiles(Vector2 canvas, int count)
+        {
+            var tiles = new List<Rect>(count);
+            if (count <= 0) return tiles;
+            float available = Upgrades(canvas).height - UpgradeTitleHeight;
+            float size = TileSizes[0];
+            int rows = 1;
+            foreach (float candidate in TileSizes)
+            {
+                size = candidate;
+                rows = Mathf.Max(1, Mathf.FloorToInt((available + UpgradeGap) / (candidate + UpgradeGap)));
+                if (rows * UpgradeColumns >= count) break;
+            }
+            for (int i = 0; i < count; i++)
+                tiles.Add(new Rect((i / rows) * (size + UpgradeGap), UpgradeTitleHeight + (i % rows) * (size + UpgradeGap), size, size));
+            return tiles;
+        }
+
+        /// <summary>Converte um retângulo de desenho em pixels da tela (para as peças em IMGUI).</summary>
+        public static Rect ToScreen(Rect area, float screenWidth, float screenHeight)
+        {
+            float s = Scale(screenWidth, screenHeight);
+            return new Rect(area.x * s, area.y * s, area.width * s, area.height * s);
+        }
+    }
+}

@@ -12,6 +12,8 @@ namespace LastResort.Data
     public sealed class SectorDefinition : ScriptableObject
     {
         [Min(1)] public int number = 1;
+        [Tooltip("Nome curto do lugar, mostrado na HUD ao lado do número do setor.")]
+        public string placeName = "";
         [Tooltip("Cena com a casca da sala e os moldes dos inimigos. Setores podem dividir a mesma.")]
         public string sceneName = "Setor1";
         [Tooltip("Prefabs das salas: a primeira é a entrada (sem inimigos), a última é a do chefão.")]

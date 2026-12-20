@@ -3,13 +3,14 @@ using System.Collections.Generic;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Enemies;
+using LastResort.Hud;
 using LastResort.Style;
 using UnityEngine;
 
 namespace LastResort.Room
 {
     /// <summary>
-    /// A Voz: uma faixa de texto no pé da tela (e o áudio, quando houver) nos momentos da bíblia: o começo, o aviso do
+    /// A Voz: uma faixa de texto no pé da tela, entre os painéis da HUD (e o áudio, quando houver) nos momentos da bíblia: o começo, o aviso do
     /// chefão, o chefão vencido e depois de cada morte (a fala muda se a tentativa foi mais longe que a anterior).
     /// Espera a tela de memória terminar para falar. Textos e áudio provisórios vêm marcados na faixa.
     /// IMGUI provisório, como o resto da interface.
@@ -27,6 +28,12 @@ namespace LastResort.Room
         readonly Queue<VoiceLineData> queued = new Queue<VoiceLineData>();
         float shownAt = -1f;
         GUIStyle label, mark;
+        float styledScale;
+
+        /// <summary>A área da tela reservada à legenda (a HUD nunca entra nela).</summary>
+        public static Rect Area => HudLayout.ToScreen(HudLayout.Voice(HudLayout.CanvasSize(Screen.width, Screen.height)), Screen.width, Screen.height);
+        /// <summary>Onde a última fala foi desenhada.</summary>
+        public Rect DrawnArea { get; private set; }
 
         /// <summary>Fala na tela agora (nula = nenhuma).</summary>
         public VoiceLineData Current => line;
@@ -179,19 +186,31 @@ namespace LastResort.Room
         {
             if (LastResort.Style.MemoryOverlay.AnyShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
             if (line == null || shownAt < 0f) return;
-            if (label == null)
+            float scale = HudLayout.Scale(Screen.width, Screen.height);
+            if (label == null || styledScale != scale)
             {
-                label = new GUIStyle(GUI.skin.label) { fontSize = 20, alignment = TextAnchor.MiddleCenter, wordWrap = true };
-                mark = new GUIStyle(GUI.skin.label) { fontSize = 12, alignment = TextAnchor.MiddleCenter };
+                styledScale = scale;
+                label = new GUIStyle(GUI.skin.label) { font = HudUi.Font, fontSize = Mathf.Max(14, Mathf.RoundToInt(28f * scale)), alignment = TextAnchor.UpperCenter, wordWrap = true };
+                mark = new GUIStyle(GUI.skin.label) { font = HudUi.Font, fontSize = Mathf.Max(10, Mathf.RoundToInt(18f * scale)), alignment = TextAnchor.UpperCenter };
+                mark.normal.textColor = HudUi.Dim;
+                label.normal.textColor = Color.white;
             }
-            float height = 96f;
-            var area = new Rect(Screen.width * 0.15f, Screen.height - height - 24f, Screen.width * 0.7f, height);
+            string heading = (line.voiceEvent == VoiceEvent.EnemyNoise || line.voiceEvent == VoiceEvent.BossCall ? "RUÍDO" : "VOZ") + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : line.audio == null ? "  ·  áudio provisório" : "");
+            string spoken = ProtagonistName.Fill(line.text);
+
+            // Sempre dentro da área reservada à legenda, ancorada embaixo; a faixa escura só cobre o que o texto ocupa.
+            var room = Area;
+            float padding = 8f * scale, markHeight = 26f * scale + 4f;
+            float textHeight = label.CalcHeight(new GUIContent(spoken), room.width - 2f * padding);
+            float height = Mathf.Min(room.height, markHeight + textHeight + 2f * padding);
+            var area = new Rect(room.x, room.yMax - height, room.width, height);
+            DrawnArea = area;
             Color previous = GUI.color;
-            GUI.color = new Color(0f, 0f, 0f, 0.7f);
+            GUI.color = new Color(0f, 0f, 0f, 0.55f);
             GUI.DrawTexture(area, Texture2D.whiteTexture);
             GUI.color = previous;
-            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 16f), (line.voiceEvent == VoiceEvent.EnemyNoise || line.voiceEvent == VoiceEvent.BossCall ? "RUÍDO" : "VOZ") + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : line.audio == null ? "  ·  áudio provisório" : ""), mark);
-            GUI.Label(new Rect(area.x + 12f, area.y + 22f, area.width - 24f, area.height - 26f), ProtagonistName.Fill(line.text), label);
+            GUI.Label(new Rect(area.x, area.y + padding * 0.5f, area.width, markHeight), heading, mark);
+            GUI.Label(new Rect(area.x + padding, area.y + padding * 0.5f + markHeight, area.width - 2f * padding, textHeight), spoken, label);
         }
     }
 }

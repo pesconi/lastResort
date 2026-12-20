@@ -554,3 +554,15 @@ Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com 
 - O dono pediu a HUD antes das armas, inspirada (sem copiar) no Hades 2: valor exato da vida, melhorias visíveis, vida do chefão.
 - Aprovada a proposta 1 (`docs/hud/proposta-1.png`: "Gostei, registra"), incluindo a ideia de a HUD ser parte do filtro da Voz e cair junto no final. Vira a fatia 4.3a do plano.
 - Em aberto, para depois da HUD: como mostrar o dano de cada golpe na tela (vida ou escudo do inimigo).
+
+## Entrega 4.3a: a HUD nova (decisões técnicas, 2026-12-20)
+
+- **uGUI montado por código** no lugar do `OnGUI` para a HUD: Canvas em overlay com `CanvasScaler` (referência 1920x1080, modo Expand), painéis de canto cortado e barra em blocos como malhas próprias (`Scripts/Hud`), sem sprites, prefabs nem pacotes. Escala com a tela e recebe o que vem (armas na 4.3b, número de dano, se o dono quiser). As telas (menu, pausa, escolha, compra, fim) e a legenda continuam em `OnGUI`, que fica sempre por cima.
+- **Cenas sem mudança**: `CombatHud` e `BossHud` já estavam na cena e passaram a montar o Canvas em tempo de execução.
+- **Posições numa classe pura** (`Hud/HudLayout`), usada pelo Canvas e pelo `OnGUI`; os testes provam que nada se sobrepõe em 1280x720, 1920x1080, 2560x1440 e 2560x1080 com até 30 melhorias. A coluna das melhorias vira duas e encolhe os quadros.
+- **Telas cheias escondem a HUD** (memória, pausa, compra, fim do ciclo, créditos); na escolha de melhoria ela fica, porque vida e melhorias ajudam a escolher.
+- **Fonte**: a do sistema (Bahnschrift, com Segoe UI e Arial de reserva); nada é distribuído junto.
+- **Nomes curtos dos setores** (`SectorDefinition.placeName`): "Porão", "Anéis" e "Núcleo" (os da bíblia, encurtados para caber no painel). Na barra do chefão o selo "(provisório)" não aparece, como no desenho aprovado; os nomes continuam provisórios.
+- **Arma**: `PlayerTuning.weaponName` ("Lâmina", do desenho aprovado); a 4.3b troca pela arma equipada.
+- **Final**: a HUD passa a aparecer no corredor (antes ficava escondida desde a 4.9) para poder falhar: quando o botão derruba o filtro, treme, pisca e some em 1,6 s junto com `FilterGlitch`. Nenhuma fala nova.
+- **Atalho** `-lr-teste chefao1` (começa na arena do chefe de segurança), para ver a barra dele sem atravessar o setor.
