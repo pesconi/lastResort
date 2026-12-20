@@ -64,7 +64,8 @@ namespace LastResort.EditorTools
                 s.memories = new SectorMemories { midpoint = StoryProgress.MidpointMemory, boss = StoryProgress.BossMemory, advance = new[] { 2, 3, 5, 6 } };
                 s.voice = Etapa3_4.EnsureStory().voice;
             });
-            var second = Provisional(2, build(2, GreySpecs(2)));
+            var rooms2 = build(2, Etapa4_5.Specs);
+            var second = Etapa4_5.Configure(Provisional(2, rooms2), rooms2);
             var third = Provisional(3, build(3, GreySpecs(3)));
             Etapa4_2.WireSectors(second, third); // memórias 8 a 22 e Voz (fatia 4.2)
             return Ensure<SectorCatalog>("CatalogoSetores", c => c.sectors = new[] { first, second, third });

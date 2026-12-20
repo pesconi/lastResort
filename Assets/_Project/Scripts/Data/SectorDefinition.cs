@@ -28,6 +28,8 @@ namespace LastResort.Data
         public SectorMemories memories = new SectorMemories();
         [Tooltip("Falas da Voz no setor (opcional: sem catálogo, a Voz fica calada).")]
         public VoiceCatalog voice;
+        [Tooltip("Cor de luz, névoa e superfícies do setor (4.5); desligada = a cena como foi montada.")]
+        public SectorLook look = new SectorLook();
 
         /// <summary>O que o sorteio precisa saber: a entrada e a sala do chefão ficam fora do conjunto sorteado.</summary>
         public SectorPlan Plan => new SectorPlan(number, rooms.Length - 2, rooms.Length - 1, minRooms, maxRooms);

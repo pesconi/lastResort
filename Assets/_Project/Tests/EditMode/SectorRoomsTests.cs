@@ -124,5 +124,112 @@ namespace LastResort.Tests
                 }
             }
         }
+
+        // ---- Setor 2 (4.5): 12 salas, cada uma com mais de um caminho ao redor dos obstáculos --------------------------
+
+        const float Cell = 0.25f, Half = 8.8f;
+
+        static IEnumerable<TestCaseData> Sector2Rooms() =>
+            Enumerable.Range(0, 12).Select(i => new TestCaseData(i).SetName("Sector2RoomHasMoreThanOneRoute(sala " + i + ")"));
+
+        [Test]
+        public void Sector2HasTwelveUniqueRoomsWithItsOwnLook()
+        {
+            var sector = Catalog.Find(2);
+            Assert.AreEqual(12, sector.rooms.Length);
+            Assert.That(sector.rooms.Select(r => r.DisplayName), Is.Unique);
+            Assert.AreEqual(SectorGenerator.DefaultMinRooms, sector.minRooms);
+            Assert.AreEqual(SectorGenerator.DefaultMaxRooms, sector.maxRooms);
+            Assert.IsTrue(sector.look.enabled, "setor 2 sem cor própria");
+            Assert.IsFalse(Catalog.Find(1).look.enabled, "o setor 1 não muda");
+            Assert.IsFalse(Catalog.Find(3).look.enabled, "o setor 3 não muda");
+            // O sorteio do setor 2 passa pelas 12 salas em algum conjunto de sementes.
+            var visited = new HashSet<int>();
+            for (int seed = 0; seed < 50; seed++) foreach (int room in SectorGenerator.Generate(seed, sector.Plan)) visited.Add(room);
+            Assert.AreEqual(12, visited.Count);
+        }
+
+        /// <summary>As peças são só visuais (sem colisor) e os objetos do chão ficam longe de pontos de inimigo, da entrada e da porta.</summary>
+        [TestCaseSource(nameof(Sector2Rooms))]
+        public void Sector2PropsAreVisualOnlyAndClear(int index)
+        {
+            var layout = Catalog.Find(2).rooms[index];
+            var props = layout.transform.Find("Peças");
+            Assert.IsNotNull(props, layout.DisplayName + ": sem peças");
+            Assert.AreEqual(0, props.GetComponentsInChildren<Collider>(true).Length, layout.DisplayName + ": peça com colisor");
+            var points = layout.Spawns.Select(s => s.point.position).Concat(layout.BossSpawns.Select(t => t.position)).Concat(layout.AddSpawns.Select(t => t.position))
+                .Concat(new[] { new Vector3(0f, 0f, -5f), new Vector3(0f, 0f, 8.2f) }).ToArray();
+            var blocks = layout.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Bloco").Select(t => new Bounds(t.position, t.lossyScale)).ToArray();
+            foreach (var item in props.Cast<Transform>().Where(t => t.name.StartsWith("Objeto ")))
+            {
+                var p = item.position;
+                foreach (var point in points) Assert.Greater(Vector2.Distance(new Vector2(p.x, p.z), new Vector2(point.x, point.z)), 1.2f, layout.DisplayName + ": objeto perto de " + point);
+                foreach (var b in blocks) Assert.IsFalse(new Bounds(b.center, b.size + new Vector3(0.4f, 10f, 0.4f)).Contains(p), layout.DisplayName + ": objeto sobre um bloco");
+                foreach (var r in item.GetComponentsInChildren<Renderer>()) Assert.IsInstanceOf<MeshRenderer>(r);
+            }
+        }
+
+        /// <summary>
+        /// Malha de passagem a 25 cm com os obstáculos engordados pela folga de um corpo (0,5 m): a entrada alcança todos os pontos
+        /// de inimigo e a porta, e continua alcançando depois de fechar qualquer disco de 1 m de raio fora da entrada e da porta,
+        /// ou seja, nenhuma passagem única bloqueável e nenhum canto sem saída.
+        /// </summary>
+        [TestCaseSource(nameof(Sector2Rooms))]
+        public void Sector2RoomHasMoreThanOneRoute(int index)
+        {
+            var layout = Catalog.Find(2).rooms[index];
+            var blocks = layout.GetComponentsInChildren<Transform>(true).Where(t => t.name == "Bloco")
+                .Select(t => new Bounds(t.position, t.lossyScale + new Vector3(1f, 0f, 1f) * 1.0f)).ToArray(); // + 2 x 0,5 m
+            int n = Mathf.RoundToInt(2f * Half / Cell) + 1;
+            Vector2 Pos(int i, int j) => new Vector2(-Half + i * Cell, -Half + j * Cell);
+            bool Walkable(Vector2 p) => !blocks.Any(b => p.x > b.min.x && p.x < b.max.x && p.y > b.min.z && p.y < b.max.z);
+            (int, int) Cellof(Vector3 p) => (Mathf.RoundToInt((p.x + Half) / Cell), Mathf.RoundToInt((p.z + Half) / Cell));
+
+            var goals = layout.Spawns.Select(s => s.point.position).Concat(layout.BossSpawns.Select(t => t.position))
+                .Concat(layout.AddSpawns.Select(t => t.position)).Concat(new[] { new Vector3(0f, 0f, 8.2f) }).ToList();
+            var entry = new Vector3(0f, 0f, -5f);
+
+            bool AllReachable(Vector2? holeCenter)
+            {
+                bool Free(int i, int j)
+                {
+                    if (i < 0 || j < 0 || i >= n || j >= n) return false;
+                    var p = Pos(i, j);
+                    return Walkable(p) && (holeCenter == null || Vector2.Distance(p, holeCenter.Value) > 1f);
+                }
+                var seen = new bool[n, n];
+                var queue = new Queue<(int, int)>();
+                var (si, sj) = Cellof(entry);
+                queue.Enqueue((si, sj));
+                seen[si, sj] = true;
+                while (queue.Count > 0)
+                {
+                    var (i, j) = queue.Dequeue();
+                    foreach (var (di, dj) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) })
+                    {
+                        int a = i + di, b = j + dj;
+                        if (!Free(a, b) || seen[a, b]) continue;
+                        seen[a, b] = true;
+                        queue.Enqueue((a, b));
+                    }
+                }
+                foreach (var g in goals)
+                {
+                    if (holeCenter != null && Vector2.Distance(new Vector2(g.x, g.z), holeCenter.Value) <= 1.3f) continue; // o disco cobre o próprio ponto
+                    var (gi, gj) = Cellof(g);
+                    if (!seen[gi, gj]) return false;
+                }
+                return true;
+            }
+
+            Assert.IsTrue(AllReachable(null), layout.DisplayName + ": ponto inalcançável a partir da entrada");
+            for (float x = -7f; x <= 7f; x += 1f)
+                for (float z = -3f; z <= 7f; z += 1f)
+                {
+                    var c = new Vector2(x, z);
+                    if (Vector2.Distance(c, new Vector2(entry.x, entry.z)) < 2.5f || Vector2.Distance(c, new Vector2(0f, 8.2f)) < 2.5f) continue;
+                    Assert.IsTrue(AllReachable(c), layout.DisplayName + ": passagem única perto de (" + x + ", " + z + ")");
+                }
+        }
     }
 }

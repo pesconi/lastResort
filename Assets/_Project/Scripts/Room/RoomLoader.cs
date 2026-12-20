@@ -78,6 +78,7 @@ namespace LastResort.Room
                 Sector = campaign.First;
                 RunState.NewRun(Sector.Plan);
             }
+            SectorLookApplier.Apply(Sector.look);
             bool final = RunState.InFinal && finalRoom != null;
             Current = Instantiate(final ? finalRoom : Sector.rooms[RunState.CurrentRoom], roomParent);
             if (final) director.EnterFinalMode();

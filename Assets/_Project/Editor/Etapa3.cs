@@ -36,6 +36,10 @@ namespace LastResort.EditorTools
             public Vector3[] rams = new Vector3[0];
             public Vector3[] bosses = new Vector3[0];
             public Vector3[] adds = new Vector3[0];
+            /// <summary>Tipo de peça de cada bloco, na ordem de <see cref="blocks"/> (4.5; nulo = bloco liso do setor 1).</summary>
+            public string[] kinds;
+            /// <summary>Objetos soltos no chão, sem colisão: tipo, posição e giro (4.5).</summary>
+            public (string kind, Vector3 position, float yaw)[] items = new (string, Vector3, float)[0];
         }
 
         // O índice 0 é a cápsula de impressão. O jogador entra pelo sul (0, -5) e sai pela porta norte.
@@ -184,7 +188,7 @@ namespace LastResort.EditorTools
                     strip.SetParent(layouts[1].transform, true);
                 BuildCapsule(layouts[0].transform, trim, cold);
             });
-            var campaign = Etapa4_1.EnsureCampaign(types, sector1, (number, specs) => BuildRooms(number, specs, obstacle, types, null));
+            var campaign = Etapa4_1.EnsureCampaign(types, sector1, (number, specs) => BuildRooms(number, specs, obstacle, types, null, number == 2 ? Etapa4_5.Dress : null));
 
             var sala = Find("Sala");
             var director = sala.GetComponent<RoomDirector>();
@@ -220,13 +224,14 @@ namespace LastResort.EditorTools
         /// Monta as salas de um setor dentro da casca aberta, assa a malha de cada uma, salva cada sala como prefab em
         /// <c>Salas/SetorN</c> e as tira da cena. A última é a do chefão e ganha as placas de armadilha.
         /// </summary>
-        static RoomLayout[] BuildRooms(int sector, LayoutSpec[] specs, Material obstacle, Etapa4_1.EnemyTypes types, System.Action<RoomLayout[]> decorate)
+        static RoomLayout[] BuildRooms(int sector, LayoutSpec[] specs, Material obstacle, Etapa4_1.EnemyTypes types, System.Action<RoomLayout[]> decorate, System.Action<RoomLayout, LayoutSpec> dress = null)
         {
             string dir = Etapa4_1.RoomsDir + "/Setor" + sector;
             EnsureFolder(dir);
             var root = new GameObject("Salas do setor " + sector).transform;
             var layouts = specs.Select((spec, i) => BuildLayout(i, spec, root, obstacle, types)).ToArray();
             decorate?.Invoke(layouts);
+            if (dress != null) for (int i = 0; i < layouts.Length; i++) dress(layouts[i], specs[i]);
             Etapa3_7d.BuildTraps(layouts[layouts.Length - 1]);
             BakeAll(layouts, dir);
 
