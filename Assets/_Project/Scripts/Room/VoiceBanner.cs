@@ -2,6 +2,7 @@ using LastResort.Feedback;
 using System.Collections.Generic;
 using LastResort.Core;
 using LastResort.Data;
+using LastResort.Enemies;
 using LastResort.Style;
 using UnityEngine;
 
@@ -38,12 +39,31 @@ namespace LastResort.Room
         {
             if (director != null) director.Cleared += OnCleared;
             if (memory != null) memory.Closed += OnMemoryClosed;
+            BossBrain.PhaseStarted += OnBossPhase;
         }
 
         void OnDisable()
         {
             if (director != null) director.Cleared -= OnCleared;
             if (memory != null) memory.Closed -= OnMemoryClosed;
+            BossBrain.PhaseStarted -= OnBossPhase;
+        }
+
+        /// <summary>O chefão 2 chama pelo nome: a fala da troca de fase (1ª troca = 1ª fala, 2ª = 2ª), em ruído.</summary>
+        void OnBossPhase(BossBrain boss, int phase)
+        {
+            var catalog = Catalog;
+            if (catalog == null) return;
+            var options = catalog.ForEvent(VoiceEvent.BossCall);
+            if (options.Count == 0) return;
+            options.Sort((a, b) => string.CompareOrdinal(a.id, b.id));
+            line = options[Mathf.Clamp(phase - 1, 0, options.Count - 1)];
+            shownAt = -1f;
+            queued.Clear();
+            LastEvent = VoiceEvent.BossCall;
+            SpokenCount++;
+            AudioService.Play(SoundCue.VoiceLine);
+            StoryState.Progress.RecordVoice(line.id);
         }
 
         void Start()
@@ -170,8 +190,8 @@ namespace LastResort.Room
             GUI.color = new Color(0f, 0f, 0f, 0.7f);
             GUI.DrawTexture(area, Texture2D.whiteTexture);
             GUI.color = previous;
-            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 16f), (line.voiceEvent == VoiceEvent.EnemyNoise ? "RUÍDO" : "VOZ") + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : line.audio == null ? "  ·  áudio provisório" : ""), mark);
-            GUI.Label(new Rect(area.x + 12f, area.y + 22f, area.width - 24f, area.height - 26f), line.text, label);
+            GUI.Label(new Rect(area.x, area.y + 4f, area.width, 16f), (line.voiceEvent == VoiceEvent.EnemyNoise || line.voiceEvent == VoiceEvent.BossCall ? "RUÍDO" : "VOZ") + (line.textIsPlaceholder ? "  ·  texto provisório" + (line.audio == null ? " / sem áudio" : "") : line.audio == null ? "  ·  áudio provisório" : ""), mark);
+            GUI.Label(new Rect(area.x + 12f, area.y + 22f, area.width - 24f, area.height - 26f), ProtagonistName.Fill(line.text), label);
         }
     }
 }

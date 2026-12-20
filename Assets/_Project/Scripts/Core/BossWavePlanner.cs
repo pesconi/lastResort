@@ -11,6 +11,9 @@ namespace LastResort.Core
         public int chasers;
         public int shooters;
         public int maxAlive;
+        /// <summary>Civis armados e escudeiros por onda (chefão 2; 0 nos chefões antigos).</summary>
+        public int civilians;
+        public int shields;
     }
 
     /// <summary>Reforços pedidos por uma onda.</summary>
@@ -18,8 +21,13 @@ namespace LastResort.Core
     {
         public readonly int chasers;
         public readonly int shooters;
-        public WaveSpawn(int chasers, int shooters) { this.chasers = chasers; this.shooters = shooters; }
-        public int Total => chasers + shooters;
+        public readonly int civilians;
+        public readonly int shields;
+        public WaveSpawn(int chasers, int shooters, int civilians = 0, int shields = 0)
+        {
+            this.chasers = chasers; this.shooters = shooters; this.civilians = civilians; this.shields = shields;
+        }
+        public int Total => chasers + shooters + civilians + shields;
     }
 
     /// <summary>
@@ -63,10 +71,12 @@ namespace LastResort.Core
             if (room == 0) return default; // espera vaga: o relógio fica zerado
             int chasers = Math.Min(Math.Max(0, rule.chasers), room);
             int shooters = Math.Min(Math.Max(0, rule.shooters), room - chasers);
+            int civilians = Math.Min(Math.Max(0, rule.civilians), room - chasers - shooters);
+            int shields = Math.Min(Math.Max(0, rule.shields), room - chasers - shooters - civilians);
             timer = rule.interval;
-            if (chasers + shooters == 0) return default;
+            if (chasers + shooters + civilians + shields == 0) return default;
             WavesSpawned++;
-            return new WaveSpawn(chasers, shooters);
+            return new WaveSpawn(chasers, shooters, civilians, shields);
         }
     }
 }

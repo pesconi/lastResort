@@ -64,6 +64,9 @@ namespace LastResort.EditorTools
             ("voz2_ruido_b", VoiceEvent.EnemyNoise, "…ele…", 3f),
             ("voz2_ruido_c", VoiceEvent.EnemyNoise, "…volta…", 3f),
             ("voz2_ruido_d", VoiceEvent.EnemyNoise, "…nome…", 3f),
+            // Chamado do chefão 2 (4.6): o nome coberto pelo ruído, uma fala em cada troca de fase (ProtagonistName).
+            ("voz2_chamado_a", VoiceEvent.BossCall, "…{nome}…", 4f),
+            ("voz2_chamado_b", VoiceEvent.BossCall, "…{nome}… pare…", 4f),
         };
 
         /// <summary>Falas do setor 3: id, evento, texto, segundos.</summary>

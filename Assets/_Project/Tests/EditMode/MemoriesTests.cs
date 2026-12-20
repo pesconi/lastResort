@@ -161,7 +161,7 @@ namespace LastResort.Tests
                 Assert.IsNotNull(voice, "Voz do setor " + number);
                 foreach (var ev in new[] { VoiceEvent.SectorEntry, VoiceEvent.BossIntro, VoiceEvent.BossDefeated, VoiceEvent.EnemyNoise })
                     Assert.IsNotEmpty(voice.ForEvent(ev), "setor " + number + " sem " + ev);
-                Assert.IsTrue(voice.lines.All(l => !l.textIsPlaceholder), "textos aprovados em 2026-12-19");
+                Assert.IsTrue(voice.lines.Where(l => l.voiceEvent != VoiceEvent.BossCall).All(l => !l.textIsPlaceholder), "textos aprovados em 2026-12-19 (o chamado do chefão 2 é provisório, 4.6)");
                 Assert.AreEqual(voice.lines.Length, voice.lines.Select(l => l.id).Distinct().Count());
             }
             var words = sectors[1].voice.ForEvent(VoiceEvent.EnemyNoise);

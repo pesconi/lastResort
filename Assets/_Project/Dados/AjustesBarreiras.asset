@@ -1,0 +1,28 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 849530d93be49f449a2892ef12290fd5, type: 3}
+  m_Name: AjustesBarreiras
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.BarrierTuning
+  length: 4.4
+  thickness: 0.7
+  height: 1.6
+  warnSeconds: 1.6
+  upSeconds: 7
+  maxHoldSeconds: 2
+  playerClearance: 2.2
+  minGapBetween: 1.2
+  playerMargin: 0.6
+  minReachFraction: 0.75
+  gridCell: 0.6
+  placementTries: 30
+  around: 7
+  maxAlive: 2

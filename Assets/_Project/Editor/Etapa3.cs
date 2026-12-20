@@ -169,6 +169,7 @@ namespace LastResort.EditorTools
             var runner = Etapa4_4.BuildRunnerTemplate(chaser);
             var civilian = Etapa4_4.BuildCivilianTemplate(chaser);
             var boss = Etapa3_3.BuildBossTemplate(chaser, shooter);
+            var duelist = Etapa4_6.BuildDuelistTemplate(chaser, shooter);
             var catalog = Etapa3_2.EnsureUpgrades();
             var player = Object.FindAnyObjectByType<PlayerController>();
             if (player == null)
@@ -198,7 +199,7 @@ namespace LastResort.EditorTools
             SetPairs(loader, "templates", "definition", "template", new (Object, Object)[]
             {
                 (types.chaser, chaser), (types.shooter, shooter), (types.ram, ram), (types.boss, boss), (types.welder, welder),
-                (types.shield, shield), (types.runner, runner), (types.civilian, civilian),
+                (types.shield, shield), (types.runner, runner), (types.civilian, civilian), (types.duelist, duelist),
             });
             Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
             var endScreen = sala.AddComponent<CycleEndScreen>();
@@ -213,6 +214,7 @@ namespace LastResort.EditorTools
             Etapa4_3.Wire(sala, director, player, loader);
             Etapa3_7f.Wire(sala, director, player, types, campaign);
             Etapa4_4.Wire(types, campaign);
+            Etapa4_6.Wire(sala, director, player);
 
             EditorSceneManager.SaveScene(scene);
             AddToBuildSettings();
@@ -232,7 +234,7 @@ namespace LastResort.EditorTools
             var layouts = specs.Select((spec, i) => BuildLayout(i, spec, root, obstacle, types)).ToArray();
             decorate?.Invoke(layouts);
             if (dress != null) for (int i = 0; i < layouts.Length; i++) dress(layouts[i], specs[i]);
-            Etapa3_7d.BuildTraps(layouts[layouts.Length - 1]);
+            if (sector != 2) Etapa3_7d.BuildTraps(layouts[layouts.Length - 1]); // o chefão 2 não tem placas: as barreiras dele ocupam esse papel (4.6)
             BakeAll(layouts, dir);
 
             var prefabs = new RoomLayout[layouts.Length];

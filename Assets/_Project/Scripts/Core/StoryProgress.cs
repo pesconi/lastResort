@@ -17,6 +17,8 @@ namespace LastResort.Core
         SectorEntry,
         /// <summary>Ruído dos inimigos virando palavras (setor 2) ou frases (setor 3), na faixa da Voz, ao entrar numa sala de combate.</summary>
         EnemyNoise,
+        /// <summary>O chefão 2 chama o protagonista pelo nome (coberto pelo ruído) em cada troca de fase; o texto usa <see cref="ProtagonistName.Token"/>.</summary>
+        BossCall,
     }
 
     /// <summary>

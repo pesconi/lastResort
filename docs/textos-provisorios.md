@@ -65,6 +65,8 @@ As memórias 15 a 20 (setor 3) fecham com uma fala da Voz que as desmente (ver "
 | `voz2_ruido_b` | Ao entrar numa sala de combate (ruído dos inimigos) | …ele… |
 | `voz2_ruido_c` | Ao entrar numa sala de combate (ruído dos inimigos) | …volta… |
 | `voz2_ruido_d` | Ao entrar numa sala de combate (ruído dos inimigos) | …nome… |
+| `voz2_chamado_a` | Na 1ª troca de fase do chefão 2 (provisório, 4.6) | …■■■■■… |
+| `voz2_chamado_b` | Na 2ª troca de fase do chefão 2 (provisório, 4.6) | …■■■■■… pare… |
 
 ## Voz, setor 3 (VozSetor3): o ruído vira frases inteiras
 
@@ -100,3 +102,7 @@ Só o que a bíblia traz ("Final trágico" em `docs/historia.md`). Os textos das
 | Créditos | Depois da memória 22 | LASTRESORT / (nome provisório) / Um jogo da / JUNGLE DEGREE / Fim do primeiro ciclo / Créditos provisórios | `FinalScene.Credits` |
 
 A esposa é uma sombra que treme e faz um ruído de choro abafado gerado por código (`FinalRoom`); o rosto dela, as cápsulas dos filhos e o "filtro caído" são figuras simples feitas por código. Tudo isso é arte e som provisórios.
+
+## Chamado do chefão 2 (fatia 4.6) — provisório
+
+O colega chama o protagonista pelo nome, mas o filtro tapa a fala: aparecem uma ou duas palavras soltas e o nome vira blocos (`■■■■■`), com o rótulo RUÍDO na faixa da Voz. O nome real não existe ainda (decisão do dono, 2026-12-20): mora em `Core/ProtagonistName` (as falas escrevem `{nome}`). Rótulo da barra de vida do chefão: "Sombra (provisório)".

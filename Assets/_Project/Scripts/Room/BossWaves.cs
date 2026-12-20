@@ -21,7 +21,8 @@ namespace LastResort.Room
         readonly List<EnemyBrain> adds = new List<EnemyBrain>();
         readonly int[] spawnedByPhase = new int[8];
         BossWavePlanner planner;
-        BossEnemy boss;
+        BossWaveTuning tuned;
+        BossBrain boss;
         int nextPoint;
 
         public int Alive => adds.Count;
@@ -34,9 +35,10 @@ namespace LastResort.Room
         {
             if (boss == null)
             {
-                if (BossGone || BossEnemy.Active == null) return;
-                boss = BossEnemy.Active;
-                planner = new BossWavePlanner(tuning.Rules());
+                if (BossGone || BossBrain.Current == null) return;
+                boss = BossBrain.Current;
+                tuned = boss.WaveTuning != null ? boss.WaveTuning : tuning;
+                planner = new BossWavePlanner(tuned.Rules());
             }
 
             adds.RemoveAll(a => a == null || a.Combatant.IsDead);
@@ -56,6 +58,8 @@ namespace LastResort.Room
             if (points == null || points.Length == 0) return;
             for (int i = 0; i < wave.chasers; i++) Spawn(loader.PickTemplate(EnemyRole.Light, i), points, boss.Phase);
             for (int i = 0; i < wave.shooters; i++) Spawn(loader.PickTemplate(EnemyRole.Ranged, i), points, boss.Phase);
+            for (int i = 0; i < wave.civilians; i++) Spawn(loader.PickTemplate(EnemyRole.Civilian, i), points, boss.Phase);
+            for (int i = 0; i < wave.shields; i++) Spawn(loader.PickTemplate(EnemyRole.Shield, i), points, boss.Phase);
             MaxAliveSeen = Mathf.Max(MaxAliveSeen, adds.Count);
         }
 
@@ -82,7 +86,7 @@ namespace LastResort.Room
             {
                 var point = points[(nextPoint + i) % points.Length];
                 float d = Flat(point.position - from);
-                if (d >= tuning.spawnClearance)
+                if (d >= tuned.spawnClearance)
                 {
                     nextPoint = (nextPoint + i + 1) % points.Length;
                     return point;

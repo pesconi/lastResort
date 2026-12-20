@@ -16,6 +16,10 @@ namespace LastResort.Data
         public float[] intervalByPhase = { 16f, 12f, 9f };
         public int[] chasersByPhase = { 2, 2, 2 };
         public int[] shootersByPhase = { 1, 1, 2 };
+        [Tooltip("Civis armados por onda, por fase (chefão 2). Vazio = 0.")]
+        public int[] civiliansByPhase = new int[0];
+        [Tooltip("Escudeiros por onda, por fase (chefão 2; no máximo 1 por onda). Vazio = 0.")]
+        public int[] shieldsByPhase = new int[0];
         [Tooltip("Limite de reforços vivos ao mesmo tempo (o chefe não conta).")]
         public int[] maxAliveByPhase = { 3, 4, 5 };
         [Tooltip("Distância mínima do jogador a um ponto de entrada para ele ser usado.")]
@@ -24,7 +28,7 @@ namespace LastResort.Data
         public WaveRule[] Rules()
         {
             int count = Mathf.Max(firstDelayByPhase.Length, intervalByPhase.Length, chasersByPhase.Length,
-                shootersByPhase.Length, maxAliveByPhase.Length);
+                shootersByPhase.Length, maxAliveByPhase.Length, civiliansByPhase.Length, shieldsByPhase.Length);
             var rules = new WaveRule[count];
             for (int i = 0; i < count; i++)
                 rules[i] = new WaveRule
@@ -34,6 +38,8 @@ namespace LastResort.Data
                     chasers = Mathf.RoundToInt(At(chasersByPhase, i)),
                     shooters = Mathf.RoundToInt(At(shootersByPhase, i)),
                     maxAlive = Mathf.RoundToInt(At(maxAliveByPhase, i)),
+                    civilians = Mathf.RoundToInt(At(civiliansByPhase, i)),
+                    shields = Mathf.RoundToInt(At(shieldsByPhase, i)),
                 };
             return rules;
         }

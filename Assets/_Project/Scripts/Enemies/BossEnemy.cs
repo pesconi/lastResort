@@ -13,7 +13,7 @@ namespace LastResort.Enemies
     /// uma onda em volta dele. Fase 3: entram as rajadas dos ombros e a pausa entre golpes encurta.
     /// Todo golpe tem um aviso no chão durante o início; o corpo só cede a trancos na recuperação.
     /// </summary>
-    public sealed class BossEnemy : EnemyBrain
+    public sealed class BossEnemy : BossBrain
     {
         public enum Move { None, PhaseChange, Punch, Charge, Stomp, Burst }
 
@@ -35,7 +35,6 @@ namespace LastResort.Enemies
         [SerializeField] private GameObject phaseFlash;
 
         readonly MeleeSweep sweep = new MeleeSweep();
-        BossPhaseMachine phases;
         int moveCount;
         bool charging;
 
@@ -55,10 +54,6 @@ namespace LastResort.Enemies
         public static BossEnemy Active { get; private set; }
 
         public Move Current { get; private set; }
-        public int Phase => phases.Phase;
-        public int PhaseCount => phases.PhaseCount;
-        public float Threshold(int index) => phases.Threshold(index);
-        public float HealthFraction => Combatant.Health.Fraction;
 
         /// <summary>A formação do ataque de longe em curso (ou do último).</summary>
         public PatternSpec VolleySpec => volleySpec;

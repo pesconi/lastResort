@@ -107,23 +107,6 @@ namespace LastResort.Room
             return false;
         }
 
-        WalkGrid BuildGrid()
-        {
-            var tri = NavMesh.CalculateTriangulation();
-            if (tri.vertices == null || tri.vertices.Length == 0) return null;
-            Vector2 min = new Vector2(float.MaxValue, float.MaxValue), max = new Vector2(float.MinValue, float.MinValue);
-            foreach (var v in tri.vertices)
-            {
-                min = Vector2.Min(min, Flat(v));
-                max = Vector2.Max(max, Flat(v));
-            }
-            float cell = tuning.gridCell;
-            int w = Mathf.Max(1, Mathf.CeilToInt((max.x - min.x) / cell));
-            int h = Mathf.Max(1, Mathf.CeilToInt((max.y - min.y) / cell));
-            float y = tri.vertices[0].y;
-            return new WalkGrid(min.x, min.y, w, h, cell, c =>
-                NavMesh.SamplePosition(new Vector3(c.x, y, c.y), out var hit, cell * 0.5f, NavMesh.AllAreas)
-                && Mathf.Abs(hit.position.x - c.x) <= cell * 0.5f + 0.01f && Mathf.Abs(hit.position.z - c.y) <= cell * 0.5f + 0.01f);
-        }
+        WalkGrid BuildGrid() => NavWalkGrid.Build(tuning.gridCell);
     }
 }

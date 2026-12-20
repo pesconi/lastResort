@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastResort.Core
 {
     /// <summary>Onde o atalho de teste começa a partida.</summary>
-    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies }
+    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies, Boss2 }
 
     /// <summary>
     /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final|soldador|inimigos</c>: o jogo abre
@@ -19,6 +19,12 @@ namespace LastResort.Core
         public const string FolderName = "teste";
         /// <summary>Vida máxima do jogador no atalho (só ferramenta de teste).</summary>
         public const int Health = 400;
+        /// <summary>Argumento que tira a vida de sobra (a vida do jogo, 100): para sentir a dificuldade real de um chefão.</summary>
+        public const string NormalHealthArgument = "-lr-vida-normal";
+        /// <summary>Atalho sem vida extra (vida normal do jogo).</summary>
+        public static bool NormalHealth { get; private set; }
+        /// <summary>Vida que o jogador tem no atalho.</summary>
+        public static int PlayerHealth => NormalHealth ? 100 : Health;
 
         /// <summary>O atalho está ligado nesta execução.</summary>
         public static bool Active { get; private set; }
@@ -40,6 +46,7 @@ namespace LastResort.Core
                 case "final": mode = TestStartMode.Final; return true;
                 case "soldador": mode = TestStartMode.Welder; return true;
                 case "inimigos": mode = TestStartMode.NewEnemies; return true;
+                case "chefao2": mode = TestStartMode.Boss2; return true;
                 default: return false;
             }
         }
@@ -50,20 +57,22 @@ namespace LastResort.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Active = pending = false;
+            Active = pending = NormalHealth = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Init()
         {
             if (!Parse(Environment.GetCommandLineArgs(), out var mode)) return;
+            NormalHealth = Array.IndexOf(Environment.GetCommandLineArgs(), NormalHealthArgument) >= 0;
             Activate(mode, FolderIn(Application.persistentDataPath));
         }
 
         /// <summary>Liga o atalho: pasta própria e partida pendente (a fumaça chama direto com uma pasta temporária).</summary>
-        public static void Activate(TestStartMode mode, string folder)
+        public static void Activate(TestStartMode mode, string folder, bool normalHealth = false)
         {
             Active = pending = true;
+            NormalHealth = normalHealth;
             Mode = mode;
             LastResort.Room.Persistence.FolderOverride = folder;
             Debug.Log("[TESTE] Atalho de teste: " + mode + " (pasta " + folder + ")");
@@ -78,6 +87,6 @@ namespace LastResort.Core
         }
 
         /// <summary>O setor da partida de teste (1 a 3).</summary>
-        public static int Sector => Mode switch { TestStartMode.Sector2 => 2, TestStartMode.Sector3 => 3, TestStartMode.Final => 3, _ => 1 };
+        public static int Sector => Mode switch { TestStartMode.Sector2 => 2, TestStartMode.Boss2 => 2, TestStartMode.Sector3 => 3, TestStartMode.Final => 3, _ => 1 };
     }
 }

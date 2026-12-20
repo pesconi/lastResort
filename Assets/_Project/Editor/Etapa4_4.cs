@@ -95,7 +95,7 @@ namespace LastResort.EditorTools
             };
         }
 
-        static Material Mat(string name, Color color)
+        internal static Material Mat(string name, Color color)
         {
             Etapa3.EnsureFolder(MaterialDir);
             string path = MaterialDir + "/" + name + ".mat";
@@ -113,7 +113,7 @@ namespace LastResort.EditorTools
         // ================================================================== Moldes
 
         /// <summary>Base comum: clone do Perseguidor sem o visual, com colisor e agente do tamanho pedido e a tira de aviso.</summary>
-        sealed class Base
+        internal sealed class Base
         {
             public GameObject root;
             public Transform pivot;
@@ -123,7 +123,7 @@ namespace LastResort.EditorTools
             public Renderer eye;
         }
 
-        static Base NewBase(EnemyBrain chaser, string moldName, EnemyTuning tuning, float radius, float warnWidth)
+        internal static Base NewBase(EnemyBrain chaser, string moldName, EnemyTuning tuning, float radius, float warnWidth)
         {
             var source = chaser.transform;
             var b = new Base
@@ -163,7 +163,7 @@ namespace LastResort.EditorTools
             return b;
         }
 
-        static Renderer AddEye(Base b, Vector3 position, float size)
+        internal static Renderer AddEye(Base b, Vector3 position, float size)
         {
             var eye = Etapa3_2.Part(PrimitiveType.Sphere, "Olho", b.pivot, position, Vector3.one * size, Vector3.zero, b.eyeMat);
             eye.shadowCastingMode = ShadowCastingMode.Off;
@@ -171,7 +171,7 @@ namespace LastResort.EditorTools
             return eye;
         }
 
-        static void Gait(Base b, float stepsPerMeter, float roll, float bob, float lean)
+        internal static void Gait(Base b, float stepsPerMeter, float roll, float bob, float lean)
         {
             var gait = b.root.AddComponent<LumberGait>();
             var so = new SerializedObject(gait);

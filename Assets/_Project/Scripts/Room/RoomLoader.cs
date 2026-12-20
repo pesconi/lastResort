@@ -50,6 +50,11 @@ namespace LastResort.Room
             // O mesmo caminho da porta do chefão: sorteia as salas do setor e libera a memória de entrada dele.
             for (int number = 2; number <= TestStart.Sector; number++) RunState.EnterSector(campaign.Find(number).Plan, -1);
             if (TestStart.Mode != TestStartMode.Final) StoryState.SectorPassed(TestStart.Sector);
+            if (TestStart.Mode == TestStartMode.Boss2)
+            {
+                while (!RunState.IsLastRoom) RunState.Advance(-1); // direto na arena do chefão 2
+                return;
+            }
             if (TestStart.Mode != TestStartMode.Final) return;
             while (!RunState.IsLastRoom) RunState.Advance(-1);
             RunState.EnterFinal(-1);
@@ -97,7 +102,7 @@ namespace LastResort.Room
             var body = BodyState.Modifiers();
             if (body.Count > 0) player.ApplyBody(body);
             if (RunState.Upgrades.Count > 0) player.ApplyUpgrades(RunState.Upgrades);
-            if (TestStart.Active) player.Combatant.Health.Reset(TestStart.Health); // só no atalho de teste: vida de sobra para atravessar
+            if (TestStart.Active) player.Combatant.Health.Reset(TestStart.PlayerHealth); // só no atalho de teste: vida de sobra para atravessar
             if (RunState.CarriedHealth > 0) player.Combatant.Health.SetCurrent(RunState.CarriedHealth);
         }
 

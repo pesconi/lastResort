@@ -28,7 +28,7 @@ namespace LastResort.EditorTools
 
         internal struct EnemyTypes
         {
-            public EnemyDefinition chaser, shooter, ram, boss, welder, shield, runner, civilian;
+            public EnemyDefinition chaser, shooter, ram, boss, welder, shield, runner, civilian, duelist;
         }
 
         internal static EnemyTypes EnsureEnemies() => new EnemyTypes
@@ -41,6 +41,7 @@ namespace LastResort.EditorTools
             shield = EnsureEnemy("Escudeiro", "Escudeiro", EnemyRole.Shield),
             runner = EnsureEnemy("Corredor", "Corredor", EnemyRole.Swarm),
             civilian = EnsureEnemy("CivilArmado", "Civil armado", EnemyRole.Civilian),
+            duelist = EnsureEnemy("Colega", "Colega (chefão 2)", EnemyRole.Boss),
         };
 
         static EnemyDefinition EnsureEnemy(string file, string displayName, EnemyRole role) =>
@@ -65,9 +66,10 @@ namespace LastResort.EditorTools
                 s.voice = Etapa3_4.EnsureStory().voice;
             });
             var rooms2 = build(2, Etapa4_5.Specs);
-            var second = Etapa4_5.Configure(Provisional(2, rooms2), rooms2);
+            var second = Etapa4_6.Configure(Etapa4_5.Configure(Provisional(2, rooms2), rooms2), types);
             var third = Provisional(3, build(3, GreySpecs(3)));
             Etapa4_2.WireSectors(second, third); // memórias 8 a 22 e Voz (fatia 4.2)
+            Etapa4_6.MarkCallsProvisional(second);
             return Ensure<SectorCatalog>("CatalogoSetores", c => c.sectors = new[] { first, second, third });
 
             // Sem memórias nem falas: os números 8 a 22 e a Voz entram na fatia 4.2, quando existirem no catálogo.

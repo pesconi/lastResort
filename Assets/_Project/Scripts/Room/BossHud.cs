@@ -18,7 +18,7 @@ namespace LastResort.Room
         void OnGUI()
         {
             if (LastResort.Style.MemoryOverlay.AnyShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
-            var boss = BossEnemy.Active;
+            var boss = BossBrain.Current;
             if (boss == null || boss.Combatant == null || boss.Combatant.IsDead) return;
             if (nameStyle == null)
                 nameStyle = new GUIStyle(GUI.skin.label) { fontSize = 18, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
