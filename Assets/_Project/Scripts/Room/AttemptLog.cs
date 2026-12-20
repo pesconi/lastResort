@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Data;
@@ -106,6 +107,32 @@ namespace LastResort.Room
             if (Current == null || Current.rooms.Count == 0) return;
             Current.rooms[Current.rooms.Count - 1].upgrade = name;
         }
+
+        /// <summary>A tela de escolha abriu: o que foi oferecido (e se foi dilema) fica na sala recém-limpa.</summary>
+        public static void UpgradesOffered(IReadOnlyList<UpgradePick> cards, bool dilemma)
+        {
+            if (Current == null || Current.rooms.Count == 0) return;
+            var room = Current.rooms[Current.rooms.Count - 1];
+            room.dilemma = dilemma;
+            room.offers.Clear();
+            foreach (var c in cards)
+                room.offers.Add(new OfferCardReport { name = c.data.displayName, level = c.level, quality = QualityName(c), pact = c.IsPact });
+        }
+
+        /// <summary>A carta escolhida: nome, nível e qualidade, e a marca na lista do que foi oferecido.</summary>
+        public static void UpgradeChosen(in UpgradePick pick)
+        {
+            if (Current == null || Current.rooms.Count == 0) return;
+            var room = Current.rooms[Current.rooms.Count - 1];
+            room.upgrade = pick.data.displayName;
+            room.upgradeLevel = pick.level;
+            room.upgradeQuality = QualityName(pick);
+            foreach (var o in room.offers)
+                if (o.name == pick.data.displayName) o.chosen = true;
+        }
+
+        static string QualityName(in UpgradePick pick) =>
+            pick.quality == UpgradeQuality.Rare ? "rara" : pick.quality == UpgradeQuality.Weak ? "fraca" : "comum";
 
         /// <summary>Fecha a tentativa com o desfecho (<see cref="AttemptReport.Death"/> etc.) e grava, se a gravação estiver ligada.</summary>
         public static AttemptReport End(string outcome)

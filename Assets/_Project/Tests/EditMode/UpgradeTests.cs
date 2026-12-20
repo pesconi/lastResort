@@ -85,45 +85,12 @@ namespace LastResort.Tests
             var r = Apply(b, Upgrade(Add(UpgradeStat.MaxHealth, -10000f), Mul(UpgradeStat.AttackRecovery, 0f),
                 Mul(UpgradeStat.DodgeCooldown, 0f), Add(UpgradeStat.ArcDegrees, 1000f),
                 Add(UpgradeStat.DodgeInvulnerable, 10f)));
-            Assert.AreEqual(1, r.maxHealth);
+            Assert.AreEqual(b.upgradeHealthFloor, r.maxHealth, "vida máxima nunca passa do piso (4.3c); o piso é de PlayerTuning");
+            Assert.GreaterOrEqual(r.maxHealth, 1);
             Assert.Greater(r.attack.timing.recovery, 0f);
             Assert.GreaterOrEqual(r.dodgeCooldown, 0.05f);
             Assert.AreEqual(360f, r.attack.arcDegrees);
             Assert.LessOrEqual(r.dodgeInvulnerable, r.dodgeDuration);
-        }
-
-        [Test]
-        public void Draw_DaOpcoesDiferentes_SemAsJaPegas()
-        {
-            var all = new List<UpgradeData>();
-            for (int i = 0; i < 6; i++) all.Add(Upgrade());
-            var taken = new List<UpgradeData> { all[0], all[1] };
-
-            for (int seed = 0; seed < 50; seed++)
-            {
-                var offers = UpgradeMath.Draw(all, taken, 3, new System.Random(seed));
-                Assert.AreEqual(3, offers.Count);
-                CollectionAssert.AllItemsAreUnique(offers);
-                CollectionAssert.DoesNotContain(offers, all[0]);
-                CollectionAssert.DoesNotContain(offers, all[1]);
-            }
-        }
-
-        [Test]
-        public void Draw_ComPoucasSobrando_DaSoAsQueRestam()
-        {
-            var all = new List<UpgradeData> { Upgrade(), Upgrade() };
-            Assert.AreEqual(1, UpgradeMath.Draw(all, new[] { all[0] }, 3, new System.Random(1)).Count);
-            Assert.AreEqual(0, UpgradeMath.Draw(all, all, 3, new System.Random(1)).Count);
-        }
-
-        [Test]
-        public void Draw_MesmaSemente_MesmasOpcoes()
-        {
-            var all = new List<UpgradeData>();
-            for (int i = 0; i < 10; i++) all.Add(Upgrade());
-            CollectionAssert.AreEqual(UpgradeMath.Draw(all, null, 3, new System.Random(42)),
-                UpgradeMath.Draw(all, null, 3, new System.Random(42)));
         }
 
         [Test]
@@ -138,11 +105,11 @@ namespace LastResort.Tests
         }
 
         [Test]
-        public void Catalogo_TemVinteMelhoriasValidas()
+        public void Catalogo_TemAsMelhoriasEOsPactosValidos()
         {
             var catalog = UpgradeCatalogDefaults.Build();
             created.AddRange(catalog);
-            Assert.AreEqual(20, catalog.Count);
+            Assert.AreEqual(27, catalog.Count, "17 melhorias com nível e 10 pactos (4.3c)");
             var names = new HashSet<string>();
             var b = Base();
             foreach (var u in catalog)

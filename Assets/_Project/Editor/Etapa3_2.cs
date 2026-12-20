@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Data;
@@ -40,6 +41,15 @@ namespace LastResort.EditorTools
                     UpgradeCatalogDefaults.Fill(asset, entry);
                     AssetDatabase.CreateAsset(asset, path);
                 }
+                // 4.3c: níveis e pactos entram nos assets que já existiam, sem tocar nos valores do nível 1.
+                bool changed = asset.isPact != entry.pact;
+                asset.isPact = entry.pact;
+                if (asset.extraLevels == null || asset.extraLevels.Length == 0)
+                {
+                    var steps = UpgradeCatalogDefaults.StepsFor(entry);
+                    if (steps.Length > 0) { asset.extraLevels = steps; changed = true; }
+                }
+                if (changed) EditorUtility.SetDirty(asset);
                 list.Add(asset);
             }
 
@@ -51,6 +61,17 @@ namespace LastResort.EditorTools
                 catalog.upgrades = list.ToArray();
                 AssetDatabase.CreateAsset(catalog, catalogPath);
             }
+            bool catalogChanged = false;
+            if (!catalog.upgrades.SequenceEqual(list)) { catalog.upgrades = list.ToArray(); catalogChanged = true; }
+            string rulesPath = DataDir + "/AjustesMelhorias.asset";
+            var rules = AssetDatabase.LoadAssetAtPath<UpgradeRules>(rulesPath);
+            if (rules == null)
+            {
+                rules = ScriptableObject.CreateInstance<UpgradeRules>();
+                AssetDatabase.CreateAsset(rules, rulesPath);
+            }
+            if (catalog.rules != rules) { catalog.rules = rules; catalogChanged = true; }
+            if (catalogChanged) EditorUtility.SetDirty(catalog);
             AssetDatabase.SaveAssets();
             return catalog;
         }

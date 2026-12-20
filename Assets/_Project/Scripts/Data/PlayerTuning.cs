@@ -13,6 +13,8 @@ namespace LastResort.Data
         [Min(0f)] public float invulnerableAfterHit = 0.5f;
         [Tooltip("Tempo sem controle depois de levar um golpe.")]
         [Min(0f)] public float staggerTime = 0.3f;
+        [Tooltip("Piso da vida máxima com as melhorias da tentativa: o custo de um pacto nunca leva a vida máxima abaixo disto (e uma carta que levaria não é oferecida).")]
+        [Min(1)] public int upgradeHealthFloor = 50;
 
         [Header("Movimento")]
         [Min(0f)] public float moveSpeed = 6f;

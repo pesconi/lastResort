@@ -3,7 +3,7 @@ using LastResort.Data;
 
 namespace LastResort.Hud
 {
-    /// <summary>Uma melhoria da tentativa na coluna da HUD e quantas vezes foi escolhida.</summary>
+    /// <summary>Uma melhoria da tentativa na coluna da HUD e o nível dela (cada carta pega sobe um nível).</summary>
     public readonly struct UpgradeStack
     {
         public readonly UpgradeData Upgrade;
@@ -15,8 +15,8 @@ namespace LastResort.Hud
             Count = count;
         }
 
-        /// <summary>"×n" quando repete; vazio na primeira.</summary>
-        public string Badge => Count > 1 ? "×" + Count : "";
+        /// <summary>O nível quando passa do primeiro ("II", "III"); vazio no nível I (4.3c: era "×n").</summary>
+        public string Badge => Count > 1 ? UpgradeInfo.Roman(Count) : "";
     }
 
     /// <summary>Situação de uma sala nos tracinhos do painel do setor.</summary>

@@ -71,6 +71,40 @@ namespace LastResort.Hud
             return tiles;
         }
 
+        /// <summary>Onde ficam o título, as cartas e a dica da tela de escolha de melhoria.</summary>
+        public readonly struct ChoiceLayout
+        {
+            public readonly Rect title, hint;
+            public readonly Rect[] cards;
+            public ChoiceLayout(Rect title, Rect[] cards, Rect hint) { this.title = title; this.cards = cards; this.hint = hint; }
+        }
+
+        public const float CardMaxWidth = 440f, CardGap = 26f;
+
+        /// <summary>
+        /// A tela de escolha: no meio da tela, entre a coluna das melhorias (à esquerda e, espelhada, à direita), abaixo do
+        /// aviso do chefão e do painel do setor e acima da legenda da Voz, para não cobrir a HUD que o jogador usa para escolher.
+        /// As cartas ganham a largura que couber (até <see cref="CardMaxWidth"/>) e a altura que sobrar.
+        /// </summary>
+        public static ChoiceLayout UpgradeChoice(Vector2 canvas, int count)
+        {
+            count = Mathf.Max(1, count);
+            float margin = Upgrades(canvas).xMax + 24f;
+            float areaWidth = Mathf.Max(200f, canvas.x - 2f * margin);
+            float top = UpgradeTop;
+            float bottom = Voice(canvas).y - 12f;
+            var title = new Rect(margin, top, areaWidth, 54f);
+            var hint = new Rect(margin, bottom - 34f, areaWidth, 34f);
+            float cardTop = title.yMax + 8f;
+            float cardHeight = Mathf.Max(200f, Mathf.Min(450f, hint.y - 10f - cardTop));
+            float cardWidth = Mathf.Min(CardMaxWidth, (areaWidth - (count - 1) * CardGap) / count);
+            float total = count * cardWidth + (count - 1) * CardGap;
+            float x = (canvas.x - total) * 0.5f;
+            var cards = new Rect[count];
+            for (int i = 0; i < count; i++) cards[i] = new Rect(x + i * (cardWidth + CardGap), cardTop, cardWidth, cardHeight);
+            return new ChoiceLayout(title, cards, hint);
+        }
+
         /// <summary>Converte um retângulo de desenho em pixels da tela (para as peças em IMGUI).</summary>
         public static Rect ToScreen(Rect area, float screenWidth, float screenHeight)
         {

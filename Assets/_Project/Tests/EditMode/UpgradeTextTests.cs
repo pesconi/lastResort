@@ -46,9 +46,9 @@ namespace LastResort.Tests
         }
 
         [Test]
-        public void Antes_e_depois_saem_certos_para_as_20_sem_nada_acumulado()
+        public void Antes_e_depois_saem_certos_para_as_27_sem_nada_acumulado()
         {
-            Assert.AreEqual(20, all.Count);
+            Assert.AreEqual(27, all.Count);
             foreach (var up in all)
             {
                 var lines = UpgradeInfo.Describe(baseTuning, new UpgradeData[0], up);

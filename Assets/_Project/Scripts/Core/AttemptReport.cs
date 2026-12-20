@@ -5,6 +5,19 @@ using UnityEngine;
 
 namespace LastResort.Core
 {
+    /// <summary>Uma carta da oferta de melhorias (fatia 4.3c).</summary>
+    [Serializable]
+    public sealed class OfferCardReport
+    {
+        public string name;
+        /// <summary>Nível que a melhoria teria ao ser pega (1 a 3).</summary>
+        public int level;
+        /// <summary>"comum", "rara" ou "fraca".</summary>
+        public string quality;
+        public bool pact;
+        public bool chosen;
+    }
+
     /// <summary>Uma sala dentro do relatório de medição.</summary>
     [Serializable]
     public sealed class RoomReport
@@ -22,6 +35,13 @@ namespace LastResort.Core
         public int waves;
         /// <summary>Melhoria escolhida ao limpar a sala (vazio se não houve escolha).</summary>
         public string upgrade;
+        /// <summary>Nível e qualidade da carta escolhida (0 e vazio em linhas antigas, de antes da 4.3c).</summary>
+        public int upgradeLevel;
+        public string upgradeQuality;
+        /// <summary>A escolha da sala foi um dilema (as 3 cartas eram pactos).</summary>
+        public bool dilemma;
+        /// <summary>O que foi oferecido ao limpar a sala, com a carta escolhida marcada (vazio em linhas antigas).</summary>
+        public List<OfferCardReport> offers = new List<OfferCardReport>();
 
         /// <summary>Setor da sala; linha antiga, sem o campo, é do setor 1.</summary>
         public int Sector => Math.Max(1, sector);

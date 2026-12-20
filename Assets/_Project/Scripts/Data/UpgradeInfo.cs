@@ -132,24 +132,55 @@ namespace LastResort.Data
             }
         }
 
-        /// <summary>
-        /// As linhas "antes → depois" de uma melhoria candidata: o antes é o jogador com o que já foi pego na tentativa
-        /// (<paramref name="taken"/>); o depois é o mesmo com a candidata na ponta. Uma linha por número que ela muda.
-        /// </summary>
+        /// <summary>Nível em algarismo romano (I, II, III), como a carta e a HUD mostram.</summary>
+        public static string Roman(int level) => level <= 1 ? "I" : level == 2 ? "II" : level == 3 ? "III" : level.ToString();
+
+        /// <summary>Rótulo da qualidade; texto, para não depender só da cor.</summary>
+        public static string QualityLabel(UpgradeQuality quality) =>
+            quality == UpgradeQuality.Rare ? "RARA" : quality == UpgradeQuality.Weak ? "FRACA" : "COMUM";
+
+        /// <summary>Cabeçalho da carta: "PACTO", ou a qualidade com o que ela faz ao efeito ("RARA +50%").</summary>
+        public static string QualityHeader(UpgradePick pick, UpgradeRules rules)
+        {
+            if (pick.IsPact) return "PACTO";
+            float pct = (pick.strength - 1f) * 100f;
+            string delta = Mathf.Abs(pct) < 0.5f ? "" : "  " + (pct > 0 ? "+" : "−") + Mathf.RoundToInt(Mathf.Abs(pct)) + "%";
+            return QualityLabel(pick.quality) + delta;
+        }
+
+        /// <summary>Linha de nível da carta: "Nível I" na primeira vez, "Nível II (sobe de I)" depois.</summary>
+        public static string LevelLine(UpgradePick pick) =>
+            pick.IsPact ? "Pacto: vale até o fim da tentativa"
+            : pick.level <= 1 ? "Nível I" : "Nível " + Roman(pick.level) + " (sobe de " + Roman(pick.level - 1) + ")";
+
+        /// <summary>As linhas "antes → depois" de uma melhoria candidata no nível 1 e qualidade comum (forma curta).</summary>
         public static List<UpgradeLine> Describe(PlayerTuning baseTuning, IReadOnlyList<UpgradeData> taken, UpgradeData candidate)
         {
-            var lines = new List<UpgradeLine>();
-            if (baseTuning == null || candidate == null || candidate.modifiers == null) return lines;
+            var picks = new List<UpgradePick>();
+            if (taken is UpgradeSelection selection) picks.AddRange(selection.Picks);
+            else if (taken != null) foreach (var u in taken) if (u != null) picks.Add(new UpgradePick(u, 1));
+            return Describe(baseTuning, picks, new UpgradePick(candidate, 1));
+        }
 
-            var list = new List<UpgradeData>();
+        /// <summary>
+        /// As linhas "antes → depois" de uma carta candidata: o antes é o jogador com o que já foi pego na tentativa
+        /// (<paramref name="taken"/>); o depois é o mesmo com a carta na ponta, no nível e na qualidade dela. Uma linha por
+        /// número que ela muda.
+        /// </summary>
+        public static List<UpgradeLine> Describe(PlayerTuning baseTuning, IReadOnlyList<UpgradePick> taken, UpgradePick candidate)
+        {
+            var lines = new List<UpgradeLine>();
+            if (baseTuning == null || candidate.data == null) return lines;
+
+            var list = new List<UpgradePick>();
             if (taken != null) list.AddRange(taken);
-            var before = UpgradeMath.Apply(baseTuning, list);
+            var before = UpgradeMath.ApplyPicks(baseTuning, list);
             list.Add(candidate);
-            var after = UpgradeMath.Apply(baseTuning, list);
+            var after = UpgradeMath.ApplyPicks(baseTuning, list);
             try
             {
                 var seen = new HashSet<UpgradeStat>();
-                foreach (var m in candidate.modifiers)
+                foreach (var m in candidate.data.StepModifiers(candidate.level))
                 {
                     if (!seen.Add(m.stat)) continue;
                     float b = Value(before, m.stat), a = Value(after, m.stat);

@@ -11,19 +11,60 @@ namespace LastResort.Data
     {
         const float MinTime = 0.02f;
 
-        /// <summary>Cópia dos ajustes de base com as melhorias aplicadas, na ordem. Multiplicações e somas se acumulam.</summary>
+        /// <summary>
+        /// Cópia dos ajustes de base com as melhorias aplicadas, na ordem. Multiplicações e somas se acumulam. Numa
+        /// <see cref="UpgradeSelection"/> vale o nível e a qualidade de cada carta; numa lista comum, cada entrada é uma carta
+        /// de nível 1 e qualidade comum.
+        /// </summary>
         public static PlayerTuning Apply(PlayerTuning baseTuning, IReadOnlyList<UpgradeData> upgrades)
+        {
+            if (upgrades is UpgradeSelection selection) return ApplyPicks(baseTuning, selection.Picks);
+            var picks = new List<UpgradePick>();
+            if (upgrades != null)
+                foreach (var u in upgrades) if (u != null) picks.Add(new UpgradePick(u, 1));
+            return ApplyPicks(baseTuning, picks);
+        }
+
+        /// <summary>
+        /// Cópia dos ajustes de base com as cartas aplicadas, na ordem: cada carta soma o degrau do seu nível, com o efeito
+        /// multiplicado pela qualidade. <paramref name="clamp"/> falso devolve os números crus (para testar o piso de vida).
+        /// </summary>
+        public static PlayerTuning ApplyPicks(PlayerTuning baseTuning, IReadOnlyList<UpgradePick> picks, bool clamp = true)
         {
             var result = Object.Instantiate(baseTuning);
             result.name = baseTuning.name + " (tentativa)";
-            if (upgrades == null) return result;
-            foreach (var upgrade in upgrades)
-            {
-                if (upgrade == null) continue;
-                foreach (var m in upgrade.modifiers) Modify(result, m);
-            }
-            Clamp(result);
+            if (picks != null)
+                foreach (var pick in picks)
+                {
+                    if (pick.data == null) continue;
+                    foreach (var m in pick.data.StepModifiers(pick.level)) Modify(result, Scaled(m, pick.strength));
+                }
+            if (clamp) Clamp(result, Mathf.Min(baseTuning.upgradeHealthFloor, baseTuning.maxHealth));
             return result;
+        }
+
+        /// <summary>O modificador com o efeito multiplicado pela qualidade (1 = como está; 1,5 = rara; 0,7 = fraca).</summary>
+        public static UpgradeModifier Scaled(UpgradeModifier m, float strength)
+        {
+            if (Mathf.Approximately(strength, 1f)) return m;
+            float value = m.operation == UpgradeOperation.Multiply ? 1f + (m.value - 1f) * strength : m.value * strength;
+            return new UpgradeModifier(m.stat, m.operation, value);
+        }
+
+        /// <summary>
+        /// A carta de pacto cabe: com ela a vida máxima da tentativa continua no piso ou acima. Uma carta que levaria abaixo
+        /// não é oferecida (o piso também limita a conta, mas oferecer o que o piso desfaria seria enganar).
+        /// </summary>
+        public static bool PactFits(PlayerTuning baseTuning, IReadOnlyList<UpgradePick> taken, UpgradePick pact)
+        {
+            var all = new List<UpgradePick>();
+            if (taken != null) all.AddRange(taken);
+            all.Add(pact);
+            var raw = ApplyPicks(baseTuning, all, false);
+            int floor = Mathf.Min(baseTuning.upgradeHealthFloor, baseTuning.maxHealth);
+            bool fits = raw.maxHealth >= floor;
+            Object.DestroyImmediate(raw);
+            return fits;
         }
 
         /// <summary>Cópia dos ajustes de base com uma lista de modificadores aplicada (as melhorias do corpo).</summary>
@@ -33,7 +74,7 @@ namespace LastResort.Data
             result.name = baseTuning.name + " (corpo)";
             if (modifiers != null)
                 foreach (var m in modifiers) Modify(result, m);
-            Clamp(result);
+            Clamp(result, 1);
             return result;
         }
 
@@ -65,9 +106,9 @@ namespace LastResort.Data
         }
 
         /// <summary>Mantém os números dentro do que o combate aceita, mesmo com muitas melhorias somadas.</summary>
-        static void Clamp(PlayerTuning t)
+        static void Clamp(PlayerTuning t, int healthFloor)
         {
-            t.maxHealth = Mathf.Max(1, t.maxHealth);
+            t.maxHealth = Mathf.Max(Mathf.Max(1, healthFloor), t.maxHealth);
             t.attack.damage = Mathf.Max(1, t.attack.damage);
             t.moveSpeed = Mathf.Max(0.5f, t.moveSpeed);
             t.attack.timing.windup = Mathf.Max(MinTime, t.attack.timing.windup);
@@ -84,34 +125,6 @@ namespace LastResort.Data
             t.dodgeCooldown = Mathf.Max(0.05f, t.dodgeCooldown);
             t.invulnerableAfterHit = Mathf.Max(0f, t.invulnerableAfterHit);
             t.staggerTime = Mathf.Max(0f, t.staggerTime);
-        }
-
-        /// <summary>
-        /// Sorteia até <paramref name="count"/> melhorias diferentes do catálogo que ainda não foram pegas nesta tentativa.
-        /// </summary>
-        public static List<UpgradeData> Draw(IReadOnlyList<UpgradeData> catalog, IReadOnlyList<UpgradeData> taken,
-            int count, System.Random random)
-        {
-            var pool = new List<UpgradeData>();
-            if (catalog != null)
-                foreach (var upgrade in catalog)
-                    if (upgrade != null && !pool.Contains(upgrade) && !Contains(taken, upgrade)) pool.Add(upgrade);
-
-            var offers = new List<UpgradeData>();
-            while (offers.Count < count && pool.Count > 0)
-            {
-                int pick = random.Next(pool.Count);
-                offers.Add(pool[pick]);
-                pool.RemoveAt(pick);
-            }
-            return offers;
-        }
-
-        static bool Contains(IReadOnlyList<UpgradeData> list, UpgradeData item)
-        {
-            if (list == null) return false;
-            for (int i = 0; i < list.Count; i++) if (list[i] == item) return true;
-            return false;
         }
     }
 }

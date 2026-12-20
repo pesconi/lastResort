@@ -5,10 +5,10 @@ using UnityEngine;
 namespace LastResort.Core
 {
     /// <summary>Onde o atalho de teste começa a partida.</summary>
-    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies, Boss2, Guard, Boss3, Boss1 }
+    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies, Boss2, Guard, Boss3, Boss1, Upgrades }
 
     /// <summary>
-    /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final|soldador|inimigos|chefao1|chefao2|chefao3|guarda</c>: o jogo abre
+    /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final|soldador|inimigos|chefao1|chefao2|chefao3|guarda|melhorias</c>: o jogo abre
     /// o menu, começa sozinho uma partida nova no setor pedido (ou direto no corredor do final) e dá vida de sobra
     /// para atravessar. Não existe no menu e não muda nenhum número de combate. Tudo vai para uma pasta própria
     /// (<c>teste/</c> dentro da pasta do jogo): o progresso e a medição reais nunca são lidos, gravados nem alterados.
@@ -25,6 +25,11 @@ namespace LastResort.Core
         public static bool NormalHealth { get; private set; }
         /// <summary>Vida que o jogador tem no atalho.</summary>
         public static int PlayerHealth => NormalHealth ? 100 : Health;
+
+        /// <summary>Atalho <c>melhorias</c> (4.3c): na cápsula, abre esta quantidade de ofertas de melhoria seguidas, com pacto e dilema mais frequentes.</summary>
+        public const int UpgradeBurstOffers = 10;
+        public const float BurstPactChance = 0.5f, BurstDilemmaChance = 0.35f;
+        public static bool UpgradeBurst => Active && Mode == TestStartMode.Upgrades;
 
         /// <summary>O atalho está ligado nesta execução.</summary>
         public static bool Active { get; private set; }
@@ -50,6 +55,7 @@ namespace LastResort.Core
                 case "chefao2": mode = TestStartMode.Boss2; return true;
                 case "chefao3": mode = TestStartMode.Boss3; return true;
                 case "guarda": mode = TestStartMode.Guard; return true;
+                case "melhorias": mode = TestStartMode.Upgrades; return true;
                 default: return false;
             }
         }

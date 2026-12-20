@@ -59,6 +59,22 @@ namespace LastResort.Core
         public IReadOnlyDictionary<string, int> DeathCauses => deathCauses;
         public IReadOnlyDictionary<string, int> Upgrades => upgrades;
 
+        // Ofertas de melhoria (4.3c). Linhas de antes da 4.3c não têm o que foi oferecido e entram só em Upgrades.
+        readonly Dictionary<string, int> offered = new Dictionary<string, int>();
+        readonly Dictionary<int, int> chosenLevels = new Dictionary<int, int>();
+        readonly Dictionary<string, int> chosenQualities = new Dictionary<string, int>();
+        /// <summary>Quantas vezes cada melhoria foi oferecida (só linhas com a lista do que foi oferecido).</summary>
+        public IReadOnlyDictionary<string, int> Offered => offered;
+        /// <summary>Escolhas por nível da carta (nível 1, 2, 3).</summary>
+        public IReadOnlyDictionary<int, int> ChosenLevels => chosenLevels;
+        /// <summary>Escolhas por qualidade ("comum", "rara", "fraca").</summary>
+        public IReadOnlyDictionary<string, int> ChosenQualities => chosenQualities;
+        /// <summary>Ofertas medidas, quantas foram dilema, e quantos pactos foram oferecidos e escolhidos.</summary>
+        public int OffersMeasured { get; private set; }
+        public int Dilemmas { get; private set; }
+        public int PactsOffered { get; private set; }
+        public int PactsChosen { get; private set; }
+
         /// <summary>Média do tempo de jogo das tentativas vencidas (0 sem vitória).</summary>
         public float WinAveragePlaySeconds => Average(attempts.Where(IsWin).Select(a => a.playSeconds));
         public float WinAverageRealSeconds => Average(attempts.Where(IsWin).Select(a => a.realSeconds));
@@ -126,8 +142,28 @@ namespace LastResort.Core
                 bool last = i == report.rooms.Count - 1;
                 if (last && report.outcome == AttemptReport.Death && !r.cleared) stat.deaths++;
                 if (!string.IsNullOrEmpty(r.upgrade)) Bump(upgrades, r.upgrade);
+                AddOffer(r);
             }
             if (report.outcome == AttemptReport.Death) Bump(deathCauses, string.IsNullOrEmpty(report.deathCause) ? "desconhecido" : report.deathCause);
+        }
+
+        void AddOffer(RoomReport r)
+        {
+            if (r.offers == null || r.offers.Count == 0) return;
+            OffersMeasured++;
+            if (r.dilemma) Dilemmas++;
+            foreach (var c in r.offers)
+            {
+                if (c == null || string.IsNullOrEmpty(c.name)) continue;
+                Bump(offered, c.name);
+                if (c.pact) PactsOffered++;
+                if (!c.chosen) continue;
+                if (c.pact) PactsChosen++;
+                int level = c.level < 1 ? 1 : c.level;
+                chosenLevels.TryGetValue(level, out int n);
+                chosenLevels[level] = n + 1;
+                Bump(chosenQualities, string.IsNullOrEmpty(c.quality) ? "comum" : c.quality);
+            }
         }
 
         static void Bump(Dictionary<string, int> map, string key) { map.TryGetValue(key, out int n); map[key] = n + 1; }
@@ -175,6 +211,20 @@ namespace LastResort.Core
             sb.AppendLine("MELHORIAS ESCOLHIDAS");
             if (upgrades.Count == 0) sb.AppendLine("  nenhuma registrada");
             foreach (var kv in upgrades.OrderByDescending(x => x.Value).ThenBy(x => x.Key)) sb.AppendLine("  " + kv.Key + ": " + kv.Value);
+            sb.AppendLine();
+            sb.AppendLine("OFERTAS DE MELHORIA");
+            if (OffersMeasured == 0) sb.AppendLine("  nenhuma medida (linhas de antes dos níveis e pactos não guardam o que foi oferecido)");
+            else
+            {
+                sb.AppendLine("  ofertas: " + OffersMeasured + ", dilemas " + Dilemmas + ", pactos oferecidos " + PactsOffered + " e escolhidos " + PactsChosen);
+                sb.AppendLine("  escolhidas por nível: " + string.Join(", ", chosenLevels.OrderBy(x => x.Key).Select(x => "nível " + x.Key + ": " + x.Value)));
+                sb.AppendLine("  escolhidas por qualidade: " + string.Join(", ", chosenQualities.OrderBy(x => x.Key).Select(x => x.Key + ": " + x.Value)));
+                foreach (var kv in offered.OrderByDescending(x => x.Value).ThenBy(x => x.Key))
+                {
+                    upgrades.TryGetValue(kv.Key, out int taken);
+                    sb.AppendLine("  " + kv.Key + ": oferecida " + kv.Value + ", escolhida " + taken);
+                }
+            }
             return sb.ToString();
         }
     }

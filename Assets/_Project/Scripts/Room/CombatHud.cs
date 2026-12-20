@@ -248,6 +248,7 @@ namespace LastResort.Room
                 icon.texture = UpgradeIcons.For(stack.Upgrade);
                 var badge = HudUi.Write("Vezes", frame.rectTransform, new Rect(0, 0, 1, 1), 22, Color.white, TextAnchor.LowerRight);
                 badge.text = stack.Badge;
+                badge.fontStyle = FontStyle.Bold;
                 tiles.Add(new Tile { frame = frame.rectTransform, icon = icon.rectTransform, upgrade = stack.Upgrade, badge = badge });
             }
             upgradeColumn.gameObject.SetActive(tiles.Count > 0);
@@ -264,7 +265,7 @@ namespace LastResort.Room
                 float inset = area.width * 0.16f;
                 HudUi.Place(tiles[i].icon, new Rect(inset, inset, area.width - 2f * inset, area.height - 2f * inset));
                 HudUi.Place(tiles[i].badge.rectTransform, new Rect(0, 0, area.width - 5f, area.height - 3f));
-                tiles[i].badge.fontSize = Mathf.RoundToInt(Mathf.Max(18f, area.width * 0.3f));
+                tiles[i].badge.fontSize = Mathf.RoundToInt(Mathf.Max(20f, area.width * 0.36f));
             }
         }
 

@@ -115,7 +115,7 @@ namespace LastResort.EditorTools
                         var expected = HudText.Stack(RunState.Upgrades).Select(s => s.Upgrade.displayName + s.Badge).ToArray();
                         if (!hud.UpgradeEntries.SequenceEqual(expected) || hud.UpgradeTileCount != 3)
                             errors.Add("Melhorias na HUD: " + string.Join(", ", hud.UpgradeEntries) + " (esperado " + string.Join(", ", expected) + ")");
-                        if (!expected[0].EndsWith("×3")) errors.Add("A melhoria repetida não mostra ×3: " + expected[0]);
+                        if (!expected[0].EndsWith("III")) errors.Add("A melhoria repetida não mostra o nível III: " + expected[0]);
                         CheckOverlap(hud, errors);
                         CheckBasics(hud, player, errors);
                         var pause = Object.FindAnyObjectByType<PauseScreen>();
@@ -292,7 +292,7 @@ namespace LastResort.EditorTools
         };
 
         /// <summary>Tamanhos fixos na janela de jogo do Editor (API interna): criados para as fotos e removidos no fim.</summary>
-        sealed class GameViewSizes
+        internal sealed class GameViewSizes
         {
             readonly object group;
             readonly Type sizeType, kindType;

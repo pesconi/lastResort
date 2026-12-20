@@ -66,7 +66,7 @@ namespace LastResort.Tests
             var stacks = HudText.Stack(new[] { blade, shield, blade, null, blade });
             Assert.AreEqual(2, stacks.Count);
             Assert.AreSame(blade, stacks[0].Upgrade);
-            Assert.AreEqual("×3", stacks[0].Badge);
+            Assert.AreEqual("III", stacks[0].Badge, "o nível no lugar do ×n (4.3c)");
             Assert.AreSame(shield, stacks[1].Upgrade);
             Assert.AreEqual("", stacks[1].Badge);
             Assert.AreEqual(0, HudText.Stack(null).Count);

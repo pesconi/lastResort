@@ -26,14 +26,31 @@ namespace LastResort.Room
 
         static SectorPlan firstPlan;
         static int runSeed;
-        static readonly List<UpgradeData> upgrades = new List<UpgradeData>();
-        /// <summary>Melhorias escolhidas nesta tentativa, na ordem. Zeram quando uma tentativa nova começa.</summary>
-        public static IReadOnlyList<UpgradeData> Upgrades => upgrades;
+        static readonly UpgradeSelection upgrades = new UpgradeSelection();
+        /// <summary>
+        /// Melhorias escolhidas nesta tentativa, na ordem, uma entrada por carta (a repetida é o nível mais alto). Zeram quando
+        /// uma tentativa nova começa. Passada a <c>ApplyUpgrades</c>, vale o nível e a qualidade de cada carta.
+        /// </summary>
+        public static UpgradeSelection Upgrades => upgrades;
+        /// <summary>Quantas ofertas de melhoria a tentativa já abriu (a próxima é esta + 1).</summary>
+        public static int OffersOpened { get; private set; }
+        /// <summary>A última oferta da tentativa foi dilema (nunca dois seguidos).</summary>
+        public static bool LastOfferWasDilemma { get; private set; }
 
-        /// <summary>Guarda uma melhoria escolhida; vale até o fim da tentativa.</summary>
+        /// <summary>Guarda a carta escolhida; vale até o fim da tentativa.</summary>
+        public static void AddPick(in UpgradePick pick) => upgrades.Add(pick);
+
+        /// <summary>Guarda uma melhoria no próximo nível, qualidade comum (atalho para testes e ferramentas).</summary>
         public static void AddUpgrade(UpgradeData upgrade)
         {
-            if (upgrade != null) upgrades.Add(upgrade);
+            if (upgrade != null) upgrades.Add(new UpgradePick(upgrade, upgrades.LevelOf(upgrade) + 1));
+        }
+
+        /// <summary>Uma oferta foi aberta: conta para o dilema e para a semente do sorteio.</summary>
+        public static void NoteOffer(bool dilemma)
+        {
+            OffersOpened++;
+            LastOfferWasDilemma = dilemma;
         }
 
         /// <summary>A tentativa venceu o último chefão e está no corredor do final (fatia 4.3).</summary>
@@ -66,7 +83,7 @@ namespace LastResort.Room
             Runs = 0;
             InFinal = false;
             CarriedHealth = -1;
-            upgrades.Clear();
+            ClearUpgrades();
         }
 
         /// <summary>Larga a tentativa em curso (volta ao menu): a próxima cena do setor sorteia uma nova.</summary>
@@ -76,7 +93,14 @@ namespace LastResort.Room
             InFinal = false;
             Index = 0;
             CarriedHealth = -1;
+            ClearUpgrades();
+        }
+
+        static void ClearUpgrades()
+        {
             upgrades.Clear();
+            OffersOpened = 0;
+            LastOfferWasDilemma = false;
         }
 
         /// <summary>A sala atual é a do chefão.</summary>
@@ -96,7 +120,7 @@ namespace LastResort.Room
             runSeed = seed;
             Draw(first, seed);
             CarriedHealth = -1;
-            upgrades.Clear();
+            ClearUpgrades();
             Runs++;
         }
 

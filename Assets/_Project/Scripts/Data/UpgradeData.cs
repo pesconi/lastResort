@@ -43,6 +43,13 @@ namespace LastResort.Data
         }
     }
 
+    /// <summary>O que um nível acima do primeiro soma por cima dos níveis anteriores (fatia 4.3c).</summary>
+    [Serializable]
+    public struct UpgradeLevelStep
+    {
+        public UpgradeModifier[] modifiers;
+    }
+
     /// <summary>
     /// Melhoria da tentativa: nome, texto da tela de escolha e o que muda nos números do jogador.
     /// Vale até o fim da tentativa e zera na reimpressão (<see cref="UpgradeMath"/>).
@@ -52,6 +59,23 @@ namespace LastResort.Data
     {
         public string displayName = "Melhoria";
         [TextArea] public string description = "";
+        [Tooltip("Nível 1: o que a melhoria muda ao ser pega pela primeira vez.")]
         public UpgradeModifier[] modifiers = new UpgradeModifier[0];
+        [Tooltip("Níveis 2 e 3 (nesta ordem): cada um soma o seu degrau por cima do que já se tem. Vazio = só existe o nível 1.")]
+        public UpgradeLevelStep[] extraLevels = new UpgradeLevelStep[0];
+        [Tooltip("Pacto: ganho grande com custo claro. Aparece só uma vez por tentativa, sem nível nem qualidade.")]
+        public bool isPact;
+
+        /// <summary>Até que nível dá para subir (pacto e melhoria sem tabela: 1).</summary>
+        public int MaxLevel(int rulesMax) =>
+            isPact || extraLevels == null ? 1 : Math.Max(1, Math.Min(rulesMax, 1 + extraLevels.Length));
+
+        /// <summary>O degrau do nível pedido (1 = <see cref="modifiers"/>; sem tabela para o nível, o do 1).</summary>
+        public UpgradeModifier[] StepModifiers(int level)
+        {
+            if (level >= 2 && extraLevels != null && level - 2 < extraLevels.Length && extraLevels[level - 2].modifiers != null)
+                return extraLevels[level - 2].modifiers;
+            return modifiers ?? new UpgradeModifier[0];
+        }
     }
 }
