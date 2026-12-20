@@ -548,3 +548,9 @@ Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com 
 - **Causa, na fumaça e não no jogo** (deduzida do código e do log): ela alternava o jogador entre colado e longe a cada gesto. Um ciclo ordem de fogo + varredura dura perto da pausa da ordem (9 s na fase 1), então a ordem podia estar pronta toda vez que ele colava; como ela vem antes do golpe de perto, o golpe não saía. Quem fica perto com a ordem em pausa leva o golpe.
 - **Correção**: a fumaça põe o jogador onde está o que falta ver (colado até o golpe sair, e na fase 1 acertar; no leque até a varredura) e só depois alterna. As verificações não mudaram.
 - **Validação**: 6 execuções seguidas com saída 0 e golpe de perto nas 3 fases; 482 testes. O jogo não mudou: o zip 4-9 continua o mesmo.
+
+## HUD antes das armas (decidido pelo dono em 2026-12-20)
+
+- O dono pediu a HUD antes das armas, inspirada (sem copiar) no Hades 2: valor exato da vida, melhorias visíveis, vida do chefão.
+- Aprovada a proposta 1 (`docs/hud/proposta-1.png`: "Gostei, registra"), incluindo a ideia de a HUD ser parte do filtro da Voz e cair junto no final. Vira a fatia 4.3a do plano.
+- Em aberto, para depois da HUD: como mostrar o dano de cada golpe na tela (vida ou escudo do inimigo).
