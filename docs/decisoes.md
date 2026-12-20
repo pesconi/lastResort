@@ -566,3 +566,9 @@ Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com 
 - **Arma**: `PlayerTuning.weaponName` ("Lâmina", do desenho aprovado); a 4.3b troca pela arma equipada.
 - **Final**: a HUD passa a aparecer no corredor (antes ficava escondida desde a 4.9) para poder falhar: quando o botão derruba o filtro, treme, pisca e some em 1,6 s junto com `FilterGlitch`. Nenhuma fala nova.
 - **Atalho** `-lr-teste chefao1` (começa na arena do chefe de segurança), para ver a barra dele sem atravessar o setor.
+
+## Armas adiadas e melhorias repensadas (decidido pelo dono em 2026-12-20)
+
+- **Armas (4.3b) adiadas**: "só falamos em arma após ter uma versão demo pra Steam". O foco é fechar o básico do jogo (4.10 e depois a demo).
+- **Melhorias**: o dono quer níveis, combinações que liberam uma terceira e mais aleatoriedade, inclusive escolhas ruins. Aprovada a proposta do maestro: 4.3c (níveis até 3, qualidade sorteada, pactos e dilema) e 4.3d (8 fusões por pares de melhorias, com efeito novo), ambas antes da 4.10. Hoje as 20 melhorias só mudam números e cada uma só pode ser pega uma vez (`UpgradeMath.Draw`).
+- Riscos aceitos: a cura da Armadura muda a dificuldade (a 4.10 reajusta); o custo de um pacto nunca mata na hora; as fusões só entram depois de os níveis estarem firmes.
