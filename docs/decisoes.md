@@ -440,7 +440,7 @@ Números aprovados pelo dono, nos assets de `Assets/_Project/Dados` e nos gerado
 - **Atalho de teste** `-lr-teste soldador`: sala 3 do setor 1 com Soldador em toda onda, vida 400, pasta própria (usado por `Teste - Soldador.bat`).
 - **Sons** provisórios por código (`soldador-aviso`, `fogo-acende`), no padrão da 3.6c.
 - **Dificuldade (indicativo, sem mudar os números aprovados)**: o piloto automático `-lr-autoplay` deixa o jogador invulnerável, então não mede mortes; ele só confirmou a estabilidade (70 salas nos três setores, sem exceções). A conta dos tempos de reação: Atirador, da mira travada ao impacto a 9 m passam ~0,6 s (antes ~1,1 s) e ele atira a cada 1,55 s (antes 2,35 s): apertado, mas dá para sair de lado ou esquivar; Aríete: tempos iguais, 2 acertos matam quem tem 100; Perseguidor: aviso igual (0,55 s), mas não dá mais para fugir em linha reta; fogo: 0,8 s de aviso contra ~0,2 s para sair do círculo andando, no máximo 96 de dano se alguém ficasse parado os 4 s. Nenhum golpe ficou sem tempo de reação.
-- **Aceite do dono (2026-12-20)**: "Gostei da dificuldade, atirador da pra desviar, ariete ok, deu tempo de sair do fogo, tudo certo." Uma partida normal no pacote novo (80 s, morreu para o Aríete na sala 2 do setor 1): o chefão 1 com os reforços mais fortes ainda não foi medido; olhar nas próximas partidas antes de mexer em número.
+- **Aceite do dono (2026-12-20)**: "Gostei da dificuldade, atirador da pra desviar, ariete ok, deu tempo de sair do fogo, tudo certo." As partidas dele servem para procurar bugs, não para medir dificuldade: a calibragem usa o que ele relata e os testes com outras pessoas.
 
 ## Inimigos por setor (decisão do dono, 2026-12-19)
 
