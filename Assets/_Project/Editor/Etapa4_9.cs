@@ -364,11 +364,15 @@ namespace LastResort.EditorTools
                     return;
                 }
 
-                // Alterna o jogador entre colado (golpe de perto) e no meio do leque (varredura), sempre parado (as marcas o pegam).
+                // O jogador vai para onde está o que falta ver: colado até o golpe de perto acertar, no meio do leque até a
+                // varredura acertar, e depois alternando. Alternar desde o começo, no ritmo dos gestos, pode cair sempre com a
+                // ordem de fogo pronta na vez de colar (a pausa dela é quase um ciclo ordem + varredura) e o golpe nunca sair.
                 if (commander.Current == CommanderMove.None && now - lastPoke > 2.6f)
                 {
                     lastPoke = now;
-                    near = !near;
+                    if (!moves[stage].Contains(CommanderMove.Strike) || (stage == 0 && strikeHits == 0)) near = true;
+                    else if (!moves[stage].Contains(CommanderMove.Sweep) || (stage == 0 && sweepHits == 0)) near = false;
+                    else near = !near;
                     Teleport(player, SpotNear(commander.transform, near ? 1.8f : 4.5f));
                 }
 

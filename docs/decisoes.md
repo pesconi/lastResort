@@ -540,3 +540,11 @@ Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com 
 - **Teste antigo**: saiu de `DuelistTests` a linha que exigia o setor 3 sem chamado de chefão (obsoleta desde esta entrega).
 - **Final (anotações antigas)**: rosto da esposa menor e com cabelo; parede do lado da câmera baixa para aparecerem as duas cápsulas; HUD (com a barra de vida) some no corredor.
 - **GUID de `Setor1.unity`**: a montagem passou a copiar o conteúdo por cima, preservando o `.meta`; o build settings deixa de ficar com GUID antigo.
+
+
+## Entrega 4.9: fumaça `Etapa4_9` falhava de vez em quando (2026-12-20)
+
+- **Sintoma** (conferência do maestro em `f1cfd9a`): fase 1 incompleta em 90 s, sem nenhum golpe de perto.
+- **Causa, na fumaça e não no jogo** (deduzida do código e do log): ela alternava o jogador entre colado e longe a cada gesto. Um ciclo ordem de fogo + varredura dura perto da pausa da ordem (9 s na fase 1), então a ordem podia estar pronta toda vez que ele colava; como ela vem antes do golpe de perto, o golpe não saía. Quem fica perto com a ordem em pausa leva o golpe.
+- **Correção**: a fumaça põe o jogador onde está o que falta ver (colado até o golpe sair, e na fase 1 acertar; no leque até a varredura) e só depois alterna. As verificações não mudaram.
+- **Validação**: 6 execuções seguidas com saída 0 e golpe de perto nas 3 fases; 482 testes. O jogo não mudou: o zip 4-9 continua o mesmo.
