@@ -154,6 +154,15 @@ namespace LastResort.EditorTools
             body.enabled = true;
         }
 
+        /// <summary>Estado do agente para o relatório de falha: caminho, destino, velocidade.</summary>
+        static string AgentState(EnemyBrain e)
+        {
+            if (e == null) return "sem inimigo";
+            var a = e.GetComponent<NavMeshAgent>();
+            return "agente em " + e.transform.position + ", malha " + a.isOnNavMesh + ", caminho " + a.pathStatus + ", tem caminho " + a.hasPath + ", destino " + a.destination
+                + ", parado " + a.isStopped + ", velocidade " + a.velocity.magnitude.ToString("0.00") + ", atacando " + e.IsAttacking;
+        }
+
         static void Kill(EnemyBrain enemy) => enemy.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, Vector3.forward, 0f));
 
         static EnemyBrain SpawnExtra(RoomLoader loader, RoomDirector director, PlayerController player, EnemyRole role)
@@ -232,7 +241,7 @@ namespace LastResort.EditorTools
                         Object.FindAnyObjectByType<RoomWaves>()?.SkipRemaining();
                         foreach (var e in Object.FindObjectsByType<EnemyBrain>())
                             if (e != welder && e.gameObject.activeInHierarchy && !e.Combatant.IsDead) Kill(e);
-                        Debug.Log("[Etapa3_7f] Soldador: vida " + welder.Combatant.Health.Max + ", sala " + RunState.Index);
+                        Debug.Log("[Etapa3_7f] Soldador: vida " + welder.Combatant.Health.Max + ", sala " + RunState.Index + " (" + loader.Current.DisplayName + ", semente " + RunState.Seed + ")");
                         if (welder.Combatant.Health.Max != 90) errors.Add("Vida do Soldador " + welder.Combatant.Health.Max);
                         Teleport(player, player.transform.position + Vector3.forward * 4f); // longe do ponto de entrada (o fogo não cai nele)
                         step = 1; stepAt = now;
@@ -241,7 +250,7 @@ namespace LastResort.EditorTools
                         if (watched == null)
                         {
                             foreach (var p in field.Patches) if (p != null && p.State == TrapState.Warn) watched = p;
-                            if (watched == null) { if (now - stepAt > 20f) { errors.Add("O Soldador não marcou nenhuma mancha (soldador em " + welder.transform.position + ", jogador em " + player.transform.position + ", colocadas " + field.PatchesPlaced + ", morto " + welder.Combatant.IsDead + ")"); Finish(errors); } return; }
+                            if (watched == null) { if (now - stepAt > 20f) { errors.Add("O Soldador não marcou nenhuma mancha (sala " + loader.Current.DisplayName + ", semente " + RunState.Seed + ", " + AgentState(welder) + ", soldador em " + welder.transform.position + ", jogador em " + player.transform.position + ", colocadas " + field.PatchesPlaced + ", morto " + welder.Combatant.IsDead + ")"); Finish(errors); } return; }
                             sawWarn = true;
                             healthAtMark = player.Combatant.Health.Current;
                             Teleport(player, watched.transform.position);
@@ -307,7 +316,7 @@ namespace LastResort.EditorTools
                                 if (player.Combatant.IsDead) errors.Add("O aríete matou quem tinha 100");
                                 stepAt = now;
                             }
-                            else if (now - stepAt > 30f) { errors.Add("O aríete não acertou em 30 s"); Finish(errors); }
+                            else if (now - stepAt > 30f) { errors.Add("O aríete não acertou em 30 s (sala " + loader.Current.DisplayName + ", semente " + RunState.Seed + ", " + AgentState(ram) + ", jogador em " + player.transform.position + ")"); Finish(errors); }
                             return;
                         }
                         if (now - stepAt < 1f) return; // deixa o empurrão acabar

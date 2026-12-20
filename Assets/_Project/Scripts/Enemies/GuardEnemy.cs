@@ -100,7 +100,7 @@ namespace LastResort.Enemies
             float distance = DistanceToTarget();
             bool sees = HasLineOfSight();
             Vector3 toTarget = target.transform.position - transform.position;
-            if (distance <= tuning.attackRange && sees)
+            if (distance <= tuning.attackRange && sees && NavLine.IsWalkable(transform.position, target.transform.position))
             {
                 FaceTowards(toTarget, dt);
                 if (!CanStartAttack) { Halt(); return; }

@@ -14,6 +14,7 @@ namespace LastResort.Enemies
         const float RetryDelay = 0.4f;
 
         float retryAt;
+        readonly RetreatLimiter retreat = new RetreatLimiter();
 
         protected override AttackTiming AttackTiming => tuning.shotTiming;
         protected override SoundCue WarningCue => SoundCue.WelderWarning;
@@ -24,7 +25,9 @@ namespace LastResort.Enemies
             Vector3 toTarget = target.transform.position - transform.position;
             bool sees = HasLineOfSight();
 
-            if (distance < tuning.minDistance && TryRetreat(toTarget, dt)) return;
+            bool retreated = retreat.Allows(dt) && RetreatRules.ShouldRetreat(distance, tuning.minDistance, sees) && TryRetreat(toTarget, dt);
+            retreat.Report(retreated, dt);
+            if (retreated) return;
             if (!sees || distance > tuning.attackRange)
             {
                 MoveTo(target.transform.position, dt);

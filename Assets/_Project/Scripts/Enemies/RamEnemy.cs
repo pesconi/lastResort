@@ -22,7 +22,7 @@ namespace LastResort.Enemies
         protected override void Think(float dt)
         {
             float distance = DistanceToTarget();
-            if (distance <= tuning.attackRange && HasLineOfSight())
+            if (distance <= tuning.attackRange && HasLineOfSight() && NavLine.IsWalkable(transform.position, target.transform.position))
             {
                 FaceTowards(target.transform.position - transform.position, dt);
                 if (CanStartAttack) BeginAttack();
