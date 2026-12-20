@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Feedback;
+using LastResort.Hud;
 using LastResort.Player;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -15,8 +16,6 @@ namespace LastResort.Room
     /// </summary>
     public sealed class BodyShopScreen : MonoBehaviour
     {
-        const float Row = 34f;
-
         [SerializeField] private RoomDirector director;
         [SerializeField] private PlayerController player;
 
@@ -26,12 +25,18 @@ namespace LastResort.Room
         string message = "";
         float messageAt = -10f;
         readonly List<UpgradeLine> lines = new List<UpgradeLine>();
-        GUIStyle title, rowStyle, rowSelected, big, text, lineStyle, hint, small;
+        GUIStyle hint;
+        readonly ChoiceBackdrop backdrop = new ChoiceBackdrop();
+        readonly BodyShopView view = new BodyShopView();
+        Vector2 lastMouse;
 
         public bool IsShowing { get; private set; }
         public int Selected => selected;
         public string Message => message;
         public IReadOnlyList<UpgradeLine> Lines => lines;
+        /// <summary>O desenho da tela (só leitura, para as fumaças e as capturas).</summary>
+        public BodyShopView View => view;
+        public bool HasBackdropBlur => backdrop.HasBlur;
 
         bool CanOpen =>
             !IsShowing && Time.timeScale > 0f && director != null && player != null && !player.IsDead
@@ -47,6 +52,10 @@ namespace LastResort.Room
             Time.timeScale = 0f;
             ownsTime = true;
             Refresh();
+            var mouse = Mouse.current;
+            lastMouse = mouse != null ? mouse.position.ReadValue() : Vector2.zero;
+            backdrop.Show(transform);
+            view.Show(transform, Snapshot(), Time.unscaledTime);
             AudioService.Play(SoundCue.MenuConfirm);
         }
 
@@ -54,6 +63,8 @@ namespace LastResort.Room
         {
             if (!IsShowing) return;
             IsShowing = false;
+            view.Hide();
+            backdrop.Hide();
             // O tempo volta no LateUpdate: a pausa (Esc) não abre no mesmo quadro em que esta tela fecha.
         }
 
@@ -64,6 +75,38 @@ namespace LastResort.Room
             lines.Clear();
             var item = Items[selected];
             lines.AddRange(BodyShop.Describe(player.BaseTuningWithoutBody, BodyState.Catalog, BodyState.Data, item));
+        }
+
+        void Redraw(bool spin)
+        {
+            if (IsShowing) view.Render(Snapshot(), Time.unscaledTime, spin);
+        }
+
+        /// <summary>O quadro da tela de compra: a lista, a escolhida e os números dela, tudo pronto para o desenho.</summary>
+        public BodyShopSnapshot Snapshot()
+        {
+            var snap = new BodyShopSnapshot { selected = selected, balance = BodyState.Currency + " " + BodyState.CurrencyName };
+            foreach (var item in Items)
+            {
+                int cost = BodyShop.NextCost(item, BodyState.Data);
+                snap.items.Add(new ShopItem
+                {
+                    name = item.displayName, level = BodyState.Level(item), maxLevel = item.MaxLevel,
+                    price = cost < 0 ? "máx." : cost.ToString(), tone = cost < 0 ? 0 : BodyState.Currency >= cost ? 1 : 2,
+                });
+            }
+            var sel = Items[selected];
+            int next = BodyShop.NextCost(sel, BodyState.Data);
+            int owned = BodyState.Level(sel);
+            snap.detailName = sel.displayName;
+            snap.detailLevel = owned >= sel.MaxLevel ? "Nível máximo (" + owned + "/" + sel.MaxLevel + ")" : "Nível " + owned + " → " + (owned + 1) + "  (de " + sel.MaxLevel + ")";
+            snap.description = sel.description;
+            snap.iconStat = sel.modifiersPerLevel != null && sel.modifiersPerLevel.Length > 0 ? sel.modifiersPerLevel[0].stat : UpgradeStat.MaxHealth;
+            foreach (var line in lines) snap.rows.Add(ChoiceRow.From(line));
+            snap.canBuy = next >= 0 && BodyState.Currency >= next;
+            snap.buy = next < 0 ? "NÍVEL MÁXIMO" : "COMPRAR NÍVEL " + (owned + 1) + " · " + next;
+            snap.message = Time.unscaledTime - messageAt < 3f ? message : "";
+            return snap;
         }
 
         /// <summary>Compra o próximo nível da melhoria escolhida e aplica no corpo na hora.</summary>
@@ -89,6 +132,7 @@ namespace LastResort.Room
             }
             messageAt = Time.unscaledTime;
             Refresh();
+            Redraw(false);
             return result;
         }
 
@@ -108,9 +152,31 @@ namespace LastResort.Room
                 Close();
                 return;
             }
+            view.Tick(Time.unscaledTime);
             int before = selected;
             selected = MenuInput.Navigate(selected, Items.Length, null);
-            if (selected != before) Refresh();
+            var mouse = Mouse.current;
+            if (mouse != null)
+            {
+                var position = mouse.position.ReadValue();
+                if ((position - lastMouse).sqrMagnitude > 4f)
+                {
+                    lastMouse = position;
+                    int over = view.RowAt(position);
+                    if (over >= 0) selected = over;
+                }
+                if (mouse.leftButton.wasPressedThisFrame)
+                {
+                    int at = view.RowAt(position);
+                    if (at >= 0) selected = at;
+                    if (at < 0 && view.OverBuy(position)) BuySelected();
+                }
+            }
+            if (selected != before)
+            {
+                Refresh();
+                Redraw(true);
+            }
             if (MenuInput.Confirm) BuySelected();
         }
 
@@ -129,23 +195,21 @@ namespace LastResort.Room
             if (ownsTime) Time.timeScale = 1f;
             ownsTime = false;
             IsShowing = false;
+            view.Hide();
+            backdrop.Hide();
+        }
+
+        void OnDestroy()
+        {
+            view.Destroy();
+            backdrop.Destroy();
         }
 
         void OnGUI()
         {
             if (LastResort.Style.MemoryOverlay.AnyShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
             if (director == null || player == null || BodyState.Catalog == null) return;
-            if (title == null)
-            {
-                title = new GUIStyle(GUI.skin.label) { fontSize = 30, fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-                rowStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, alignment = TextAnchor.MiddleLeft, richText = true };
-                rowSelected = new GUIStyle(rowStyle) { fontStyle = FontStyle.Bold };
-                big = new GUIStyle(GUI.skin.label) { fontSize = 22, fontStyle = FontStyle.Bold, alignment = TextAnchor.UpperLeft, wordWrap = true };
-                text = new GUIStyle(GUI.skin.label) { fontSize = 16, alignment = TextAnchor.UpperLeft, wordWrap = true };
-                lineStyle = new GUIStyle(GUI.skin.label) { fontSize = 17, alignment = TextAnchor.UpperLeft, richText = true };
-                hint = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
-                small = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter, richText = true };
-            }
+            if (hint == null) hint = new GUIStyle(GUI.skin.label) { fontSize = 15, alignment = TextAnchor.MiddleCenter };
 
             if (!IsShowing)
             {
@@ -158,61 +222,7 @@ namespace LastResort.Room
                 GUI.Label(LastResort.Hud.HudLayout.ToScreen(below, Screen.width, Screen.height), line, hint); // logo abaixo do aviso da porta; a Voz fica embaixo
                 return;
             }
-
-            GUI.depth = -100; // por cima das linhas do HUD
-            Fill(new Rect(0, 0, Screen.width, Screen.height), new Color(0f, 0f, 0f, 0.78f));
-            GUI.Label(new Rect(0, Screen.height * 0.06f, Screen.width, 44), "Melhorias do corpo", title);
-            GUI.Label(new Rect(0, Screen.height * 0.06f + 40, Screen.width, 26),
-                "Saldo: <b>" + BodyState.Currency + " " + BodyState.CurrencyName + "</b>  ·  valem desde o começo de toda tentativa", small);
-
-            float listW = Mathf.Min(430f, Screen.width * 0.46f), detailW = Mathf.Min(430f, Screen.width * 0.4f);
-            float x = (Screen.width - listW - detailW - 30f) * 0.5f, y = Screen.height * 0.06f + 84f;
-            var items = Items;
-            for (int i = 0; i < items.Length; i++)
-            {
-                var item = items[i];
-                var area = new Rect(x, y + i * Row, listW, Row - 2f);
-                bool active = i == selected;
-                Fill(area, active ? new Color(0.95f, 0.55f, 0.2f, 0.85f) : new Color(0.12f, 0.14f, 0.17f, 0.9f));
-                int level = BodyState.Level(item), cost = BodyShop.NextCost(item, BodyState.Data);
-                string price = cost < 0 ? "máx." : cost + "";
-                bool afford = cost >= 0 && BodyState.Currency >= cost;
-                string tone = cost < 0 ? "#AAAAAA" : afford ? "#8CFF9E" : "#FF9A9A";
-                GUI.Label(new Rect(area.x + 8, area.y, area.width * 0.58f, area.height), item.displayName, active ? rowSelected : rowStyle);
-                GUI.Label(new Rect(area.x + area.width * 0.6f, area.y, area.width * 0.18f, area.height), level + "/" + item.MaxLevel, rowStyle);
-                GUI.Label(new Rect(area.x + area.width * 0.78f, area.y, area.width * 0.2f, area.height), "<color=" + tone + ">" + price + "</color>", rowStyle);
-                if (GUI.Button(area, GUIContent.none, GUIStyle.none) && selected != i) { selected = i; Refresh(); AudioService.Play(SoundCue.MenuMove); }
-            }
-
-            var detail = new Rect(x + listW + 30f, y, detailW, items.Length * Row);
-            Fill(detail, new Color(0.12f, 0.14f, 0.17f, 0.95f));
-            var sel = items[selected];
-            var stat = sel.modifiersPerLevel != null && sel.modifiersPerLevel.Length > 0 ? sel.modifiersPerLevel[0].stat : UpgradeStat.MaxHealth;
-            GUI.DrawTexture(new Rect(detail.x + 14, detail.y + 14, 48, 48), UpgradeIcons.For(stat), ScaleMode.ScaleToFit, true);
-            GUI.Label(new Rect(detail.x + 74, detail.y + 14, detail.width - 88, 56), sel.displayName, big);
-            GUI.Label(new Rect(detail.x + 14, detail.y + 80, detail.width - 28, 80), sel.description, text);
-            float ly = detail.y + 170;
-            for (int l = 0; l < lines.Count; l++)
-            {
-                string tone = lines[l].better ? "#8CFF9E" : "#FF9A9A";
-                GUI.Label(new Rect(detail.x + 14, ly + l * 26f, detail.width - 28, 26),
-                    lines[l].label + ": " + lines[l].before + " → <color=" + tone + "><b>" + lines[l].after + "</b></color>", lineStyle);
-            }
-            int next = BodyShop.NextCost(sel, BodyState.Data);
-            string buy = next < 0 ? "Nível máximo" : "Comprar nível " + (BodyState.Level(sel) + 1) + " por " + next;
-            if (GUI.Button(new Rect(detail.x + 14, detail.yMax - 56, detail.width - 28, 42), buy)) BuySelected();
-            if (Time.unscaledTime - messageAt < 3f)
-                GUI.Label(new Rect(x, y + items.Length * Row + 8, listW + detailW + 30f, 26), message, hint);
-            GUI.Label(new Rect(0, Screen.height - 54, Screen.width, 24),
-                "Cima/baixo escolhe · Enter ou A/X compra · Esc, B ou Y fecha · as compras ficam depois de morrer", hint);
-        }
-
-        static void Fill(Rect area, Color color)
-        {
-            Color previous = GUI.color;
-            GUI.color = color;
-            GUI.DrawTexture(area, Texture2D.whiteTexture);
-            GUI.color = previous;
+            // Aberta, a tela é toda em uGUI (BodyShopView): nada em IMGUI.
         }
     }
 }

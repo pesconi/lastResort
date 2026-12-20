@@ -55,6 +55,8 @@ namespace LastResort.Room
         bool shownCleared;
         RoomDirector.Outcome shownStatus = (RoomDirector.Outcome)(-1);
 
+        /// <summary>Quanto a HUD aparece (1 = inteira). A tela de escolha a deixa mais discreta, sem tirá-la.</summary>
+        public float Dim { get; set; } = 1f;
         /// <summary>A HUD está na tela.</summary>
         public bool Visible => canvas != null && canvas.enabled && group.alpha > 0f;
         /// <summary>A HUD está falhando (final: o filtro caindo).</summary>
@@ -170,6 +172,7 @@ namespace LastResort.Room
                          && (pause == null || !pause.IsShowing) && (shop == null || !shop.IsShowing)
                          && (director == null || director.Status != RoomDirector.Outcome.CycleComplete);
             UpdateFailure(ref shown);
+            if (!Failing) group.alpha = Dim;
             canvas.enabled = shown;
             Layout();
             Refresh();

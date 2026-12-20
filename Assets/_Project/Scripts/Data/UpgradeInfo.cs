@@ -13,10 +13,13 @@ namespace LastResort.Data
         public readonly UpgradeStat stat;
         public readonly string label, before, after;
         public readonly bool better;
+        /// <summary>Os mesmos números, crus (a tela desenha a barrinha e faz o número girar com eles).</summary>
+        public readonly float beforeValue, afterValue;
 
-        public UpgradeLine(UpgradeStat stat, string label, string before, string after, bool better)
+        public UpgradeLine(UpgradeStat stat, string label, string before, string after, bool better, float beforeValue = 0f, float afterValue = 0f)
         {
             this.stat = stat; this.label = label; this.before = before; this.after = after; this.better = better;
+            this.beforeValue = beforeValue; this.afterValue = afterValue;
         }
 
         public override string ToString() => label + ": " + before + " → " + after;
@@ -148,6 +151,11 @@ namespace LastResort.Data
             return QualityLabel(pick.quality) + delta;
         }
 
+        /// <summary>Linha de nível da tela refinada (4.3e): "Nível I" na primeira vez, "Nível I → II" depois; pacto: "Vale até o fim da tentativa".</summary>
+        public static string LevelArrow(UpgradePick pick) =>
+            pick.IsPact ? "Vale até o fim da tentativa"
+            : pick.level <= 1 ? "Nível I" : "Nível " + Roman(pick.level - 1) + " → " + Roman(pick.level);
+
         /// <summary>Linha de nível da carta: "Nível I" na primeira vez, "Nível II (sobe de I)" depois.</summary>
         public static string LevelLine(UpgradePick pick) =>
             pick.IsPact ? "Pacto: vale até o fim da tentativa"
@@ -184,7 +192,7 @@ namespace LastResort.Data
                 {
                     if (!seen.Add(m.stat)) continue;
                     float b = Value(before, m.stat), a = Value(after, m.stat);
-                    lines.Add(new UpgradeLine(m.stat, Label(m.stat), Format(m.stat, b), Format(m.stat, a), IsBetter(m.stat, b, a)));
+                    lines.Add(new UpgradeLine(m.stat, Label(m.stat), Format(m.stat, b), Format(m.stat, a), IsBetter(m.stat, b, a), b, a));
                 }
             }
             finally

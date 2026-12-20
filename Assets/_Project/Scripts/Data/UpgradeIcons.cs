@@ -5,15 +5,17 @@ using UnityEngine;
 namespace LastResort.Data
 {
     /// <summary>
-    /// Ícones das melhorias desenhados por código (sem arte de terceiros): uma forma por número do jogador que a melhoria
-    /// muda, na cor da categoria (golpe, esquiva ou corpo). Texturas pequenas, criadas uma vez e guardadas.
+    /// Ícones das melhorias desenhados por código (sem arte de terceiros), em linha fina dentro de um hexágono com brilho
+    /// (tela de escolha refinada, 4.3e): um desenho por número do jogador que a melhoria muda, na cor da categoria (golpe,
+    /// esquiva ou corpo). A mesma textura serve à carta e à coluna da HUD. Criadas uma vez e guardadas.
     /// </summary>
     public static class UpgradeIcons
     {
-        const int Size = 48;
+        const int Size = 128;
+        const float HexRadius = 0.8f, HexHalfWidth = 0.022f, GlyphHalfWidth = 0.032f, Soft = 0.014f;
         static readonly Dictionary<UpgradeStat, Texture2D> cache = new Dictionary<UpgradeStat, Texture2D>();
 
-        /// <summary>Ícone da melhoria (forma do primeiro número que ela muda). Nunca devolve nulo.</summary>
+        /// <summary>Ícone da melhoria (desenho do primeiro número que ela muda). Nunca devolve nulo.</summary>
         public static Texture2D For(UpgradeData upgrade)
         {
             var stat = upgrade != null && upgrade.modifiers != null && upgrade.modifiers.Length > 0
@@ -37,9 +39,17 @@ namespace LastResort.Data
             return n;
         }
 
+        /// <summary>Quantos pixels do desenho (linha forte, sem o brilho de fundo) estão acesos: o desenho não pode sair vazio.</summary>
+        public static int StrongPixels(Texture2D tex)
+        {
+            int n = 0;
+            foreach (var c in tex.GetPixels32()) if (c.a > 150) n++;
+            return n;
+        }
+
         static Texture2D Draw(UpgradeStat stat)
         {
-            var shape = ShapeOf(stat);
+            var glyph = GlyphOf(stat);
             var color = UpgradeInfo.ColorOf(UpgradeInfo.CategoryOf(stat));
             var tex = new Texture2D(Size, Size, TextureFormat.RGBA32, false) { name = "Icone " + stat, hideFlags = HideFlags.HideAndDontSave };
             var pixels = new Color32[Size * Size];
@@ -47,46 +57,132 @@ namespace LastResort.Data
                 for (int x = 0; x < Size; x++)
                 {
                     float u = (x + 0.5f) / Size * 2f - 1f, v = (y + 0.5f) / Size * 2f - 1f;
-                    float a = shape(u, v);
-                    pixels[y * Size + x] = a > 0f ? (Color32)new Color(color.r, color.g, color.b, Mathf.Clamp01(a)) : new Color32(0, 0, 0, 0);
+                    float radius = Mathf.Sqrt(u * u + v * v);
+                    float alpha = Mathf.Clamp01(1f - radius / 0.99f) * 0.2f;              // brilho redondo atrás do hexágono
+                    if (Inside(u, v, HexRadius)) alpha = Mathf.Max(alpha, 0.1f);             // vidro do hexágono
+                    alpha = Mathf.Max(alpha, Line(HexDistance(u, v, HexRadius), HexHalfWidth));
+                    alpha = Mathf.Max(alpha, Line(glyph(u, v), GlyphHalfWidth));
+                    pixels[y * Size + x] = alpha > 0.004f ? (Color32)new Color(color.r, color.g, color.b, Mathf.Clamp01(alpha)) : new Color32(0, 0, 0, 0);
                 }
             tex.SetPixels32(pixels);
             tex.filterMode = FilterMode.Bilinear;
+            tex.wrapMode = TextureWrapMode.Clamp;
             tex.Apply();
             return tex;
         }
 
-        // Cada forma devolve 1 dentro, 0 fora (u e v vão de -1 a 1).
-        static Func<float, float, float> ShapeOf(UpgradeStat stat)
+        // Cobertura de uma linha de meia-espessura w a uma distância d (borda suave de um pixel).
+        static float Line(float d, float w) => Mathf.Clamp01((w + Soft - d) / (2f * Soft));
+
+        // ---- geometria: todas as formas viram "distância até o traço mais próximo" (u e v vão de -1 a 1, v para cima)
+
+        static float Seg(float u, float v, float ax, float ay, float bx, float by)
+        {
+            float dx = bx - ax, dy = by - ay, t = Mathf.Clamp01(((u - ax) * dx + (v - ay) * dy) / (dx * dx + dy * dy));
+            float px = ax + t * dx - u, py = ay + t * dy - v;
+            return Mathf.Sqrt(px * px + py * py);
+        }
+
+        static float Poly(float u, float v, bool closed, params float[] p)
+        {
+            float d = 99f;
+            int n = p.Length / 2;
+            for (int i = 0; i + 1 < n; i++) d = Mathf.Min(d, Seg(u, v, p[2 * i], p[2 * i + 1], p[2 * i + 2], p[2 * i + 3]));
+            if (closed) d = Mathf.Min(d, Seg(u, v, p[2 * n - 2], p[2 * n - 1], p[0], p[1]));
+            return d;
+        }
+
+        static float Ring(float u, float v, float cx, float cy, float r) =>
+            Mathf.Abs(Mathf.Sqrt((u - cx) * (u - cx) + (v - cy) * (v - cy)) - r);
+
+        // Arco do ângulo a0 ao a1 (graus, sentido anti-horário).
+        static float Arc(float u, float v, float cx, float cy, float r, float a0, float a1)
+        {
+            float angle = Mathf.Atan2(v - cy, u - cx) * Mathf.Rad2Deg;
+            float mid = (a0 + a1) * 0.5f, half = (a1 - a0) * 0.5f;
+            if (Mathf.Abs(Mathf.DeltaAngle(angle, mid)) <= half) return Ring(u, v, cx, cy, r);
+            float r0 = a0 * Mathf.Deg2Rad, r1 = a1 * Mathf.Deg2Rad;
+            return Mathf.Min(Point(u, v, cx + r * Mathf.Cos(r0), cy + r * Mathf.Sin(r0)), Point(u, v, cx + r * Mathf.Cos(r1), cy + r * Mathf.Sin(r1)));
+        }
+
+        static float Point(float u, float v, float x, float y) => Mathf.Sqrt((u - x) * (u - x) + (v - y) * (v - y));
+
+        static float[] Hex(float r)
+        {
+            var p = new float[12];
+            for (int i = 0; i < 6; i++)
+            {
+                float a = (90f + 60f * i) * Mathf.Deg2Rad;
+                p[2 * i] = r * Mathf.Cos(a);
+                p[2 * i + 1] = r * Mathf.Sin(a);
+            }
+            return p;
+        }
+
+        static float HexDistance(float u, float v, float r) => Poly(u, v, true, Hex(r));
+
+        static bool Inside(float u, float v, float r)
+        {
+            // Hexágono de ponta para cima: dentro quando está abaixo das três faixas de meia-largura r·√3/2.
+            float apothem = r * 0.8660254f;
+            return Mathf.Abs(u) <= apothem && Mathf.Abs(u * 0.5f + v * 0.8660254f) <= apothem && Mathf.Abs(u * 0.5f - v * 0.8660254f) <= apothem;
+        }
+
+        static Func<float, float, float> GlyphOf(UpgradeStat stat)
         {
             switch (stat)
             {
-                case UpgradeStat.Damage: return (u, v) => Mathf.Abs(u) + Mathf.Abs(v) < 0.85f && Mathf.Abs(u) < 0.45f ? 1f : 0f; // lâmina
-                case UpgradeStat.MoveSpeed: return (u, v) => Chevron(u, v, -0.35f) + Chevron(u, v, 0.15f) > 0f ? 1f : 0f;
-                case UpgradeStat.MaxHealth: return (u, v) => (Mathf.Abs(u) < 0.2f && Mathf.Abs(v) < 0.75f) || (Mathf.Abs(v) < 0.2f && Mathf.Abs(u) < 0.75f) ? 1f : 0f;
-                case UpgradeStat.AttackWindup: return (u, v) => Mathf.Abs(v) < 0.8f && Mathf.Abs(u) < Mathf.Abs(v) * 0.9f + 0.05f ? 1f : 0f; // ampulheta
-                case UpgradeStat.AttackActive: return (u, v) => Mathf.Abs(u) < 0.8f && Mathf.Abs(v) < 0.25f ? 1f : 0f; // barra
-                case UpgradeStat.AttackRecovery: return (u, v) => Arrow(-u, v);
-                case UpgradeStat.Reach: return (u, v) => Arrow(v, u);
-                case UpgradeStat.Radius: return (u, v) => { float d = Mathf.Sqrt(u * u + v * v); return d < 0.8f && d > 0.5f ? 1f : 0f; }; // anel
-                case UpgradeStat.ArcDegrees: return (u, v) => { float d = Mathf.Sqrt(u * u + v * v); return d < 0.85f && d > 0.1f && v > Mathf.Abs(u) * 0.7f - 0.1f ? 1f : 0f; }; // leque
-                case UpgradeStat.Knockback: return (u, v) => Arrow(u, v) + Mathf.Max(0f, Mathf.Abs(u + 0.65f) < 0.08f && Mathf.Abs(v) < 0.55f ? 1f : 0f) > 0f ? 1f : 0f;
-                case UpgradeStat.Lunge: return (u, v) => Chevron(u, v, -0.45f) + Chevron(u, v, -0.05f) + Chevron(u, v, 0.35f) > 0f ? 1f : 0f;
-                case UpgradeStat.DodgeSpeed: return (u, v) => Mathf.Abs(v) < 0.8f - Mathf.Abs(u) * 0.8f && Mathf.Abs(v - (u > 0 ? 0.15f : -0.15f)) < 0.2f + Mathf.Abs(u) * 0.2f ? 1f : 0f; // raio
-                case UpgradeStat.DodgeDuration: return (u, v) => Mathf.Abs(v) < 0.18f && Mathf.Abs(u) < 0.85f || Mathf.Abs(u) > 0.7f && Mathf.Abs(u) < 0.85f && Mathf.Abs(v) < 0.5f ? 1f : 0f; // trilho longo
-                case UpgradeStat.DodgeInvulnerable: return (u, v) => { float d = Mathf.Sqrt(u * u + v * v); return d < 0.8f && (d > 0.6f || (Mathf.Abs(u) < 0.12f && Mathf.Abs(v) < 0.5f)) ? 1f : 0f; }; // escudo
-                case UpgradeStat.DodgeCooldown: return (u, v) => { float d = Mathf.Sqrt(u * u + v * v); return d < 0.8f && d > 0.6f && !(u > 0f && v > 0f) || (Mathf.Abs(u) < 0.1f && v > 0f && v < 0.55f) ? 1f : 0f; }; // relógio
-                case UpgradeStat.InvulnerableAfterHit: return (u, v) => Mathf.Abs(u) < 0.7f && v > -0.8f && v < 0.6f - u * u * 0.6f && !(Mathf.Abs(u) < 0.3f && v > -0.4f && v < 0.3f) ? 1f : 0f; // escudo vazado
-                case UpgradeStat.StaggerTime: return (u, v) => { float d = Mathf.Sqrt(u * u + v * v); return d < 0.8f && Mathf.Abs(Mathf.Repeat(Mathf.Atan2(v, u) * 2f, Mathf.PI) - Mathf.PI * 0.5f) < 0.3f && d > 0.15f ? 1f : 0f; }; // estrela
+                case UpgradeStat.Damage: // punhal
+                    return (u, v) => Mathf.Min(Poly(u, v, false, 0f, .5f, .12f, .2f, .12f, -.12f), Mathf.Min(Poly(u, v, false, 0f, .5f, -.12f, .2f, -.12f, -.12f),
+                        Mathf.Min(Seg(u, v, -.25f, -.12f, .25f, -.12f), Seg(u, v, 0f, -.12f, 0f, -.42f))));
+                case UpgradeStat.MoveSpeed: // « como no desenho
+                    return (u, v) => Mathf.Min(Poly(u, v, false, .1f, .3f, -.12f, 0f, .1f, -.3f), Poly(u, v, false, .34f, .3f, .12f, 0f, .34f, -.3f));
+                case UpgradeStat.MaxHealth:
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, 0f, -.42f, 0f, .42f), Seg(u, v, -.42f, 0f, .42f, 0f)), Ring(u, v, 0f, 0f, .2f));
+                case UpgradeStat.AttackWindup: // ampulheta
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.32f, .42f, .32f, .42f), Seg(u, v, -.32f, -.42f, .32f, -.42f)),
+                        Mathf.Min(Seg(u, v, -.28f, .42f, .28f, -.42f), Seg(u, v, .28f, .42f, -.28f, -.42f)));
+                case UpgradeStat.AttackActive:
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.45f, 0f, .45f, 0f), Seg(u, v, -.45f, -.18f, -.45f, .18f)), Seg(u, v, .45f, -.18f, .45f, .18f));
+                case UpgradeStat.AttackRecovery: // seta de volta
+                    return (u, v) => Mathf.Min(Seg(u, v, .42f, 0f, -.4f, 0f), Poly(u, v, false, -.14f, .24f, -.4f, 0f, -.14f, -.24f));
+                case UpgradeStat.Reach: // seta para cima, como no desenho
+                    return (u, v) => Mathf.Min(Seg(u, v, 0f, -.42f, 0f, .42f), Poly(u, v, false, -.22f, .2f, 0f, .42f, .22f, .2f));
+                case UpgradeStat.Radius:
+                    return (u, v) => Mathf.Min(Ring(u, v, 0f, 0f, .4f), Point(u, v, 0f, 0f));
+                case UpgradeStat.ArcDegrees: // leque
+                    return (u, v) => Mathf.Min(Poly(u, v, false, -.4f, .22f, 0f, -.4f, .4f, .22f), Arc(u, v, 0f, -.4f, .72f, 58f, 122f));
+                case UpgradeStat.Knockback:
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.2f, 0f, .42f, 0f), Poly(u, v, false, .2f, .22f, .42f, 0f, .2f, -.22f)), Seg(u, v, -.42f, -.38f, -.42f, .38f));
+                case UpgradeStat.Lunge:
+                    return (u, v) => Mathf.Min(Poly(u, v, false, -.4f, .26f, -.16f, 0f, -.4f, -.26f),
+                        Mathf.Min(Poly(u, v, false, -.12f, .26f, .12f, 0f, -.12f, -.26f), Poly(u, v, false, .16f, .26f, .4f, 0f, .16f, -.26f)));
+                case UpgradeStat.DodgeSpeed: // raio
+                    return (u, v) => Poly(u, v, false, .14f, .48f, -.18f, .02f, .14f, .02f, -.14f, -.48f);
+                case UpgradeStat.DodgeDuration: // trilho tracejado
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.45f, 0f, -.26f, 0f), Seg(u, v, -.1f, 0f, .1f, 0f)),
+                        Mathf.Min(Seg(u, v, .26f, 0f, .45f, 0f), Mathf.Min(Seg(u, v, -.45f, -.16f, -.45f, .16f), Seg(u, v, .45f, -.16f, .45f, .16f))));
+                case UpgradeStat.DodgeInvulnerable: // escudo
+                    return (u, v) => Poly(u, v, true, 0f, .46f, .34f, .32f, .3f, -.1f, 0f, -.46f, -.3f, -.1f, -.34f, .32f);
+                case UpgradeStat.DodgeCooldown: // relógio
+                    return (u, v) => Mathf.Min(Ring(u, v, 0f, 0f, .4f), Mathf.Min(Seg(u, v, 0f, 0f, 0f, .26f), Seg(u, v, 0f, 0f, .18f, -.06f)));
+                case UpgradeStat.InvulnerableAfterHit: // escudo com escudo dentro
+                    return (u, v) => Mathf.Min(Poly(u, v, true, 0f, .46f, .34f, .32f, .3f, -.1f, 0f, -.46f, -.3f, -.1f, -.34f, .32f),
+                        Poly(u, v, true, 0f, .22f, .16f, .15f, .14f, -.05f, 0f, -.22f, -.14f, -.05f, -.16f, .15f));
+                case UpgradeStat.StaggerTime: // estrela de impacto
+                    return (u, v) =>
+                    {
+                        float d = 99f;
+                        for (int i = 0; i < 4; i++)
+                        {
+                            float a = i * 45f * Mathf.Deg2Rad, c = Mathf.Cos(a), s = Mathf.Sin(a);
+                            d = Mathf.Min(d, Seg(u, v, .1f * c, .1f * s, .44f * c, .44f * s));
+                            d = Mathf.Min(d, Seg(u, v, -.1f * c, -.1f * s, -.44f * c, -.44f * s));
+                        }
+                        return d;
+                    };
             }
-            return (u, v) => 0.5f;
+            return (u, v) => Ring(u, v, 0f, 0f, .3f);
         }
-
-        static float Chevron(float u, float v, float offset) =>
-            Mathf.Abs(u - offset - Mathf.Abs(v) * 0.6f) < 0.1f && Mathf.Abs(v) < 0.7f ? 1f : 0f;
-
-        // Seta apontando para +u.
-        static float Arrow(float u, float v) =>
-            (Mathf.Abs(v) < 0.12f && u > -0.8f && u < 0.6f) || (u > 0.2f && u < 0.85f && Mathf.Abs(v) < (0.85f - u) * 0.8f) ? 1f : 0f;
     }
 }

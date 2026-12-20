@@ -126,7 +126,9 @@ namespace LastResort.EditorTools
                 var fx = player.Effects;
                 if (step == 0)
                 {
-                    // Golpe: o arco aparece enquanto a janela de impacto está ativa.
+                    // Golpe: o arco aparece enquanto a janela de impacto está ativa. O aperto é refeito a cada quadro enquanto o golpe
+                    // não começa: o primeiro quadro depois da escolha pode demorar mais que a memória do botão (a tela nova monta texto).
+                    if (stepFrame < 20 && !player.SwingVisual.activeSelf) Press(Object.FindAnyObjectByType<PlayerInputReader>(), "attackPressedAt");
                     if (player.SwingVisual.activeSelf)
                     {
                         if (!fx.ArcVisible) errors.Add("Golpe ativo sem o arco colorido");

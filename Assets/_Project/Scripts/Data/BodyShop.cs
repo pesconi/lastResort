@@ -79,7 +79,7 @@ namespace LastResort.Data
                     if (!seen.Add(m.stat)) continue;
                     float b = UpgradeInfo.Value(before, m.stat), a = UpgradeInfo.Value(after, m.stat);
                     lines.Add(new UpgradeLine(m.stat, UpgradeInfo.Label(m.stat), UpgradeInfo.Format(m.stat, b), UpgradeInfo.Format(m.stat, a),
-                        UpgradeInfo.IsBetter(m.stat, b, a)));
+                        UpgradeInfo.IsBetter(m.stat, b, a), b, a));
                 }
             }
             finally
