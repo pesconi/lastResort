@@ -587,3 +587,8 @@ Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com 
 - **Dificuldade**: os 20 efeitos antigos mantêm os valores no nível 1 e **nenhum número de combate de inimigo mudou**, mas o jogador agora pode ficar bem mais forte (níveis 2 e 3, cartas raras, pactos de ganho grande): a dificuldade total muda e o ajuste é da 4.10. Não medido.
 - **Atalho de teste** `-lr-teste melhorias` (4.3c): na cápsula, 10 ofertas seguidas, com pacto (50%) e dilema (35%) mais frequentes (só em memória; os assets não mudam).
 - Fora desta entrega: as fusões (4.3d), armas e número de dano na tela.
+
+## Tela de escolha refinada (decidido pelo dono em 2026-12-20)
+
+- O dono achou a tela de escolha da 4.3c com cara de "joguinho de Atari". Aprovada a proposta 1 (`docs/hud/escolha-proposta-1.png`: "Aprovo, registra"). Vira a fatia 4.3e do plano, antes das fusões (a 4.3d usa a carta dourada nessa tela).
+- Cores por raridade: comum azul-acinzentado, rara ciano, pacto vermelho; dourado fica para as fusões. O rótulo escrito continua em toda carta (não depender só de cor).
