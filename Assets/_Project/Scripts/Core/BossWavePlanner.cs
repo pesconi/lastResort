@@ -14,6 +14,9 @@ namespace LastResort.Core
         /// <summary>Civis armados e escudeiros por onda (chefão 2; 0 nos chefões antigos).</summary>
         public int civilians;
         public int shields;
+        /// <summary>Guardas e Aríetes por onda (chefão 3; 0 nos outros).</summary>
+        public int guards;
+        public int rams;
     }
 
     /// <summary>Reforços pedidos por uma onda.</summary>
@@ -23,11 +26,14 @@ namespace LastResort.Core
         public readonly int shooters;
         public readonly int civilians;
         public readonly int shields;
-        public WaveSpawn(int chasers, int shooters, int civilians = 0, int shields = 0)
+        public readonly int guards;
+        public readonly int rams;
+        public WaveSpawn(int chasers, int shooters, int civilians = 0, int shields = 0, int guards = 0, int rams = 0)
         {
             this.chasers = chasers; this.shooters = shooters; this.civilians = civilians; this.shields = shields;
+            this.guards = guards; this.rams = rams;
         }
-        public int Total => chasers + shooters + civilians + shields;
+        public int Total => chasers + shooters + civilians + shields + guards + rams;
     }
 
     /// <summary>
@@ -73,10 +79,14 @@ namespace LastResort.Core
             int shooters = Math.Min(Math.Max(0, rule.shooters), room - chasers);
             int civilians = Math.Min(Math.Max(0, rule.civilians), room - chasers - shooters);
             int shields = Math.Min(Math.Max(0, rule.shields), room - chasers - shooters - civilians);
+            // Guardas e Aríetes ocupam o que sobra das vagas.
+            int left = room - chasers - shooters - civilians - shields;
+            int guards = Math.Min(Math.Max(0, rule.guards), left);
+            int rams = Math.Min(Math.Max(0, rule.rams), left - guards);
             timer = rule.interval;
-            if (chasers + shooters + civilians + shields == 0) return default;
+            if (chasers + shooters + civilians + shields + guards + rams == 0) return default;
             WavesSpawned++;
-            return new WaveSpawn(chasers, shooters, civilians, shields);
+            return new WaveSpawn(chasers, shooters, civilians, shields, guards, rams);
         }
     }
 }

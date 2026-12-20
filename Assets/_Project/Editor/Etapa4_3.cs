@@ -56,8 +56,10 @@ namespace LastResort.EditorTools
                 var wall = GameObject.CreatePrimitive(PrimitiveType.Cube);
                 wall.name = "Parede do corredor";
                 wall.transform.SetParent(t, false);
-                wall.transform.localPosition = new Vector3(side, 1.4f, 0f);
-                wall.transform.localScale = new Vector3(0.5f, 2.8f, 17f);
+                // A câmera olha de -x: essa parede é baixa, senão tapa a cápsula do filho daquele lado.
+                float height = side < 0f ? 0.5f : 2.8f;
+                wall.transform.localPosition = new Vector3(side, height * 0.5f, 0f);
+                wall.transform.localScale = new Vector3(0.5f, height, 17f);
                 wall.GetComponent<Renderer>().sharedMaterial = trim;
                 Etapa3.Deco(PrimitiveType.Cube, "Faixa", t, new Vector3(side * 0.9f, 0.05f, 0f), new Vector3(0.12f, 0.04f, 16.5f), cold);
             }
@@ -90,8 +92,8 @@ namespace LastResort.EditorTools
             }
             var faceGo = new GameObject("Rosto");
             faceGo.transform.SetParent(wife, false);
-            faceGo.transform.localPosition = new Vector3(0f, 1.9f, 0.12f);
-            faceGo.transform.localScale = Vector3.one * 0.95f;
+            faceGo.transform.localPosition = new Vector3(0f, 1.8f, 0f);
+            faceGo.transform.localScale = Vector3.one * 0.48f; // pouco maior que a cabeça (0,34 x 0,38)
             var faceSprite = faceGo.AddComponent<SpriteRenderer>();
 
             // O botão: pedestal e disco quente (some quando apertado).
@@ -428,7 +430,7 @@ namespace LastResort.EditorTools
             }
         }
 
-        const string CaptureDir = @"C:\Projects\lastResort-builds\capturas-4-3";
+        internal static string CaptureDir = @"C:\Projects\lastResort-builds\capturas-4-3";
 
         /// <summary>Capturas do final (pelo atalho de teste, pasta temporária): corredor, memória 21, esposa, filtro caído, memória 22 e créditos.</summary>
         public static void Capturas()

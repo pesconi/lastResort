@@ -199,7 +199,7 @@ namespace LastResort.Feedback
             if (result.killed)
             {
                 if (player) Play(SoundCue.PlayerDeath);
-                else Play(target.GetComponent<BossEnemy>() != null ? SoundCue.BossDeath : SoundCue.EnemyDeath);
+                else Play(target.GetComponent<BossEnemy>() != null || target.GetComponent<CommanderEnemy>() != null ? SoundCue.BossDeath : SoundCue.EnemyDeath);
                 return;
             }
             Play(player ? SoundCue.PlayerHurt : SoundCue.EnemyHit);

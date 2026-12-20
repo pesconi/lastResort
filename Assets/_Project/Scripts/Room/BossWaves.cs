@@ -60,6 +60,8 @@ namespace LastResort.Room
             for (int i = 0; i < wave.shooters; i++) Spawn(loader.PickTemplate(EnemyRole.Ranged, i), points, boss.Phase);
             for (int i = 0; i < wave.civilians; i++) Spawn(loader.PickTemplate(EnemyRole.Civilian, i), points, boss.Phase);
             for (int i = 0; i < wave.shields; i++) Spawn(loader.PickTemplate(EnemyRole.Shield, i), points, boss.Phase);
+            for (int i = 0; i < wave.guards; i++) Spawn(loader.PickTemplate(EnemyRole.Guard, i), points, boss.Phase);
+            for (int i = 0; i < wave.rams; i++) Spawn(loader.PickTemplate(EnemyRole.Heavy, i), points, boss.Phase);
             MaxAliveSeen = Mathf.Max(MaxAliveSeen, adds.Count);
         }
 

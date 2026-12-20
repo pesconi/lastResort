@@ -144,8 +144,15 @@ namespace LastResort.EditorTools
         public static void CreateScene()
         {
             if (AssetDatabase.LoadAssetAtPath<SceneAsset>(Etapa2.ScenePath) == null) Etapa2.CreateScene();
-            AssetDatabase.DeleteAsset(ScenePath);
-            if (!AssetDatabase.CopyAsset(Etapa2.ScenePath, ScenePath))
+            // Copia o conteúdo por cima em vez de apagar e recriar: a cena mantém o GUID dela (o build settings aponta por ele).
+            bool copied = true;
+            if (System.IO.File.Exists(ScenePath))
+            {
+                System.IO.File.Copy(Etapa2.ScenePath, ScenePath, true);
+                AssetDatabase.ImportAsset(ScenePath, ImportAssetOptions.ForceUpdate);
+            }
+            else copied = AssetDatabase.CopyAsset(Etapa2.ScenePath, ScenePath);
+            if (!copied)
             {
                 Debug.LogError("[Etapa3] Não foi possível copiar " + Etapa2.ScenePath);
                 return;
@@ -171,6 +178,7 @@ namespace LastResort.EditorTools
             var guardian = Etapa4_7.BuildGuardTemplate(chaser);
             var boss = Etapa3_3.BuildBossTemplate(chaser, shooter);
             var duelist = Etapa4_6.BuildDuelistTemplate(chaser, shooter);
+            var commander = Etapa4_9.BuildCommanderTemplate(chaser);
             var catalog = Etapa3_2.EnsureUpgrades();
             var player = Object.FindAnyObjectByType<PlayerController>();
             if (player == null)
@@ -200,7 +208,7 @@ namespace LastResort.EditorTools
             SetPairs(loader, "templates", "definition", "template", new (Object, Object)[]
             {
                 (types.chaser, chaser), (types.shooter, shooter), (types.ram, ram), (types.boss, boss), (types.welder, welder),
-                (types.shield, shield), (types.runner, runner), (types.civilian, civilian), (types.duelist, duelist), (types.guard, guardian),
+                (types.shield, shield), (types.runner, runner), (types.civilian, civilian), (types.duelist, duelist), (types.guard, guardian), (types.commander, commander),
             });
             Set(sala.AddComponent<UpgradeScreen>(), ("catalog", catalog), ("director", director), ("player", player));
             var endScreen = sala.AddComponent<CycleEndScreen>();
@@ -236,7 +244,7 @@ namespace LastResort.EditorTools
             var layouts = specs.Select((spec, i) => BuildLayout(i, spec, root, obstacle, types)).ToArray();
             decorate?.Invoke(layouts);
             if (dress != null) for (int i = 0; i < layouts.Length; i++) dress(layouts[i], specs[i]);
-            if (sector != 2) Etapa3_7d.BuildTraps(layouts[layouts.Length - 1]); // o chefão 2 não tem placas: as barreiras dele ocupam esse papel (4.6)
+            if (sector == 1) Etapa3_7d.BuildTraps(layouts[layouts.Length - 1]); // só o chefão 1 usa placas (4.6 e 4.9 têm golpes próprios no chão)
             BakeAll(layouts, dir);
 
             var prefabs = new RoomLayout[layouts.Length];
@@ -383,8 +391,11 @@ namespace LastResort.EditorTools
         static void AddToBuildSettings()
         {
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
-            if (scenes.Exists(s => s.path == ScenePath)) return;
-            scenes.Add(new EditorBuildSettingsScene(ScenePath, true));
+            var entry = new EditorBuildSettingsScene(ScenePath, true);
+            int at = scenes.FindIndex(s => s.path == ScenePath);
+            if (at >= 0 && scenes[at].guid == entry.guid) return;
+            if (at >= 0) scenes[at] = entry; // GUID antigo (a cena já foi recriada com outro): acerta a entrada
+            else scenes.Add(entry);
             EditorBuildSettings.scenes = scenes.ToArray();
         }
 

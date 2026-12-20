@@ -81,6 +81,9 @@ namespace LastResort.EditorTools
             ("voz3_ruido_b", VoiceEvent.EnemyNoise, "Por favor, pare.", 3.5f),
             ("voz3_ruido_c", VoiceEvent.EnemyNoise, "Ele voltou de novo.", 3.5f),
             ("voz3_ruido_d", VoiceEvent.EnemyNoise, "Não, por favor, pare.", 3.5f),
+            // Chamado do comandante (4.9), uma fala em cada troca de fase. Provisório: docs/textos-provisorios.md.
+            ("voz3_chamado_a", VoiceEvent.BossCall, "É você de novo, {nome}.", 4f),
+            ("voz3_chamado_b", VoiceEvent.BossCall, "{nome}… por favor, pare.", 4f),
         };
 
         /// <summary>Gatilhos da bíblia dos setores 2 e 3. A 21 e a 22 não entram aqui: a fatia 4.3 as dispara.</summary>

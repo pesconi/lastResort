@@ -106,3 +106,10 @@ A esposa é uma sombra que treme e faz um ruído de choro abafado gerado por có
 ## Chamado do chefão 2 (fatia 4.6) — provisório
 
 O colega chama o protagonista pelo nome, mas o filtro tapa a fala: aparecem uma ou duas palavras soltas e o nome vira blocos (`■■■■■`), com o rótulo RUÍDO na faixa da Voz. O nome real não existe ainda (decisão do dono, 2026-12-20): mora em `Core/ProtagonistName` (as falas escrevem `{nome}`). Rótulo da barra de vida do chefão: "Sombra (provisório)".
+
+## Chamado do chefão 3 (fatia 4.9) — provisório
+
+Mesmo tratamento do chefão 2 (ruído na faixa da Voz, rótulo RUÍDO, nome em blocos). O melhor amigo aparece como "Sombra alta (provisório)" na barra de vida. Nenhum fato novo de história.
+
+- voz3_chamado_a: "É você de novo, {nome}."
+- voz3_chamado_b: "{nome}… por favor, pare."

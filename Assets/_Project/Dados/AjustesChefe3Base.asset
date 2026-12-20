@@ -1,0 +1,70 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 70a3bc91f518f1e40ac530ede2b69626, type: 3}
+  m_Name: AjustesChefe3Base
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.EnemyTuning
+  maxHealth: 760
+  staggerTime: 0.1
+  knockbackTaken: 0.1
+  knockbackDeceleration: 30
+  armoredWhileAttacking: 1
+  moveSpeed: 2.9
+  acceleration: 30
+  turnSpeed: 220
+  repathInterval: 0.15
+  attackRange: 2.8
+  attackCooldown: 0.9
+  trackFraction: 0.6
+  firstAttackDelay: 1.8
+  melee:
+    timing:
+      windup: 0.55
+      active: 0.12
+      recovery: 0.7
+    damage: 34
+    reach: 1.1
+    radius: 1.2
+    arcDegrees: 120
+    knockback: 9
+    lungeDistance: 1.6
+  minDistance: 4.5
+  shotTiming:
+    windup: 0.8
+    active: 0.05
+    recovery: 0.5
+  projectile:
+    speed: 11
+    lifetime: 2.5
+    radius: 0.25
+    damage: 25
+    knockback: 6
+  blockArcDegrees: 0
+  swarmMaxAttackers: 2
+  surroundRadius: 3.2
+  hesitateChance: 0
+  hesitateRetreatShare: 0.5
+  hesitateMin: 0.35
+  hesitateMax: 0.9
+  jumpMinRange: 4.5
+  jumpMaxRange: 11
+  jumpTiming:
+    windup: 1.2
+    active: 0.5
+    recovery: 1.7
+  jumpLockFraction: 0.35
+  jumpRadius: 2.6
+  jumpDamage: 32
+  jumpKnockback: 12
+  jumpPeak: 2.4
+  jumpCooldown: 5
+  jumpDoorClearance: 3.5
+  jumpClearance: 0.5

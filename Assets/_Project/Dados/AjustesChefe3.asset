@@ -1,0 +1,72 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: ee8f6f5f93b0309489331dd43b52ab1b, type: 3}
+  m_Name: AjustesChefe3
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.CommanderTuning
+  phaseThresholds:
+  - 0.66
+  - 0.33
+  phaseChange:
+    windup: 1
+    active: 0.1
+    recovery: 0.4
+  cooldownByPhase:
+  - 0.9
+  - 0.7
+  - 0.5
+  moveSpeedByPhase:
+  - 2.9
+  - 3.2
+  - 3.5
+  strikeTiming:
+    windup: 0.6
+    active: 0.12
+    recovery: 0.8
+  strikeDamage: 28
+  strikeRadius: 3.2
+  strikeArc: 160
+  strikeKnockback: 11
+  strikeRange: 2.8
+  maxStrikesInARow: 2
+  sweepWindup: 1
+  returnWindup: 0.65
+  sweepRecovery: 1.5
+  sweepSecondsByPhase:
+  - 1.5
+  - 1.35
+  - 1.2
+  sweepArcByPhase:
+  - 150
+  - 190
+  - 210
+  sweepRadius: 8
+  sweepDamage: 30
+  sweepKnockback: 9
+  beamHalfWidth: 0.18
+  sweepCooldown: 3.5
+  returnFromPhase: 2
+  orderWindup: 0.9
+  orderRecovery: 1.6
+  strikesByPhase: 030000000400000006000000i
+  strikeInterval: 0.45
+  markDelay: 1.1
+  markRadius: 1.8
+  markDamage: 22
+  orderCooldownByPhase:
+  - 9
+  - 8
+  - 7
+  flashFirstDelay: 6
+  flashGapMin: 7
+  flashGapMax: 12
+  flashSeconds: 0.45
+  arenaMaxZ: 7.3

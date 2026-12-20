@@ -372,7 +372,6 @@ namespace LastResort.Tests.EditMode
                 Assert.IsTrue(call.textIsPlaceholder);
                 Assert.LessOrEqual(call.text.Split(' ').Length, 2 + 1, "uma ou duas palavras soltas");
             }
-            Assert.AreEqual(0, Load<SectorDefinition>("Setores/Setor3").voice.ForEvent(VoiceEvent.BossCall).Count);
             Assert.IsTrue(sector.enemies.Any(e => e.role == EnemyRole.Civilian) && sector.enemies.Any(e => e.role == EnemyRole.Ranged) && sector.enemies.Any(e => e.role == EnemyRole.Shield));
         }
 

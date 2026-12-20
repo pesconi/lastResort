@@ -112,7 +112,7 @@ namespace LastResort.Room
                 if (lights[i] != null) { lights[i].color = Color.Lerp(filterLight, revealLight, reveal); lights[i].intensity = baseIntensity[i] * flicker; }
         }
 
-        /// <summary>Rosto provisório desenhado por código: pele, olhos fundos, boca triste e lágrimas.</summary>
+        /// <summary>Rosto provisório desenhado por código: cabelo, pele, olhos fundos, boca triste e lágrimas.</summary>
         static Sprite MakeFace()
         {
             const int size = 96;
@@ -127,7 +127,11 @@ namespace LastResort.Room
                 float dx = (x - c) / (size * 0.42f), dy = (y - c) / (size * 0.48f);
                 float inside = dx * dx + dy * dy;
                 var pixel = inside < 1f ? skin : Color.clear;
-                if (inside < 1f)
+                // Cabelo sobre a testa e caído dos lados: sem ele o rosto parece cabeça de boneco.
+                float hx = (x - c) / (size * 0.5f), hy = (y - c) / (size * 0.5f);
+                bool hair = hx * hx + hy * hy < 1f && ((inside >= 0.8f && y > size * 0.2f) || y > size * 0.8f - 0.004f * (x - c) * (x - c));
+                if (hair) pixel = new Color(0.2f, 0.11f, 0.08f);
+                if (inside < 1f && !hair)
                 {
                     if (y > size * 0.58f && (Mathf.Abs(x - size * 0.34f) < 6 || Mathf.Abs(x - size * 0.66f) < 6) && y < size * 0.66f) pixel = ink; // olhos
                     if (y > size * 0.70f && y < size * 0.74f && (Mathf.Abs(x - size * 0.34f) < 10 || Mathf.Abs(x - size * 0.66f) < 10)) pixel = ink; // sobrancelhas caídas

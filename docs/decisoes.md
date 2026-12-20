@@ -526,3 +526,17 @@ Numa cópia descartável, com a semente fixa, a `Etapa3_7f.SmokeTest` rodou com 
 - **Objetos do chão**: poucos (manta, sapato, mochila, brinquedo), os mesmos tipos do setor 2; nenhum texto nem fato novo de história.
 - **Arena**: chefão provisório e placas de sempre, meio livre para o comandante da 4.9 (cápsulas em pé como cobertura baixa em largura, fileiras encostadas nas laterais, dois pilares do núcleo ao fundo). A porta segue levando ao corredor do final.
 - **Testes**: os da 4.5 passaram a valer para os setores 2 e 3 (rota dupla, peças sem colisor e objetos longe dos pontos); fumaça e capturas da 4.5 viraram `RunSectorSmoke` e `RunCapturas`, usadas pela 4.8. A fumaça `Etapa4_8` vai até o corredor do final.
+
+
+## Entrega 4.9: chefão 3, o comandante da arca (decisões técnicas, 2026-12-20)
+
+- **Base**: `CommanderEnemy` sobre `BossBrain`, regras puras em `Core/CommanderPlanner`, números em `Dados/AjustesChefe3*` e `AjustesOndasChefe3`, montagem em `Editor/Etapa4_9.cs` (a cena sai de `Etapa3_5.CreateAll`). Chefões 1 e 2 e os números dos outros inimigos não mudaram.
+- **Silhueta**: alto (2,8), quepe, barra de ombros, casaco, emissor na mão e perna ruim com tala. `LimpGait` dá o passo manco e o curvado da recuperação.
+- **Golpes**: golpe de perto (aviso 0,6 s, 28 de dano); **varredura** (golpe próprio: um facho que gira por um leque de 150/190/210 graus, aviso 1,0 s, 30; volta na direção oposta a partir da fase 2; paredes e objetos fazem sombra, e o aviso desenha essa sombra); **ordem de fogo** (3/4/6 marcas sob o jogador, 1,1 s para sair, 22). O leque é lançado a 0,7 m de altura para parar nas paredes baixas do lado da câmera.
+- **Por que é o mais difícil**: vida 760, mais que os outros dois; três ameaças diferentes e reforços. **Abertura**: depois da varredura (1,5 s) e da ordem (1,6 s) ele fica curvado e parado. Nenhum golpe tira mais de 40 (teste).
+- **Planner**: a varredura devida (depois de 2 golpes) vem antes da ordem. Na primeira versão a ordem zerava a contagem e, contra quem gruda nele, a varredura nunca saía (achado nas capturas; há teste).
+- **Reforços** (ritmo por fase 22/19/16 s, no máximo 2/3/3 vivos): Perseguidor, Civil, um Aríete na fase 2 e um Guarda na fase 3; sem Atirador. `BossWavePlanner` ganhou Guarda e Aríete.
+- **Arena**: sem placas no chão no setor 3, para não misturar marcas. Placas seguem só no setor 1.
+- **Teste antigo**: saiu de `DuelistTests` a linha que exigia o setor 3 sem chamado de chefão (obsoleta desde esta entrega).
+- **Final (anotações antigas)**: rosto da esposa menor e com cabelo; parede do lado da câmera baixa para aparecerem as duas cápsulas; HUD (com a barra de vida) some no corredor.
+- **GUID de `Setor1.unity`**: a montagem passou a copiar o conteúdo por cima, preservando o `.meta`; o build settings deixa de ficar com GUID antigo.

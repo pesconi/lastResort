@@ -21,7 +21,8 @@ namespace LastResort.Room
         void OnGUI()
         {
             if (LastResort.Style.MemoryOverlay.AnyShowing || FinalScene.CreditsShowing) return; // a memória ocupa a tela inteira: sem HUD nem dicas por cima
-            if (player == null) return;
+            // No corredor do final não há combate: sem barra de vida nem contadores por cima da cena.
+            if (player == null || (director != null && director.IsFinal)) return;
             if (label == null)
             {
                 label = new GUIStyle(GUI.skin.label) { fontSize = 14 };
