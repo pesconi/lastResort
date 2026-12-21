@@ -30,6 +30,7 @@ namespace LastResort.EditorTools
             kit.civilian = BuildPerson(CivilModel, CivilController, CivilFolder + "/CivilVisual.prefab", 3.5f, true, r => r.name == "Cano" ? pipe : body);
             kit.player = ProvaArma.BuildHero();
             kit.weapon = ProvaArma.EnsureFists();
+            kit.drops = ProvaArma.BuildDrops(kit);
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             foreach (var skin in kit.civilian.GetComponentsInChildren<SkinnedMeshRenderer>())

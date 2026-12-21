@@ -1,6 +1,6 @@
 # LastResort: bíblia da história
 
-Fechada em 2026-12-15. Os nomes finais do jogo, do protagonista, da esposa, do comandante e dos criadores ficam para o fim.
+Fechada em 2026-12-15; regras do escudo e das armas acrescentadas em 2026-12-21 (D-ARMA-1). Os nomes finais do jogo, do protagonista, da esposa, do comandante e dos criadores ficam para o fim.
 
 ## Premissa
 
@@ -52,7 +52,9 @@ O "rapto" da família é a evacuação vista ao contrário. Soldados humanos em 
 
 - **A impressão (morrer e voltar).** A cápsula está fundida ao casco e blindada. Os humanos não conseguem abri-la nem destruí-la; só podem soldar portas e lutar. Ela se abre apenas para o que ela mesma imprime.
 - **A evolução (melhorias entre tentativas).** Cada corpo novo sai corrigido com o que o anterior aprendeu.
-- **A chave (por que um corpo humano).** As portas e o botão leem a assinatura mental do tripulante morto.
+- **O escudo (por que ele chega sem arma).** O escudo da nave barra máquina, arma e matéria não humana. A leitura é rasa: tecido humano vivo passa. A cápsula, acoplada por fora, imprime só o que copiou: o homem e a roupa que vestia.
+- **A chave (por que um corpo humano).** As portas e o botão leem a assinatura mental do tripulante morto. A mente é cópia fiel, por isso obedecem.
+- **As armas (por que punhos e cano).** As armas da tripulação leem o corpo a fundo e recusam o dele: "material genético desconhecido". É uma pista de que ele não é humano. Na mentira, a arma alienígena recusa um humano; na verdade, a arma humana recusa a cópia. Cano, gancho e alicate não têm leitor: ele usa, e quebram porque bate mais forte do que aguentam.
 - **O filtro (por que sombras).** Os criadores taparam a percepção dele: humanos aparecem como sombras e a fala vira ruído. As memórias são humanas e verdadeiras, então corroem o filtro por dentro.
 - **As memórias (entrega da história).** São conquistadas por avanço, não por morrer. Uma tentativa que vai mais longe que a anterior libera a próxima memória, exibida na reimpressão seguinte ou na porta do próximo setor, o que vier primeiro. Morrer sem avançar só rende uma fala da Voz.
 - **Os defensores (dificuldade e desgaste).** A tripulação é finita. É a última luta da humanidade, e ela está desesperada: civis recém-acordados, com armas improvisadas, aparecem desde o setor 1, poucos no começo e cada vez mais até o fim.

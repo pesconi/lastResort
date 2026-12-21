@@ -13,6 +13,8 @@ namespace LastResort.Core
         public float speed;
         /// <summary>Clipe do golpe em curso, quando a arma tem uma sequência; nulo = o golpe único do modelo.</summary>
         public string strikeClip;
+        /// <summary>Final do nome dos clipes de corpo com a arma da mão (parado, correr, esquiva, dano); vazio = de mãos livres.</summary>
+        public string carrySuffix;
     }
 
     /// <summary>
@@ -33,6 +35,9 @@ namespace LastResort.Core
             if (s.speed > MoveThreshold) return CharacterAct.Move;
             return s.hesitating ? CharacterAct.Hesitate : CharacterAct.Idle;
         }
+
+        /// <summary>Um gesto solto (pegar do chão, recusa) só cabe em quem está parado ou andando; o combate sempre o corta.</summary>
+        public static bool AllowsGesture(CharacterAct act) => act == CharacterAct.Idle || act == CharacterAct.Move;
 
         /// <summary>Ponto do clipe (0 a 1) das ações cujo tempo vem do combate; as outras andam no próprio ritmo (0).</summary>
         public static float ClipTime(CharacterAct act, in CharacterSnapshot s) => act switch

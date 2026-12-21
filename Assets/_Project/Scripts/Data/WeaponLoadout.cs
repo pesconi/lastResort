@@ -31,6 +31,8 @@ namespace LastResort.Data
         /// <summary>Quantos golpes a sequência tem.</summary>
         public int Count => bases.Length;
         public string Name => weapon != null ? weapon.displayName : Current(0).weaponName;
+        /// <summary>A arma em uso; nulo = a lâmina dos ajustes do jogador.</summary>
+        public WeaponData Weapon => weapon;
         public WeaponIcon Icon => weapon != null ? weapon.icon : WeaponIcon.Blade;
         /// <summary>O disco do golpe acompanha o alcance real de cada golpe (o da lâmina tem tamanho fixo na cena).</summary>
         public bool VisualFollowsStrike => weapon != null;
@@ -43,6 +45,9 @@ namespace LastResort.Data
         public bool LungeOnImpact(int strike) => weapon != null && weapon.strikes[strike].lungeOnImpact;
         /// <summary>Ponto da recuperação em que o golpe já emenda no seguinte; 1 no último (recuperação inteira).</summary>
         public float LinkAt(int strike) => weapon != null && strike + 1 < Count ? weapon.strikes[strike].linkAt : 1f;
+
+        /// <summary>Ponto em que se passa a outra arma quando esta quebrou no golpe: o mesmo da emenda, também no último da sequência.</summary>
+        public float BreakLinkAt(int strike) => weapon != null ? weapon.strikes[strike].linkAt : 1f;
 
         /// <summary>Números em uso no golpe: base, corpo e melhorias da tentativa.</summary>
         public PlayerTuning Current(int strike) => current != null ? current[strike] : Base(strike);

@@ -54,16 +54,17 @@ namespace LastResort.Room
             proof.kit = kit;
             proof.player = player;
             var civilian = templateOf(EnemyRole.Civilian);
-            if (civilian != null) Dress(civilian.transform, kit.civilian, "Visual");
+            if (civilian != null) Arm(Dress(civilian.transform, kit.civilian, "Visual"), kit.DropOf(EnemyRole.Civilian));
             foreach (var entry in kit.cast)
             {
                 var template = templateOf(entry.role);
                 if (template == null || entry.model == null) continue;
                 HideGrey(template.transform);
-                Dress(template.transform, entry.model);
+                Arm(Dress(template.transform, entry.model), kit.DropOf(entry.role));
             }
             if (kit.player != null) Dress(player.transform, kit.player, "Corpo", "Frente");
             if (kit.weapon != null) player.SetWeapon(kit.weapon);
+            WeaponPickup.Install(player);
             if (cleanRoom) proof.PlaceShowcase();
             return proof;
         }
@@ -77,7 +78,7 @@ namespace LastResort.Room
         }
 
         /// <summary>Esconde as formas cinza e põe o modelo no lugar. Colisor, agente, aviso do chão e luz ficam como estão.</summary>
-        static void Dress(Transform body, GameObject model, params string[] hidden)
+        static GameObject Dress(Transform body, GameObject model, params string[] hidden)
         {
             foreach (string part in hidden)
             {
@@ -85,7 +86,15 @@ namespace LastResort.Room
                 if (old == null) continue;
                 foreach (var r in old.GetComponentsInChildren<Renderer>(true)) r.enabled = false;
             }
-            Instantiate(model, body, false).name = model.name;
+            var made = Instantiate(model, body, false);
+            made.name = model.name;
+            return made;
+        }
+
+        /// <summary>O modelo passa a deixar a arma no chão quando o dono morrer.</summary>
+        static void Arm(GameObject model, WeaponDropData drop)
+        {
+            if (drop != null) model.AddComponent<WeaponCarrier>().Carry(drop);
         }
 
         void Start()

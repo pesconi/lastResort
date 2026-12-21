@@ -27,7 +27,7 @@ namespace LastResort.EditorTools
         internal static GameObject BuildHero()
         {
             ArteA1.ImportCharacter(HeroModel, HeroFolder + "/MascaraProtagonista.mask", ExtraBones);
-            ArteA1.BuildController(HeroModel, HeroController, Strikes);
+            AddArmLayer(ArteA1.BuildController(HeroModel, HeroController, Strikes));
             var body = Material("Corpo", "Protagonista_Cor.jpg");
             var cloth = Material("Pecas", "ProtagonistaPecas_Cor.jpg");
             var pipe = ArteA1.PersonMaterial(HeroFolder + "/Cano.mat", HeroFolder + "/Cano_Cor.png", false, 1.1f);
@@ -45,8 +45,8 @@ namespace LastResort.EditorTools
         static Material Material(string name, string texture)
         {
             var mat = ArteA1.PersonMaterial(HeroFolder + "/" + name + ".mat", HeroFolder + "/" + texture, false);
-            mat.SetColor("_FioPessoa", new Color(0.55f, 0.95f, 1.35f)); // recortado em azul frio até no chão mais escuro; os inimigos não têm
-            mat.SetColor("_BaseColor", new Color(0.80f, 0.77f, 0.73f)); // o pano cru do conceito, sem estourar para branco
+            mat.SetColor("_FioPessoa", new Color(0.20f, 0.30f, 0.40f)); // um fio frio, só para recortar no chão escuro: mais forte, acende o forro do capuz e parece capacete
+            mat.SetColor("_BaseColor", new Color(0.80f, 0.77f, 0.72f)); // o pano cru do conceito, sem estourar para branco
             mat.SetFloat("_Faces", (float)UnityEngine.Rendering.CullMode.Back); // o manto tem avesso próprio na mesma posição: com as duas faces ele pisca
             EditorUtility.SetDirty(mat);
             return mat;

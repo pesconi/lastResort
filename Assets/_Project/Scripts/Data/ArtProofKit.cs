@@ -15,6 +15,22 @@ namespace LastResort.Data
         [Tooltip("Arma do jogador na prova; os clipes dela são estados do modelo do protagonista.")]
         public WeaponData weapon;
 
+        [Tooltip("Arma que cada papel deixa no chão ao morrer.")]
+        public Drop[] drops = System.Array.Empty<Drop>();
+
+        [System.Serializable]
+        public struct Drop
+        {
+            public EnemyRole role;
+            public WeaponDropData weapon;
+        }
+
+        public WeaponDropData DropOf(EnemyRole role)
+        {
+            foreach (var drop in drops) if (drop.role == role) return drop.weapon;
+            return null;
+        }
+
         [System.Serializable]
         public struct CastModel
         {

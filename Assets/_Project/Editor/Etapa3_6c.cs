@@ -65,6 +65,9 @@ namespace LastResort.EditorTools
                 new Def { cue = SoundCue.CivilianWarning, file = "civil-aviso", volume = 0.4f, pitchVariation = 0.08f, make = CivilianWarning },
                 new Def { cue = SoundCue.GuardWarning, file = "guarda-aviso", volume = 0.75f, pitchVariation = 0.04f, make = GuardWarning },
                 new Def { cue = SoundCue.GuardLand, file = "guarda-queda", volume = 1f, pitchVariation = 0.05f, make = GuardLand },
+                new Def { cue = SoundCue.WeaponPicked, file = "arma-pega", volume = 0.5f, pitchVariation = 0.06f, make = WeaponPicked },
+                new Def { cue = SoundCue.WeaponBroke, file = "arma-quebra", volume = 0.85f, pitchVariation = 0.05f, make = WeaponBroke },
+                new Def { cue = SoundCue.WeaponRefused, file = "arma-recusa", volume = 0.5f, pitchVariation = 0f, make = WeaponRefused },
             };
         }
 
@@ -275,6 +278,33 @@ namespace LastResort.EditorTools
             Noise(b, 0, 0.75f, 2500, 6500, false, 0.45f, 0.25f, 0.8f); // chiado de gás subindo
             Tone(b, 0.55f, 0.2f, 900, 1700, Wave.Square, 0.3f, 0.004f, 1.2f); // faísca do maçarico
             LowPass(b, 7000);
+            return b;
+        }
+
+        // Prova da arma: cano raspando no metal do piso, cano partindo, e a negativa curta da trava genética.
+        static float[] WeaponPicked()
+        {
+            rng = new System.Random(51); var b = Buf(0.22f);
+            Noise(b, 0, 0.09f, 3000, 5200, true, 0.35f, 0.01f, 2f);
+            Tone(b, 0.05f, 0.16f, 980, 940, Wave.Square, 0.28f, 0.001f, 3f);
+            return b;
+        }
+
+        static float[] WeaponBroke()
+        {
+            rng = new System.Random(52); var b = Buf(0.55f);
+            Noise(b, 0, 0.08f, 6500, 2200, true, 0.8f, 0.001f, 2.2f);
+            Tone(b, 0, 0.2f, 620, 380, Wave.Square, 0.5f, 0.001f, 2.4f);
+            Tone(b, 0.13f, 0.18f, 1420, 1360, Wave.Square, 0.25f, 0.001f, 3f);
+            Tone(b, 0.27f, 0.2f, 1130, 1090, Wave.Square, 0.18f, 0.001f, 3f);
+            return b;
+        }
+
+        static float[] WeaponRefused()
+        {
+            rng = new System.Random(53); var b = Buf(0.32f);
+            Tone(b, 0, 0.11f, 330, 330, Wave.Square, 0.4f, 0.004f, 1.2f);
+            Tone(b, 0.14f, 0.16f, 247, 247, Wave.Square, 0.4f, 0.004f, 1.2f);
             return b;
         }
 

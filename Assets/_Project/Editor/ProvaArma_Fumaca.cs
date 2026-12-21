@@ -17,14 +17,14 @@ namespace LastResort.EditorTools
 {
     /// <summary>
     /// Fumaça dos punhos (sem <c>-quit</c>), no atalho de arte e com o relógio fixo em 60 quadros: os três socos acertam um inimigo de verdade
-    /// dentro do alcance e erram fora dele, a sequência emenda, espera e recomeça, e as fusões do golpe valem para o soco da vez.
+    /// dentro do alcance e erram fora dele, a sequência emenda, espera e recomeça, e as fusões do golpe valem para o soco da vez. Depois, o cano e o rifle no chão.
     /// </summary>
     public static partial class ProvaArma
     {
         const float Dt = 1f / 60f;
         const int Plenty = 100000;
 
-        public static void SmokeTest() => ArteA1.RunScript("ProvaArma", 170f, SmokeScript);
+        public static void SmokeTest() => ArteA1.RunScript("ProvaArma", 300f, SmokeScript);
 
         static PlayerController Player => Object.FindAnyObjectByType<PlayerController>();
         static CivilianEnemy[] Foes => Object.FindObjectsByType<CivilianEnemy>().Where(c => !c.Combatant.IsDead).ToArray();
@@ -115,14 +115,14 @@ namespace LastResort.EditorTools
         /// <summary>Aperta o ataque nestes quadros e anota cada golpe que sai.</summary>
         static IEnumerable<float> Watch(Ring ring, List<Seen> seen, int frames, System.Func<int, bool> press, System.Action<int> onStrike = null)
         {
-            bool was = false;
+            var was = AttackPhase.Idle;
             int strike = -1, lost = ring.Lost();
             for (int f = 0; f < frames; f++)
             {
                 if (press(f)) ring.input.ScriptAttack();
                 yield return 0f;
-                bool now = ring.player.Phase != AttackPhase.Idle;
-                if (now && (!was || ring.player.Strike != strike || ring.player.Phase == AttackPhase.Windup && seen.Count > 0 && f * Dt - seen[seen.Count - 1].at > 0.2f))
+                var now = ring.player.Phase;
+                if (now != AttackPhase.Idle && (was == AttackPhase.Idle || ring.player.Strike != strike || now == AttackPhase.Windup && was != AttackPhase.Windup))
                 {
                     strike = ring.player.Strike;
                     seen.Add(new Seen { strike = strike, clip = ring.player.StrikeClip, at = f * Dt });
@@ -228,6 +228,7 @@ namespace LastResort.EditorTools
             }
 
             foreach (float w in ArteA1.Steps(FusionScript(errors, ring))) yield return w;
+            foreach (float w in ArteA1.Steps(FloorScript(errors, ring))) yield return w;
             Time.captureDeltaTime = 0f;
         }
 

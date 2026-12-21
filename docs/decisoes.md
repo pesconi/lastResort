@@ -1271,3 +1271,53 @@ Só no atalho `-lr-teste arte`. No jogo normal, nenhum número de combate, tempo
 - `pegar_cano` dura 0,6 s e a mão fecha em 0,5 do clipe; `recusa` dura 0,7 s e precisa de máscara do ombro direito para baixo, para tocar por cima da corrida.
 - Alcance visível do cano com o avanço: 1,82 e 1,96 m.
 - Montagem: `ArteA1.Montar` (com `-quit`) chama `ProvaArma.BuildHero`. Ela também reescreve os arquivos do Civil sem mudança real: devolva-os com `git checkout` antes do commit.
+
+## Prova da arma, parte 2: cano, rifle que recusa e aparência (2026-12-21, técnicas)
+
+Só no atalho `-lr-teste arte`. No jogo normal nada mudou: `ProvaArma.Rastro` dá os 38 cenários da lâmina iguais aos de antes.
+
+**Cano** (`Dados/Armas/Cano.asset`; aviso/impacto/recuperação em segundos):
+
+| Golpe | Tempos | Dano | Empurrão | Avanço | Acerta até |
+|---|---|---|---|---|---|
+| Cano 1 | 0,18 / 0,10 / 0,34 | 34 | 8 | 0,40 m | 2,0 m |
+| Cano 2 | 0,22 / 0,10 / 0,42 | 46 | 14 | 0,55 m | 2,1 m |
+
+- **Dano por segundo:** 71 medido, contra 52 dos punhos. "Acerta até" é de centro a centro com um inimigo real, como na parte 1.
+- **Pegar:** o Civil morto deixa o cano no chão, com um anel fino. Passar a menos de 0,95 m pega. A troca vale no toque; o gesto é só desenho, e ele não perde velocidade nem controle.
+- **Quebra:** 4 golpes que acertam (`WeaponData`, em dados). Golpe no vazio não gasta; um golpe em vários inimigos gasta 1; golpe barrado por escudo gasta; o eco da fusão não gasta. No quarto, o cano quebra no impacto, com cacos e som, e ele volta aos punhos no ponto de emenda.
+- **Regras:** com cano na mão, os outros ficam no chão. O cano vai para a sala seguinte com os golpes que restam e se perde na morte. O que está no chão some com a sala.
+- **HUD:** nome, ícone e quatro marcas; a última fica laranja.
+
+**Rifle que recusa:**
+- O Atirador morto deixa o rifle. A menos de 1,35 m, ele estende a mão (só o braço direito, por cima da corrida), a arma e o anel ficam vermelhos e aparece "MATERIAL GENÉTICO DESCONHECIDO" abaixo da arma, do lado oposto ao jogador.
+- Cada arma recusa uma vez, com pelo menos 8 s entre recusas. Não acontece durante golpe ou esquiva, nem com o cano na mão. Um golpe ou esquiva corta o gesto; se cortado antes do toque, não conta.
+- **Outra arma com trava** (Escudeira, Soldadora): mais uma linha em `ProvaArma.BuildDrops`, sem `weapon`. Não montada.
+
+**Aparência:** pano cor de areia com variação, botas marrons, borda do capuz irregular e luz mais fria no contorno. Continua a figura mais clara da tela. Esqueleto, clipes e alcances iguais. **Limites:** o rosto quase não se lê na distância do jogo; pano amassado no peito quando parado; manto rasgado no antebraço esquerdo nos golpes de cano, visto de perto.
+
+### Contradições com textos já aprovados (nada foi trocado; o dono decide)
+
+| Onde está hoje | Problema | Proposta |
+|---|---|---|
+| Segundo ciclo: ele "usa equipamento humano" | As armas humanas o recusam | "Opera painéis e máquinas da nave, que leem a mente" |
+| Cápsula "cravada" ou "fundida ao casco" | O escudo barra máquina | "Presa por fora"; ele cruza o escudo pela porta da sala inicial |
+| O filtro troca o que ele lê, mas o aviso da arma aparece legível | Quem traduz? | No primeiro ciclo, a HUD/Voz traduz; no segundo, a própria arma fala |
+| Memória 2: "a mesma que abre as portas da nave" | Sugere que a leitura das portas e a das armas são iguais | "A mesma da tripulação: o código identifica, a mente abre" |
+| Ilustrações 16 e 19: roupa impressa | O protagonista agora usa manto com capuz | Manto com capuz nas duas |
+| Por que o último soldado chega desarmado | Ninguém explica no jogo | Uma fala curta da Voz, a escrever e aprovar |
+
+### Nomes com "Lâmina" no jogo normal (só listados; a troca depende do aceite da prova)
+
+| Hoje | Sugestão | Onde |
+|---|---|---|
+| Lâmina afiada (melhoria) | Pulso firme | `Melhorias/LaminaAfiada.asset`, `UpgradeCatalogDefaults.cs` |
+| Lâmina calibrada (corpo) | Força calibrada | `Corpo/LaminaCalibrada.asset`, `BodyUpgradeDefaults.cs` |
+| Lâmina fantasma (fusão) | Rastro fantasma | `Fusoes/FusaoLaminaFantasma.asset`, `FusionDefaults.cs` |
+| "A esquiva corta quem ela atravessa" | "A esquiva fere quem ela atravessa" | `FusionInfo.cs` |
+| Eco: "O golpe corta de novo ao fim" | "O golpe se repete ao fim" | `FusionInfo.cs` |
+| Ceifa (fusão) | Varredura | `FusionDefaults.cs` |
+| Arma "Lâmina" na HUD | Punhos | `PlayerTuning.cs` |
+
+- Trocar só o texto visível e manter ids e nomes de arquivo. Acompanham `ChoiceScreenTests`, `HudTests` e a fumaça `Etapa4_3a`.
+- Também esbarram na regra do escudo: "Sensor de esquiva" (sugestão: Instinto de esquiva) e "Armadura de chumbo" (Corpo de chumbo). Mais leves: "Casco de série" e "Casco reforçado".

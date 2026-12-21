@@ -28,5 +28,8 @@ namespace LastResort.Core
         CivilianWarning,
         GuardWarning,
         GuardLand,
+        WeaponPicked,
+        WeaponBroke,
+        WeaponRefused,
     }
 }

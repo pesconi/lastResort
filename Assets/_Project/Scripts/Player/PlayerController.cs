@@ -45,6 +45,10 @@ namespace LastResort.Player
         float sequenceLeft;
         float strikeMultiplier = 1f;
         int hitsThisSwing;
+        // Arma simples: quanto ainda aguenta e a arma a que ele volta quando ela quebra.
+        WeaponWear wear;
+        WeaponData ownWeapon;
+        bool wornThisSwing;
         bool ceifaDone, ecoPending;
         float ecoLeft;
         bool revidePending;
@@ -70,6 +74,16 @@ namespace LastResort.Player
         public int Strike => strike;
         /// <summary>Clipe do golpe da vez; nulo = o golpe comum do modelo.</summary>
         public string StrikeClip => Loadout.Clip(strike);
+        /// <summary>A arma na mão; nulo = a lâmina dos ajustes. Quebrada, continua aqui até o golpe acabar.</summary>
+        public WeaponData Weapon => Loadout.Weapon;
+        /// <summary>Golpes que a arma ainda aguenta e com quantos nasceu (zero nas que não quebram).</summary>
+        public WeaponWear Wear => wear;
+        /// <summary>Peça do modelo que está na mão agora (nulo de mãos livres ou com a arma já quebrada).</summary>
+        public string HeldPiece => Weapon == null || wear.Broken || string.IsNullOrEmpty(Weapon.heldPiece) ? null : Weapon.heldPiece;
+        /// <summary>Só anda ou está parado: sem golpe, esquiva nem tranco.</summary>
+        public bool IsFree => state == State.Free;
+        /// <summary>A arma quebrou neste instante, no meio do golpe.</summary>
+        public event System.Action<WeaponData> WeaponBroke;
         WeaponLoadout Loadout => loadout ??= new WeaponLoadout(tuning);
 
         /// <summary>Números em uso agora, com as melhorias da tentativa: o golpe da vez da arma e o resto do corpo.</summary>
@@ -128,14 +142,21 @@ namespace LastResort.Player
 
         /// <summary>
         /// Troca a arma na mão; nulo volta à lâmina dos ajustes do jogador. O corpo e as melhorias já escolhidas passam a valer sobre os golpes
-        /// da arma nova. Um golpe em curso é interrompido.
+        /// da arma nova. Um golpe em curso é interrompido. A arma que quebra dura <paramref name="hitsLeft"/> golpes (negativo = inteira) e
+        /// depois devolve a última que não quebra. Vida, invulnerabilidade e fusões não são tocadas.
         /// </summary>
-        public void SetWeapon(WeaponData weapon)
+        public void SetWeapon(WeaponData weapon, int hitsLeft = -1)
         {
             if (IsDead) return;
+            wear = default; // a anterior já não importa: sem isto, soltar uma quebrada faria a troca duas vezes
             EndAttack();
+            nextStrike = 0;
             Loadout.Take(weapon);
-            if (lastUpgrades != null) ApplyUpgrades(lastUpgrades);
+            wear = weapon != null ? WeaponWear.Of(weapon.hitsToBreak, hitsLeft) : default;
+            if (!wear.Breakable) ownWeapon = weapon;
+            if (lastUpgrades == null) return;
+            Loadout.SetUpgrades(lastUpgrades);
+            if (Effects != null) Effects.Refresh(this, lastUpgrades);
         }
 
         /// <summary>
@@ -309,6 +330,11 @@ namespace LastResort.Player
             if (attack.Phase == AttackPhase.Active || (events & PhaseEvents.EnteredActive) != 0)
             {
                 hitsThisSwing += sweep.Sweep(transform, Team.Player, attackData, enemyMask);
+                if (hitsThisSwing > 0 && !wornThisSwing)
+                {
+                    wornThisSwing = true;
+                    if (wear.Hit()) WeaponBroke?.Invoke(Weapon); // o golpe segue até o fim; a troca vem com ele
+                }
                 if (fusions.CeifaTriggers(hitsThisSwing, ceifaDone))
                 {
                     ceifaDone = true;
@@ -333,7 +359,7 @@ namespace LastResort.Player
             }
             if ((events & PhaseEvents.Finished) != 0)
             {
-                int next = strike + 1;
+                int next = wear.Broken ? int.MaxValue : strike + 1;
                 EndAttack();
                 if (next < Loadout.Count)
                 {
@@ -342,8 +368,17 @@ namespace LastResort.Player
                 }
                 return Vector3.zero;
             }
+            // A arma quebrou neste golpe: no ponto da emenda o ataque seguinte já é o primeiro da arma dele.
+            if (wear.Broken && attack.Phase == AttackPhase.Recovery && attack.PhaseProgress >= Loadout.BreakLinkAt(strike)
+                && input.ConsumeAttack(Loadout.AttackBuffer(strike)))
+            {
+                if (ecoPending) FireEco(attackData);
+                EndAttack();
+                StartAttack(0);
+                return Vector3.zero;
+            }
             // Emenda: passado o ponto certo da recuperação, um novo ataque já é o golpe seguinte da sequência.
-            if (attack.Phase == AttackPhase.Recovery && strike + 1 < Loadout.Count && attack.PhaseProgress >= Loadout.LinkAt(strike)
+            if (!wear.Broken && attack.Phase == AttackPhase.Recovery && strike + 1 < Loadout.Count && attack.PhaseProgress >= Loadout.LinkAt(strike)
                 && input.ConsumeAttack(Loadout.AttackBuffer(strike)))
             {
                 if (ecoPending) FireEco(attackData);
@@ -396,6 +431,7 @@ namespace LastResort.Player
             attack.Start(Tuning.attack.timing);
             strikeMultiplier = fusions.TakeStrikeMultiplier(Time.unscaledTime);
             hitsThisSwing = 0;
+            wornThisSwing = false;
             ceifaDone = false;
             ecoPending = false;
             state = State.Attacking;
@@ -419,6 +455,7 @@ namespace LastResort.Player
             strikeMultiplier = 1f;
             if (swingVisual != null) swingVisual.SetActive(false);
             if (state == State.Attacking) state = State.Free;
+            if (wear.Broken) SetWeapon(ownWeapon);
         }
 
         Vector3 AimDirection(Vector3 moveDir)

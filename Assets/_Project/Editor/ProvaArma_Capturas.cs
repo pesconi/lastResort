@@ -26,7 +26,7 @@ namespace LastResort.EditorTools
         public static void Capturas()
         {
             ShaderUtil.allowAsyncCompilation = false; // antes de entrar em Play, para a primeira sala já sair certa
-            ArteA1.RunScript("ProvaArma", 400f, CaptureScript);
+            ArteA1.RunScript("ProvaArma", 560f, CaptureScript);
         }
 
         static IEnumerator<float> CaptureScript(List<string> errors)
@@ -164,6 +164,8 @@ namespace LastResort.EditorTools
                 Shot("marca-beira"); yield return 0.2f;
                 mark.SetActive(false);
             }
+
+            foreach (float w in ArteA1.Steps(FloorCaptures(ring, Near, Shot, Wanted))) yield return w;
 
             if (Wanted("queda"))
             {

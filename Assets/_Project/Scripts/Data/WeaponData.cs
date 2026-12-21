@@ -5,7 +5,7 @@ using UnityEngine;
 namespace LastResort.Data
 {
     /// <summary>Desenho da arma no lugar dela na HUD.</summary>
-    public enum WeaponIcon { Blade, Fist }
+    public enum WeaponIcon { Blade, Fist, Pipe }
 
     /// <summary>Um golpe da sequência de uma arma: o clipe, os números e onde ele emenda no seguinte.</summary>
     [Serializable]
@@ -37,5 +37,15 @@ namespace LastResort.Data
         [Min(0f)] public float sequenceGrace = 0.2f;
         [Tooltip("Quanto a onda do segundo corte do Eco passa da borda do golpe (m).")]
         [Min(0f)] public float echoMargin = 0.1f;
+
+        [Header("Arma simples, pega do chão")]
+        [Tooltip("Golpes que acertam até quebrar (um golpe em vários inimigos conta um). Zero: não quebra.")]
+        [Min(0)] public int hitsToBreak;
+        [Tooltip("Peça do modelo do protagonista que aparece com esta arma na mão (nome do Renderer).")]
+        public string heldPiece;
+        [Tooltip("Final do nome dos clipes de parado, correr, esquiva e dano com esta arma na mão.")]
+        public string clipSuffix;
+        [Tooltip("Clipe de pegar do chão.")]
+        public string pickClip;
     }
 }

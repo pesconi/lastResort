@@ -97,36 +97,38 @@ namespace LastResort.EditorTools
             foreach (string name in strikes.Select(CharacterAnimator.StrikeParameter).Concat(new[] { StrikeParameter, "TempoEsquiva", "TempoTranco", "PassoLado", "PassoFrente" }))
                 controller.AddParameter(name, AnimatorControllerParameterType.Float);
             controller.AddParameter(new AnimatorControllerParameter { name = "RitmoPasso", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            foreach (var old in AssetDatabase.LoadAllAssetsAtPath(path).OfType<BlendTree>().ToArray()) Object.DestroyImmediate(old, true);
             var clips = AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().ToDictionary(c => c.name, c => c);
             foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__", StringComparison.Ordinal)))
             {
                 var state = machine.AddState(clip.name);
                 state.motion = clip;
                 if (clip.name == "parado") machine.defaultState = state;
-                string time = clip.name switch { "golpe" => StrikeParameter, "esquiva" => "TempoEsquiva", "dano" => "TempoTranco", _ => strikes.Contains(clip.name) ? CharacterAnimator.StrikeParameter(clip.name) : null };
+                // Os clipes com arma na mão ("_cano") andam no mesmo tempo dos comuns.
+                string suffix = clip.name.EndsWith("_cano", StringComparison.Ordinal) ? "_cano" : "", act = clip.name.Substring(0, clip.name.Length - suffix.Length);
+                string time = act switch { "golpe" => StrikeParameter, "esquiva" => "TempoEsquiva", "dano" => "TempoTranco", _ => strikes.Contains(clip.name) ? CharacterAnimator.StrikeParameter(clip.name) : null };
                 if (time != null)
                 {
                     state.timeParameterActive = true;
                     state.timeParameter = time;
                 }
-                if (clip.name != "correr") continue;
+                if (act != "correr") continue;
                 state.speedParameterActive = true;
                 state.speedParameter = "RitmoPasso";
-                if (clips.ContainsKey("correr_tras")) state.motion = RunInAllDirections(controller, clips);
+                if (clips.ContainsKey("correr_tras" + suffix)) state.motion = RunInAllDirections(controller, clips, suffix);
             }
             return controller;
         }
 
         /// <summary>Correr em qualquer direção: quatro clipes misturados pela direção do passo em relação à frente do corpo.</summary>
-        static Motion RunInAllDirections(AnimatorController controller, System.Collections.Generic.Dictionary<string, AnimationClip> clips)
+        static Motion RunInAllDirections(AnimatorController controller, System.Collections.Generic.Dictionary<string, AnimationClip> clips, string suffix)
         {
-            foreach (var old in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)).OfType<BlendTree>().ToArray()) Object.DestroyImmediate(old, true);
-            var tree = new BlendTree { name = "Correr", blendType = BlendTreeType.SimpleDirectional2D, blendParameter = "PassoLado", blendParameterY = "PassoFrente", hideFlags = HideFlags.HideInHierarchy };
+            var tree = new BlendTree { name = "Correr" + suffix, blendType = BlendTreeType.SimpleDirectional2D, blendParameter = "PassoLado", blendParameterY = "PassoFrente", hideFlags = HideFlags.HideInHierarchy };
             AssetDatabase.AddObjectToAsset(tree, controller);
-            tree.AddChild(clips["correr"], new Vector2(0f, 1f));
-            tree.AddChild(clips["correr_tras"], new Vector2(0f, -1f));
-            tree.AddChild(clips["correr_dir"], new Vector2(1f, 0f));
-            tree.AddChild(clips["correr_esq"], new Vector2(-1f, 0f));
+            tree.AddChild(clips["correr" + suffix], new Vector2(0f, 1f));
+            tree.AddChild(clips["correr_tras" + suffix], new Vector2(0f, -1f));
+            tree.AddChild(clips["correr_dir" + suffix], new Vector2(1f, 0f));
+            tree.AddChild(clips["correr_esq" + suffix], new Vector2(-1f, 0f));
             return tree;
         }
 

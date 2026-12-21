@@ -21,11 +21,11 @@ namespace LastResort.Style
         public static readonly int MoveX = Animator.StringToHash("PassoLado");
         public static readonly int MoveZ = Animator.StringToHash("PassoFrente");
 
-        static readonly int[] States =
-        {
-            Animator.StringToHash("parado"), Animator.StringToHash("correr"), Animator.StringToHash("hesitar"),
-            Animator.StringToHash("golpe"), Animator.StringToHash("esquiva"), Animator.StringToHash("dano"), Animator.StringToHash("morrer"),
-        };
+        static readonly string[] StateNames = { "parado", "correr", "hesitar", "golpe", "esquiva", "dano", "morrer" };
+        static readonly int[] States = System.Array.ConvertAll(StateNames, Animator.StringToHash);
+        /// <summary>Camada só do braço direito, por cima do corpo (a recusa).</summary>
+        public const string ArmLayer = "Braco";
+        const float ArmFadeIn = 0.07f, ArmFadeOut = 0.12f, ArmCut = 0.05f;
 
         /// <summary>Nome do parâmetro de tempo de um clipe de golpe: um por clipe, para o anterior ficar parado na pose enquanto o novo entra.</summary>
         public static string StrikeParameter(string clip) => string.IsNullOrEmpty(clip) ? "TempoGolpe" : "Tempo_" + clip;
@@ -48,6 +48,21 @@ namespace LastResort.Style
         int strikeState = States[(int)CharacterAct.Strike], strikeTime = StrikeTime;
         int shown = States[(int)CharacterAct.Idle];
 
+        // Com uma arma do chão na mão alguns estados têm versão própria.
+        string carrySuffix = "";
+        int[] carried = States;
+        int gesture;
+        float gestureLeft;
+        int armLayer = -1;
+        float armAge, armSeconds, armWeight;
+        bool armCut;
+
+        /// <summary>Um gesto solto em curso (pegar do chão ou recusa).</summary>
+        public bool Gesturing => gestureLeft > 0f || ArmBusy;
+        /// <summary>O gesto do braço ainda anda; falso assim que o combate o corta.</summary>
+        public bool ArmBusy => armSeconds > 0f && !armCut;
+        public float ArmWeight => armWeight;
+
         public CharacterAct Act { get; private set; }
         public CharacterSnapshot Snapshot { get; private set; }
         public Animator Animator => animator;
@@ -62,6 +77,7 @@ namespace LastResort.Style
             animator.applyRootMotion = false;
             lastPosition = groundPosition = transform.position;
             groundRotation = transform.rotation;
+            armLayer = animator.GetLayerIndex(ArmLayer);
             if (owner != null) owner.Died += OnDied;
             if (look != null && owner != null) look.Follow(owner.Tint);
         }
@@ -87,7 +103,56 @@ namespace LastResort.Style
             moved.y = 0f;
             velocity = Vector3.Lerp(velocity, moved / dt, 1f - Mathf.Exp(-25f * dt));
             Snapshot = Read(velocity.magnitude);
+            gestureLeft -= dt;
             Show(CharacterMotion.Choose(Snapshot), dt);
+            MoveArm(dt);
+        }
+
+        /// <summary>Toca um clipe de corpo inteiro uma vez enquanto ele anda ou está parado; golpe, esquiva ou tranco cortam.</summary>
+        public void PlayGesture(string clip, float seconds)
+        {
+            int state = Animator.StringToHash(clip);
+            if (died || !CharacterMotion.AllowsGesture(Act) || !animator.HasState(0, state)) return;
+            gesture = state;
+            gestureLeft = seconds;
+            shown = state;
+            animator.CrossFadeInFixedTime(state, 0.05f, 0, 0f);
+        }
+
+        /// <summary>Toca um clipe só no braço direito, por cima do que o corpo faz. O corpo segue mandando: o combate corta.</summary>
+        public void PlayArm(string clip, float seconds)
+        {
+            int state = Animator.StringToHash(clip);
+            if (died || armLayer < 0 || !animator.HasState(armLayer, state)) return;
+            armAge = 0f;
+            armSeconds = seconds;
+            armCut = false;
+            animator.Play(state, armLayer, 0f);
+        }
+
+        void MoveArm(float dt)
+        {
+            if (armSeconds <= 0f) return;
+            armAge += dt;
+            if (!CharacterMotion.AllowsGesture(Act)) armCut = true;
+            bool leaving = armCut || armAge >= armSeconds - ArmFadeOut;
+            armWeight = Mathf.MoveTowards(armWeight, leaving ? 0f : 1f, dt / (armCut ? ArmCut : leaving ? ArmFadeOut : ArmFadeIn));
+            animator.SetLayerWeight(armLayer, armWeight);
+            if (leaving && armWeight <= 0f) armSeconds = 0f;
+        }
+
+        /// <summary>Estados de corpo com a arma na mão; o que o modelo não tem fica o comum.</summary>
+        void UseCarry(string suffix)
+        {
+            suffix ??= "";
+            if (suffix == carrySuffix) return;
+            carrySuffix = suffix;
+            carried = (int[])States.Clone();
+            for (int i = 0; suffix.Length > 0 && i < carried.Length; i++)
+            {
+                int state = Animator.StringToHash(StateNames[i] + suffix);
+                if (animator.HasState(0, state)) carried[i] = state;
+            }
         }
 
         CharacterSnapshot Read(float speed)
@@ -105,6 +170,7 @@ namespace LastResort.Style
             {
                 s.phase = player.Phase;
                 s.strikeClip = player.StrikeClip;
+                s.carrySuffix = player.HeldPiece != null ? player.Weapon.clipSuffix : null;
                 s.phaseProgress = player.PhaseProgress;
                 s.staggered = player.IsStaggered;
                 s.staggerProgress = player.StaggerProgress;
@@ -116,6 +182,8 @@ namespace LastResort.Style
 
         void Show(CharacterAct act, float dt)
         {
+            UseCarry(Snapshot.carrySuffix);
+            if (!CharacterMotion.AllowsGesture(act)) gestureLeft = 0f;
             float time = CharacterMotion.ClipTime(act, Snapshot);
             if (act == CharacterAct.Strike)
             {
@@ -133,7 +201,7 @@ namespace LastResort.Style
                 animator.SetFloat(MoveZ, local.z, 0.06f, dt);
             }
             Act = act;
-            int state = act == CharacterAct.Strike ? strikeState : States[(int)act];
+            int state = gestureLeft > 0f ? gesture : act == CharacterAct.Strike ? strikeState : carried[(int)act];
             if (state == shown) return;
             shown = state;
             animator.CrossFadeInFixedTime(state, CharacterMotion.FadeSeconds(act), 0);

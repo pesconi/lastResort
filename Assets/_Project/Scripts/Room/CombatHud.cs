@@ -32,6 +32,8 @@ namespace LastResort.Room
         SegmentBar healthBar;
         Graphic weaponDrawing;
         WeaponIcon weaponIcon;
+        readonly System.Collections.Generic.List<Image> wearMarks = new System.Collections.Generic.List<Image>();
+        int shownWear = -1;
         Text healthCurrent, healthMax, dodgeReady, weaponName, sectorTitle, fragments, fragmentsLabel, bannerText, centerText;
         Image dodgeFill;
         Diamond bossPip;
@@ -69,6 +71,8 @@ namespace LastResort.Room
         public string SectorText => sectorTitle == null ? "" : sectorTitle.text;
         /// <summary>O desenho da arma em uso.</summary>
         public Graphic WeaponDrawing => weaponDrawing;
+        /// <summary>Traços de golpe restantes acesos e quantos há (fumaça).</summary>
+        public (int left, int total) WeaponMarks => (Mathf.Max(0, shownWear), wearMarks.Count);
         public string WeaponText => weaponName == null ? "" : weaponName.text;
         public string BannerMessage => banner != null && banner.gameObject.activeSelf ? bannerText.text : "";
         public string CenterMessage => center != null && center.gameObject.activeSelf ? centerText.text : "";
@@ -160,6 +164,23 @@ namespace LastResort.Room
             DrawWeapon(WeaponIcon.Blade);
         }
 
+        /// <summary>Golpes que a arma simples ainda aguenta, um traço por golpe, sob o nome; nada nas que não quebram.</summary>
+        void ShowWear(WeaponWear wear)
+        {
+            if (wearMarks.Count != wear.Total)
+            {
+                foreach (var mark in wearMarks) Destroy(mark.gameObject);
+                wearMarks.Clear();
+                float step = Mathf.Min(30f, 140f / Mathf.Max(1, wear.Total));
+                for (int i = 0; i < wear.Total; i++) wearMarks.Add(HudUi.Add<Image>("Golpe", weaponPanel, new Rect(23 + i * step, 84, step - 6f, 6), Color.white));
+                shownWear = -1;
+            }
+            if (shownWear == wear.Left) return;
+            shownWear = wear.Left;
+            for (int i = 0; i < wearMarks.Count; i++)
+                wearMarks[i].color = i >= wear.Left ? new Color(0.3f, 0.36f, 0.44f, 0.6f) : wear.Left == 1 ? HudUi.Boss : HudUi.Cyan;
+        }
+
         void DrawWeapon(WeaponIcon icon)
         {
             if (weaponDrawing != null) Destroy(weaponDrawing.gameObject);
@@ -167,6 +188,7 @@ namespace LastResort.Room
             var tone = new Color(0.75f, 0.91f, 1f);
             weaponDrawing = icon switch
             {
+                WeaponIcon.Pipe => HudUi.Add<PipeGlyph>("Desenho", weaponPanel, area, tone),
                 WeaponIcon.Fist => HudUi.Add<FistGlyph>("Desenho", weaponPanel, area, tone),
                 _ => HudUi.Add<BladeGlyph>("Desenho", weaponPanel, area, tone),
             };
@@ -246,6 +268,7 @@ namespace LastResort.Room
             if (dodgeReady.text != dodge) dodgeReady.text = dodge;
             if (weaponName.text != player.WeaponName) weaponName.text = player.WeaponName;
             if (weaponIcon != player.WeaponIcon) DrawWeapon(player.WeaponIcon);
+            ShowWear(player.Wear);
 
             if (shownUpgrades != RunState.Upgrades.Count || shownUpgradeRun != RunState.Runs) BuildTiles();
             PulseFusionTiles();
