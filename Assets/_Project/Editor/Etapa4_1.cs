@@ -280,9 +280,9 @@ namespace LastResort.EditorTools
             var data = ProgressStore.Load(Persistence.ProgressPath, out var status);
             if (status != LoadStatus.Loaded) { errors.Add("Save ilegível: " + status); return; }
             Debug.Log("[Etapa4_1] No disco: " + JsonUtility.ToJson(data));
-            // A que vence o ciclo vai até a arena do setor 3, que sorteia de 8 a 10 salas (4.8).
+            // A que vence o ciclo vai até a arena do setor 3, que sorteia de 11 a 12 salas (4.8; números da 4.10).
             bool depthOk = attempts == 1 ? data.bestDepth == 1
-                : data.bestDepth >= SectorGenerator.DefaultMinRooms - 1 && data.bestDepth <= SectorGenerator.DefaultMaxRooms - 1;
+                : data.bestDepth >= Etapa4_10.Sector3MinRooms - 1 && data.bestDepth <= Etapa4_10.Sector3MaxRooms - 1;
             if (data.deepestSector != 3 || !depthOk) errors.Add("Profundidade no disco: setor " + data.deepestSector + ", sala " + data.bestDepth);
             if (data.attempts != old.attempts + attempts) errors.Add("Tentativas no disco: " + data.attempts);
             if (data.sectorsCompleted != old.sectorsCompleted + sectorsWon) errors.Add("Setores vencidos no disco: " + data.sectorsCompleted);

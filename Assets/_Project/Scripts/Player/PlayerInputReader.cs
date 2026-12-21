@@ -16,8 +16,13 @@ namespace LastResort.Player
         float attackPressedAt = float.NegativeInfinity;
         float dodgePressedAt = float.NegativeInfinity;
 
-        public Vector2 Move => move.ReadValue<Vector2>();
-        public Vector2 AimStick => aimStick.ReadValue<Vector2>();
+        Vector2 scriptedMove, scriptedAim;
+
+        /// <summary>Entrada de um piloto automático (só ferramenta de teste: <c>Diagnostics.AutoPlay</c>); sem ela vale o teclado e o controle.</summary>
+        public bool Scripted { get; private set; }
+
+        public Vector2 Move => Scripted ? scriptedMove : move.ReadValue<Vector2>();
+        public Vector2 AimStick => Scripted ? scriptedAim : aimStick.ReadValue<Vector2>();
         public Vector2 PointerPosition => pointer.ReadValue<Vector2>();
 
         /// <summary>Verdadeiro quando o último dispositivo de mira usado foi o mouse.</summary>
@@ -60,6 +65,20 @@ namespace LastResort.Player
             pointer.performed -= OnPointerMoved;
             map.Dispose();
         }
+
+        /// <summary>Piloto automático: anda e mira como se fossem o direcional e o analógico de mira (espaço da tela).</summary>
+        public void Script(Vector2 moveInput, Vector2 aimInput)
+        {
+            Scripted = true;
+            scriptedMove = moveInput;
+            scriptedAim = aimInput;
+            AimingWithPointer = false;
+        }
+
+        /// <summary>Piloto automático: aperta o ataque (entra no buffer como um aperto de verdade).</summary>
+        public void ScriptAttack() => attackPressedAt = Time.time;
+
+        public void EndScript() => Scripted = false;
 
         void Update()
         {

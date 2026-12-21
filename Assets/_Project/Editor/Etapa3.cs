@@ -454,7 +454,7 @@ namespace LastResort.EditorTools
                     }
                     visited.Add(RunState.CurrentRoom);
                     if (!director.HasExit) errors.Add("Sala sem porta");
-                    if (RunState.Index == 0 && RunState.Sequence.Length is < 8 or > 10)
+                    if (RunState.Index == 0 && RunState.Sequence.Length is < 8 or > Etapa4_10.Sector1MaxRooms)
                         errors.Add("Setor com " + RunState.Sequence.Length + " salas");
                     if (crossed >= RoomsToCross)
                     {

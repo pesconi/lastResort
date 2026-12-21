@@ -28,7 +28,9 @@ namespace LastResort.Combat
 
         /// <summary>Invulnerabilidade pedida pelo dono (por exemplo, durante a esquiva).</summary>
         public bool ExternalInvulnerable { get; set; }
-        public bool IsInvulnerable => ExternalInvulnerable || invulnerableLeft > 0f;
+        /// <summary>Só ferramenta de teste (piloto automático): nada fere, nem a esquiva precisa estar ligada.</summary>
+        public bool GodMode { get; set; }
+        public bool IsInvulnerable => GodMode || ExternalInvulnerable || invulnerableLeft > 0f;
 
         /// <summary>Quem pode barrar golpes antes do dano (o escudo do Escudeiro). Nulo = nada barra.</summary>
         public IHitGuard Guard { get; set; }

@@ -114,8 +114,8 @@ namespace LastResort.EditorTools
         internal static SectorDefinition Configure(SectorDefinition sector, RoomLayout[] rooms)
         {
             sector.rooms = rooms;
-            sector.minRooms = SectorGenerator.DefaultMinRooms;
-            sector.maxRooms = SectorGenerator.DefaultMaxRooms;
+            sector.minRooms = Etapa4_10.Sector3MinRooms;
+            sector.maxRooms = Etapa4_10.Sector3MaxRooms;
             sector.look = new SectorLook
             {
                 enabled = true,

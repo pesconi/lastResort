@@ -140,8 +140,9 @@ namespace LastResort.Tests
             var sector = Catalog.Find(number);
             Assert.AreEqual(12, sector.rooms.Length);
             Assert.That(sector.rooms.Select(r => r.DisplayName), Is.Unique);
-            Assert.AreEqual(SectorGenerator.DefaultMinRooms, sector.minRooms);
-            Assert.AreEqual(SectorGenerator.DefaultMaxRooms, sector.maxRooms);
+            // Sorteio de salas medido na 4.10: o setor 3 sorteia 11 a 12; o setor 2 segue com o padrão (8 a 10).
+            Assert.AreEqual(number == 3 ? 11 : SectorGenerator.DefaultMinRooms, sector.minRooms);
+            Assert.AreEqual(number == 3 ? 12 : SectorGenerator.DefaultMaxRooms, sector.maxRooms);
             Assert.IsTrue(sector.look.enabled, "setor sem cor própria");
             Assert.IsFalse(Catalog.Find(1).look.enabled, "o setor 1 não muda");
             Assert.AreNotEqual(Catalog.Find(2).look.lightColor, Catalog.Find(3).look.lightColor);
