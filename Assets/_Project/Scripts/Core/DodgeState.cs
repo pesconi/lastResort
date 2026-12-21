@@ -11,6 +11,8 @@ namespace LastResort.Core
 
         public bool IsDodging => elapsed >= 0f;
         public bool IsInvulnerable => IsDodging && elapsed < invulnerableTime;
+        /// <summary>Fração já decorrida da esquiva em curso (0 a 1); 1 fora dela.</summary>
+        public float Progress => !IsDodging || duration <= 0f ? 1f : elapsed / duration;
         public bool IsReady => !IsDodging && cooldown.IsReady;
 
         /// <summary>0 = acabou de esquivar, 1 = pronta de novo.</summary>

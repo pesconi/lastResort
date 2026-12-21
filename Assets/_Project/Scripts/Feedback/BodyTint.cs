@@ -22,6 +22,11 @@ namespace LastResort.Feedback
         float warning;
         bool dead;
 
+        // Leitura para quem desenha o corpo de outro jeito (Arte A1).
+        public float Warning => warning;
+        public bool IsFlashing => flashLeft > 0f;
+        public Color FlashColor => flashColor;
+
         void Awake()
         {
             block = new MaterialPropertyBlock();

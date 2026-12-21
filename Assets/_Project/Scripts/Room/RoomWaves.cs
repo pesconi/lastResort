@@ -54,7 +54,9 @@ namespace LastResort.Room
             var mix = loader.Sector != null ? loader.Mix : default;
             plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, seed, RunState.Index, rules, welderAllowed, mix);
             if (plan.Count == 0) return;
-            if (RoomLoader.GuardTest) // atalho -lr-teste guarda: o Guarda e os companheiros dele, em duas ondas
+            if (RoomLoader.ArtTest) // atalho -lr-teste arte: só Civis, em duas ondas
+                plan = new List<RoomWave> { new RoomWave(0, 0, 0, 0, 0, 0, 3), new RoomWave(0, 0, 0, 0, 0, 0, 4) };
+            else if (RoomLoader.GuardTest) // atalho -lr-teste guarda: o Guarda e os companheiros dele, em duas ondas
                 plan = new List<RoomWave> { new RoomWave(1, 0, 1, 0, 0, 0, 2, 1), new RoomWave(1, 0, 0, 0, 0, 0, 2, 1) };
             else if (RoomLoader.NewEnemiesTest) // atalho de teste: os três inimigos novos e um atirador por trás do escudo, em toda onda
                 plan = new List<RoomWave> { new RoomWave(0, 1, 0, 0, 1, 1, 1), new RoomWave(0, 1, 0, 0, 1, 1, 1) };

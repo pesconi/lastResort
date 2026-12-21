@@ -1,0 +1,218 @@
+// Gente pintada sob a sombra (Arte A1). O mesmo modelo, com um número por personagem (_Filtro): 0 é a pessoa, com a cor pintada e a
+// luz da sala; 1 é a sombra, preta, com a borda que se desfia, olhos pálidos e um fio de luz só no que está virado para cima.
+// Entre os dois, a sombra se desfaz em manchas com a borda em brasa. A falha global do filtro (_LR_Falha) abre manchas por instantes.
+Shader "LastResort/Pessoa"
+{
+    Properties
+    {
+        [MainTexture] _BaseMap("Pintura", 2D) = "white" {}
+        [MainColor] _BaseColor("Tom", Color) = (1, 1, 1, 1)
+        _LuzPropria("Luz propria da pessoa", Color) = (0.95, 0.95, 1.0, 1)
+        _FioDeLuz("Fio de luz de cima", Color) = (0.95, 1.08, 1.30, 1)
+        _CorSombra("Corpo da sombra", Color) = (0.002, 0.002, 0.003, 1)
+        [HDR] _CorBrasa("Borda da troca", Color) = (3.2, 1.05, 0.28, 1)
+        [HDR] _CorOlhos("Olhos da sombra", Color) = (1.35, 1.32, 1.12, 1)
+        [HDR] _CorAviso("Aviso de golpe", Color) = (2.6, 0.45, 0.12, 1)
+        _OlhoE("Olho esquerdo (repouso)", Vector) = (-0.034, 1.665, 0.075, 0)
+        _OlhoD("Olho direito (repouso)", Vector) = (0.034, 1.665, 0.075, 0)
+        _RaioOlho("Raio do olho (0 = sem olhos)", Float) = 0.013
+        _Desfiar("Desfiado da borda", Range(0, 0.6)) = 0.34
+        _Filtro("Filtro", Range(0, 1)) = 0
+        _Sumir("Sumir", Range(0, 1)) = 0
+        _Olhos("Olhos acesos", Range(0, 1)) = 1
+        _Semente("Semente", Float) = 0
+        _Aviso("Aviso", Range(0, 1)) = 0
+        _Flash("Flash", Color) = (0, 0, 0, 0)
+    }
+
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
+        Cull Off // a borda desfiada deixa ver o avesso, que também é preto
+
+        Pass
+        {
+            Name "Pessoa"
+            Tags { "LightMode" = "UniversalForward" }
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile _ _MAIN_LIGHT_SHADOWS _MAIN_LIGHT_SHADOWS_CASCADE _MAIN_LIGHT_SHADOWS_SCREEN
+            #pragma multi_compile _ _ADDITIONAL_LIGHTS
+            #pragma multi_compile _ _CLUSTER_LIGHT_LOOP
+            #pragma multi_compile_fragment _ _ADDITIONAL_LIGHT_SHADOWS
+            #pragma multi_compile_fragment _ _SHADOWS_SOFT
+            #pragma multi_compile_fog
+            #include "Pessoa.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv : TEXCOORD0; float3 repouso : TEXCOORD2; };
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 normalWS : TEXCOORD1;
+                float3 positionWS : TEXCOORD2;
+                float3 repouso : TEXCOORD3;
+                half fog : TEXCOORD4;
+            };
+
+            Varyings Vert(Attributes i)
+            {
+                Varyings o;
+                VertexPositionInputs p = GetVertexPositionInputs(i.positionOS.xyz);
+                o.positionCS = p.positionCS;
+                o.positionWS = p.positionWS;
+                o.normalWS = TransformObjectToWorldNormal(i.normalOS);
+                o.uv = TRANSFORM_TEX(i.uv, _BaseMap);
+                o.repouso = i.repouso;
+                o.fog = ComputeFogFactor(p.positionCS.z);
+                return o;
+            }
+
+            // Luz macia (meia volta), como pintura: o lado escuro nunca zera.
+            half3 Macia(Light l, half3 n)
+            {
+                half d = saturate(dot(n, l.direction) * 0.6h + 0.4h);
+                return l.color * (d * d * l.distanceAttenuation * l.shadowAttenuation);
+            }
+
+            half Olho(float3 repouso, float3 centro, float raio)
+            {
+                return repouso.z > 0.02 ? 1.0h - smoothstep(raio * 0.55, raio, distance(repouso.xy, centro.xy)) : 0.0h;
+            }
+
+            half4 Frag(Varyings i, bool frente : SV_IsFrontFace) : SV_Target
+            {
+                PessoaSumir(i.repouso);
+                float3 n = normalize(i.normalWS) * (frente ? 1.0 : -1.0);
+                float3 v = GetWorldSpaceNormalizeViewDir(i.positionWS);
+                half ndv = saturate(abs(dot(n, v)));
+                half fresnel = 1.0h - ndv;
+
+                // Onde a sombra ainda cobre. A falha do filtro abre manchas por instantes: o humano por trás.
+                float manchas = PessoaManchas(i.repouso);
+                float limite = _Filtro * 1.12 - 0.06 - _LR_Falha * 0.22 * _Filtro;
+                half sombra = manchas < limite ? 1.0h : 0.0h;
+                half meio = saturate(min(_Filtro, 1.0h - _Filtro) * 12.0h + _LR_Falha * 1.5h * _Filtro);
+                half brasa = (1.0h - smoothstep(0.0h, 0.075h, abs(manchas - limite))) * meio;
+
+                half3 cor;
+                if (sombra > 0.5h)
+                {
+                    // Borda que se desfia: rói o contorno com um ruído que sobe.
+                    float fio = PessoaRuido(i.positionWS * float3(26, 11, 26) - float3(0, _Time.y * 1.6, 0) + _Semente);
+                    clip(ndv - _Desfiar * smoothstep(0.42, 0.95, fio));
+
+                    half cima = smoothstep(0.15h, 0.85h, n.y);
+                    half3 fioDeLuz = lerp(_FioDeLuz.rgb, _LR_ContornoQuente.rgb * 0.5h, saturate(_LR_Falha * 1.5h));
+                    cor = _CorSombra.rgb + fioDeLuz * (cima * fresnel * fresnel * fresnel * fresnel * (0.55h + 0.45h * fio));
+                    if (frente && _RaioOlho > 0.0h)
+                    {
+                        // De longe o olho não pode ficar menor que um ponto da tela.
+                        float ponto = length(float2(ddx(i.repouso.x), ddy(i.repouso.x)) ) + length(float2(ddx(i.repouso.y), ddy(i.repouso.y)));
+                        float raio = clamp(ponto * 0.75, _RaioOlho, 0.021);
+                        half olho = max(Olho(i.repouso, _OlhoE.xyz, raio), Olho(i.repouso, _OlhoD.xyz, raio));
+                        cor += _CorOlhos.rgb * (olho * _Olhos);
+                    }
+                    cor += _CorAviso.rgb * (_Aviso * _Aviso * (0.10h + 0.9h * fresnel));
+                }
+                else
+                {
+                    half3 pintura = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                    InputData inputData = (InputData)0;
+                    inputData.positionWS = i.positionWS;
+                    inputData.normalWS = n;
+                    inputData.viewDirectionWS = v;
+                    inputData.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.positionCS);
+                    half3 luz = SampleSH(n) + _LuzPropria.rgb * (0.62h + 0.38h * n.y);
+                    luz += Macia(GetMainLight(TransformWorldToShadowCoord(i.positionWS)), n);
+                    #if defined(_ADDITIONAL_LIGHTS)
+                    uint quantas = GetAdditionalLightsCount();
+                    #if USE_CLUSTER_LIGHT_LOOP
+                    for (uint extra = 0; extra < min(URP_FP_DIRECTIONAL_LIGHTS_COUNT, MAX_VISIBLE_LIGHTS); extra++)
+                        luz += Macia(GetAdditionalLight(extra, i.positionWS, half4(1, 1, 1, 1)), n);
+                    #endif
+                    LIGHT_LOOP_BEGIN(quantas)
+                        luz += Macia(GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1)), n);
+                    LIGHT_LOOP_END
+                    #endif
+                    cor = pintura * luz + pintura * fresnel * fresnel * saturate(n.y) * 0.25h;
+                    cor += _CorAviso.rgb * (_Aviso * _Aviso * (0.06h + 0.6h * fresnel));
+                }
+                cor += _CorBrasa.rgb * brasa;
+                cor = lerp(cor, _Flash.rgb, _Flash.a * 0.85h);
+                return half4(MixFog(cor, i.fog), 1.0h);
+            }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "ShadowCaster"
+            Tags { "LightMode" = "ShadowCaster" }
+            ZWrite On ZTest LEqual ColorMask 0
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
+            #include "Pessoa.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Shadows.hlsl"
+
+            float3 _LightDirection;
+            float3 _LightPosition;
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float3 repouso : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 repouso : TEXCOORD0; };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 normalWS = TransformObjectToWorldNormal(input.normalOS);
+            #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+                float3 lightDirection = normalize(_LightPosition - positionWS);
+            #else
+                float3 lightDirection = _LightDirection;
+            #endif
+                o.positionCS = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(positionWS, normalWS, lightDirection)));
+                o.repouso = input.repouso;
+                return o;
+            }
+
+            half4 Frag(Varyings i) : SV_Target { PessoaSumir(i.repouso); return 0; }
+            ENDHLSL
+        }
+
+        Pass
+        {
+            Name "DepthOnly"
+            Tags { "LightMode" = "DepthOnly" }
+            ZWrite On ColorMask R
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Pessoa.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; float3 repouso : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 repouso : TEXCOORD0; };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                o.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                o.repouso = input.repouso;
+                return o;
+            }
+
+            half4 Frag(Varyings i) : SV_Target { PessoaSumir(i.repouso); return 0; }
+            ENDHLSL
+        }
+    }
+}

@@ -44,6 +44,13 @@ namespace LastResort.Enemies
         /// <summary>O inimigo está no aviso de um golpe (a marca ou a tira do chão está acesa).</summary>
         public bool IsWindingUp => attack.Phase == AttackPhase.Windup;
 
+        // Leitura para a animação (Arte A1): nada disto muda o comportamento.
+        public AttackPhase Phase => attack.Phase;
+        public float PhaseProgress => attack.PhaseProgress;
+        public bool IsStaggered => staggerLeft > 0f;
+        public float StaggerProgress => tuning.staggerTime > 0f ? Mathf.Clamp01(1f - staggerLeft / tuning.staggerTime) : 1f;
+        public virtual bool IsHesitating => false;
+
         protected virtual void Awake()
         {
             agent = GetComponent<NavMeshAgent>();

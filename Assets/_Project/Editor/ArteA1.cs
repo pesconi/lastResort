@@ -43,7 +43,7 @@ namespace LastResort.EditorTools
             importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
             importer.materialImportMode = ModelImporterMaterialImportMode.None;
             importer.importCameras = importer.importLights = importer.importBlendShapes = false;
-            importer.isReadable = false;
+            importer.isReadable = true; // a fumaça nasce da superfície da malha em movimento
             importer.animationCompression = ModelImporterAnimationCompression.Optimal;
             importer.SaveAndReimport();
 
@@ -83,17 +83,40 @@ namespace LastResort.EditorTools
             var machine = controller.layers[0].stateMachine;
             foreach (var s in machine.states.ToArray()) machine.RemoveState(s.state);
             foreach (var p in controller.parameters.ToArray()) controller.RemoveParameter(p);
-            controller.AddParameter(StrikeParameter, AnimatorControllerParameterType.Float);
+            foreach (string name in new[] { StrikeParameter, "TempoEsquiva", "TempoTranco", "PassoLado", "PassoFrente" })
+                controller.AddParameter(name, AnimatorControllerParameterType.Float);
+            controller.AddParameter(new AnimatorControllerParameter { name = "RitmoPasso", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
+            var clips = AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().ToDictionary(c => c.name, c => c);
             foreach (var clip in AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__", StringComparison.Ordinal)))
             {
                 var state = machine.AddState(clip.name);
                 state.motion = clip;
                 if (clip.name == "parado") machine.defaultState = state;
-                if (clip.name != "golpe") continue;
-                state.timeParameterActive = true;
-                state.timeParameter = StrikeParameter;
+                string time = clip.name switch { "golpe" => StrikeParameter, "esquiva" => "TempoEsquiva", "dano" => "TempoTranco", _ => null };
+                if (time != null)
+                {
+                    state.timeParameterActive = true;
+                    state.timeParameter = time;
+                }
+                if (clip.name != "correr") continue;
+                state.speedParameterActive = true;
+                state.speedParameter = "RitmoPasso";
+                if (clips.ContainsKey("correr_tras")) state.motion = RunInAllDirections(controller, clips);
             }
             return controller;
+        }
+
+        /// <summary>Correr em qualquer direção: quatro clipes misturados pela direção do passo em relação à frente do corpo.</summary>
+        static Motion RunInAllDirections(AnimatorController controller, System.Collections.Generic.Dictionary<string, AnimationClip> clips)
+        {
+            foreach (var old in AssetDatabase.LoadAllAssetsAtPath(AssetDatabase.GetAssetPath(controller)).OfType<BlendTree>().ToArray()) Object.DestroyImmediate(old, true);
+            var tree = new BlendTree { name = "Correr", blendType = BlendTreeType.SimpleDirectional2D, blendParameter = "PassoLado", blendParameterY = "PassoFrente", hideFlags = HideFlags.HideInHierarchy };
+            AssetDatabase.AddObjectToAsset(tree, controller);
+            tree.AddChild(clips["correr"], new Vector2(0f, 1f));
+            tree.AddChild(clips["correr_tras"], new Vector2(0f, -1f));
+            tree.AddChild(clips["correr_dir"], new Vector2(1f, 0f));
+            tree.AddChild(clips["correr_esq"], new Vector2(-1f, 0f));
+            return tree;
         }
 
         // ================================================================== Prova 1: o golpe cabe nos tempos do dado?

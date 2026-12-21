@@ -1,0 +1,157 @@
+using LastResort.Combat;
+using LastResort.Core;
+using LastResort.Enemies;
+using LastResort.Player;
+using UnityEngine;
+
+namespace LastResort.Style
+{
+    /// <summary>
+    /// Ponte entre o combate e um modelo com esqueleto (Arte A1). Lê o cérebro do inimigo ou o jogador e escolhe o clipe; o tempo do
+    /// golpe, da esquiva e do tranco vem do combate, quadro a quadro. Só lê: nada aqui muda posição, colisão, alcance ou regra.
+    /// Fica na raiz do modelo, filho do combatente. Na morte o modelo se solta e o corpo fica no chão um tempo, sem colisor.
+    /// </summary>
+    [DefaultExecutionOrder(200)] // depois dos cérebros e do jogador, antes do Animator do mesmo quadro
+    public sealed class CharacterAnimator : MonoBehaviour
+    {
+        public static readonly int StrikeTime = Animator.StringToHash("TempoGolpe");
+        public static readonly int DodgeTime = Animator.StringToHash("TempoEsquiva");
+        public static readonly int HurtTime = Animator.StringToHash("TempoTranco");
+        public static readonly int MoveRate = Animator.StringToHash("RitmoPasso");
+        public static readonly int MoveX = Animator.StringToHash("PassoLado");
+        public static readonly int MoveZ = Animator.StringToHash("PassoFrente");
+
+        static readonly int[] States =
+        {
+            Animator.StringToHash("parado"), Animator.StringToHash("correr"), Animator.StringToHash("hesitar"),
+            Animator.StringToHash("golpe"), Animator.StringToHash("esquiva"), Animator.StringToHash("dano"), Animator.StringToHash("morrer"),
+        };
+
+        [SerializeField] private Animator animator;
+        [SerializeField] private PersonLook look;
+        [Tooltip("Velocidade (m/s) em que o clipe de correr foi feito: o passo acompanha a velocidade real sem patinar.")]
+        [SerializeField, Min(0.1f)] private float clipSpeed = 3.5f;
+        [Tooltip("Tempo do corpo no chão antes de sumir (só inimigos).")]
+        [SerializeField, Min(0f)] private float corpseSeconds = 6f;
+
+        EnemyBrain enemy;
+        PlayerController player;
+        Combatant owner;
+        Vector3 lastPosition, groundPosition;
+        Quaternion groundRotation;
+        Vector3 velocity;
+        bool died;
+
+        public CharacterAct Act { get; private set; }
+        public CharacterSnapshot Snapshot { get; private set; }
+        public Animator Animator => animator;
+        public PersonLook Look => look;
+
+        /// <summary>Liga o modelo ao combatente de que ele é filho.</summary>
+        void Awake()
+        {
+            enemy = GetComponentInParent<EnemyBrain>();
+            player = GetComponentInParent<PlayerController>();
+            owner = GetComponentInParent<Combatant>();
+            animator.applyRootMotion = false;
+            lastPosition = groundPosition = transform.position;
+            groundRotation = transform.rotation;
+            if (owner != null) owner.Died += OnDied;
+            if (look != null && owner != null) look.Follow(owner.Tint);
+        }
+
+        void OnDestroy()
+        {
+            if (owner != null) owner.Died -= OnDied;
+        }
+
+        void Update()
+        {
+            float dt = Time.deltaTime;
+            if (dt <= 0f || owner == null && !died) return; // sem combatente: boneco de vitrine, quem toca o clipe é outro
+            if (died)
+            {
+                // O jogador deita o próprio corpo ao morrer (leitura do combate em cinza); aqui quem cai é o clipe.
+                transform.SetPositionAndRotation(groundPosition, groundRotation);
+                return;
+            }
+            Vector3 moved = transform.position - lastPosition;
+            lastPosition = groundPosition = transform.position;
+            groundRotation = transform.rotation;
+            moved.y = 0f;
+            velocity = Vector3.Lerp(velocity, moved / dt, 1f - Mathf.Exp(-25f * dt));
+            Snapshot = Read(velocity.magnitude);
+            Show(CharacterMotion.Choose(Snapshot), dt);
+        }
+
+        CharacterSnapshot Read(float speed)
+        {
+            var s = new CharacterSnapshot { speed = speed, dead = owner.IsDead };
+            if (enemy != null)
+            {
+                s.phase = enemy.Phase;
+                s.phaseProgress = enemy.PhaseProgress;
+                s.staggered = enemy.IsStaggered;
+                s.staggerProgress = enemy.StaggerProgress;
+                s.hesitating = enemy.IsHesitating;
+            }
+            else if (player != null)
+            {
+                s.phase = player.Phase;
+                s.phaseProgress = player.PhaseProgress;
+                s.staggered = player.IsStaggered;
+                s.staggerProgress = player.StaggerProgress;
+                s.dodging = player.IsDodging;
+                s.dodgeProgress = player.DodgeProgress;
+            }
+            return s;
+        }
+
+        void Show(CharacterAct act, float dt)
+        {
+            float time = CharacterMotion.ClipTime(act, Snapshot);
+            if (act == CharacterAct.Strike) animator.SetFloat(StrikeTime, time);
+            else if (act == CharacterAct.Hurt) animator.SetFloat(HurtTime, time);
+            else if (act == CharacterAct.Dodge) animator.SetFloat(DodgeTime, time);
+            else if (act == CharacterAct.Move)
+            {
+                Vector3 local = transform.InverseTransformDirection(velocity) / clipSpeed;
+                animator.SetFloat(MoveRate, Mathf.Clamp(velocity.magnitude / clipSpeed, 0.4f, 1.8f));
+                local = local.normalized;
+                animator.SetFloat(MoveX, local.x, 0.06f, dt);
+                animator.SetFloat(MoveZ, local.z, 0.06f, dt);
+            }
+            if (act == Act) return;
+            Act = act;
+            animator.CrossFadeInFixedTime(States[(int)act], CharacterMotion.FadeSeconds(act), 0);
+        }
+
+        void OnDied()
+        {
+            if (died) return;
+            died = true;
+            var s = Snapshot;
+            s.dead = true;
+            Snapshot = s;
+            Show(CharacterAct.Dead, 0f);
+            if (enemy == null) return;
+            // O inimigo é destruído logo (contagem da sala e limpeza seguem como sempre); só o desenho dele fica.
+            transform.SetParent(null, true);
+            if (look != null) look.FadeOut(corpseSeconds);
+            Destroy(gameObject, corpseSeconds + PersonLook.FadeOutSeconds);
+        }
+
+        /// <summary>Toca um clipe sem combatente (boneco de vitrine da sala limpa).</summary>
+        public void Pose(CharacterAct act, float clipTime = 0f)
+        {
+            animator.SetFloat(StrikeTime, clipTime);
+            animator.SetFloat(HurtTime, clipTime);
+            animator.SetFloat(DodgeTime, clipTime);
+            animator.SetFloat(MoveRate, 1f);
+            animator.SetFloat(MoveZ, 1f);
+            if (act == Act) return;
+            Act = act;
+            animator.CrossFadeInFixedTime(States[(int)act], 0.15f, 0);
+        }
+    }
+}

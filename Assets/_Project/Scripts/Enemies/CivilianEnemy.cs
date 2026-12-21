@@ -21,6 +21,7 @@ namespace LastResort.Enemies
         protected override SoundCue WarningCue => SoundCue.CivilianWarning;
 
         public HesitationKind CurrentHesitation => hesitateLeft > 0f ? kind : HesitationKind.None;
+        public override bool IsHesitating => hesitateLeft > 0f;
 
         protected override void Think(float dt)
         {

@@ -985,3 +985,12 @@ Responda: letra, ou letra + ajuste (ex.: "A, mas o Corredor mais velho"), ou "ex
 ```
 
 **Resposta do dono à D-ARTE-4 (2026-12-21): C** ("Opçao C"). As imagens 1A, 1B, 2, 4, 5, 6, 7A, 7B e 8 valem como alvo da arte, e o elenco dos 8 inimigos é o da 7A. O protagonista (imagem 3) ganha três versões novas para o dono escolher, antes de virar personagem 3D; depois as imagens 2 e 4 recebem o traje escolhido.
+
+## Arte A1, parte 2: ponte de animação e Civil na sala (2026-12-21, decisões técnicas)
+
+- **Quem manda no tempo é o combate.** `Style/CharacterAnimator` só lê o cérebro ou o jogador (leituras públicas novas, sem escrita) e põe o clipe no ponto certo; regras puras em `Core/CharacterMotion`. Medido em jogo com o modelo novo: aviso 0,550 s, impacto 0,121 s, recuperação 0,699 s (dado: 0,55 / 0,12 / 0,70); dano 12.
+- **O corpo no chão é só o desenho.** Na morte o modelo se solta do inimigo, que segue sendo destruído como antes; a contagem da sala não muda e o corpo, sem colisor, some depois de 6 s.
+- **Um número por personagem** (`Style/PersonLook`, 0 pessoa, 1 sombra) lido pelo shader `LastResort/Pessoa`. A posição de repouso é gravada na malha na importação (`Editor/ArteImporter`), para o ruído e os olhos ficarem presos ao corpo.
+- **Contraste sem mudar o clima:** clarão fraco no chão só em volta de cada sombra (`ClaraoChao`), em vez de clarear a sala.
+- **Módulo de partículas da Unity ligado** no manifesto (oficial, gratuito), para a fumaça.
+- **Só no atalho `-lr-teste arte`:** o molde do Civil é vestido na carga da sala; a cena e o jogo normal não mudam.

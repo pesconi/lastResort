@@ -1,0 +1,106 @@
+using LastResort.Core;
+using LastResort.Data;
+using LastResort.Style;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace LastResort.Tests
+{
+    /// <summary>Arte A1: a ponte entre o combate e a animação, e as peças da prova.</summary>
+    public sealed class CharacterMotionTests
+    {
+        static CharacterSnapshot Strike(AttackPhase phase, float progress) => new CharacterSnapshot { phase = phase, phaseProgress = progress };
+
+        [Test]
+        public void DeathBeatsEverything()
+        {
+            var s = new CharacterSnapshot { dead = true, staggered = true, dodging = true, hesitating = true, phase = AttackPhase.Active, speed = 5f };
+            Assert.AreEqual(CharacterAct.Dead, CharacterMotion.Choose(s));
+        }
+
+        [Test]
+        public void HitCutsTheStrikeAndDodgeCutsTheRest()
+        {
+            var s = Strike(AttackPhase.Windup, 0.5f);
+            s.staggered = true;
+            Assert.AreEqual(CharacterAct.Hurt, CharacterMotion.Choose(s));
+            s.staggered = false;
+            s.dodging = true;
+            Assert.AreEqual(CharacterAct.Dodge, CharacterMotion.Choose(s));
+        }
+
+        [TestCase(AttackPhase.Windup)]
+        [TestCase(AttackPhase.Active)]
+        [TestCase(AttackPhase.Recovery)]
+        public void EveryAttackPhaseShowsTheStrikeEvenWhileLunging(AttackPhase phase)
+        {
+            var s = Strike(phase, 0.3f);
+            s.speed = 7f;
+            Assert.AreEqual(CharacterAct.Strike, CharacterMotion.Choose(s));
+        }
+
+        [Test]
+        public void WalkingAwayWhileHesitatingWalks()
+        {
+            Assert.AreEqual(CharacterAct.Hesitate, CharacterMotion.Choose(new CharacterSnapshot { hesitating = true }));
+            Assert.AreEqual(CharacterAct.Move, CharacterMotion.Choose(new CharacterSnapshot { hesitating = true, speed = 3.5f }));
+            Assert.AreEqual(CharacterAct.Idle, CharacterMotion.Choose(new CharacterSnapshot { speed = 0.1f }));
+        }
+
+        [Test]
+        public void CombatOwnsTheClipTime()
+        {
+            var s = Strike(AttackPhase.Active, 0f);
+            Assert.AreEqual(StrikeClipTime.ActiveStart, CharacterMotion.ClipTime(CharacterAct.Strike, s), 1e-5f);
+            s.staggerProgress = 0.4f;
+            s.dodgeProgress = 1.7f;
+            Assert.AreEqual(0.4f, CharacterMotion.ClipTime(CharacterAct.Hurt, s), 1e-5f);
+            Assert.AreEqual(1f, CharacterMotion.ClipTime(CharacterAct.Dodge, s), 1e-5f);
+        }
+
+        [Test]
+        public void ResponseToCommandsBlendsInUnderATenthOfASecond()
+        {
+            foreach (var act in new[] { CharacterAct.Strike, CharacterAct.Dodge, CharacterAct.Hurt })
+                Assert.LessOrEqual(CharacterMotion.FadeSeconds(act), 0.06f, act.ToString());
+        }
+
+        [Test]
+        public void DodgeProgressFollowsTheDodge()
+        {
+            var dodge = new DodgeState();
+            Assert.AreEqual(1f, dodge.Progress);
+            dodge.TryStart(0.25f, 0.2f, 0.6f);
+            Assert.AreEqual(0f, dodge.Progress);
+            dodge.Tick(0.125f);
+            Assert.AreEqual(0.5f, dodge.Progress, 1e-4f);
+            dodge.Tick(0.2f);
+            Assert.AreEqual(1f, dodge.Progress);
+        }
+
+        [Test]
+        public void ArtShortcutIsParsedAndStartsInSectorOne()
+        {
+            Assert.IsTrue(TestStart.Parse(new[] { "x.exe", "-lr-teste", "arte" }, out var mode));
+            Assert.AreEqual(TestStartMode.Art, mode);
+        }
+
+        [Test]
+        public void ModelsOnlyDrawAndHaveEveryState()
+        {
+            var kit = Resources.Load<ArtProofKit>("ProvaArte");
+            Assert.IsNotNull(kit);
+            foreach (var model in new[] { kit.civilian, kit.player })
+            {
+                if (model == null) continue;
+                Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true), model.name + " não pode ter colisor");
+                Assert.IsEmpty(model.GetComponentsInChildren<Rigidbody>(true), model.name);
+                Assert.IsNotNull(model.GetComponent<PersonLook>());
+                var bridge = model.GetComponent<CharacterAnimator>();
+                Assert.IsFalse(bridge.Animator.applyRootMotion, "quem move o corpo é o jogo");
+                Assert.IsTrue(bridge.Animator.avatar.isHuman);
+                Assert.IsTrue(bridge.Animator.runtimeAnimatorController.animationClips.Length >= 6);
+            }
+        }
+    }
+}

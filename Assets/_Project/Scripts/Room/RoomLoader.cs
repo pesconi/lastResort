@@ -51,7 +51,7 @@ namespace LastResort.Room
                 while (!RunState.IsLastRoom) RunState.Advance(-1); // direto na arena do chefão do setor 1
                 return;
             }
-            if (TestStart.Sector == 1) return;
+            if (TestStart.Sector == 1) return; // setor1 e arte: na cápsula
             // O mesmo caminho da porta do chefão: sorteia as salas do setor e libera a memória de entrada dele.
             for (int number = 2; number <= TestStart.Sector; number++) RunState.EnterSector(campaign.Find(number).Plan, -1);
             if (TestStart.Mode != TestStartMode.Final) StoryState.SectorPassed(TestStart.Sector);
@@ -73,12 +73,15 @@ namespace LastResort.Room
         /// <summary>Atalho <c>-lr-teste guarda</c> (4.7): a sala de combate traz o Guarda pesado com Civis, Perseguidor e Aríete.</summary>
         public static bool GuardTest => TestStart.Active && TestStart.Mode == TestStartMode.Guard;
 
+        /// <summary>Atalho <c>-lr-teste arte</c> (Arte A1): cápsula com Civis de vitrine e, nas salas, só Civis, com os modelos novos.</summary>
+        public static bool ArtTest => ArtProof.Enabled;
+
         /// <summary>A onda 1 desta sala nasce do planejador (<c>RoomWaves</c>), não dos pontos da sala.</summary>
         public bool PlannerOwnsFirstWave =>
-            NewEnemiesTest || RoomWavePlanner.TakesOver(Sector.mix, RunState.HasRun ? RunState.Seed : 0, RunState.Index);
+            NewEnemiesTest || ArtTest || RoomWavePlanner.TakesOver(Sector.mix, RunState.HasRun ? RunState.Seed : 0, RunState.Index);
 
         /// <summary>A mistura em vigor (a do setor; no atalho de teste dos inimigos novos, a de teste).</summary>
-        public WaveMix Mix => NewEnemiesTest ? WaveMix.TestRoom : Sector.mix;
+        public WaveMix Mix => NewEnemiesTest || ArtTest ? WaveMix.TestRoom : Sector.mix;
         public SectorDefinition Sector { get; private set; }
 
         void Awake()
@@ -95,6 +98,8 @@ namespace LastResort.Room
             bool final = RunState.InFinal && finalRoom != null;
             Current = Instantiate(final ? finalRoom : Sector.rooms[RunState.CurrentRoom], roomParent);
             if (final) director.EnterFinalMode();
+
+            if (ArtTest) ArtProof.Install(player, TemplateOf(EnemyRole.Civilian), Current.Spawns.Count == 0 && Current.BossSpawns.Length == 0 && !final);
 
             var enemies = new List<EnemyBrain>();
             // Setor com mistura: o planejador monta a onda 1 inteira (RoomWaves), então os inimigos da sala não nascem aqui.
@@ -124,6 +129,13 @@ namespace LastResort.Room
             if (options.Length == 0) options = Sector.enemies.Where(e => e != null && e.role == role).ToArray();
             if (options.Length == 0 && NewEnemiesTest) options = templates.Select(t => t.definition).Where(e => e != null && e.role == role).ToArray();
             return options.Length == 0 ? null : Template(options[turn % options.Length]);
+        }
+
+        EnemyBrain TemplateOf(EnemyRole role)
+        {
+            foreach (var pair in templates)
+                if (pair.definition != null && pair.definition.role == role) return pair.template;
+            return null;
         }
 
         EnemyBrain Template(EnemyDefinition definition)

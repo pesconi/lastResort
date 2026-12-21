@@ -69,6 +69,13 @@ namespace LastResort.Player
         /// <summary>O asset sem corpo nem melhorias (a tela de compra calcula o antes e o depois do corpo sobre ele).</summary>
         public PlayerTuning BaseTuningWithoutBody => baseTuning != null ? baseTuning : tuning;
         public bool IsDodging => state == State.Dodging;
+
+        // Leitura para a animação (Arte A1): nada disto muda o comportamento.
+        public AttackPhase Phase => attack.Phase;
+        public float PhaseProgress => attack.PhaseProgress;
+        public bool IsStaggered => state == State.Staggered;
+        public float StaggerProgress => tuning.staggerTime > 0f ? Mathf.Clamp01(1f - staggerLeft / tuning.staggerTime) : 1f;
+        public float DodgeProgress => dodge.Progress;
         public GameObject SwingVisual => swingVisual;
         public UpgradeEffects Effects { get; private set; }
 
