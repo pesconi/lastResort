@@ -1203,7 +1203,7 @@ Notas técnicas: a folha da lâmina é desenho por script, porque o filtro de se
 
 **Resposta do dono ao modelo 3D do protagonista (2026-12-21):** "Pode fazer tudo que recomendou, porém no lugar de uma lâmina temos que pensar em outra coisa...". Aprovados: o ajuste do capuz (dobras e caimento de pano, sem mudar a abertura) e colocar o protagonista no atalho de teste depois dele. **A lâmina sai** (nem 38 cm nem 70 cm). O que entra no lugar está em estudo, com a ideia dele: a nave tem um escudo que só deixa passar matéria humana identificada, por isso copiaram um homem e ele chega sem arma impressa; ele usaria os punhos, ou armas tomadas de inimigos mortos, por pouco tempo, porque a arma recusa a leitura genética dele e se desgasta mais rápido.
 
-## D-ARMA-1: o que substitui a lâmina do protagonista (PENDENTE, 2026-12-21)
+## D-ARMA-1: o que substitui a lâmina do protagonista (DECIDIDA e prova ACEITA em 2026-12-21; ver "Respostas do dono ao pacote de arte A2a", no fim)
 
 **Texto a aprovar (opção A, recomendada pelo maestro):** "O protagonista luta com os punhos. Ele pode tomar a arma de um inimigo morto, que dura poucos golpes e quebra. Primeiro isso vira uma prova no atalho de teste, com os punhos e uma arma só, o cano do Civil. O resto só é feito se eu gostar jogando."
 - **História:** o escudo da arca barra máquinas, armas e tudo que não seja corpo humano; por isso os criadores copiaram um homem. A cápsula, presa ao casco, imprime só o que copiou: ele e a roupa que vestia. O escudo faz uma leitura rasa (tecido humano vivo); as portas e o núcleo leem a mente, que é cópia fiel; as armas da tripulação leem o corpo a fundo e o recusam. Na mentira, a arma alienígena recusa um humano; na verdade, a arma humana recusa a cópia. Cano, gancho e clava não têm leitor: quebram porque o corpo impresso bate mais forte do que eles aguentam.
@@ -1331,3 +1331,13 @@ Só no atalho `-lr-teste arte`. No jogo normal nada mudou: `ProvaArma.Rastro` d�
 - **Jogo normal no mesmo .exe** (`-lr-autoplay -lr-lutar` pelo menu, 8 salas): arma "Lâmina", bonecos cinza, aviso e HUD de sempre; foto em `-lr-auto-foto ARQUIVO.ppm` (novo, só no piloto).
 - **Visto nas fotos, para o dono julgar:** o texto vermelho da recusa cruza a linha de luz da parede quando o rifle cai perto da borda; a leitura fica boa mas não é limpa.
 - Gasto de API: US$ 0. Nenhum número de combate, arte ou texto aprovado mudou.
+
+## Respostas do dono ao pacote de arte A2a (DECIDIDO, 2026-12-21)
+
+- **Protagonista: roupa branca simples, sem manto, sem capuz e sem nada no rosto.** Palavras dele: "muito estranho o manto e capuz, vamos deixar ele só com a roupa branca sem nenhum adereço no rosto, pra ele parecer o mais humano e limpo possível (ele acabou de ser impresso)". Substitui a D-ARTE-5 (manto) e a D-ARTE-6 (capuz). O dono aprova a imagem antes de virar modelo.
+- **A roupa branca existe para sujar com o que sai dos inimigos.** Com o filtro, é uma névoa negra que parece consumi-lo aos poucos; sem o filtro, ele percebe que é só o sangue dos humanos que é obrigado a matar. É a mesma mancha nos dois casos, só a cor e o movimento mudam. Entra na fatia de sombras e sangue (A3), e o modelo novo já nasce preparado para isso.
+- **Punhos e cano ficam** (D-ARMA-1 aceita jogando). **Quebrar em 4 golpes que acertam: mantido.**
+- **Pegar o cano está lento e precisa mudar:** ele passa por cima, o gesto só começa uns 10 quadros depois, quando já está longe, e o cano aparece na mão. O cano tem de sair do chão para a mão na hora em que ele passa.
+- **A recusa do rifle se entende só "um pouco"** ("talvez porque eu saiba o porquê"): precisa ficar clara para quem não conhece a história.
+- **Cinco inimigos do setor 1: aprovados** ("ficaram ótimos"). **Leitura da luta: aprovada** ("ficou mais claro"). Não ficou preso em parede, mas jogou pouco.
+- Efeito nas contradições listadas acima: as ilustrações 16 e 19 voltam à roupa impressa, agora esta roupa branca. As outras cinco e os nomes com "Lâmina" seguem esperando o dono.
