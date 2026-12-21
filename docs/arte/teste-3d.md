@@ -4,7 +4,7 @@ Feito em 2026-12-21, no Blender 5.3. **Nenhuma imagem daqui é do jogo.** Person
 
 ## Veredito
 
-**Serve com retoque.** O modelo do Tripo saiu parecido com o conceito, com número de triângulos de jogo, malha fechada, e dobrou sem rasgar ao andar, golpear e cair. A sombra pode ser um efeito por cima do mesmo corpo, como o dono aprovou. O que ainda não está provado: o efeito e a animação rodando no jogo (é a prova A1), e corpos mais difíceis que um macacão (casaco longo do comandante, armação do Guarda pesado).
+**Serve com retoque, provado só num macacão e em poses paradas** (de perto, os dedos deformam e o cano atravessa a mão). O modelo do Tripo saiu parecido com o conceito, com número de triângulos de jogo, malha fechada, e dobrou sem rasgar ao andar, golpear e cair. A sombra pode ser um efeito por cima do mesmo corpo, como o dono aprovou. O que ainda não está provado: o efeito e a animação rodando no jogo (é a prova A1), e corpos mais difíceis que um macacão (casaco longo do comandante, armação do Guarda pesado).
 
 ![Conceito e modelo](teste-3d/02-conceito-e-modelo.jpg)
 

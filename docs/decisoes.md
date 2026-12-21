@@ -828,74 +828,72 @@ Responda: letra, ou letra + valor, ou "explica melhor".
 A segunda opinião é rodada pelo maestro antes de apresentar.
 
 ```text
-DECISÃO D-ARTE-3 — Quais imagens de conceito valem e como fazer os personagens em 3D
+DECISÃO D-ARTE-3 — Se o visual das imagens vale e como fazer os personagens em 3D
 
-O que você está aprovando: "As imagens 1B, 3, 4, 5, 6, 7B e 8 valem como alvo do visual. A 1A
-vale só pelo efeito de meio sombra, meio gente; a roupa certa é a da 1B. A 2 vale com o chão
-um pouco mais claro. A 7A vale com o Corredor redesenhado. Os personagens são feitos pelo
-Tripo (IA que transforma imagem em modelo 3D), com esqueleto e ajustes no Blender. O próximo
-passo é a prova numa sala do jogo, com o Civil armado e o protagonista." (texto da opção A)
+O que você está aprovando: "O estilo das imagens de conceito vale como alvo, com a 1B como
+referência principal. As imagens 2, 3, 4 e 7A são refeitas com as correções listadas, e a
+5, a 6 e a 8 são ajustadas para ele, a esposa e o comandante terem por volta de 40 a 45
+anos. Eu aprovo as novas antes de virarem personagem. Os personagens são feitos pelo Tripo
+(IA que transforma imagem em modelo 3D), com esqueleto e ajustes no Blender. A prova numa
+sala do jogo começa já, com o Civil armado e o protagonista." (texto da opção A)
 
-Por que agora: a prova dentro do jogo só começa depois desta resposta. Ela é o primeiro
-momento em que você vê isso jogando.
+Por que agora: a prova dentro do jogo espera esta resposta. É a primeira vez que você verá
+isso jogando.
 
-As imagens, uma a uma (pranchas em docs/arte/conceito/prancha-1.jpg e prancha-2.jpg):
-- 1A: o Civil armado rasgado ao meio, metade sombra, metade homem apavorado, com borda em
-  brasa. Defeito: a roupa saiu com manchas de camuflagem, e ele não é militar.
-- 1B: o mesmo homem duas vezes, como sombra preta e como pessoa de macacão ocre com um cano.
-- 2: a tela de jogo que buscamos, numa sala do setor 1. Não mostra vida nem mapa na tela.
-  As sombras pretas ficam perto de sumir nos cantos.
-- 3: o protagonista de traje claro, lâmina curta e visor escuro. O rosto nunca aparece inteiro.
-- 4: o golpe, com sangue preto que marca chão e parede.
-- 5: a queda do filtro: a esposa de joelhos, implorando, e os filhos nas cápsulas.
-- 6: o comandante: homem negro mais velho, barba grisalha, casaco vinho, muleta e aparelho
-  na perna.
-- 7A: os 8 tipos de inimigo como pessoas. O Guarda pesado virou um homem dentro de uma
-  armação de carga. O Corredor saiu como um homem negro descalço, de quatro no chão: pode
-  ser lido como estereótipo racista. Recomendo refazer pose e roupa.
-- 7B: os mesmos 8 como sombras; cada um se distingue pela silhueta.
-- 8: o estilo das memórias: café da manhã em família, pintura quente, visto pelos olhos dele.
+As imagens, uma a uma (pranchas em docs/arte/conceito/):
+- 1A (meio sombra, meio gente): vale pelo efeito; a roupa saiu com cara de camuflagem.
+- 1B (o mesmo homem como sombra e como pessoa): a melhor; é a referência.
+- 2 (tela de jogo): refazer. Mostra homens já revelados no setor 1, onde a história pede só
+  sombras; entrega a virada cedo demais. E o preto quase some no chão escuro.
+- 3 (protagonista): refazer o traje, que ainda tem facetas de low poly.
+- 4 (golpe com sangue): o sangue está ótimo, mas a sombra virou criatura, com garras e pés
+  descalços. Tem de ser a mesma pessoa da 1B. O traje também tem facetas.
+- 5 (esposa e filhos), 6 (comandante) e 8 (memória): boas, mas as idades não combinam. Ele
+  parece ter uns 35 anos, as mãos dele na memória e o melhor amigo uns 60, a esposa uns 50.
+- 7A (os 8 inimigos como pessoas): refazer três. O Corredor (homem negro descalço, de
+  quatro) e o Aríete (homem negro enorme, punhos no chão) podem ser lidos como estereótipo
+  racista. O Guarda virou um robô, grande demais ao lado do chefão.
+- 7B (os mesmos como sombras): boa; acompanha as mudanças da 7A. A sombra terá sempre dois
+  olhos pálidos (hoje varia entre um e dois).
 
-O que o teste de 3D mostrou (fato, feito no Blender, ainda fora do jogo):
-- Três IAs fizeram o Civil armado a partir das imagens. O Tripo ficou parecido com a 1B e
-  leve o bastante para o jogo.
-- Com esqueleto, ele andou, golpeou e caiu sem a roupa rasgar. O punho pediu ajuste.
-- A sombra preta pura some nos cantos escuros. Um fio de luz fraca só na parte de cima do
-  corpo resolve, sem voltar ao contorno de neon.
-- Não testado: casaco longo (comandante), armação (Guarda) e tudo isso rodando no jogo.
-- O modelo não muda de expressão. De longe a pose conta a emoção; de perto entra o retrato.
-- Animação do teste: docs/arte/teste-3d/05-movimento.gif
+O que o teste de 3D mostrou (fato, no Blender, ainda fora do jogo):
+- O modelo do Civil saiu parecido com a 1B e leve o bastante para o jogo. Andou, golpeou e
+  caiu sem a roupa rasgar, e a Unity aceitou o esqueleto.
+- Pontos fracos: de perto, os dedos deformam e o cano atravessa a mão; o cano parece de
+  madeira; o rosto perdeu o medo. Na distância do jogo isso quase não aparece.
+- Um fio de luz fraca na parte de cima do corpo faz a sombra se ler no escuro, sem neon.
+- Não testado: animação pronta de biblioteca, casaco longo do comandante, armação do Guarda
+  e tudo isso rodando no jogo. O macacão é um dos casos mais fáceis.
 
 Opções:
-A) Aprovar com os ajustes do texto acima e seguir com o Tripo.
-   + A prova no jogo começa já, com o que o teste mostrou funcionar.
-   - Riscos: o efeito no jogo ficar pior que na imagem (chance média; impacto médio; é para
-     isso que existe a prova); casaco e armação darem mais trabalho (média; médio; só entram
-     depois da prova).
-   Custo: poucos dólares de API na prova. Volta atrás? Sim, fácil.
-B) Aprovar agora só o que a prova usa (1B, 2 e 3) e seguir com o Tripo.
-   + Você decide elenco, esposa, comandante e memórias depois de jogar.
-   - Riscos: refazer imagem mais tarde e perder unidade de estilo (baixa; baixo).
-   Custo: o mesmo. Volta atrás? Sim, fácil.
-C) Mesmas imagens, mas com o Meshy no lugar do Tripo.
-   + Rosto e tecido mais nítidos de perto.
-   - Riscos: cabelo vira um capacete liso, pior justo na silhueta da sombra (alta; médio).
-   Custo: cerca de US$ 1,20 por modelo, contra 0,50. Volta atrás? Sim, fácil.
-D) Refazer imagens antes de seguir (diga quais e o que mudar).
-   + O alvo fica do seu gosto antes de qualquer trabalho no jogo.
-   - Riscos: adiar a prova por detalhe que some na câmera de longe (média; baixo).
+A) Aprovar o estilo, começar a prova e corrigir as imagens em paralelo.
+   + Você joga a prova antes, e nada com defeito vira personagem.
+   - Riscos: o efeito no jogo ficar pior que na imagem (média; médio; a prova existe para
+     isso); as animações não encaixarem bem nos tempos do combate (média; alto; é a primeira
+     coisa que a prova testa).
+   Custo: poucos dólares de API. Volta atrás? Sim, fácil.
+B) Aprovar todas as imagens como estão e seguir.
+   + Nenhuma parada para rever imagem.
+   - Riscos: os defeitos acima passarem para o elenco (alta; alto).
+   Custo: o mesmo agora, mais retrabalho depois. Volta atrás? Com custo.
+C) Refazer as imagens primeiro e só depois começar a prova.
+   + O alvo fica fechado antes de mexer no jogo.
+   - Riscos: atrasar a resposta mais importante, se funciona jogando (certo; baixo).
    Custo: menos de US$ 0,10 por imagem. Volta atrás? Sim.
+D) Como a A, com o Meshy no lugar do Tripo.
+   + Rosto e tecido mais nítidos de perto.
+   - Riscos: o cabelo vira um capacete liso, pior justo na silhueta da sombra (alta; médio).
+   Custo: cerca de US$ 1,20 por modelo, contra 0,50. Volta atrás? Sim, fácil.
 
-Em todas as opções:
-- Arte de IA que chega ao jogador tem de ser declarada na Steam (já sabido).
-- Antes do lançamento é preciso confirmar com o fal.ai, o serviço que usamos para chegar ao
-  Tripo, que os modelos são nossos. Não bloqueia a prova.
+Em todas: arte de IA que chega ao jogador é declarada na Steam; antes do lançamento é
+preciso confirmar com o fal.ai (o serviço que nos dá acesso ao Tripo) que os modelos são
+nossos. Não bloqueia a prova.
 
-Recomendação: A — o maior medo técnico, o modelo não dobrar, não se confirmou no personagem
-testado, e os ajustes pedidos são pequenos.
-Segunda opinião (fable): a preencher pelo maestro.
+Recomendação: A — o estilo está certo, e a dúvida que sobra só se resolve jogando.
+Segunda opinião (fable): discordou da primeira versão, que aprovava quase todas as imagens;
+os defeitos acima foram apontados por ele e conferidos pelo maestro. Concorda em seguir com
+o Tripo para a prova.
 Se você não responder: a arte para aqui e o jogo continua com o visual de hoje.
 
-Responda: letra, ou letra + ajuste (ex.: "A, mas o comandante sem casaco vinho"), ou
-"explica melhor".
+Responda: letra, ou letra + ajuste, ou "explica melhor".
 ```
