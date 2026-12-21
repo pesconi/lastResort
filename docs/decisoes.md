@@ -970,8 +970,11 @@ C) Pedir ajustes antes, dizendo o número da imagem e o que mudar.
    - Riscos: se for na imagem 3, a prova roda sem o protagonista novo (certa; médio).
    Custo: menos de US$ 0,10 por imagem, minutos. Volta atrás? Sim.
 
-Recomendação: A — os defeitos que você apontou saíram, e a dúvida que resta (como fica em
-movimento) só a prova responde.
+Recomendação (do maestro, depois de olhar as imagens): C só na imagem 3, aprovando todas
+as outras. O protagonista está bem feito, mas sem identidade: o visor parece uma venda, a
+roupa é lisa demais e sumiu a ideia de corpo impresso. É quem o jogador vê o tempo todo e
+quem estará na página da Steam. Três versões novas, com visor de aparelho, linhas de
+impressão no traje e um detalhe próprio; a prova segue com o dublê, então nada atrasa.
 Segunda opinião (fable): revisou as imagens, não esta ficha. Apontou quatro correções
 obrigatórias (lâmina e botas na 4, a sombra do comandante na 6, recorte e legenda de duas
 pranchas), todas feitas depois e conferidas por nós, e os pontos (a) e (b) acima. A revisão
