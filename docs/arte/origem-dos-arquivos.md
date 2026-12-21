@@ -39,5 +39,6 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | Corpo e rosto (`Protagonista.fbx`, `Protagonista_Cor.jpg`, `Protagonista_Cor_SemCapuz.jpg`; prancha `docs/arte/modelos/protagonista.jpg` e `.gif`) | Folhas de vistas no GPT Image 2.6 (OpenAI) a partir da B aprovada; malha e textura no Tripo H3.5 pelo fal.ai; esqueleto, pesos e sombra do rosto por script próprio no Blender | Sim | OpenAI: a imagem é do cliente. Tripo pelo fal.ai: **confirmar por escrito antes do lançamento** (D-ARTE-3) |
 | Capuz, manto e lâmina (mesmo FBX, `ProtagonistaPecas_Cor.jpg`) | Modelados, pintados e com o movimento do pano calculado por script próprio (`pecas.py`, `pinta.py`, `simula.py`, `ajusta.py`) | Código escrito com assistência de IA | Nossos |
 | Movimentos (mesmo FBX) | Os nove clipes do dublê, feitos por script próprio | Código escrito com assistência de IA | Nossos |
+| Corredor: corpo e alicate (`corredor/Corredor.fbx` e texturas; prancha `docs/arte/modelos/corredor.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos por script próprio | Sim | Igual à da Perseguidora |
 
 Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.
