@@ -813,3 +813,12 @@ Se você não responder: nada é gerado nem comprado.
 
 Responda: letra, ou letra + valor, ou "explica melhor".
 ```
+
+### Respostas do dono às duas fichas (2026-12-21)
+
+- **D-ARTE-1: B, "gente pintada sob a sombra"**, com o texto aprovado que está na ficha. Palavras dele: "D1 - B, analise todas as LLMs que temos a disposição, estão no repo youtubegen e memeGen, todas estão disponíveis pra uso."
+- **D-ARTE-2: caminho próprio do dono, no lugar das opções da ficha.** Palavras dele: "Não precisamos ter teto, nem usar o vidIQ para isso, é melhor deixar ele apenas para auxiliar no youtubeGen, porém temos OPENAI, Claude, Runway, elevenLabs, fal.ai, não temos intenção de contratar artistas no momento, então é 100% IA com revisão e qualidade humana."
+- O que isso fixa: sem artista contratado; arte gerada por IA, com o dono revisando e aprovando; sem teto de gasto nas APIs que ele já tem (OpenAI, Anthropic, Runway, ElevenLabs, fal.ai); vidIQ fora deste projeto. Conta, assinatura ou serviço novo não foi autorizado e continua passando por ele. Cada entrega informa quanto gastou.
+- Consequência aceita no caminho: a arte de IA que chega ao jogador tem de ser declarada no formulário da Steam (contexto que estava na ficha).
+- Fica superado em `docs/arte/direcao.md`: os níveis de orçamento com artista e a recomendação de não usar IA em personagens e memórias. A ressalva técnica (malha que não dobra bem, rosto instável) continua sendo o maior risco e precisa ser testada antes do elenco.
+- Chaves: ficam nos `.env` dos projetos `memesGen` e `youtubeGen`; lidas de lá na hora do uso, nunca copiadas para este repositório nem mostradas.
