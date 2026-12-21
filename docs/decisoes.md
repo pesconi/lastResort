@@ -1199,3 +1199,10 @@ Notas técnicas: a folha da lâmina é desenho por script, porque o filtro de se
 - **Opções:** A) punhos e arma tomada, com prova antes; B) só punhos; C) manter uma arma própria com outra explicação.
 - **Riscos da A:** soco a 2 m parecer falso (média, alto); a arma parar a luta (média, médio) ou ser forte demais, sobretudo o rifle (média, alto); oito armas custarem demais (alta, médio; começar com 2 ou 3).
 - **Se aprovada:** substitui a 4.3b (4 armas escolhidas na cápsula), muda a bíblia e os três nomes com "Lâmina". O revisor (fable) sugeriu punhos agora e arma tomada só depois da demo, com uma prova pequena das duas; preferia arma pareada ao dono a trava genética, porque o núcleo aceita o protagonista. O maestro manteve a trava: o núcleo lê a mente, a arma lê o corpo.
+
+**Resposta do dono à D-ARMA-1 (2026-12-21): A, com ajuste.** Palavras dele: "Ok fazemos assim, as armas recusam totalmente o protagonista, ele passa perto tenta pegar, mas diz que o material genético é desconhecido. então é soco ou coisas simples como pedaço de cano. Os ataques precisam ter sequencia e podemos tornar eles mais próximos quando estamos só com o punho, quando pega uma arma branca cada uma pode ter seu tamanho".
+- **Armas com trava** (rifle do Atirador, cano curto da Escudeira, maçarico da Soldadora): nunca funcionam com ele. Ao passar perto, ele tenta pegar e aparece "material genético desconhecido".
+- **Armas simples** (cano do Civil; depois ganchos, alicate e clava): ele pega, e cada uma tem alcance próprio.
+- **Punhos:** ataque de base, em sequência e com alcance MENOR que o de hoje. É a primeira mudança de número de combate autorizada na parte de arte.
+- **Interpretação do maestro, a confirmar jogando:** a arma simples dura poucos golpes e quebra, como na ideia original dele; a sequência tem três socos, o terceiro mais forte; a recusa não para a luta e não se repete a cada arma no chão.
+- Continua valendo a prova pequena antes: punhos, cano do Civil e um rifle que recusa, só no atalho de teste. Substitui a 4.3b antiga. A bíblia e o plano são atualizados pela sessão que fizer a prova.
