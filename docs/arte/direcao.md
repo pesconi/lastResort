@@ -2,7 +2,7 @@
 
 Escrita em 2026-12-21, a pedido do dono: "inimigos e protagonista são low poly, temos recurso financeiro e do PC pra fazer algo bem melhor [...] temos decisões de história que necessitam de um detalhamento visual bom (saindo filtro e tornando inimigos humanos)".
 
-É uma **proposta**. Nada no jogo, em `docs/plano.md` ou no escopo muda antes da resposta do dono às duas fichas em `docs/decisoes.md` (direção de arte e teto de gasto). Preços e licenças foram lidos nas páginas oficiais em 2026-12-21; o que não deu para confirmar está marcado.
+**Aprovada pelo dono em 2026-12-21: direção B, "gente pintada sob a sombra", com arte 100% feita por IA e revisão dele**, sem artista contratado e sem teto de gasto nas APIs que ele já tem (respostas no fim de `docs/decisoes.md`). As partes deste texto que falavam em artista, níveis de orçamento e "não usar IA em personagem" foram substituídas; a análise do que a história exige e das três direções fica como registro. Ferramentas, preços e escolha por tarefa: `docs/arte/ferramentas-ia.md`. Imagens: `docs/arte/conceito/`. Teste de personagem 3D: `docs/arte/teste-3d.md`.
 
 ## Resumo em dez linhas
 
@@ -13,8 +13,8 @@ Escrita em 2026-12-21, a pedido do dono: "inimigos e protagonista são low poly,
 5. **Direção recomendada: "Gente pintada sob a sombra"**. Modela-se a pessoa de verdade (estilizada, pintada, proporção levemente heroica) e a sombra passa a ser um efeito por cima dela, controlado por um único número. Sombra, lampejo, queda do filtro e segundo ciclo saem do mesmo modelo.
 6. O rosto aparece onde a câmera consegue mostrá-lo: aproximação da câmera em momentos marcados e retratos pintados na faixa de fala, além das memórias.
 7. As "sombras sinistras com sangue" (ideia 3 do dono) cabem inteiras: são a aparência do filtro. A mancha escura no chão é a mesma que fica vermelha quando o filtro cai.
-8. Primeiro passo sem gasto grande: imagens de conceito (até US$ 50) e uma prova feita em casa, com um inimigo e o protagonista na sala do setor 1, com e sem filtro.
-9. Três níveis de orçamento (estimativas): mínimo US$ 300 a 800; recomendado US$ 8 a 16 mil; alto US$ 30 a 60 mil. As 22 ilustrações das memórias ficam à parte (US$ 3 a 9 mil, estimativa sem fonte).
+8. Primeiro passo: imagens de conceito (feitas, `docs/arte/conceito/`) e um teste de personagem 3D fora do jogo; depois a prova numa sala (A1).
+9. Custo: só consumo das APIs do dono, sem teto, informado a cada entrega. As 10 imagens finais, com as rejeitadas, custaram menos de US$ 2.
 10. O que muda no plano: a frase "sem filtro é troca de material, não arte nova" continua valendo como mecanismo, mas a arte da pessoa precisa ser feita agora, uma vez. A etapa 5 fica mais barata; entra um bloco de arte antes dela.
 
 Imagens desta análise (montagens sobre capturas reais, não são proposta de visual):
@@ -98,10 +98,10 @@ Modela-se a pessoa de verdade, em estilo pintado: proporção um pouco heroica (
 
 - **Referências**: Hades e Hades II (personagem 3D pintado que se lê a 150 px, com o rosto entregue em retrato na fala), Curse of the Dead Gods (escuridão e luz como regra de jogo), Ruiner (corpo a corpo de cima, neon, retrato no canto), Arcane (pintura sobre 3D nos closes), Disco Elysium (retrato pintado carregando a pessoa que o cenário isométrico não mostra).
 - **Na câmera de jogo**: silhueta de gente, roupa por função e por setor, cabelo e pele variados, animação de verdade (golpe, esquiva, medo, queda). É onde se ganha mais.
-- **Na aproximação**: o modelo aguenta ser visto com 400 a 600 px de altura, com rosto pintado e expressão simples. O rosto fino vem em **retrato pintado** na faixa de fala e nas memórias, feitos pelo mesmo artista da folha de personagem, para o comandante do jogo ser o comandante da memória.
+- **Na aproximação**: o modelo aguenta ser visto com 400 a 600 px de altura, com rosto pintado e expressão simples. O rosto fino vem em **retrato pintado** na faixa de fala e nas memórias, gerados a partir da mesma folha de personagem, para o comandante do jogo ser o comandante da memória.
 - **Sombra e humano**: é o centro desta direção, descrito abaixo.
-- **Produção**: um corpo-base com esqueleto humanoide padrão, roupas e cabeças trocáveis, cinco personagens com cabeça própria. Um artista de personagem por contrato, ou feito em casa com resultado mais simples.
-- **Riscos**: depende de achar um bom artista (médio; mitiga-se contratando por marcos, começando por um personagem); o estilo pintado pede coerência entre modelo, retrato e memória (médio; uma folha de estilo aprovada antes resolve); mais trabalho de código que a A (certo, mas é o mesmo da C).
+- **Produção**: um corpo-base com esqueleto humanoide padrão, roupas e cabeças trocáveis, cinco personagens com cabeça própria. Tudo gerado por IA a partir de folhas de personagem aprovadas, com limpeza no Blender.
+- **Riscos**: malha de IA que não dobra bem e rosto que muda de uma geração para outra (testado na A0, `docs/arte/teste-3d.md`); o estilo pintado pede coerência entre modelo, retrato e memória (médio; resolve-se usando as imagens aprovadas como referência em toda geração); mais trabalho de código que a A.
 
 ### C. "Realismo"
 
@@ -122,7 +122,7 @@ Pessoas realistas, de gerador de humanos, com pele e tecido físicos.
 | Revelação do final | Fraca | Forte | Forte, se a animação facial for boa |
 | Segundo ciclo (horas de gente na tela) | Monótono | Bom, com variedade por peças | Bom, caro |
 | Combina com cenário e memórias | Sim | Sim | Pouco |
-| Custo de personagens (estimativa) | US$ 0 a 800 | US$ 300 a 16 mil, conforme o nível | US$ 15 mil ou mais |
+| Custo de personagens (estimativa) | US$ 0 a 800 | Consumo de API | US$ 15 mil ou mais |
 | Risco de ficar com cara de protótipo | Alto | Baixo | Médio (vale da estranheza) |
 
 **Recomendação: B.** É a única que entrega o que o dono pediu (inimigos que viram gente de forma convincente) no lugar em que a câmera mostra, e põe o rosto onde ele cabe. A C gasta muito num detalhe que a câmera de jogo não exibe. A A é a mais barata, mas esvazia o final.
@@ -170,14 +170,13 @@ A armadura (ideia 2) também: com filtro, é uma casca dura e brilhante sobre o 
 
 | Caminho | Para quê serve | Preço e licença (2026-12-21) | Avaliação |
 | --- | --- | --- | --- |
-| **Artista de personagem por contrato** | Corpo-base, roupas, cabeças e os 5 principais, no estilo aprovado | Estimativa de mercado: folha de personagem US$ 300 a 2.000; modelo estilizado pronto para jogo US$ 300 a 1.500 (médio) e US$ 1.500 a 5.000 (principal). Fontes: [Pixune](https://pixune.com/blog/how-much-does-a-character-design-cost), [RocketBrush](https://rocketbrush.com/blog/character-concept-art-cost-a-full-guide), [Fiverr](https://www.fiverr.com/resources/guides/costs/3d-artist). São blogs de fornecedores, não pesquisa neutra | **O que mais muda o resultado.** Contrato tem de dar ao estúdio todos os direitos de uso comercial e proibir o uso de IA sem aviso |
-| **Feito em casa no Blender** (MPFB, gerador de humanos gratuito) | Corpo-base correto, roupas simples | Gratuito. Malha, formas e peles do MPFB em CC0 (domínio público); [pode vender os modelos](https://static.makehumancommunity.org/mpfb/faq/can_i_sell_models.html). Blender 5.3 instalado no PC | Serve para a prova e para o nível mínimo. Rostos e roupas ficam genéricos |
+| **IA de imagem para 3D pelo fal.ai** (Meshy, Tripo, Seed3D) | Personagens, a partir de uma folha de vistas em pose neutra; também objetos | Por modelo, sem mensalidade: ver `docs/arte/ferramentas-ia.md` | **Caminho escolhido pelo dono.** A malha que dobra mal e o rosto instável são o risco: ver `docs/arte/teste-3d.md` |
+| **Feito em casa no Blender** (MPFB, gerador de humanos gratuito) | Corpo-base correto, roupas simples | Gratuito. Malha, formas e peles do MPFB em CC0 (domínio público); [pode vender os modelos](https://static.makehumancommunity.org/mpfb/faq/can_i_sell_models.html). Blender 5.3 instalado no PC | Alternativa se a malha da IA não dobrar bem: corpo-base com roupa e textura por IA |
 | **Mixamo** (Adobe) | Esqueleto automático e animações | Gratuito, [uso comercial em jogos permitido](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) | Usar. Só não se pode redistribuir os arquivos soltos |
 | **Kits da Unity Asset Store** | Animações de combate; peças de cenário | [Licença da loja](https://unity.com/legal/as-terms): uso em jogo comercial liberado, proibido redistribuir solto. Pacote de animações de RPG da Explosive: € 110,40. Kits Synty de ficção científica: € 46 a 138, com termos próprios da Synty a ler antes | Animações sim. Personagens de kit não: têm estilo próprio (boneco de blocos) e a cara de "jogo de asset pronto" |
 | **Character Creator 5** | Gerar humanos com roupa | US$ 299 ([preço](https://www.reallusion.com/plan-and-pricing/individual/perpetual?product=cc)). Atenção: a [licença padrão do conteúdo](https://www.reallusion.com/license/content.html) cobre um personagem por jogo; elenco pede licença estendida por item | Só para a direção C. O custo real fica no conteúdo |
 | **MetaHuman** | Humanos realistas | Grátis abaixo de US$ 1 milhão por ano e [liberado para qualquer motor](https://www.metahuman.com/license); cria-se dentro do Unreal | Só para a direção C |
 | **Daz 3D** | Humanos e roupas | Uso em jogo exige [licença interativa por item](https://www.daz3d.com/interactive-license-info) (US$ 50 no item conferido) | Não recomendado: caro por peça e pesado |
-| **3D gerado por IA** (Meshy, Tripo, Rodin) | Objetos de cenário (caixas, máquinas, brinquedos, placas) | [Meshy Pro](https://www.meshy.ai/pricing) € 19 por mês; [Tripo Pro](https://www.tripo3d.ai/pricing) US$ 20 por mês; os planos grátis não servem (Tripo: não comercial; Meshy: licença com crédito obrigatório e modelo público). [Rodin Creator](https://hyper3d.ai/subscribe) US$ 30 por mês | Para objetos, sim. **Para personagens, não**: a malha não dobra bem com esqueleto e o rosto sai instável. Tudo o que for para o jogo entra na declaração de IA da Steam |
 | **3D por IA rodando no PC** (Hunyuan3D, TRELLIS) | O mesmo, sem mensalidade | Hunyuan3D 2.1: [licença](https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1/blob/main/LICENSE) permite uso comercial, mas exclui União Europeia, Reino Unido e Coreia do Sul. TRELLIS.2: [código em MIT](https://github.com/microsoft/TRELLIS.2), pede placa NVIDIA de 24 GB | **Não contar com isso na placa AMD.** Só há adaptações da comunidade, sem caminho oficial no Windows. E a exclusão de território do Hunyuan3D é um risco para um jogo vendido na Europa. Usar serviço na nuvem |
 
 Placa do dono (AMD Radeon RX 7900 XTX, sem CUDA): o Blender renderiza nela pelo [HIP](https://docs.blender.org/manual/en/latest/render/cycles/gpu_rendering.html); a Unity não depende de NVIDIA; as ferramentas de IA locais são o único ponto fraco, resolvido com serviço na nuvem. Suporte do Cascadeur e do Character Creator a AMD: não confirmado.
@@ -231,34 +230,14 @@ O número real na tela é baixo: no máximo 6 inimigos por onda (cerca de 9 com 
 ### Licença para vender na Steam e declaração de IA
 
 - A Steam exige declarar, no formulário de conteúdo, o que foi **gerado por IA e chega ao jogador**: arte, modelos, texturas, som, texto. A declaração aparece na página da loja. Desde janeiro de 2026 o formulário deixa claro que ferramentas de eficiência (assistente de código, por exemplo) não são o foco. Fontes: [formulário](https://partner.steamgames.com/doc/gettingstarted/contentsurvey) e [anúncio de 2024](https://store.steampowered.com/news/group/4145017/view/3862463747997849618).
-- Leitura nossa (não é parecer jurídico): imagem de conceito usada só como referência interna para orientar um artista não vai no jogo e não entra na declaração; ilustração de memória, textura ou modelo gerado por IA que vá no jogo, entra.
-- Recomendação: IA para conceito e protótipo; o que o jogador vê de personagem e de memória, feito por gente ou com ferramenta própria. Assim a página da loja fica sem o aviso, ou com um aviso pequeno (objetos de cenário). Parte do público de jogos independentes reage mal ao aviso; é decisão do dono quando chegar a hora.
-- Em todo contrato com artista: cessão total de direitos para uso comercial, e cláusula de que o artista avisa se usar IA.
+- **Com arte 100% de IA, a declaração na página da loja é certa**, não uma possibilidade. Cobre personagens, texturas, ilustrações, sons e textos gerados por IA que cheguem ao jogador. Parte do público de jogos independentes reage mal ao aviso; o dono aceitou esse caminho sabendo disso.
+- Para reduzir a reação e ter o que declarar com precisão: guardar o registro do que foi gerado, por qual serviço e o que foi corrigido à mão (`gastos.jsonl` e originais fora do repositório), e descrever no texto da loja a revisão humana de cada peça.
 
-## 5. Dinheiro e tempo
+## 5. Dinheiro
 
-Valores em dólar, porque é como os serviços cobram; em real variam com o câmbio do dia. **Tudo o que é serviço de artista é estimativa** tirada das faixas de mercado citadas acima. Preços de ferramenta foram lidos na página oficial em 2026-12-21.
+Os três níveis de orçamento com artista (US$ 300 a 60 mil) foram descartados pela decisão do dono. O custo agora é consumo de API, sem teto, informado em cada entrega. Medido na A0: cerca de US$ 0,06 a 0,09 por imagem de conceito em alta qualidade. O que custa de verdade passa a ser tempo de revisão: cada personagem pede folha de vistas, geração, limpeza de malha, esqueleto, conferência das poses e o olhar do dono.
 
-| | Mínimo | Recomendado | Alto |
-| --- | --- | --- | --- |
-| **Total (estimativa)** | **US$ 300 a 800** | **US$ 8 a 16 mil** | **US$ 30 a 60 mil** |
-| Quem faz os personagens | Em casa, no Blender, com corpo-base gratuito | Um artista de conceito e um artista de personagem 3D, por marcos | Estúdio de arte terceirizado |
-| Conceito | Imagens geradas por IA (até US$ 50) | Folhas de personagem de artista: 5 principais e 3 facções (US$ 2,5 a 5 mil) | Bíblia de arte completa |
-| Modelos | Corpo-base, roupas simples, cabeças genéricas | Corpo-base, 6 roupas, 10 a 12 cabeças, 5 principais com cabeça própria (US$ 5 a 10 mil) | Modelo único por tipo de inimigo, principais com detalhe de close |
-| Animação | Mixamo mais um pacote (€ 110); únicas no Cascadeur (US$ 96 por ano) | O mesmo, mais 8 a 12 clipes únicos de animador ou captura por vídeo (US$ 0,5 a 1,5 mil) | Captura de movimento com ator, animação sob medida |
-| Cenário | Materiais e objetos feitos em casa; IA para objetos (cerca de US$ 20 por mês) | O mesmo, mais um ou dois kits comprados | Passada de arte de ambiente nos 3 setores |
-| Retratos na fala | Não | 5 dos principais (dentro do conceito) | 11, com expressões |
-| **O que o dono vê** | Gente de proporção certa, bem animada, de roupa simples. Sombra, lampejo e queda do filtro funcionam por inteiro. Os closes ficam medianos e o elenco, genérico | O visual da direção B como descrito: elenco com identidade, comandante e esposa reconhecíveis, closes que seguram a cena | Acabamento de estúdio em tudo, inclusive cenário. O ganho sobre o recomendado aparece pouco na câmera de jogo |
-| Tempo (estimativa) | 4 a 6 semanas de sessões | 6 a 10 semanas, parte delas esperando o artista | 3 a 5 meses, com gestão de fornecedor |
-
-À parte, porque já estava no escopo: **as 22 ilustrações das memórias, cada uma com variante sem filtro**. Estimativa nossa, sem fonte de mercado conferida: US$ 3 a 9 mil com ilustrador. Geradas por IA custam poucos dólares, mas entram na declaração da Steam e arriscam o rosto do comandante mudar de uma para outra.
-
-Ferramentas citadas, para referência (2026-12-21):
-
-- Imagem para conceito: [Midjourney](https://docs.midjourney.com/hc/en-us/articles/27870484040333-Comparing-Midjourney-Plans) US$ 10, 30, 60 ou 120 por mês (imagens ficam públicas abaixo do plano de US$ 60; o usuário [é dono das imagens](https://docs.midjourney.com/hc/en-us/articles/27870375276557-Using-Images-Videos-Commercially)). Por imagem, sem mensalidade: [Gemini](https://aistudio.google.com/docs/pricing) US$ 0,03 a 0,24; [OpenAI](https://developers.openai.com/api/docs/pricing) cerca de US$ 0,05 a 0,21 em 1024 px; [FLUX](https://bfl.ai/pricing) US$ 0,015 a 0,28.
-- Gerador de humanos pago para Blender, se o MPFB não bastar: [Human Generator](https://www.humgen3d.com/pricing), US$ 128 na licença comercial (estilo realista).
-
-Como gastar com segurança no nível recomendado: **por marcos**. Primeiro só a folha de dois personagens e os dois modelos da prova (cerca de US$ 2 a 4 mil, estimativa). O resto só depois de o dono ver esses dois dentro do jogo.
+Continuam passando por ele antes: qualquer assinatura, conta, licença ou pacote pago (inclusive o pacote de animações de cerca de € 110 citado abaixo).
 
 ## 6. O que muda no que já está decidido
 
@@ -272,6 +251,7 @@ Como gastar com segurança no nível recomendado: **por marcos**. Primeiro só a
 | Memórias em ilustração parada | Igual. Passam a seguir a mesma folha de personagem dos modelos |
 | Sem retratos | Retrato pintado na faixa de fala (**opcional, pede ok**) |
 | Escopo: 9 tipos de inimigo, 3 chefões | Igual. Nenhum inimigo, mecânica ou número de combate novo |
+| Artista contratado, contratos e marcos | Nada disso: IA com revisão do dono (decisão de 2026-12-21) |
 | "Nada de arte antes de o combate ser divertido" | Cumprido: o combate foi aceito em 2026-12-15 |
 | Regra de corte "se o visual não convencer, testa-se um kit comprado" | Continua valendo para cenário; para personagem, o teste passa a ser a prova da fatia A1 |
 
@@ -279,17 +259,17 @@ A dificuldade e os números não mudam em nenhuma fatia de arte. Os testes e fum
 
 ### Fatias propostas, em ordem
 
-Nomes provisórios (A0 a A6), para não se confundir com a numeração 4.x. Viram linhas de `docs/plano.md` só depois do ok.
+As fatias estão em `docs/plano.md` ("Arte em fatias"), que vale quando divergir desta tabela.
 
 | Fatia | O que entrega | Pronta quando | Custo |
 | --- | --- | --- | --- |
-| **A0. Imagens de conceito** | 6 a 8 imagens geradas a partir dos prompts abaixo: o inimigo como sombra e como pessoa, o protagonista, uma tela de jogo alvo, a queda do filtro, a sombra com sangue | O dono escolhe uma imagem de cada par, ou pede outra rodada | Até US$ 50. **Precisa do ok** |
-| **A1. Prova numa sala** | Um inimigo (o Civil armado) e o protagonista como modelos com esqueleto, feitos em casa (corpo-base gratuito, roupa simples), com andar, golpe, tomar golpe e cair; efeito de sombra com o número do filtro; uma tecla de teste que alterna com e sem filtro; uma aproximação de câmera. Na sala do setor 1, na câmera de jogo | Capturas com e sem filtro, de longe e de perto, e um pacote de teste; todos os testes antigos passam; **o dono aprova antes de qualquer gasto grande** | Zero |
-| **A2. Ponte de animação em todos** | Todos os inimigos, chefões e o jogador usando o esqueleto e a ponte, com o modelo da prova como dublê onde ainda não há modelo próprio; morte com queda | Fumaças de todos os tipos passam; avisos e golpes nos mesmos tempos dos dados | Pacote de animações (cerca de € 110) |
+| **A0. Imagens de conceito** | 6 a 8 imagens geradas a partir dos prompts abaixo: o inimigo como sombra e como pessoa, o protagonista, uma tela de jogo alvo, a queda do filtro, a sombra com sangue | O dono responde a ficha D-ARTE-3 | Consumo de API |
+| **A1. Prova numa sala** | Um inimigo (o Civil armado) e o protagonista como modelos com esqueleto, feitos por IA pelo caminho da ficha D-ARTE-3, com andar, golpe, tomar golpe e cair; efeito de sombra com o número do filtro; uma tecla de teste que alterna com e sem filtro; uma aproximação de câmera. Na sala do setor 1, na câmera de jogo | Capturas com e sem filtro, de longe e de perto, e um pacote de teste; todos os testes antigos passam; **o dono aprova jogando** | Consumo de API |
+| **A2. Ponte de animação em todos** | Todos os inimigos, chefões e o jogador usando o esqueleto e a ponte, com o modelo da prova como dublê onde ainda não há modelo próprio; morte com queda | Fumaças de todos os tipos passam; avisos e golpes nos mesmos tempos dos dados | Animações gratuitas ou por IA; pacote pago só com ok |
 | **A3. Sombras e sangue (a 4.13 do dono)** | A sombra sinistra final, com os três graus por setor; lampejos pelo filtro; gotas escuras ao acertar, manchas que ficam no chão e nas paredes conforme a força e a direção do golpe; cor ligada ao filtro; a queda do filtro em onda no final | O dono aprova a imagem (vem da A0) e depois o jogo; teto de manchas medido sem queda de quadros | Zero |
-| **A4. Elenco** | Corpo-base, roupas por setor, cabeças e cabelos, equipamento; os 10 tipos vestidos | Uma captura por setor, com e sem filtro, em que cada tipo se distingue pela silhueta e pela roupa | Conforme o nível escolhido |
-| **A5. Principais e closes** | Protagonista, esposa, chefe, colega e comandante; câmera de momento; cena final refeita; cápsulas com dormentes e os dois filhos | O dono joga o final e os três chefões | Conforme o nível escolhido |
-| **A6. Cenário** | Materiais e objetos por setor | Uma captura por setor que "parece um jogo que se compraria" | Conforme o nível |
+| **A4. Elenco** | Corpo-base, roupas por setor, cabeças e cabelos, equipamento; os 10 tipos vestidos | Uma captura por setor, com e sem filtro, em que cada tipo se distingue pela silhueta e pela roupa | Consumo de API |
+| **A5. Principais e closes** | Protagonista, esposa, chefe, colega e comandante; câmera de momento; cena final refeita; cápsulas com dormentes e os dois filhos | O dono joga o final e os três chefões | Consumo de API |
+| **A6. Cenário** | Materiais e objetos por setor | Uma captura por setor que "parece um jogo que se compraria" | Consumo de API |
 | Em paralelo | As 22 ilustrações das memórias, na mesma folha de personagem | Aprovação do dono, uma a uma | À parte |
 
 Onde entram as ideias do dono:
@@ -300,9 +280,9 @@ Onde entram as ideias do dono:
 
 A etapa 5 (segundo ciclo) passa a depender da A4 e da A5 para o visual; elites, falas, árvore de memória e a recusa não dependem.
 
-## Prompts das imagens de conceito (para gerar depois do ok)
+## Prompts das imagens de conceito (versão original)
 
-Ferramenta sugerida: um modelo de imagem cobrado por uso (Gemini 3 Pro Image, cerca de US$ 0,13 por imagem, ou equivalente), porque não exige assinatura e as imagens não ficam públicas. Para 8 prompts com 3 variações cada: cerca de US$ 3 a 6; o teto de US$ 50 cobre rodadas extras. Alternativa: Midjourney Standard, US$ 30 por um mês (imagens públicas na galeria deles). Nenhuma imagem do projeto precisa ser enviada: são só textos.
+**Imagens já geradas em 2026-12-21**, com prompts melhorados a partir destes e o modelo GPT Image 2.6 pelo fal.ai. O texto abaixo fica como registro da intenção.
 
 Os prompts vão em inglês, que é como esses modelos respondem melhor. São imagens de **conceito**, para escolher direção; não vão para o jogo.
 
@@ -332,7 +312,6 @@ Os prompts vão em inglês, que é como esses modelos respondem melhor. São ima
 
 ## O que esta proposta não decide
 
-- O nível de gasto e a própria direção: são as duas fichas em `docs/decisoes.md`.
 - Nomes, rosto do protagonista, altura dos Corredores, se o aviso de IA na loja é aceitável: perguntas do dono, feitas quando a fatia chegar.
 - Detalhes técnicos de cada fatia (como pintar as manchas, como organizar os prefabs): ficam com a sessão que executar.
 
@@ -340,13 +319,8 @@ Os prompts vão em inglês, que é como esses modelos respondem melhor. São ima
 
 Todos os endereços citados foram abertos nesta data. Vinte e quatro respondem a uma consulta automática simples; quatro (Midjourney, Adobe Mixamo, Meshy e Tripo) recusam consulta automática e foram lidos pelo navegador. Não confirmados na página oficial e marcados no texto como estimativa ou "não confirmado": preços de artistas (blogs de fornecedores), suporte do Cascadeur e do Character Creator a placa AMD, e o funcionamento do 3D por IA local na placa do dono.
 
-## Ajustes da segunda opinião (2026-12-21)
+## Ajustes da segunda opinião que continuam valendo
 
-O revisor (Fable, independente) concordou com a direção B, com ajustes já incorporados às fichas em `docs/decisoes.md`, que valem sobre o texto acima quando divergirem:
-
-- O total da B, com as ilustrações das memórias, chega a uns US$ 25 mil; o prazo de 6 a 10 semanas é otimista.
 - A animação pode mudar a sensação do combate mesmo com os números iguais: a prova A1 pede novo aceite jogando.
 - A A1 ganha uma tecla para comparar a câmera de hoje (tamanho 8) com uma mais perto (cerca de 6,5).
-- A A1 feita em casa julga o mecanismo, não o estilo. O estilo é julgado com um personagem feito por artista (opção B da D-ARTE-2).
-- Pesquisar kits modulares de corpo e roupa, além da Synty, antes de fixar o teto do elenco.
 - A declaração de IA da Steam inclui texto e narrativa: conferir a autoria das falas e memórias antes da página da loja.

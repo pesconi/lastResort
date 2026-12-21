@@ -10,20 +10,19 @@ Unity 6 com URP, projeto 3D, só para PC. Interface, áudio, saves e medição s
 - Novo: controle do personagem em vista de cima, combate, IA e navegação dos inimigos, gerador de salas.
 - Alternativa descartada: Godot.
 
-## Estilo gráfico: 3D escuro, de silhuetas e luz
+## Estilo gráfico: gente pintada sob a sombra
 
-Modelos 3D simples com câmera isométrica fixa, pouca cor e iluminação forte.
+Direção aprovada pelo dono em 2026-12-21 (`docs/arte/direcao.md`; imagens em `docs/arte/conceito/`). Substitui as silhuetas com contorno de neon.
 
-- **3D e não sprites 2D.** Um único esqueleto humanoide serve ao protagonista e a todos os inimigos, e as animações vêm de bibliotecas prontas.
-- **Inimigos.** Silhuetas pretas sem textura, com contorno de luz e um ponto de brilho. O que distingue um tipo do outro é a forma e o jeito de andar.
-- **Cenário.** Corredores de nave em peças modulares. Escuridão, neblina e focos de luz escondem a falta de detalhe.
-- **Cor como história.** Com o filtro ativo, tudo é frio e quase sem cor. O que é humano entra em tom quente: as memórias, os objetos, os lampejos do setor 3.
-- **Sem filtro (segundo ciclo).** Os mesmos modelos trocam o material preto por traje e pele, e a graduação de cor da cena muda. É troca de material e de pós-processamento, não arte nova.
-- **Memórias.** Ilustrações 2D paradas, quentes, com narração.
+- **3D pintado e não sprites 2D.** Câmera isométrica fixa no combate, um único esqueleto humanoide para o protagonista e todos os inimigos.
+- **Inimigos.** Pessoas de verdade, modeladas em estilo pintado. A sombra é um efeito por cima do mesmo modelo: preto que engole a luz, borda que desfia em fumaça, olhos pálidos, sem contorno de neon. O que distingue um tipo do outro continua sendo a forma e o jeito de andar.
+- **Um número por personagem, o filtro (1 a 0).** Setor 1, sombra pura; setor 2, linhas de roupa dentro do preto; setor 3, rasgos que mostram a pessoa; na queda do filtro e no segundo ciclo, a pessoa inteira. Não há segundo modelo.
+- **Cor como história.** Com o filtro, tudo é frio; o que é humano entra em tom quente. O sangue é preto com filtro e vermelho sem.
+- **Cenário.** A base de luz por setor fica; entram materiais e objetos com mais matéria.
+- **Memórias.** Ilustrações 2D paradas, quentes, com narração, com os mesmos rostos dos modelos.
+- **Produção.** 100% IA com revisão do dono, sem artista contratado; a Steam exige declarar isso na página da loja.
 
-Não é low-poly pastel: contraste alto e paleta curta.
-
-Por decidir na etapa 2: peças do cenário geradas internamente ou compradas num kit pronto; licença da biblioteca de animações.
+Contraste alto e paleta curta continuam valendo.
 
 ## Escopo fechado (teto)
 
@@ -58,6 +57,21 @@ Uma de cada vez. Só se passa à seguinte quando a atual cumpre o critério. Pra
 | 6 | Acabamento | Equilíbrio, som, menus, opções, comando, português e inglês, versão para Steam | Três pessoas terminam o jogo sem ajuda | 3 a 4 semanas |
 
 Total: cerca de 5 a 6 meses de trabalho focado.
+
+### Arte em fatias
+
+Só visual: nenhuma mecânica, número de combate ou conteúdo muda. Uma de cada vez, na ordem; detalhes em `docs/arte/direcao.md`.
+
+| Fatia | O que entrega | Pronta quando |
+| --- | --- | --- |
+| A0 Conceito e teste de 3D | Análise das IAs, imagens de conceito, teste de personagem 3D fora do jogo | O dono responde a ficha D-ARTE-3 |
+| A1 Prova numa sala | Civil armado e protagonista com esqueleto e animação na sala do setor 1, com o efeito de sombra e tecla que liga e desliga o filtro | Testes antigos passam e o dono aprova jogando |
+| A2 Animação em todos | Todos os inimigos, chefões e o jogador no esqueleto único, com morte em queda | Fumaças passam, com os mesmos tempos de aviso e golpe |
+| A3 Sombras e sangue (4.13) | Sombra final nos três graus, lampejos pelo filtro, manchas no chão e na parede, queda do filtro em onda | O dono aprova no jogo; manchas com teto, sem queda de quadros |
+| A4 Elenco | Os 8 tipos de inimigo com corpo, roupa e rosto próprios | Uma captura por setor, com e sem filtro, em que cada tipo se distingue |
+| A5 Principais e closes | Esposa, três chefões, protagonista de perto, cena final, cápsulas dos filhos | O dono joga o final e os três chefões |
+| A6 Cenário | Materiais e objetos por setor | Uma captura por setor que "parece um jogo que se compraria" |
+| Em paralelo | As 22 ilustrações das memórias, com variante sem filtro | O dono aprova uma a uma |
 
 A etapa 1 decide o projeto: história, arte e conteúdo só valem se o combate for bom.
 
