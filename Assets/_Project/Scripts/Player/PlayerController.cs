@@ -38,6 +38,11 @@ namespace LastResort.Player
         readonly MeleeSweep ecoSweep = new MeleeSweep();
         readonly MeleeSweep ghostSweep = new MeleeSweep();
         readonly Collider[] pulseBuffer = new Collider[24];
+        // Arma em uso e golpe da vez na sequência dela.
+        WeaponLoadout loadout;
+        int strike;
+        int nextStrike;
+        float sequenceLeft;
         float strikeMultiplier = 1f;
         int hitsThisSwing;
         bool ceifaDone, ecoPending;
@@ -47,6 +52,7 @@ namespace LastResort.Player
         int pendingSlams;
         KnockbackMotion knockback;
         FloorGuard floorGuard;
+        SwingArc swingArc;
         State state;
         float staggerLeft;
         Vector3 facing = Vector3.forward;
@@ -58,31 +64,37 @@ namespace LastResort.Player
         public float DodgeReadiness => dodge.ReadyProgress;
         public bool IsDead => state == State.Dead;
         /// <summary>Nome da arma em uso (HUD).</summary>
-        public string WeaponName => tuning.weaponName;
+        public string WeaponName => Loadout.Name;
+        public WeaponIcon WeaponIcon => Loadout.Icon;
+        /// <summary>Golpe da vez na sequência da arma (0 = o primeiro, também quando livre).</summary>
+        public int Strike => strike;
+        /// <summary>Clipe do golpe da vez; nulo = o golpe comum do modelo.</summary>
+        public string StrikeClip => Loadout.Clip(strike);
+        WeaponLoadout Loadout => loadout ??= new WeaponLoadout(tuning);
 
-        /// <summary>Números em uso agora: os de base com as melhorias da tentativa aplicadas.</summary>
-        public PlayerTuning Tuning => tuning;
+        /// <summary>Números em uso agora, com as melhorias da tentativa: o golpe da vez da arma e o resto do corpo.</summary>
+        public PlayerTuning Tuning => Loadout.Current(strike);
 
         /// <summary>
         /// Números de partida: o asset com as melhorias do corpo (comprados entre tentativas) já aplicadas, sem as da tentativa.
         /// A tela de escolha calcula o antes e o depois sobre eles.
         /// </summary>
-        public PlayerTuning BaseTuning => bodyTuning != null ? bodyTuning : baseTuning != null ? baseTuning : tuning;
+        public PlayerTuning BaseTuning => Loadout.Base(0);
         /// <summary>O asset sem corpo nem melhorias (a tela de compra calcula o antes e o depois do corpo sobre ele).</summary>
-        public PlayerTuning BaseTuningWithoutBody => baseTuning != null ? baseTuning : tuning;
+        public PlayerTuning BaseTuningWithoutBody => Loadout.BaseWithoutBody(0);
         public bool IsDodging => state == State.Dodging;
 
         // Leitura para a animação (Arte A1): nada disto muda o comportamento.
         public AttackPhase Phase => attack.Phase;
         public float PhaseProgress => attack.PhaseProgress;
         public bool IsStaggered => state == State.Staggered;
-        public float StaggerProgress => tuning.staggerTime > 0f ? Mathf.Clamp01(1f - staggerLeft / tuning.staggerTime) : 1f;
+        public float StaggerProgress => Tuning.staggerTime > 0f ? Mathf.Clamp01(1f - staggerLeft / Tuning.staggerTime) : 1f;
         public float DodgeProgress => dodge.Progress;
         public GameObject SwingVisual => swingVisual;
+        /// <summary>O golpe é desenhado na beira do alcance real (arma com números próprios), e não com o disco da cena.</summary>
+        public bool SwingAtTheEdge => Loadout.VisualFollowsStrike;
         public UpgradeEffects Effects { get; private set; }
 
-        PlayerTuning baseTuning;   // o asset
-        PlayerTuning bodyTuning;   // o asset + melhorias do corpo (cópia); nulo sem compras
         IReadOnlyList<UpgradeData> lastUpgrades;
 
         IReadOnlyList<UpgradeModifier> lastBody;
@@ -110,10 +122,20 @@ namespace LastResort.Player
 
         void RebuildBody()
         {
-            if (baseTuning == null) baseTuning = tuning;
-            if (bodyTuning != null) Destroy(bodyTuning);
-            bodyTuning = UpgradeMath.ApplyBodyWithHealth(baseTuning, lastBody, healthOverride);
+            Loadout.SetBody(lastBody, healthOverride);
             ApplyUpgrades(lastUpgrades);
+        }
+
+        /// <summary>
+        /// Troca a arma na mão; nulo volta à lâmina dos ajustes do jogador. O corpo e as melhorias já escolhidas passam a valer sobre os golpes
+        /// da arma nova. Um golpe em curso é interrompido.
+        /// </summary>
+        public void SetWeapon(WeaponData weapon)
+        {
+            if (IsDead) return;
+            EndAttack();
+            Loadout.Take(weapon);
+            if (lastUpgrades != null) ApplyUpgrades(lastUpgrades);
         }
 
         /// <summary>
@@ -125,14 +147,13 @@ namespace LastResort.Player
             if (IsDead) return;
             lastUpgrades = upgrades;
             fusions.Set(upgrades);
-            if (baseTuning == null) baseTuning = tuning;
-            else if (tuning != baseTuning) Destroy(tuning);
-            tuning = UpgradeMath.Apply(BaseTuning, upgrades);
+            Loadout.SetUpgrades(upgrades);
+            var now = Tuning;
 
             var health = combatant.Health;
             int current = health.Current, oldMax = health.Max;
-            combatant.Initialize(tuning.maxHealth, tuning.invulnerableAfterHit);
-            health.SetCurrent(current + Mathf.Max(0, tuning.maxHealth - oldMax));
+            combatant.Initialize(now.maxHealth, now.invulnerableAfterHit);
+            health.SetCurrent(current + Mathf.Max(0, now.maxHealth - oldMax));
 
             // Efeito visível das melhorias (arco do golpe e rastro da esquiva).
             if (Effects == null) Effects = gameObject.AddComponent<UpgradeEffects>();
@@ -152,8 +173,8 @@ namespace LastResort.Player
         void OnDestroy()
         {
             // As cópias da tentativa e do corpo; o asset de base fica intacto.
-            if (baseTuning != null && tuning != baseTuning) Destroy(tuning);
-            if (bodyTuning != null) Destroy(bodyTuning);
+            loadout?.Dispose();
+            swingArc?.Dispose();
         }
 
         void OnEnable()
@@ -179,7 +200,7 @@ namespace LastResort.Player
             fusions.Tick(dt);
             RunPendingFusions();
             Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
-            Vector3 motion = knockback.Tick(dt, tuning.knockbackDeceleration);
+            Vector3 motion = knockback.Tick(dt, Tuning.knockbackDeceleration);
 
             switch (state)
             {
@@ -250,22 +271,23 @@ namespace LastResort.Player
 
         Vector3 UpdateFree(Vector3 moveDir, float dt)
         {
-            if (input.ConsumeDodge(tuning.inputBuffer) && TryStartDodge(moveDir)) return Vector3.zero;
-            if (input.ConsumeAttack(tuning.inputBuffer))
+            if (input.ConsumeDodge(Tuning.inputBuffer) && TryStartDodge(moveDir)) return Vector3.zero;
+            sequenceLeft -= dt;
+            if (input.ConsumeAttack(Loadout.AttackBuffer(strike)))
             {
-                StartAttack();
+                StartAttack(sequenceLeft > 0f ? nextStrike : 0);
                 return Vector3.zero;
             }
             TurnTowards(AimDirection(moveDir), dt);
-            return moveDir * (tuning.moveSpeed * dt);
+            return moveDir * (Tuning.moveSpeed * dt);
         }
 
         Vector3 UpdateAttack(float dt)
         {
-            var attackData = tuning.attack;
+            var attackData = Tuning.attack;
             if (strikeMultiplier != 1f) attackData.damage = Mathf.RoundToInt(attackData.damage * strikeMultiplier);
-            if (attack.Phase == AttackPhase.Recovery && tuning.dodgeCancelsRecovery
-                && input.ConsumeDodge(tuning.inputBuffer))
+            if (attack.Phase == AttackPhase.Recovery && Tuning.dodgeCancelsRecovery
+                && input.ConsumeDodge(Tuning.inputBuffer))
             {
                 Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
                 if (TryStartDodge(moveDir))
@@ -311,13 +333,28 @@ namespace LastResort.Player
             }
             if ((events & PhaseEvents.Finished) != 0)
             {
+                int next = strike + 1;
                 EndAttack();
+                if (next < Loadout.Count)
+                {
+                    nextStrike = next;
+                    sequenceLeft = Loadout.SequenceGrace;
+                }
+                return Vector3.zero;
+            }
+            // Emenda: passado o ponto certo da recuperação, um novo ataque já é o golpe seguinte da sequência.
+            if (attack.Phase == AttackPhase.Recovery && strike + 1 < Loadout.Count && attack.PhaseProgress >= Loadout.LinkAt(strike)
+                && input.ConsumeAttack(Loadout.AttackBuffer(strike)))
+            {
+                if (ecoPending) FireEco(attackData);
+                StartAttack(strike + 1);
                 return Vector3.zero;
             }
 
-            // Avança um pouco durante o início e o impacto: o golpe tem peso e alcance.
-            bool lunging = before == AttackPhase.Windup || before == AttackPhase.Active;
-            float lungeTime = attackData.timing.windup + attackData.timing.active;
+            // Avança um pouco durante o início e o impacto (ou só no impacto): o golpe tem peso e alcance.
+            bool onImpact = Loadout.LungeOnImpact(strike);
+            bool lunging = before == AttackPhase.Active || before == AttackPhase.Windup && !onImpact;
+            float lungeTime = attackData.timing.active + (onImpact ? 0f : attackData.timing.windup);
             if (!lunging || lungeTime <= 0f) return Vector3.zero;
             return facing * (attackData.lungeDistance / lungeTime * dt);
         }
@@ -330,29 +367,33 @@ namespace LastResort.Player
                 return Vector3.zero;
             }
             if (fusions.Has(FusionEffect.LaminaFantasma)) GhostCut();
-            return dodgeDirection * (tuning.dodgeSpeed * dt);
+            return dodgeDirection * (Tuning.dodgeSpeed * dt);
         }
 
         bool TryStartDodge(Vector3 moveDir)
         {
-            if (!dodge.TryStart(tuning.dodgeDuration, tuning.dodgeInvulnerable, tuning.dodgeCooldown)) return false;
+            if (!dodge.TryStart(Tuning.dodgeDuration, Tuning.dodgeInvulnerable, Tuning.dodgeCooldown)) return false;
             dodgeDirection = moveDir.sqrMagnitude > 0.01f ? moveDir.normalized : facing;
             facing = dodgeDirection;
             state = State.Dodging;
+            sequenceLeft = 0f; // a esquiva recomeça a sequência da arma
             ghostSweep.Begin();
-            fusions.OnDodgeStarted(tuning.dodgeDuration, Time.unscaledTime);
+            fusions.OnDodgeStarted(Tuning.dodgeDuration, Time.unscaledTime);
             AudioService.Play(SoundCue.PlayerDodge);
             return true;
         }
 
         void EndDodge() => state = State.Free;
 
-        void StartAttack()
+        void StartAttack(int next)
         {
+            strike = next;
+            sequenceLeft = 0f;
+            FitSwingVisual();
             // O golpe sai para onde se mira no momento do aperto e trava essa direção.
             Vector3 moveDir = CombatMath.CameraRelative(input.Move, viewCamera.transform.forward);
             facing = AimDirection(moveDir);
-            attack.Start(tuning.attack.timing);
+            attack.Start(Tuning.attack.timing);
             strikeMultiplier = fusions.TakeStrikeMultiplier(Time.unscaledTime);
             hitsThisSwing = 0;
             ceifaDone = false;
@@ -361,8 +402,18 @@ namespace LastResort.Player
             AudioService.Play(SoundCue.PlayerSwing);
         }
 
+        /// <summary>O golpe da vez desenhado na beira do alcance real (na lâmina fica o disco da cena).</summary>
+        void FitSwingVisual()
+        {
+            if (swingVisual == null || !Loadout.VisualFollowsStrike) return;
+            swingArc ??= new SwingArc(swingVisual);
+            swingArc.Fit(Tuning.attack);
+        }
+
         void EndAttack()
         {
+            strike = 0;
+            sequenceLeft = 0f;
             attack.Cancel();
             ecoPending = false;
             strikeMultiplier = 1f;
@@ -392,7 +443,7 @@ namespace LastResort.Player
         void TurnTowards(Vector3 direction, float dt)
         {
             if (direction == Vector3.zero) return;
-            facing = Vector3.RotateTowards(facing, direction, tuning.turnSpeed * Mathf.Deg2Rad * dt, 0f);
+            facing = Vector3.RotateTowards(facing, direction, Tuning.turnSpeed * Mathf.Deg2Rad * dt, 0f);
         }
 
         void OnDamaged(HitResult result)
@@ -402,7 +453,7 @@ namespace LastResort.Player
             EndAttack();
             if (state == State.Dodging) EndDodge();
             dodge.End();
-            staggerLeft = tuning.staggerTime;
+            staggerLeft = Tuning.staggerTime;
             state = State.Staggered;
             AfterHitFusions(result);
         }
@@ -474,16 +525,16 @@ namespace LastResort.Player
             }
         }
 
-        void FireEco(MeleeAttackData strike)
+        void FireEco(MeleeAttackData strikeData)
         {
             ecoPending = false;
-            var echo = strike;
-            echo.damage = fusions.EcoDamage(strike.damage);
+            var echo = strikeData;
+            echo.damage = fusions.EcoDamage(strikeData.damage);
             ecoSweep.Begin();
             ecoSweep.Sweep(transform, Team.Player, echo, enemyMask, HitFlavor.Fusion);
             fusions.Signal(FusionEffect.Eco, Time.unscaledTime);
             if (swingVisual != null) swingVisual.SetActive(false);
-            Pulse(transform.position + facing * strike.reach, strike.radius + 0.6f, UpgradeInfo.AttackColor, 0.25f);
+            Pulse(transform.position + facing * strikeData.reach, strikeData.radius + Loadout.EchoMargin, UpgradeInfo.AttackColor, 0.25f);
         }
 
         void GhostCut()

@@ -1,0 +1,62 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 49b63f955ec1667418af8197495e889e, type: 3}
+  m_Name: Punhos
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.WeaponData
+  displayName: Punhos
+  icon: 1
+  strikes:
+  - clip: soco1
+    attack:
+      timing:
+        windup: 0.11
+        active: 0.08
+        recovery: 0.24
+      damage: 16
+      reach: 0.31
+      radius: 0.55
+      arcDegrees: 120
+      knockback: 3
+      lungeDistance: 0.3
+    linkAt: 0.25
+    lungeOnImpact: 1
+  - clip: soco2
+    attack:
+      timing:
+        windup: 0.11
+        active: 0.08
+        recovery: 0.24
+      damage: 16
+      reach: 0.29
+      radius: 0.55
+      arcDegrees: 120
+      knockback: 3
+      lungeDistance: 0.3
+    linkAt: 0.25
+    lungeOnImpact: 1
+  - clip: soco3
+    attack:
+      timing:
+        windup: 0.16
+        active: 0.1
+        recovery: 0.36
+      damage: 28
+      reach: 0.42
+      radius: 0.55
+      arcDegrees: 120
+      knockback: 10
+      lungeDistance: 0.5
+    linkAt: 0.25
+    lungeOnImpact: 1
+  inputBuffer: 0.3
+  sequenceGrace: 0.2
+  echoMargin: 0.1

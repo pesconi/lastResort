@@ -13,7 +13,8 @@ namespace LastResort.Room
 {
     /// <summary>
     /// Prova de arte (Arte A1 e A2a), só com <c>-lr-teste arte</c>: veste os inimigos e o jogador com os modelos novos, põe um de cada na
-    /// cápsula (a sala limpa) e liga a tecla F1 (filtro). Só o desenho muda; no jogo normal nada disto existe.
+    /// cápsula (a sala limpa) e liga a tecla F1 (filtro). O jogador troca a lâmina pela arma da
+    /// prova (<see cref="ArtProofKit.weapon"/>); nos inimigos só o desenho muda. No jogo normal nada disto existe.
     /// </summary>
     public sealed class ArtProof : MonoBehaviour
     {
@@ -62,6 +63,7 @@ namespace LastResort.Room
                 Dress(template.transform, entry.model);
             }
             if (kit.player != null) Dress(player.transform, kit.player, "Corpo", "Frente");
+            if (kit.weapon != null) player.SetWeapon(kit.weapon);
             if (cleanRoom) proof.PlaceShowcase();
             return proof;
         }

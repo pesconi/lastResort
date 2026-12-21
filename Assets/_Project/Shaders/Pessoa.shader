@@ -27,12 +27,13 @@ Shader "LastResort/Pessoa"
         _Semente("Semente", Float) = 0
         _Aviso("Aviso", Range(0, 1)) = 0
         _Flash("Flash", Color) = (0, 0, 0, 0)
+        [Enum(UnityEngine.Rendering.CullMode)] _Faces("Faces escondidas (Back = pano com avesso proprio)", Float) = 0
     }
 
     SubShader
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
-        Cull Off // a borda desfiada deixa ver o avesso, que também é preto
+        Cull [_Faces] // padrão Off: a borda desfiada deixa ver o avesso, que também é preto
 
         // O aviso de golpe é um contorno por fora do corpo: acende forte sem cobrir o rosto, a roupa nem o preto da sombra.
         Pass

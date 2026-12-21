@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastResort.Core;
 using LastResort.Data;
 using LastResort.Player;
 using UnityEngine;
@@ -165,6 +166,7 @@ namespace LastResort.Feedback
             for (int i = 0; i < ArcPoints; i++)
             {
                 float a = Mathf.Lerp(-half, half, i / (float)(ArcPoints - 1));
+                if (player.SwingAtTheEdge) radius = CombatMath.StrikeEdge(t.reach, t.radius, a);
                 // Espaço local do filho (rodado em X): x = lado, y = para a frente (-z do filho vira z do jogador).
                 arc.SetPosition(i, new Vector3(Mathf.Sin(a) * radius, Mathf.Cos(a) * radius, -0.05f));
             }

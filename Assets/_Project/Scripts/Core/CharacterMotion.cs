@@ -11,6 +11,8 @@ namespace LastResort.Core
         public float phaseProgress, staggerProgress, dodgeProgress;
         /// <summary>Velocidade no chão, em m/s, já medida pelo deslocamento real.</summary>
         public float speed;
+        /// <summary>Clipe do golpe em curso, quando a arma tem uma sequência; nulo = o golpe único do modelo.</summary>
+        public string strikeClip;
     }
 
     /// <summary>

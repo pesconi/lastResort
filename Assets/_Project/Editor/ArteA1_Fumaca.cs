@@ -178,18 +178,18 @@ namespace LastResort.EditorTools
             }
         }
 
-        /// <summary>O dublê do protagonista: mesmos números, resposta no mesmo quadro, passo para o lado certo, sem patinar, queda no chão.</summary>
+        /// <summary>O protagonista com os punhos: resposta no mesmo quadro, passo para o lado certo, sem patinar, queda no chão.</summary>
         static IEnumerator<float> PlayerScript(List<string> errors, PlayerController player)
         {
             var tuning = player.Tuning;
             var hit = tuning.attack;
-            Expect(errors, (hit.timing.windup, hit.timing.active, hit.timing.recovery, hit.damage) == (0.12f, 0.10f, 0.25f, 25), "Golpe do jogador mudou");
+            Expect(errors, (hit.timing.windup, hit.timing.active, hit.timing.recovery, hit.damage) == (0.11f, 0.08f, 0.24f, 16), "Primeiro soco mudou");
             Expect(errors, tuning.dodgeDuration == 0.25f, "Esquiva do jogador mudou: " + tuning.dodgeDuration);
             var bridge = player.GetComponentInChildren<CharacterAnimator>();
-            Expect(errors, bridge != null && !bridge.Look.HasShadow, "O jogador devia estar com o dublê, sem sombra");
+            Expect(errors, bridge != null && !bridge.Look.HasShadow, "O jogador devia estar com o modelo, sem sombra");
             if (bridge == null) yield break;
             Expect(errors, !player.transform.Find("Corpo").GetComponentsInChildren<Renderer>().Any(r => r.enabled), "A cápsula do jogador continua à mostra");
-            Expect(errors, bridge.GetComponentsInChildren<Collider>().Length == 0, "O dublê trouxe colisor");
+            Expect(errors, bridge.GetComponentsInChildren<Collider>().Length == 0, "O modelo do jogador trouxe colisor");
 
             var foes = Civilians;
             for (int i = 1; i < foes.Length; i++) foes[i].Combatant.ReceiveHit(new HitInfo(Team.Player, 1000, Vector3.forward, 0f, "fumaca"));
@@ -203,7 +203,8 @@ namespace LastResort.EditorTools
             // Golpe: clipe no ponto do combate, mesma duração, mesmo dano, no mesmo quadro do comando.
             input.Script(Vector2.zero, Vector2.up);
             yield return 0.3f;
-            foe.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(player.transform.position + player.transform.forward * 1.3f);
+            foe.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(player.transform.position + player.transform.forward * 1.1f);
+            string strikeTime = CharacterAnimator.StrikeParameter(player.StrikeClip);
             yield return 0.1f;
             int before = foe.Combatant.Health.Current, wrong = 0;
             input.ScriptAttack();
@@ -215,11 +216,11 @@ namespace LastResort.EditorTools
                 if (started < 0f) started = Time.time;
                 slowest = Mathf.Max(slowest, Time.deltaTime);
                 float want = StrikeClipTime.Evaluate(player.Phase, player.PhaseProgress);
-                if (bridge.Act != CharacterAct.Strike || Mathf.Abs(animator.GetFloat(CharacterAnimator.StrikeTime) - want) > 1e-3f) wrong++;
+                if (bridge.Act != CharacterAct.Strike || Mathf.Abs(animator.GetFloat(strikeTime) - want) > 1e-3f) wrong++;
             }
             Debug.Log($"[ArteA1] golpe do jogador: {total:F3} s, dano {before - foe.Combatant.Health.Current}, quadros fora {wrong}");
-            Expect(errors, started >= 0f && Mathf.Abs(total - 0.47f) <= slowest * 2f + 0.005f, "Duração do golpe do jogador: " + total);
-            Expect(errors, before - foe.Combatant.Health.Current == 25, "O golpe do jogador devia tirar 25: " + (before - foe.Combatant.Health.Current));
+            Expect(errors, started >= 0f && Mathf.Abs(total - 0.43f) <= slowest * 2f + 0.005f, "Duração do golpe do jogador: " + total);
+            Expect(errors, before - foe.Combatant.Health.Current == 16, "O primeiro soco devia tirar 16: " + (before - foe.Combatant.Health.Current));
             Expect(errors, wrong == 0, "Clipe do jogador fora do ponto em " + wrong + " quadros");
 
             // Esquiva pela tecla de verdade.
@@ -260,7 +261,7 @@ namespace LastResort.EditorTools
             Expect(errors, player.IsDead, "O jogador devia ter morrido");
             yield return 1.5f;
             var head = animator.GetBoneTransform(HumanBodyBones.Head).position;
-            Expect(errors, bridge.Act == CharacterAct.Dead && head.y > 0f && head.y < 0.6f && Vector3.Dot(bridge.transform.up, Vector3.up) > 0.99f, "O dublê não caiu direito: cabeça a " + head.y);
+            Expect(errors, bridge.Act == CharacterAct.Dead && head.y > 0f && head.y < 0.6f && Vector3.Dot(bridge.transform.up, Vector3.up) > 0.99f, "O protagonista não caiu direito: cabeça a " + head.y);
         }
     }
 }

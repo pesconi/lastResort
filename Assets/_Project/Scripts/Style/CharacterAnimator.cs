@@ -27,6 +27,9 @@ namespace LastResort.Style
             Animator.StringToHash("golpe"), Animator.StringToHash("esquiva"), Animator.StringToHash("dano"), Animator.StringToHash("morrer"),
         };
 
+        /// <summary>Nome do parâmetro de tempo de um clipe de golpe: um por clipe, para o anterior ficar parado na pose enquanto o novo entra.</summary>
+        public static string StrikeParameter(string clip) => string.IsNullOrEmpty(clip) ? "TempoGolpe" : "Tempo_" + clip;
+
         [SerializeField] private Animator animator;
         [SerializeField] private PersonLook look;
         [Tooltip("Velocidade (m/s) em que o clipe de correr foi feito: o passo acompanha a velocidade real sem patinar.")]
@@ -41,6 +44,9 @@ namespace LastResort.Style
         Quaternion groundRotation;
         Vector3 velocity;
         bool died;
+        string strikeClip;
+        int strikeState = States[(int)CharacterAct.Strike], strikeTime = StrikeTime;
+        int shown = States[(int)CharacterAct.Idle];
 
         public CharacterAct Act { get; private set; }
         public CharacterSnapshot Snapshot { get; private set; }
@@ -98,6 +104,7 @@ namespace LastResort.Style
             else if (player != null)
             {
                 s.phase = player.Phase;
+                s.strikeClip = player.StrikeClip;
                 s.phaseProgress = player.PhaseProgress;
                 s.staggered = player.IsStaggered;
                 s.staggerProgress = player.StaggerProgress;
@@ -110,7 +117,11 @@ namespace LastResort.Style
         void Show(CharacterAct act, float dt)
         {
             float time = CharacterMotion.ClipTime(act, Snapshot);
-            if (act == CharacterAct.Strike) animator.SetFloat(StrikeTime, time);
+            if (act == CharacterAct.Strike)
+            {
+                UseStrike(Snapshot.strikeClip);
+                animator.SetFloat(strikeTime, time);
+            }
             else if (act == CharacterAct.Hurt) animator.SetFloat(HurtTime, time);
             else if (act == CharacterAct.Dodge) animator.SetFloat(DodgeTime, time);
             else if (act == CharacterAct.Move)
@@ -121,9 +132,20 @@ namespace LastResort.Style
                 animator.SetFloat(MoveX, local.x, 0.06f, dt);
                 animator.SetFloat(MoveZ, local.z, 0.06f, dt);
             }
-            if (act == Act) return;
             Act = act;
-            animator.CrossFadeInFixedTime(States[(int)act], CharacterMotion.FadeSeconds(act), 0);
+            int state = act == CharacterAct.Strike ? strikeState : States[(int)act];
+            if (state == shown) return;
+            shown = state;
+            animator.CrossFadeInFixedTime(state, CharacterMotion.FadeSeconds(act), 0);
+        }
+
+        /// <summary>Cada golpe da sequência é um estado do Animator com o nome do clipe.</summary>
+        void UseStrike(string clip)
+        {
+            if (clip == strikeClip) return;
+            strikeClip = clip;
+            strikeState = string.IsNullOrEmpty(clip) ? States[(int)CharacterAct.Strike] : Animator.StringToHash(clip);
+            strikeTime = Animator.StringToHash(StrikeParameter(clip));
         }
 
         void OnDied()
@@ -151,7 +173,8 @@ namespace LastResort.Style
             animator.SetFloat(MoveZ, 1f);
             if (act == Act) return;
             Act = act;
-            animator.CrossFadeInFixedTime(States[(int)act], 0.15f, 0);
+            shown = States[(int)act];
+            animator.CrossFadeInFixedTime(shown, 0.15f, 0);
         }
     }
 }

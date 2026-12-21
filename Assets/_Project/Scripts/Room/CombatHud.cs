@@ -30,6 +30,8 @@ namespace LastResort.Room
         RectTransform content;
         RectTransform healthPanel, weaponPanel, sectorPanel, upgradeColumn, banner, center;
         SegmentBar healthBar;
+        Graphic weaponDrawing;
+        WeaponIcon weaponIcon;
         Text healthCurrent, healthMax, dodgeReady, weaponName, sectorTitle, fragments, fragmentsLabel, bannerText, centerText;
         Image dodgeFill;
         Diamond bossPip;
@@ -65,6 +67,8 @@ namespace LastResort.Room
         public bool Failing => failureStart >= 0f && !HudFailure.Finished(Time.unscaledTime - failureStart);
         public string HealthText => healthCurrent == null ? "" : healthCurrent.text + " " + healthMax.text;
         public string SectorText => sectorTitle == null ? "" : sectorTitle.text;
+        /// <summary>O desenho da arma em uso.</summary>
+        public Graphic WeaponDrawing => weaponDrawing;
         public string WeaponText => weaponName == null ? "" : weaponName.text;
         public string BannerMessage => banner != null && banner.gameObject.activeSelf ? bannerText.text : "";
         public string CenterMessage => center != null && center.gameObject.activeSelf ? centerText.text : "";
@@ -153,7 +157,20 @@ namespace LastResort.Room
             weaponPanel = HudUi.Panel("Arma", content, new Rect(0, 0, 260, 100)).rectTransform;
             HudUi.Write("Rotulo", weaponPanel, new Rect(22, 16, 100, 26), 18, HudUi.Label, spacing: 3f).text = "ARMA";
             weaponName = HudUi.Write("Nome", weaponPanel, new Rect(22, 46, 150, 40), 30, Color.white);
-            HudUi.Add<BladeGlyph>("Desenho", weaponPanel, new Rect(166, 12, 76, 76), new Color(0.75f, 0.91f, 1f));
+            DrawWeapon(WeaponIcon.Blade);
+        }
+
+        void DrawWeapon(WeaponIcon icon)
+        {
+            if (weaponDrawing != null) Destroy(weaponDrawing.gameObject);
+            var area = new Rect(166, 12, 76, 76);
+            var tone = new Color(0.75f, 0.91f, 1f);
+            weaponDrawing = icon switch
+            {
+                WeaponIcon.Fist => HudUi.Add<FistGlyph>("Desenho", weaponPanel, area, tone),
+                _ => HudUi.Add<BladeGlyph>("Desenho", weaponPanel, area, tone),
+            };
+            weaponIcon = icon;
         }
 
         void BuildSector()
@@ -228,6 +245,7 @@ namespace LastResort.Room
             string dodge = HudText.Dodge(ready);
             if (dodgeReady.text != dodge) dodgeReady.text = dodge;
             if (weaponName.text != player.WeaponName) weaponName.text = player.WeaponName;
+            if (weaponIcon != player.WeaponIcon) DrawWeapon(player.WeaponIcon);
 
             if (shownUpgrades != RunState.Upgrades.Count || shownUpgradeRun != RunState.Runs) BuildTiles();
             PulseFusionTiles();

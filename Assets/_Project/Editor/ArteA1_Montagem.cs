@@ -13,8 +13,6 @@ namespace LastResort.EditorTools
     public static partial class ArteA1
     {
         const string KitAsset = "Assets/_Project/Dados/Resources/ProvaArte.asset";
-        const string DoubleFolder = Folder + "/Duble";
-        const string DoubleModel = DoubleFolder + "/Duble.fbx";
         const string SmokeFolder = Folder + "/Fumaca";
 
         [MenuItem("LastResort/Arte A1/Montar a prova")]
@@ -30,20 +28,8 @@ namespace LastResort.EditorTools
             var body = PersonMaterial(CivilFolder + "/Civil.mat", CivilFolder + "/Civil_Cor.jpg", true);
             var pipe = PersonMaterial(CivilFolder + "/Cano.mat", CivilFolder + "/Cano_Cor.png", false, 1.1f);
             kit.civilian = BuildPerson(CivilModel, CivilController, CivilFolder + "/CivilVisual.prefab", 3.5f, true, r => r.name == "Cano" ? pipe : body);
-            ImportCharacter(DoubleModel, DoubleFolder + "/MascaraLamina.mask", "Cano");
-            BuildController(DoubleModel, DoubleFolder + "/Duble.controller");
-            var palette = (TextureImporter)AssetImporter.GetAtPath(DoubleFolder + "/Duble_Cor.png");
-            if (palette.filterMode != FilterMode.Point)
-            {
-                palette.filterMode = FilterMode.Point; // quatro cores lisas, sem mistura entre elas
-                palette.mipmapEnabled = false;
-                palette.textureCompression = TextureImporterCompression.Uncompressed;
-                palette.SaveAndReimport();
-            }
-            var suit = PersonMaterial(DoubleFolder + "/Duble.mat", DoubleFolder + "/Duble_Cor.png", false, 0.25f);
-            suit.SetColor("_BaseColor", new Color(0.62f, 0.62f, 0.64f)); // casca clara sem estourar de branco
-            suit.SetColor("_FioPessoa", new Color(0.55f, 0.95f, 1.35f)); // recortado em azul frio até no chão mais escuro; os Civis não têm
-            kit.player = BuildPerson(DoubleModel, DoubleFolder + "/Duble.controller", DoubleFolder + "/DubleVisual.prefab", 6f, false, _ => suit);
+            kit.player = ProvaArma.BuildHero();
+            kit.weapon = ProvaArma.EnsureFists();
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             foreach (var skin in kit.civilian.GetComponentsInChildren<SkinnedMeshRenderer>())

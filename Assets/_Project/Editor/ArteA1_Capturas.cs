@@ -137,7 +137,7 @@ namespace LastResort.EditorTools
                 ArtProof.Set(false); yield return 1.6f;
                 Shot("1" + room + "-corpo-no-chao"); yield return 0.3f;
             }
-            // Sala 3: Civis afastados uns dos outros, olhando para o jogador, com e sem filtro; depois o aviso do golpe e o dublê.
+            // Sala 3: Civis afastados uns dos outros, olhando para o jogador, com e sem filtro; depois o aviso do golpe e o protagonista.
             NextRoom(); yield return 1.2f;
             var hero = Player;
             hero.Combatant.ExternalInvulnerable = hero.Combatant.GodMode = true;
@@ -179,14 +179,14 @@ namespace LastResort.EditorTools
                 Time.timeScale = 1f;
                 foe.enabled = false;
             }
-            // Dublê: correndo, golpe, esquiva.
+            // Protagonista: correndo, golpe, esquiva.
             input.Script(new Vector2(-1f, 0.2f), new Vector2(-1f, 0.2f)); yield return 0.35f;
-            Shot("22-duble-correndo"); yield return 0.15f;
+            Shot("22-protagonista-correndo"); yield return 0.15f;
             input.Script(Vector2.zero, Vector2.left); yield return 0.3f;
             input.ScriptAttack();
             float end = Time.unscaledTime + 1f;
             while (Time.unscaledTime < end && hero.Phase != AttackPhase.Active) yield return 0f;
-            Time.timeScale = 0f; yield return 0.1f; Shot("22-duble-golpe"); yield return 0.2f; Time.timeScale = 1f;
+            Time.timeScale = 0f; yield return 0.1f; Shot("22-protagonista-golpe"); yield return 0.2f; Time.timeScale = 1f;
             views.Clean();
 
             IEnumerable<string> Close(string kind)

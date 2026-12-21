@@ -1240,3 +1240,34 @@ Só Blender e imagens; nada em `Assets/`. Modelo, `Cano.fbx`, texturas e LEIA-ME
 - **Nenhum número de combate mudou** (dano, velocidade, empurrão, alcance).
 - **Marca no chão que ofuscava:** não era a mancha de fogo, era o aviso do golpe. O material `AvisoEstilo` tinha brilho 4 e o bloom o levava ao branco; vale para Perseguidor, Aríete, Civil, mira do Atirador, golpe do Guarda e chefões 1 e 2. Agora o brilho é 1,2: vermelho chapado, com pés e silhuetas inteiros. Tamanho e tempo iguais. Fogo, barreiras, salto do Guarda e chefão 3 já estavam abaixo do estouro. Antes e depois em `docs/arte/marca-antes-depois.jpg`; teste `FloorMarkTests`.
 - **Modelos:** Aríete e Perseguidora do atalho de arte eram mais antigos que os do Blender; foram trazidos e remontados.
+
+## Prova da arma, parte 1: protagonista novo e três socos (2026-12-21, técnicas)
+
+Só no atalho `-lr-teste arte`. No jogo normal, nenhum número de combate, tempo ou alcance mudou; a única diferença é visual (última linha).
+- **Arma por dados:** `WeaponData` (nome, ícone da HUD e golpes em sequência, cada um com seu `MeleeAttackData`, clipe e ponto de emenda) e `WeaponLoadout` (o golpe da vez, com melhorias, corpo e fusões por cima). A lâmina passa pela mesma porta, como arma de um golpe feita do `AjustesJogador`, que não mudou. Prova de igualdade: `ProvaArma.Rastro` refaz 38 cenários e compara com `Editor/Rastro/lamina.txt`, gravado com o código **antigo** (não regravar para fazer passar).
+- **Punhos** (`Dados/Armas/Punhos.asset`; aviso/impacto/recuperação em segundos):
+
+| Golpe | Tempos | Dano | Empurrão | Avanço | Acerta até |
+|---|---|---|---|---|---|
+| Soco 1 | 0,11 / 0,08 / 0,24 | 16 | 3 | 0,30 m | 1,4 m |
+| Soco 2 | 0,11 / 0,08 / 0,24 | 16 | 3 | 0,30 m | 1,4 m |
+| Soco 3 | 0,16 / 0,10 / 0,36 | 28 | 10 | 0,50 m | 1,7 m |
+| Lâmina (hoje) | sem mudança | sem mudança | sem mudança | sem mudança | 3,0 m |
+
+  "Acerta até" é medido no jogo, de centro a centro com um inimigo real, já com avanço e raio dos corpos. O punho fica com cerca de metade do alcance da lâmina.
+- **Dano por segundo:** (16 + 16 + 28) ÷ 1,15 s = 52,2 com a sequência inteira, medido; a lâmina faz 53,2.
+- **Sequência:** o soco seguinte emenda em 0,70 do clipe (0,25 s entre o começo de um e do outro); o clique é guardado por 0,3 s; 0,2 s de tolerância depois do fim; passado isso, volta ao soco 1.
+- **Melhorias, corpo e fusões** valem sobre o golpe da vez, conferidas uma a uma. Efeitos a lembrar na hora de ajustar: melhoria que **soma** alcance pesa proporcionalmente mais no punho; Combo rende cerca de ×1,3 no punho (×1,53 na lâmina); Golpe rápido, cerca de 12% (15% na lâmina); Corrida vale só para o soco que gastou o bônus; o texto antes → depois mostra o primeiro soco; inimigo de 20 de vida (Corredor) pede 2 socos.
+- **Arco do golpe:** com arma de números próprios, um arco fino no chão na beira exata do que acerta (`Feedback/SwingArc`), no lugar do disco da lâmina; o arco das melhorias segue a mesma beira.
+- **Manto manchado no jogo:** o pano tem avesso nas mesmas posições e o shader desenhava os dois lados. `LastResort/Pessoa` ganhou `_Faces`; o protagonista usa só a frente, o elenco segue como estava. O tom do pano desceu um pouco para não estourar em branco.
+- **Conferido na câmera do jogo:** o manto não estoura nas transições (parado, corrida, esquiva, dano, socos cortados no meio), o corpo cai inteiro antes do recomeço, o rosto aparece no soco 3 de perto. **Fica como limite:** na distância do jogo o rosto quase não se lê; pequeno amassado do pano no peito parado; o manto encosta no chão no fim da queda.
+- **O dublê saiu** de `Arte/Duble` (fonte em `C:\Projects\lastResort-builds\arte\a1\saida` e no histórico do git).
+- **Marca de golpe cortada na beira do piso (vale também no jogo normal, só visual):** o aviso vermelho perto da parede baixa aparecia solto fora da sala; agora acaba na beira (`Shaders/MarcaChao.shader`, material `AvisoEstilo`). Cor, tamanho e tempo iguais.
+
+**O que a parte 2 (cano, recusa, textos, pacote) precisa saber:**
+- `PlayerController.SetWeapon` é pública e troca a arma no meio da sala. O cano é um `WeaponData` novo com dois golpes (`cano1`, `cano2`); os estados e os parâmetros `Tempo_cano1/2` já existem no controller. Falta o ícone dele em `WeaponIcon` e na HUD, e a contagem de golpes.
+- A malha `Cano` existe no prefab, desligada; ligar ao pegar.
+- Falta no `CharacterAnimator` usar os clipes `_cano` de parado, correr e dano.
+- `pegar_cano` dura 0,6 s e a mão fecha em 0,5 do clipe; `recusa` dura 0,7 s e precisa de máscara do ombro direito para baixo, para tocar por cima da corrida.
+- Alcance visível do cano com o avanço: 1,82 e 1,96 m.
+- Montagem: `ArteA1.Montar` (com `-quit`) chama `ProvaArma.BuildHero`. Ela também reescreve os arquivos do Civil sem mudança real: devolva-os com `git checkout` antes do commit.

@@ -3,7 +3,7 @@ using UnityEngine.UI;
 
 namespace LastResort.Hud
 {
-    /// <summary>Desenho da lâmina no lugar da arma (por código, sem arte de terceiros). A 4.3b troca pelo desenho de cada arma.</summary>
+    /// <summary>Desenho da lâmina no lugar da arma (por código, sem arte de terceiros). As outras armas têm o próprio desenho: <see cref="FistGlyph"/>.</summary>
     [RequireComponent(typeof(CanvasRenderer))]
     public sealed class BladeGlyph : MaskableGraphic
     {

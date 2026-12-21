@@ -32,5 +32,12 @@ namespace LastResort.Core
             if (f == Vector3.zero) return false;
             return Vector3.Angle(f, t) <= arcDegrees * 0.5f;
         }
+
+        /// <summary>Até onde a esfera do golpe (raio <paramref name="radius"/>, centro a <paramref name="reach"/> à frente) chega neste ângulo, em radianos.</summary>
+        public static float StrikeEdge(float reach, float radius, float angle)
+        {
+            float side = reach * Mathf.Sin(angle);
+            return Mathf.Max(0f, reach * Mathf.Cos(angle) + Mathf.Sqrt(Mathf.Max(0f, radius * radius - side * side)));
+        }
     }
 }

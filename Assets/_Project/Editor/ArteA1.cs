@@ -4,6 +4,7 @@ using System.Linq;
 using System.Text;
 using LastResort.Core;
 using LastResort.Data;
+using LastResort.Style;
 using UnityEditor;
 using UnityEditor.Animations;
 using UnityEngine;
@@ -86,14 +87,14 @@ namespace LastResort.EditorTools
         static AnimationClip Clip(string model, string name) =>
             AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().First(c => c.name == name);
 
-        internal static AnimatorController BuildController(string model, string path)
+        internal static AnimatorController BuildController(string model, string path, params string[] strikes)
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
             if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(path);
             var machine = controller.layers[0].stateMachine;
             foreach (var s in machine.states.ToArray()) machine.RemoveState(s.state);
             foreach (var p in controller.parameters.ToArray()) controller.RemoveParameter(p);
-            foreach (string name in new[] { StrikeParameter, "TempoEsquiva", "TempoTranco", "PassoLado", "PassoFrente" })
+            foreach (string name in strikes.Select(CharacterAnimator.StrikeParameter).Concat(new[] { StrikeParameter, "TempoEsquiva", "TempoTranco", "PassoLado", "PassoFrente" }))
                 controller.AddParameter(name, AnimatorControllerParameterType.Float);
             controller.AddParameter(new AnimatorControllerParameter { name = "RitmoPasso", type = AnimatorControllerParameterType.Float, defaultFloat = 1f });
             var clips = AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().ToDictionary(c => c.name, c => c);
@@ -102,7 +103,7 @@ namespace LastResort.EditorTools
                 var state = machine.AddState(clip.name);
                 state.motion = clip;
                 if (clip.name == "parado") machine.defaultState = state;
-                string time = clip.name switch { "golpe" => StrikeParameter, "esquiva" => "TempoEsquiva", "dano" => "TempoTranco", _ => null };
+                string time = clip.name switch { "golpe" => StrikeParameter, "esquiva" => "TempoEsquiva", "dano" => "TempoTranco", _ => strikes.Contains(clip.name) ? CharacterAnimator.StrikeParameter(clip.name) : null };
                 if (time != null)
                 {
                     state.timeParameterActive = true;
