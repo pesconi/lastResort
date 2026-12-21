@@ -897,3 +897,5 @@ Se você não responder: a arte para aqui e o jogo continua com o visual de hoje
 
 Responda: letra, ou letra + ajuste, ou "explica melhor".
 ```
+
+**Resposta do dono à D-ARTE-3 (2026-12-21): A.** Palavras dele: "Aprovado, continue com a recomendação." Vale o texto da opção A na ficha: estilo aprovado com a 1B como referência; 2, 3, 4 e 7A refeitas; idades de 5, 6 e 8 entre 40 e 45 anos; o dono aprova as novas imagens antes de virarem personagem; Tripo e Blender; a prova A1 começa já.
