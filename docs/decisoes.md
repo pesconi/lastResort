@@ -1218,3 +1218,11 @@ Notas técnicas: a folha da lâmina é desenho por script, porque o filtro de se
 - **Punhos:** ataque de base, em sequência e com alcance MENOR que o de hoje. É a primeira mudança de número de combate autorizada na parte de arte.
 - **Interpretação do maestro, a confirmar jogando:** a arma simples dura poucos golpes e quebra, como na ideia original dele; a sequência tem três socos, o terceiro mais forte; a recusa não para a luta e não se repete a cada arma no chão.
 - Continua valendo a prova pequena antes: punhos, cano do Civil e um rifle que recusa, só no atalho de teste. Substitui a 4.3b antiga. A bíblia e o plano são atualizados pela sessão que fizer a prova.
+
+## Arte: protagonista com punhos e cano (2026-12-21, técnicas)
+
+Só Blender e imagens; nada em `Assets/`. Modelo, `Cano.fbx`, texturas e LEIA-ME em `C:\Projects\lastResort-builds\arte\protagonista`; prancha e GIF em `docs/arte/modelos/protagonista-punhos.*`; conceitos novos `02-tela-de-jogo-punhos.jpg` e `04-sombra-com-sangue-soco.jpg` (os antigos ficam).
+- **Alcance visível** (centro do corpo à ponta): socos 0,92, 0,85 e 1,08 m; cano 1,43 e 1,41 m. Com o avanço desenhado (0,30/0,30/0,50 e 0,40/0,55 m, feito pelo jogo), chega a 1,22, 1,15, 1,58, 1,83 e 1,96 m, contra cerca de 2 m do golpe atual. São medidas para a prova no jogo, não números de combate decididos.
+- **Sequência:** em 0,70 do clipe a pose e o manto são iguais ao começo do golpe seguinte; dali se encadeia sem mistura. Convenção de tempo mantida (aviso até 0,5, impacto até 0,6).
+- **Cano** é malha separada, ligada ou não pelo jogo, no mesmo osso `Cano`. **Recusa** mexe só no braço direito, para tocar por cima da corrida.
+- **Manto** com 18 ossos (eram 12). O pano é calculado quadro a quadro e não é suavizado nos quadros rápidos, senão o braço sai por fora dele.
