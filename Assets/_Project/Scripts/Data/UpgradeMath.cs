@@ -67,6 +67,20 @@ namespace LastResort.Data
             return fits;
         }
 
+        /// <summary>
+        /// Base de partida do jogador: o asset com o corpo aplicado e, no atalho de teste, a vida máxima de teste no lugar da
+        /// do asset (o ganho do corpo soma por cima). Nulo quando não há corpo nem vida de teste (vale o asset). Única fonte
+        /// do máximo de vida que as melhorias da tentativa e a HUD enxergam.
+        /// </summary>
+        public static PlayerTuning ApplyBodyWithHealth(PlayerTuning asset, IReadOnlyList<UpgradeModifier> body, int healthOverride)
+        {
+            bool hasBody = body != null && body.Count > 0;
+            if (!hasBody && healthOverride <= 0) return null;
+            var result = ApplyModifiers(asset, body);
+            if (healthOverride > 0) result.maxHealth = Mathf.Max(1, healthOverride + (result.maxHealth - asset.maxHealth));
+            return result;
+        }
+
         /// <summary>Cópia dos ajustes de base com uma lista de modificadores aplicada (as melhorias do corpo).</summary>
         public static PlayerTuning ApplyModifiers(PlayerTuning baseTuning, IReadOnlyList<UpgradeModifier> modifiers)
         {

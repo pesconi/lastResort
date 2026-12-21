@@ -110,7 +110,7 @@ namespace LastResort.Room
             var body = BodyState.Modifiers();
             if (body.Count > 0) player.ApplyBody(body);
             if (RunState.Upgrades.Count > 0) player.ApplyUpgrades(RunState.Upgrades);
-            if (TestStart.Active) player.Combatant.Health.Reset(TestStart.PlayerHealth); // só no atalho de teste: vida de sobra para atravessar
+            if (TestStart.Active) player.SetBaseHealth(TestStart.PlayerHealth); // só no atalho de teste: vida de sobra para atravessar (entra na base: não some ao escolher melhoria)
             if (RunState.CarriedHealth > 0) player.Combatant.Health.SetCurrent(RunState.CarriedHealth);
         }
 

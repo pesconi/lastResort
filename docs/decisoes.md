@@ -654,3 +654,10 @@ Fonte: `medicao/tentativas.jsonl` da pasta do jogo (ou da pasta `teste/`), resum
 | a pessoa não acha ou não entende algo (porta, corpo, pacto, fusão) | não é número: anote para o dono decidir |  |
 
 Pendência do dono, sem mudar nada: jogar o ciclo (ou pelo menos o setor 1 até o chefão e o final pelo atalho), mandar o `tentativas.jsonl`, e pedir para 1 ou 2 pessoas fazerem o mesmo (`docs/teste-4-10.md`). Armas continuam adiadas.
+
+## 4.10b — Total de vida da HUD mudava (relato do dono, 2026-12-21)
+
+**Relato:** "tem hora que é 400 de 400, tem hora que muda para 110 de 400". **Causa:** a HUD sempre leu `Combatant.Health.Current/Max` (uma fonte só, sem erro). Quem mudava o máximo era o atalho de teste (`-lr-teste`, vida 400, ou 100 com `-lr-vida-normal`): `RoomLoader.Start` fazia `Health.Reset(400)` só no começo da sala. Ao escolher uma melhoria (ou comprar corpo), `PlayerController.ApplyUpgrades` refazia o máximo a partir do asset (100 + ganhos = 110) e o 400 sumia; a sala seguinte voltava a 400. Fora do atalho (build normal, 100 de vida) o máximo só muda por melhoria, pacto e corpo, como deve.
+**Regra única:** o máximo de vida = base (asset, ou a vida de teste no atalho) + corpo + melhorias/pacto da tentativa, com piso de 50 na tentativa (`upgradeHealthFloor`); vem sempre de `Combatant.Health.Max`, e a atual nunca passa dele (`Health.SetCurrent`). Ganho de máximo entra também na atual; perda só limita a atual.
+**Correção:** a vida de teste virou parte da base: `UpgradeMath.ApplyBodyWithHealth` e `PlayerController.SetBaseHealth` (chamado em `RoomLoader.Start` no lugar do `Reset`); entra na base que a tela de escolha e as melhorias usam. Nenhum número de jogo mudou (só o atalho de teste deixa de perder a vida de teste). Testes `HealthTotalTests`.
+**Nota ao dono:** no atalho de teste o total agora é 400 mais o que as melhorias/pactos somarem (ex. 410); no jogo normal é 100 mais o mesmo. A HUD mostra o número grande (vida atual) e "/ total" ao lado; se algo parecer errado de novo, mande a captura e o `.bat` usado.

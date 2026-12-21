@@ -76,13 +76,34 @@ namespace LastResort.Player
         PlayerTuning bodyTuning;   // o asset + melhorias do corpo (cópia); nulo sem compras
         IReadOnlyList<UpgradeData> lastUpgrades;
 
+        IReadOnlyList<UpgradeModifier> lastBody;
+        int healthOverride;
+
         /// <summary>Melhorias do corpo que valem desde o começo da tentativa. Chame antes de <see cref="ApplyUpgrades"/>.</summary>
         public void ApplyBody(IReadOnlyList<UpgradeModifier> modifiers)
         {
             if (IsDead) return;
+            lastBody = modifiers;
+            RebuildBody();
+        }
+
+        /// <summary>
+        /// Vida máxima de partida no lugar da do asset (atalho de teste). Entra na base, então vale também depois de cada
+        /// melhoria e sala; o corpo e as melhorias somam por cima. Zero volta ao asset. A vida atual fica cheia.
+        /// </summary>
+        public void SetBaseHealth(int max)
+        {
+            if (IsDead) return;
+            healthOverride = max;
+            RebuildBody();
+            combatant.Health.SetCurrent(combatant.Health.Max);
+        }
+
+        void RebuildBody()
+        {
             if (baseTuning == null) baseTuning = tuning;
             if (bodyTuning != null) Destroy(bodyTuning);
-            bodyTuning = modifiers != null && modifiers.Count > 0 ? UpgradeMath.ApplyModifiers(baseTuning, modifiers) : null;
+            bodyTuning = UpgradeMath.ApplyBodyWithHealth(baseTuning, lastBody, healthOverride);
             ApplyUpgrades(lastUpgrades);
         }
 
