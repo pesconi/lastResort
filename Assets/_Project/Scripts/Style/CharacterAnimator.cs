@@ -51,14 +51,12 @@ namespace LastResort.Style
         // Com uma arma do chão na mão alguns estados têm versão própria.
         string carrySuffix = "";
         int[] carried = States;
-        int gesture;
-        float gestureLeft;
         int armLayer = -1;
         float armAge, armSeconds, armWeight;
         bool armCut;
 
         /// <summary>Um gesto solto em curso (pegar do chão ou recusa).</summary>
-        public bool Gesturing => gestureLeft > 0f || ArmBusy;
+        public bool Gesturing => ArmBusy;
         /// <summary>O gesto do braço ainda anda; falso assim que o combate o corta.</summary>
         public bool ArmBusy => armSeconds > 0f && !armCut;
         public float ArmWeight => armWeight;
@@ -103,20 +101,8 @@ namespace LastResort.Style
             moved.y = 0f;
             velocity = Vector3.Lerp(velocity, moved / dt, 1f - Mathf.Exp(-25f * dt));
             Snapshot = Read(velocity.magnitude);
-            gestureLeft -= dt;
             Show(CharacterMotion.Choose(Snapshot), dt);
             MoveArm(dt);
-        }
-
-        /// <summary>Toca um clipe de corpo inteiro uma vez enquanto ele anda ou está parado; golpe, esquiva ou tranco cortam.</summary>
-        public void PlayGesture(string clip, float seconds)
-        {
-            int state = Animator.StringToHash(clip);
-            if (died || !CharacterMotion.AllowsGesture(Act) || !animator.HasState(0, state)) return;
-            gesture = state;
-            gestureLeft = seconds;
-            shown = state;
-            animator.CrossFadeInFixedTime(state, 0.05f, 0, 0f);
         }
 
         /// <summary>Toca um clipe só no braço direito, por cima do que o corpo faz. O corpo segue mandando: o combate corta.</summary>
@@ -183,7 +169,6 @@ namespace LastResort.Style
         void Show(CharacterAct act, float dt)
         {
             UseCarry(Snapshot.carrySuffix);
-            if (!CharacterMotion.AllowsGesture(act)) gestureLeft = 0f;
             float time = CharacterMotion.ClipTime(act, Snapshot);
             if (act == CharacterAct.Strike)
             {
@@ -201,7 +186,7 @@ namespace LastResort.Style
                 animator.SetFloat(MoveZ, local.z, 0.06f, dt);
             }
             Act = act;
-            int state = gestureLeft > 0f ? gesture : act == CharacterAct.Strike ? strikeState : carried[(int)act];
+            int state = act == CharacterAct.Strike ? strikeState : carried[(int)act];
             if (state == shown) return;
             shown = state;
             animator.CrossFadeInFixedTime(state, CharacterMotion.FadeSeconds(act), 0);

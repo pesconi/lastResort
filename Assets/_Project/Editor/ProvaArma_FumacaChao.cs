@@ -26,7 +26,82 @@ namespace LastResort.EditorTools
             who.ReceiveHit(new HitInfo(Team.Player, 20, Vector3.forward, 0f, "fumaça"));
         }
 
-        static bool PipeShown(Ring ring) => ring.bridge.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(s => s.name == "Cano").enabled;
+        static bool PipeShown(Ring ring) => PipeSkin(ring).enabled;
+
+        static SkinnedMeshRenderer PipeSkin(Ring ring) => ring.bridge.GetComponentsInChildren<SkinnedMeshRenderer>(true).Single(s => s.name == "Cano");
+
+        /// <summary>Quantos canos se veem agora, no chão, no ar e na mão: tem de ser sempre um.</summary>
+        static int PipesSeen(Ring ring) => FloorWeapon.All.Count + (ring.player.GetComponent<WeaponPickup>().Flying != null ? 1 : 0) + (PipeShown(ring) ? 1 : 0);
+
+        /// <summary>Pega o cano num caso: mede quando sai do chão, quando chega, o maior salto num quadro e se algum quadro teve zero ou dois canos.</summary>
+        static IEnumerable<float> PickCase(Ring ring, WeaponDropData drop, string name, float start, Vector2 stick, System.Action soon, List<string> errors)
+        {
+            var pickup = ring.player.GetComponent<WeaponPickup>();
+            Vector3 view = CombatMath.Flatten(Camera.main.transform.forward), right = Vector3.Cross(Vector3.up, view);
+            Vector3 way = stick == Vector2.zero ? view : (view * stick.y + right * stick.x).normalized;
+            ring.player.SetWeapon(Kit.weapon);
+            ClearFloor();
+            ring.Reset();
+            ring.Aim(way);
+            foreach (float w in Frames(40)) yield return w;
+            PlacePlayer(ring.player, ring.home - way * start);
+            var item = FloorWeapon.Place(drop, ring.home, 30f);
+            ring.Aim(way, stick);
+            Vector3 last = WeaponCarrier.Center(item.GetComponentInChildren<Renderer>());
+            int left = -1, arrived = -1, wrong = 0;
+            float jump = 0f;
+            string steps = "";
+            for (int f = 0; f < 50; f++)
+            {
+                yield return 0f;
+                if (PipesSeen(ring) != 1) wrong++;
+                if (left < 0 && pickup.Flying != null)
+                {
+                    left = f;
+                    soon?.Invoke();
+                }
+                if (arrived < 0 && PipeShown(ring)) arrived = f;
+                Vector3 now = PipeShown(ring) ? WeaponCarrier.Center(PipeSkin(ring)) : pickup.Flying != null ? pickup.Flying.Body.position : last;
+                if (arrived < 0 || arrived == f) { jump = Mathf.Max(jump, Vector3.Distance(now, last)); steps += $" {Vector3.Distance(now, last):F2}"; }
+                last = now;
+            }
+            int leftover = Object.FindObjectsByType<FloorWeapon>().Length;
+            Debug.Log($"[ProvaArma] pegar {name}: saiu no quadro {left}, chegou {arrived - left} depois, maior salto {jump:F2} m, quadros{steps[^Mathf.Min(steps.Length, 50)..]}");
+            if (left < 0 || arrived < left || arrived - left > 9 || wrong > 0 || leftover > 0 || jump > 0.45f || ring.player.HeldPiece != "Cano")
+                errors.Add($"Pegar {name}: saiu {left}, chegou {arrived}, salto {jump:F2}, quadros com zero ou dois canos {wrong}, sobras {leftover}, na mão {ring.player.HeldPiece}");
+        }
+
+        /// <summary>O rifle encostado em cada parede e canto da sala, com o jogador ao lado e o aviso na tela: chama a cada lugar, depois de conferir.</summary>
+        static IEnumerable<float> PanelAtEdges(Ring ring, WeaponDropData drop, List<string> errors, System.Func<string, IEnumerable<float>> each)
+        {
+            var pickup = ring.player.GetComponent<WeaponPickup>();
+            Vector3 view = CombatMath.Flatten(Camera.main.transform.forward), right = Vector3.Cross(Vector3.up, view);
+            foreach (var (name, side) in new[] { ("cima", Vector2.up), ("baixo", Vector2.down), ("esquerda", Vector2.left), ("direita", Vector2.right),
+                ("cima-direita", Vector2.one), ("cima-esquerda", new Vector2(-1f, 1f)), ("baixo-direita", new Vector2(1f, -1f)), ("baixo-esquerda", -Vector2.one) })
+            {
+                Vector3 way = (view * side.y + right * side.x).normalized;
+                NavMesh.SamplePosition(ring.home, out var from, 3f, NavMesh.AllAreas);
+                NavMesh.Raycast(from.position, from.position + way * 60f, out var wall, NavMesh.AllAreas);
+                ClearFloor();
+                ring.Reset();
+                PlacePlayer(ring.player, new Vector3(wall.position.x, ring.home.y, wall.position.z) - way * 0.9f);
+                ring.Aim(way);
+                foreach (float w in Frames(70)) yield return w; // a câmera desliza até ele
+                var item = FloorWeapon.Place(drop, new Vector3(wall.position.x, ring.home.y, wall.position.z) - way * 0.2f, 70f);
+                foreach (var foe in ring.dummies) foe.transform.position = ring.home + Vector3.down * 50f;
+                yield return 0f;
+                pickup.Panel.Show(item);
+                foreach (float w in Frames(6)) yield return w;
+                var size = ((RectTransform)GameObject.Find("RecusaDaArma").transform).rect.size;
+                var area = pickup.Panel.Area;
+                var gun = RefusalSpot.WeaponArea(RefusalPanel.OnCanvas(Camera.main, size, item.transform.position));
+                var body = RefusalSpot.BodyArea(RefusalPanel.OnCanvas(Camera.main, size, ring.player.transform.position + Vector3.up * 0.9f));
+                if (area.xMin < 0f || area.yMin < 0f || area.xMax > size.x || area.yMax > size.y || area.Overlaps(gun) || area.Overlaps(body) || pickup.RefusalText == "")
+                    errors.Add($"Aviso na parede {name}: {area} na tela {size}, arma em {gun}, jogador em {body}, texto '{pickup.RefusalText}'");
+                if (each != null) foreach (float w in each(name)) yield return w;
+            }
+            ClearFloor();
+        }
 
         static void ClearFloor()
         {
@@ -85,13 +160,26 @@ namespace LastResort.EditorTools
             {
                 if (takenAt < 0 && player.HeldPiece == "Cano") takenAt = f;
                 if (f > 8) { slowest = Mathf.Min(slowest, speed); fastest = Mathf.Max(fastest, speed); }
-                gesture |= takenAt >= 0 && ring.bridge.Gesturing;
+                gesture |= takenAt >= 0 && pickup.Flying != null;
             })) yield return w;
             Debug.Log($"[ProvaArma] pegou no quadro {takenAt}, passo de {slowest:F2} a {fastest:F2} m/s");
             Expect(takenAt > 0 && gesture, "Devia pegar o cano correndo: quadro " + takenAt + ", gesto " + gesture);
             Expect(fastest - slowest < 0.2f && slowest > 1f, $"O passo mudou ao pegar: {slowest:F2} a {fastest:F2}");
             Expect(player.Weapon == pipe && PipeShown(ring) && FloorWeapon.All.Count == 0, "Cano na mão e fora do chão: " + player.WeaponName + ", " + PipeShown(ring) + ", " + FloorWeapon.All.Count);
             Expect(hud.WeaponText == "Cano" && hud.WeaponDrawing is PipeGlyph && hud.WeaponMarks == (4, 4), "HUD com o cano: " + hud.WeaponText + " " + hud.WeaponMarks);
+
+            // Parado, na diagonal, com golpe logo depois e com esquiva no meio: sempre um cano só, do chão até a mão.
+            foreach (float w in PickCase(ring, pipeDrop, "correndo", 2f, Vector2.up, null, errors)) yield return w;
+            foreach (float w in PickCase(ring, pipeDrop, "parado", 0.3f, Vector2.zero, null, errors)) yield return w;
+            foreach (float w in PickCase(ring, pipeDrop, "diagonal", 2f, Vector2.one, null, errors)) yield return w;
+            foreach (float w in PickCase(ring, pipeDrop, "esquivando", 2f, Vector2.up, () => ring.input.ScriptDodge(), errors)) yield return w;
+            string struck = null;
+            foreach (float w in PickCase(ring, pipeDrop, "golpeando", 2f, Vector2.up, () =>
+            {
+                ring.input.ScriptAttack();
+                struck = player.WeaponName;
+            }, errors)) yield return w;
+            Expect(struck == "Cano" && player.Wear.Left == 4, "O golpe logo depois de tocar já é do cano: " + struck + ", " + player.Wear.Left);
 
             // Com um cano na mão, o outro fica onde está e a arma travada nem é tentada.
             ring.Reset();
@@ -246,9 +334,10 @@ namespace LastResort.EditorTools
             float slowest = 99f, fastest = 0f, arm = 0f;
             int refusedAt = -1;
             string text = "";
-            bool running = true;
+            bool running = true, readFirst = false;
             foreach (float w in Walk(ring, 44, (f, speed) =>
             {
+                readFirst |= pickup.Reading && !rifle.Refused;
                 if (refusedAt < 0 && rifle.Refused) refusedAt = f;
                 if (f > 8) { slowest = Mathf.Min(slowest, speed); fastest = Mathf.Max(fastest, speed); running &= ring.bridge.Act == CharacterAct.Move; }
                 arm = Mathf.Max(arm, ring.bridge.ArmWeight);
@@ -256,9 +345,12 @@ namespace LastResort.EditorTools
             })) yield return w;
             Debug.Log($"[ProvaArma] recusa no quadro {refusedAt}, braço {arm:F2}, passo de {slowest:F2} a {fastest:F2} m/s, texto '{text}'");
             Expect(refusedAt > 0 && rifle.ShowingRefusal && arm > 0.95f && running, $"Recusa correndo: quadro {refusedAt}, braço {arm:F2}, correndo {running}");
+            Expect(readFirst, "A arma devia ler a mão antes de acusar");
             Expect(text == "MATERIAL GENÉTICO DESCONHECIDO", "Texto da recusa: " + text);
             Expect(fastest - slowest < 0.2f && slowest > 1f, $"O passo mudou na recusa: {slowest:F2} a {fastest:F2}");
             Expect(player.WeaponName == "Punhos" && FloorWeapon.All.Contains(rifle), "O rifle não pode sair do chão");
+            foreach (float w in Frames(24)) yield return w;
+            Expect(!pickup.Reading && ring.bridge.ArmWeight < 0.05f, $"Depois da recusa o braço volta ao corpo: {ring.bridge.ArmWeight:F2}");
 
             // A luta segue: durante o sinal, o soco sai e acerta. O segundo rifle espera o intervalo; o primeiro nunca mais recusa.
             ring.Reset();
@@ -287,6 +379,23 @@ namespace LastResort.EditorTools
             Expect(!third.Refused && !ring.bridge.ArmBusy && ring.bridge.Act == CharacterAct.Strike, "O golpe devia cortar a mão estendida");
             foreach (float w in Frames(70)) yield return w;
             Expect(third.Refused, "Depois do golpe ela devia tentar de novo");
+
+            foreach (float w in PanelAtEdges(ring, rifleDrop, errors, null)) yield return w;
+
+            // Trocar de sala com o cano no ar: ele fica na mão, sem sobra.
+            ring.Reset();
+            ring.Aim(view);
+            foreach (float w in Frames(40)) yield return w;
+            FloorWeapon.Place(Kit.DropOf(EnemyRole.Civilian), player.transform.position + view * 0.4f, 0f);
+            for (int f = 0; f < 10 && pickup.Flying == null; f++) yield return 0f;
+            Expect(pickup.Flying != null, $"O cano devia estar no ar: livre {player.IsFree}, na mão {player.HeldPiece}, lendo {pickup.Reading}, frente {Vector3.Dot(player.transform.forward, view):F2}, no chão {FloorWeapon.All.Count}, tempo {Time.timeScale}");
+            ArteA1.NextRoom();
+            foreach (float w in Frames(60)) yield return w;
+            ring = new Ring(); // a sala nova tem outro jogador
+            player = ring.player;
+            pickup = player.GetComponent<WeaponPickup>();
+            Expect(player.HeldPiece == "Cano" && PipeShown(ring) && pickup.Flying == null && Object.FindObjectsByType<FloorWeapon>().Length == 0, "Sala trocada no meio do voo: " + player.HeldPiece + ", " + PipeShown(ring));
+            player.SetWeapon(Kit.weapon);
             ClearFloor();
         }
     }

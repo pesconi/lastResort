@@ -40,15 +40,21 @@ namespace LastResort.Room
         }
 
         /// <summary>O meio da peça onde ela está agora: os limites guardados do desenho com osso podem vir de um quadro antigo.</summary>
-        public static Vector3 Center(Renderer piece)
+        public static Vector3 Center(Renderer piece) => Measure(piece).centre;
+
+        /// <summary>O meio da peça e o seu lado mais comprido, onde ela está agora.</summary>
+        public static (Vector3 centre, Vector3 axis) Measure(Renderer piece)
         {
-            if (!(piece is SkinnedMeshRenderer skin)) return piece.bounds.center;
+            if (!(piece is SkinnedMeshRenderer skin)) return (piece.bounds.center, piece.transform.forward);
             var now = new Mesh();
             skin.BakeMesh(now, true);
             now.RecalculateBounds();
-            Vector3 middle = skin.transform.localToWorldMatrix.MultiplyPoint3x4(now.bounds.center);
+            Vector3 middle = now.bounds.center, far = middle;
+            foreach (var p in now.vertices)
+                if ((p - middle).sqrMagnitude > (far - middle).sqrMagnitude) far = p;
+            var place = skin.transform.localToWorldMatrix;
             Destroy(now);
-            return middle;
+            return (place.MultiplyPoint3x4(middle), place.MultiplyVector(far - middle).normalized);
         }
 
         void Drop()

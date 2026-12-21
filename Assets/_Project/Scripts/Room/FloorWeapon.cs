@@ -14,6 +14,8 @@ namespace LastResort.Room
         const float RingRadius = 0.55f, RefusalSeconds = 1.6f, Lift = 0.05f;
         static readonly int RimId = Shader.PropertyToID("_FioPessoa"), FlashId = Shader.PropertyToID("_Flash"), ColorId = Shader.PropertyToID("_BaseColor");
         static readonly Color Cold = new Color(0.55f, 0.9f, 1f), Red = new Color(1f, 0.12f, 0.07f);
+        /// <summary>Tom de arma apagada, depois de recusar: não serve mais para nada.</summary>
+        static readonly Color Spent = new Color(0.3f, 0.3f, 0.32f);
 
         public static readonly List<FloorWeapon> All = new List<FloorWeapon>();
         /// <summary>Material do anel (o do golpe do jogador, já na cena).</summary>
@@ -33,6 +35,10 @@ namespace LastResort.Room
 
         public WeaponDropData Data { get; private set; }
         public bool Refused { get; private set; }
+        /// <summary>A caminho da mão.</summary>
+        public bool Flying { get; private set; }
+        /// <summary>O desenho da arma: comprido em Z, com o meio na origem.</summary>
+        public Transform Body { get; private set; }
         /// <summary>O sinal vermelho está aceso agora.</summary>
         public bool ShowingRefusal => Time.time - refusedAt < RefusalSeconds;
 
@@ -49,6 +55,7 @@ namespace LastResort.Room
         {
             var model = Instantiate(Data.model, transform, false);
             model.transform.localPosition = Vector3.up * Lift;
+            Body = model.transform;
             renderers = model.GetComponentsInChildren<Renderer>();
             block = new MaterialPropertyBlock();
             ringBlock = new MaterialPropertyBlock();
@@ -82,7 +89,13 @@ namespace LastResort.Room
             refusedAt = Time.time;
         }
 
-        public void Take() => Destroy(gameObject);
+        /// <summary>Saiu do chão a caminho da mão: ninguém mais a pega, e quem pegou a move e a destrói na chegada.</summary>
+        public void LeaveFloor()
+        {
+            All.Remove(this);
+            Flying = true;
+            ring.enabled = false;
+        }
 
         void Update() => Draw();
 
@@ -98,10 +111,11 @@ namespace LastResort.Room
             {
                 r.GetPropertyBlock(block);
                 block.SetColor(RimId, rim);
+                block.SetColor(ColorId, Refused ? Color.Lerp(Spent, Color.white, blink) : Color.white);
                 block.SetColor(FlashId, new Color(Red.r, Red.g, Red.b, 0.7f * blink));
                 r.SetPropertyBlock(block);
             }
-            ring.enabled = RingMaterial != null && (!Data.Locked || blink > 0f);
+            ring.enabled = RingMaterial != null && !Flying && (!Data.Locked || blink > 0f);
             Color line = blink > 0f ? Red : Cold;
             line.a = blink > 0f ? 0.9f * blink : 0.22f + 0.2f * breath;
             ringBlock.SetColor(ColorId, line);

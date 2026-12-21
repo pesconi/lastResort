@@ -2,11 +2,9 @@ using System.Linq;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Feedback;
-using LastResort.Hud;
 using LastResort.Player;
 using LastResort.Style;
 using UnityEngine;
-using UnityEngine.UI;
 
 namespace LastResort.Room
 {
@@ -18,7 +16,10 @@ namespace LastResort.Room
     public sealed class WeaponPickup : MonoBehaviour
     {
         const string RefuseClip = "recusa";
-        const float PickSeconds = 0.6f, RefuseSeconds = 0.7f, TouchAt = 0.3f, TextSeconds = 1.8f, TextFade = 0.3f;
+        /// <summary>Quanto o tronco se inclina ao pegar e ao tocar a arma travada (graus).</summary>
+        const float PickLean = 38f, RefuseLean = 30f;
+        /// <summary>Entrada e saída do braço ao pegar (s), e a saída quando o combate corta.</summary>
+        const float PickIn = 0.05f, PickOut = 0.16f, CutOut = 0.05f;
 
         static WeaponData carried;
         static int carriedHits, carriedRun;
@@ -34,13 +35,29 @@ namespace LastResort.Room
         PlayerController player;
         CharacterAnimator model;
         Renderer[] pieces;
-        FloorWeapon reaching, refusedBy;
-        float reachLeft, textLeft;
-        RectTransform canvas;
-        Text text;
+        HandReach reach;
+        HandScan scan;
+        RefusalPanel panel;
+
+        /// <summary>A arma a caminho da mão, e a peça na mão que ela vira na chegada.</summary>
+        FloorWeapon flying;
+        Transform grip;
+        Vector3 floorSpot, gripCentre, gripAxis;
+        Quaternion floorTurn;
+        float flightAge, pickWeight;
+
+        /// <summary>A arma travada que está lendo a mão, e há quanto tempo.</summary>
+        FloorWeapon reaching;
+        float reachAge;
+        bool accused;
 
         /// <summary>O que está escrito agora junto da arma ("" = nada).</summary>
-        public string RefusalText => textLeft > 0f && text != null ? text.text : "";
+        public string RefusalText => panel != null ? panel.Text : "";
+        public RefusalPanel Panel => panel;
+        /// <summary>A arma no ar entre o chão e a mão (nulo: nenhuma).</summary>
+        public FloorWeapon Flying => flying;
+        /// <summary>A arma travada está lendo a mão agora.</summary>
+        public bool Reading => scan != null && scan.Reading;
 
         public static WeaponPickup Install(PlayerController player)
         {
@@ -48,6 +65,7 @@ namespace LastResort.Room
             made.player = player;
             made.model = player.GetComponentInChildren<CharacterAnimator>();
             made.pieces = made.model != null ? made.model.GetComponentsInChildren<Renderer>(true) : new Renderer[0];
+            if (made.model != null) made.reach = new HandReach(made.model.Animator);
             FloorWeapon.RingMaterial = player.SwingVisual != null ? player.SwingVisual.GetComponent<Renderer>().sharedMaterial : null;
             if (carried != null && carriedRun == RunState.Runs) player.SetWeapon(carried, carriedHits);
             else carried = null;
@@ -58,7 +76,9 @@ namespace LastResort.Room
         void OnDestroy()
         {
             if (player != null) player.WeaponBroke -= OnBroke;
-            if (canvas != null) Destroy(canvas.gameObject);
+            if (flying != null) Destroy(flying.gameObject);
+            if (scan != null) Destroy(scan.gameObject);
+            if (panel != null) Destroy(panel.gameObject);
         }
 
         void Update()
@@ -67,9 +87,16 @@ namespace LastResort.Room
             else
             {
                 Remember();
-                Reach();
+                Read();
                 Look();
             }
+        }
+
+        /// <summary>Depois da animação do corpo: a mão vai por cima dela, e a arma no ar persegue a mão já no lugar.</summary>
+        void LateUpdate()
+        {
+            Fly();
+            MoveReading();
             ShowHeld();
         }
 
@@ -80,8 +107,8 @@ namespace LastResort.Room
             carriedRun = RunState.Runs;
         }
 
-        /// <summary>A mão a caminho da arma: se o combate cortou o gesto antes de tocar, não houve recusa e ela pode tentar de novo.</summary>
-        void Reach()
+        /// <summary>A mão na arma travada: se o combate cortou o gesto antes de ela acusar, não houve recusa e ela pode tentar de novo.</summary>
+        void Read()
         {
             if (reaching == null) return;
             if (!player.IsFree || model == null || !model.ArmBusy)
@@ -89,19 +116,35 @@ namespace LastResort.Room
                 reaching = null;
                 return;
             }
-            reachLeft -= Time.deltaTime;
-            if (reachLeft > 0f) return;
+            reachAge += Time.deltaTime;
+            if (accused || reachAge < RefusalBeat.AccuseAt) return;
+            accused = true;
             reaching.Refuse();
             lastRefusal = Time.time;
-            refusedBy = reaching;
-            textLeft = TextSeconds;
+            if (panel == null) panel = RefusalPanel.Build(transform);
+            panel.Show(reaching);
             AudioService.Play(SoundCue.WeaponRefused);
-            reaching = null;
+        }
+
+        void MoveReading()
+        {
+            if (reaching == null || reach == null)
+            {
+                if (scan != null) scan.Hide();
+                return;
+            }
+            // A mão pousa logo acima da arma; repelida, é jogada para trás do ombro.
+            Vector3 weapon = reaching.transform.position + Vector3.up * 0.12f;
+            Vector3 thrown = reach.Shoulder + transform.right * 0.45f - transform.forward * 0.35f + Vector3.up * 0.25f;
+            float push = RefusalBeat.Push(reachAge);
+            reach.Apply(Vector3.Lerp(weapon, thrown, push), RefusalBeat.ArmWeight(reachAge), Mathf.Lerp(RefuseLean, -12f, push));
+            if (scan == null) scan = HandScan.Build(FloorWeapon.RingMaterial);
+            scan.Show(reachAge, weapon, reach.Hand.position, reach.Elbow);
         }
 
         void Look()
         {
-            bool free = player.IsFree && reaching == null && (model == null || !model.Gesturing);
+            bool free = player.IsFree && reaching == null && flying == null && (model == null || !model.Gesturing);
             if (!free) return;
             FloorWeapon best = null;
             var act = FloorWeaponAct.None;
@@ -124,23 +167,71 @@ namespace LastResort.Room
 
         void Take(FloorWeapon item)
         {
-            // A arma já vale no toque; o gesto é só desenho, então atacar no meio dele não perde nada.
+            // A arma já vale no toque; o voo e o gesto são só desenho, então atacar no meio deles não perde nada.
             player.SetWeapon(item.Data.weapon);
-            if (model != null) model.PlayGesture(item.Data.weapon.pickClip, PickSeconds);
+            Remember(); // vale para a sala seguinte mesmo que a porta se abra neste quadro
             AudioService.Play(SoundCue.WeaponPicked);
-            item.Take();
+            var piece = pieces.FirstOrDefault(p => p != null && p.name == item.Data.weapon.heldPiece);
+            item.LeaveFloor();
+            if (reach == null || piece == null)
+            {
+                Destroy(item.gameObject);
+                return;
+            }
+            flying = item;
+            flightAge = 0f;
+            (floorSpot, floorTurn) = (item.Body.position, item.Body.rotation);
+            FindGrip(piece);
+        }
+
+        /// <summary>Onde fica o meio da arma e para onde ela aponta, medidos no osso que a carrega: é ali que o voo termina.</summary>
+        void FindGrip(Renderer piece)
+        {
+            grip = piece is SkinnedMeshRenderer skin ? skin.bones.FirstOrDefault(b => b.name == piece.name) ?? reach.Hand : piece.transform;
+            var (centre, axis) = WeaponCarrier.Measure(piece);
+            gripCentre = grip.InverseTransformPoint(centre);
+            gripAxis = grip.InverseTransformDirection(axis);
+        }
+
+        void Fly()
+        {
+            bool going = flying != null;
+            if (going && player.HeldPiece != flying.Data.weapon.heldPiece)
+            {
+                Destroy(flying.gameObject); // quebrou ou foi trocada antes de chegar
+                flying = null;
+                going = false;
+            }
+            if (going) flightAge += Time.deltaTime;
+            // O combate manda no braço: o gesto sai de baixo dele, mas a arma segue até a mão onde ela estiver.
+            float step = Time.deltaTime / (!player.IsFree ? CutOut : going ? PickIn : PickOut);
+            pickWeight = Mathf.MoveTowards(pickWeight, going && player.IsFree ? 1f : 0f, step);
+            if (reach != null) reach.Apply(floorSpot, pickWeight, PickLean);
+            if (!going) return;
+            if (WeaponFlight.Arrived(flightAge))
+            {
+                Destroy(flying.gameObject);
+                flying = null;
+                return;
+            }
+            float t = WeaponFlight.Progress(flightAge);
+            Vector3 along = grip.TransformDirection(gripAxis);
+            if (Vector3.Dot(along, floorTurn * Vector3.forward) < 0f) along = -along;
+            flying.Body.SetPositionAndRotation(WeaponFlight.Position(floorSpot, grip.TransformPoint(gripCentre), t),
+                Quaternion.Slerp(floorTurn, Quaternion.FromToRotation(floorTurn * Vector3.forward, along) * floorTurn, t));
         }
 
         void StartReaching(FloorWeapon item)
         {
             reaching = item;
-            reachLeft = RefuseSeconds * TouchAt;
-            if (model != null) model.PlayArm(RefuseClip, RefuseSeconds);
+            reachAge = 0f;
+            accused = false;
+            if (model != null) model.PlayArm(RefuseClip, RefusalBeat.Seconds);
         }
 
         void ShowHeld()
         {
-            string held = player.HeldPiece;
+            string held = flying == null ? player.HeldPiece : null;
             foreach (var piece in pieces)
                 if (piece != null && IsWeapon(piece.name)) piece.enabled = piece.name == held;
         }
@@ -161,46 +252,6 @@ namespace LastResort.Room
             Vector3 at = transform.position + Vector3.up * 1.1f + transform.forward * 1.1f;
             WeaponShards.Spawn(piece != null ? piece.sharedMaterial : null, at, transform.forward);
             AudioService.Play(SoundCue.WeaponBroke);
-        }
-
-        // ---------------------------------------------------------------- texto junto da arma
-
-        void LateUpdate()
-        {
-            if (textLeft <= 0f) return;
-            textLeft -= Time.deltaTime;
-            if (canvas == null) BuildText();
-            bool show = textLeft > 0f && refusedBy != null && Camera.main != null;
-            canvas.gameObject.SetActive(show);
-            if (!show) return;
-            text.text = refusedBy.Data.refusalText;
-            float fade = Mathf.Clamp01(Mathf.Min(textLeft, TextSeconds - textLeft + 0.1f) / TextFade);
-            text.color = new Color(1f, 0.36f, 0.28f, fade);
-
-            // Abaixo da arma e para o lado oposto ao jogador, para nunca cair em cima dele.
-            Vector2 size = HudLayout.CanvasSize(Screen.width, Screen.height);
-            Vector3 weapon = Camera.main.WorldToViewportPoint(refusedBy.transform.position), self = Camera.main.WorldToViewportPoint(transform.position);
-            bool toTheRight = weapon.x >= self.x;
-            text.alignment = toTheRight ? TextAnchor.MiddleLeft : TextAnchor.MiddleRight;
-            float x = toTheRight ? Mathf.Max(weapon.x * size.x - 40f, self.x * size.x + BodyRoom) : Mathf.Min(weapon.x * size.x + 40f, self.x * size.x - BodyRoom) - Width;
-            HudUi.Place(text.rectTransform, new Rect(Mathf.Clamp(x, 12f, size.x - Width - 12f), (1f - weapon.y) * size.y + 30f, Width, Height));
-        }
-
-        const float Width = 460f, Height = 32f, BodyRoom = 60f;
-
-        void BuildText()
-        {
-            var go = new GameObject("RecusaDaArma", typeof(Canvas), typeof(CanvasScaler));
-            var c = go.GetComponent<Canvas>();
-            c.renderMode = RenderMode.ScreenSpaceOverlay;
-            c.sortingOrder = 4;
-            go.GetComponent<CanvasScaler>().scaleFactor = HudLayout.Scale(Screen.width, Screen.height);
-            canvas = (RectTransform)go.transform;
-            text = HudUi.Write("Texto", canvas, new Rect(0, 0, Width, Height), 22, Color.white);
-            text.alignment = TextAnchor.MiddleCenter;
-            var shade = text.gameObject.AddComponent<Shadow>();
-            shade.effectColor = new Color(0f, 0f, 0f, 0.9f);
-            shade.effectDistance = new Vector2(1.5f, -1.5f);
         }
     }
 }

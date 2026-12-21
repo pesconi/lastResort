@@ -1431,3 +1431,28 @@ Nota para o modelo 3D (técnica, não é pergunta):
 - **Sai:** capuz, manto e os 18 ossos do manto. **Não basta esconder o manto:** a camisa embaixo dele está afundada; o corpo vestido é refeito, com pesos novos.
 - **Referência da camisa:** `11-heroi-branco-a-camisa.jpg` (por dentro da calça, sem punho nem barra canelada), não as imagens manchadas.
 - **A conferir no jogo:** o branco do herói contra o arco claro do golpe e os números de dano; os fiapos de névoa, mais fracos que os dos inimigos para não parecer um deles; o branco sob a luz da sala (nas imagens nada estourou), a névoa no máximo nos cantos escuros e o rosto, que agora fica à mostra em todas as cenas.
+
+## Cano na hora e recusa clara (2026-12-21, decisões técnicas)
+
+Só no atalho `-lr-teste arte`; responde aos dois pontos do dono sobre o pacote A2a (pegar lento, recusa entendida "um pouco"). No jogo normal nada mudou: `ProvaArma.Rastro` dá os 38 cenários da lâmina iguais aos de antes.
+
+**Pegar o cano, correndo a 6 m/s** (`ProvaArma.MedirPegar`, 60 quadros por segundo, contados a partir de entrar no alcance):
+
+| | Antes | Agora |
+|---|---|---|
+| Gesto começa | 1 quadro (0,10 m), mas a mão subia primeiro | 1 quadro (0,10 m) |
+| Mão no ponto mais baixo | 23 quadros (2,30 m) | 6 quadros (0,60 m) |
+| Cano na mão | sumia do chão e aparecia nela no quadro seguinte | 8 quadros (0,80 m), em voo visível de 0,12 s |
+| Maior salto do cano num quadro | 0,88 m | 0,34 m reto, 0,24 m na diagonal |
+
+- **Causa:** o clipe `pegar_cano` era de corpo inteiro, com preparação e agachamento, e o cano do chão era apagado no toque.
+- **Como ficou:** o cano voa do chão até o osso que o segura (`Core/WeaponFlight`); tronco e braço descem por cálculo, por cima da corrida, sem clipe (`Style/HandReach`). Só usa os ossos humanoides, então vale para o protagonista de roupa branca com o mesmo esqueleto.
+- **A arma vale no toque**, como antes. Golpe ou esquiva cortam o gesto, e o cano continua até a mão. Trocar de sala no meio do voo não perde nem duplica.
+
+**Recusa do rifle:** a mão chega (0,08 s), um anel e um fio ciano leem a mão, tudo fica vermelho e a arma a repele (0,30 s); fim em 0,70 s, sem perder velocidade (`Core/RefusalBeat`, `Room/HandScan`). Depois a arma fica apagada no chão. As regras de não repetir são as mesmas.
+
+**Aviso:** fundo escuro, perto da arma, em 8 posições possíveis (`Hud/RefusalSpot`, `Room/RefusalPanel`): nunca fora da tela, em cima da arma ou do jogador, e de preferência sobre o chão. Conferido com o rifle nas quatro paredes e nos quatro cantos.
+
+**A aprovar pelo dono (provisório):** segunda linha do aviso, "ARMA TRAVADA", embaixo de "MATERIAL GENÉTICO DESCONHECIDO" (que não mudou). Diz o efeito a quem não conhece a história. Fica em `WeaponDropData.lockedText`; vazio tira a linha.
+
+Nenhum número de combate, alcance, texto aprovado ou os 4 golpes do cano mudou. Gasto: US$ 0. Sem pacote: sai junto com o protagonista novo.

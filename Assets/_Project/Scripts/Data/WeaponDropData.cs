@@ -25,6 +25,8 @@ namespace LastResort.Data
         [Min(0f)] public float refuseInterval = 8f;
         [Tooltip("O que aparece junto da arma que recusa.")]
         public string refusalText = "MATERIAL GENÉTICO DESCONHECIDO";
+        [Tooltip("Segunda linha, para quem não conhece a história (provisória até o dono aprovar).")]
+        public string lockedText = "ARMA TRAVADA";
 
         public bool Locked => weapon == null;
     }

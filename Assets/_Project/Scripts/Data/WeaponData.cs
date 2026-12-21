@@ -45,7 +45,5 @@ namespace LastResort.Data
         public string heldPiece;
         [Tooltip("Final do nome dos clipes de parado, correr, esquiva e dano com esta arma na mão.")]
         public string clipSuffix;
-        [Tooltip("Clipe de pegar do chão.")]
-        public string pickClip;
     }
 }

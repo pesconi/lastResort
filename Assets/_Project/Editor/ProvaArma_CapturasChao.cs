@@ -63,7 +63,7 @@ namespace LastResort.EditorTools
                 PlacePlayer(player, ring.home - right * 1.6f);
                 FloorWeapon.Place(pipeDrop, ring.home, 60f);
                 ring.Aim(right, Vector2.right);
-                for (int f = 0; f < 24; f++) { near(true); shot($"tiras/cano-pegar-{f:00}"); yield return 0f; }
+                for (int f = 0; f < 40; f++) { near(true); shot($"tiras/cano-pegar-{f:00}"); yield return 0f; }
                 ring.Aim(right);
                 near(false);
             }
@@ -137,7 +137,26 @@ namespace LastResort.EditorTools
                     ring.Aim(right);
                     near(false);
                     yield return 0f;
+                    if (running) continue;
+                    // Já apagada, ao lado de outra que ainda não recusou.
+                    while (rifle.ShowingRefusal) yield return 0f;
+                    var fresh = FloorWeapon.Place(rifleDrop, ring.home + right * 2.6f, 70f);
+                    foreach (float w in Frames(20)) yield return w;
+                    foreach (float w in Both("recusa-apagada")) yield return w;
+                    UnityEngine.Object.Destroy(fresh.gameObject);
                 }
+            if (wanted("aviso"))
+            {
+                player.SetWeapon(kit.weapon);
+                var errors = new List<string>();
+                IEnumerable<float> Photo(string name)
+                {
+                    shot("aviso-" + name);
+                    yield return 0.15f;
+                }
+                foreach (float w in PanelAtEdges(ring, rifleDrop, errors, Photo)) yield return w;
+                foreach (string e in errors) Debug.LogError("[ProvaArma] " + e);
+            }
             ClearFloor();
             player.SetWeapon(kit.weapon);
         }

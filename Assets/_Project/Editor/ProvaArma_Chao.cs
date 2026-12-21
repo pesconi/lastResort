@@ -25,7 +25,6 @@ namespace LastResort.EditorTools
             pipe.hitsToBreak = 4;
             pipe.heldPiece = "Cano";
             pipe.clipSuffix = "_cano";
-            pipe.pickClip = "pegar_cano";
             pipe.strikes = new[]
             {
                 // Alcance (reach + raio) = a ponta do cano no clipe: 1,42 e 1,41 m; com o avanço, 1,82 e 1,96 m.
