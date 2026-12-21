@@ -27,5 +27,6 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | Arquivo | Como foi feito | IA? | Licença |
 | --- | --- | --- | --- |
 | Perseguidora: corpo e ganchos (`perseguidora/Perseguidora.fbx` e texturas; prancha `docs/arte/modelos/perseguidora.jpg`) | Folhas de vistas no GPT Image 2.6 (OpenAI) a partir da 7A; malha e textura no Tripo H3.5 pelo fal.ai; trança, esqueleto e pesos por script próprio no Blender | Sim | OpenAI: a imagem é do cliente. Tripo pelo fal.ai: **confirmar por escrito antes do lançamento** (D-ARTE-3) |
+| Atirador: corpo, arma e óculos (`atirador/Atirador.fbx` e texturas; prancha `docs/arte/modelos/atirador.jpg`) | Corpo como o da Perseguidora (GPT Image 2.6, Tripo H3.5, esqueleto por script); arma e óculos modelados e texturizados por script próprio no Blender (`pecas.py`, `feito.py`) | Corpo sim; peças: código escrito com assistência de IA | Corpo igual ao da Perseguidora; peças nossas |
 
 Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.
