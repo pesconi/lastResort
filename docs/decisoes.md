@@ -1104,3 +1104,5 @@ Decisões do maestro para a A2 (técnicas): dividida em A2a (câmera, pico de qu
 inimigos do setor 1), A2b (inimigos dos setores 2 e 3) e A2c (chefões e jogador). Os modelos do elenco
 aprovado na imagem 7A são gerados em paralelo, fora de `Assets/`. O jogo normal só troca os bonecos
 antigos pelos novos quando todos estiverem prontos, para não misturar os dois estilos.
+
+**Resposta do dono à D-ARTE-5 (2026-12-21): 2, o manto, sem o óculo** ("Escolho o manto, mas quero tirar esse óculo estranho do rosto dele, nao combina."). O rosto dele fica visível no jogo; a regra da bíblia de que o rosto dele nunca aparece vale para as 22 memórias e continua valendo. O filtro é da percepção dele e não depende de um aparelho no rosto. A versão corrigida volta ao dono antes de virar modelo 3D.
