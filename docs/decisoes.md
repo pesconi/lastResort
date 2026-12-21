@@ -899,3 +899,11 @@ Responda: letra, ou letra + ajuste, ou "explica melhor".
 ```
 
 **Resposta do dono à D-ARTE-3 (2026-12-21): A.** Palavras dele: "Aprovado, continue com a recomendação." Vale o texto da opção A na ficha: estilo aprovado com a 1B como referência; 2, 3, 4 e 7A refeitas; idades de 5, 6 e 8 entre 40 e 45 anos; o dono aprova as novas imagens antes de virarem personagem; Tripo e Blender; a prova A1 começa já.
+
+## Arte A1, parte 1: o golpe do Civil cabe nos tempos do jogo (2026-12-21, técnica)
+
+- **O tempo do dado manda no clipe.** O clipe de golpe tem marcas fixas (aviso até 50%, impacto até 60%, depois a recuperação) e cada fase do golpe percorre o seu trecho (`Core/StrikeClipTime`). O Animator recebe esse tempo por parâmetro; mudar um número de combate não pede refazer animação.
+- **Prova** (`ArteA1.ProvaTempo`, em batch, com os tempos reais de `AjustesCivil`): a 30, 60 e 144 quadros por segundo, a ponta do cano está no alto (1,93 a 2,01 m) quando o impacto começa e embaixo, 1,03 a 1,06 m à frente, quando ele acaba.
+- **Animações feitas no Blender por script próprio**, sem Mixamo, Meshy nem conta nova: o cano pede as duas mãos na mesma peça, o que clipe de biblioteca não resolve sem ajuste. Seis clipes: parado, correr, hesitar, golpe, dano e morrer.
+- **Esqueleto Humanoid da Unity**, para os clipes servirem a outros corpos. O cano tem osso próprio, filho da mão direita, mantido por uma máscara, para poder cair na morte.
+- **Dedos:** cada dedo fecha até encostar no cano, em vez de dobrar um ângulo fixo. A textura de metal com ferrugem do cano está pronta (`Cano_Cor.png`), ainda sem material no jogo.

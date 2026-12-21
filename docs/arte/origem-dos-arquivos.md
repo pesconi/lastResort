@@ -1,0 +1,10 @@
+# LastResort: origem dos arquivos de arte
+
+A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arquivo de arte que entra em `Assets/` ganha uma linha aqui.
+
+| Arquivo | Como foi feito | IA? | Licença |
+| --- | --- | --- | --- |
+| `Assets/_Project/Arte/Civil/Civil.fbx`, malha do corpo | Tripo H3.5 pelo fal.ai, a partir de quatro vistas da imagem de conceito 1B; limpeza no Blender | Sim | Saída do Tripo pelo fal.ai; **confirmar por escrito com o fal.ai antes do lançamento** (D-ARTE-3) |
+| `Assets/_Project/Arte/Civil/Civil.fbx`, esqueleto, cano e clipes | Scripts próprios no Blender 5.3 (`C:\Projects\lastResort-builds\arte\a1\scripts`), sem captura nem biblioteca de terceiros | Código escrito com assistência de IA | Nossos |
+| `Assets/_Project/Arte/Civil/Civil_Cor.jpg` | Textura do mesmo modelo do Tripo, reduzida de 4K para 2K | Sim | Igual à malha |
+| `Assets/_Project/Arte/Civil/Cano_Cor.png` | Textura gerada por script próprio (`cano_tex.py`) | Código escrito com assistência de IA | Nossa |
