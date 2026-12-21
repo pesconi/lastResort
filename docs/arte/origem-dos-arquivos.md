@@ -43,4 +43,10 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | Guarda: corpo, duas ombreiras, cilindro e clava (`guarda/Guarda.fbx` e texturas; prancha `docs/arte/modelos/guarda.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos por script próprio; clava modelada por script | Sim; clava: código escrito com assistência de IA | Igual à da Perseguidora; clava nossa |
 | Escudeira: corpo, escudo e cano (`escudeira/Escudeira.fbx` e texturas; prancha `docs/arte/modelos/escudeira.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos por script próprio; cano modelado por script | Sim; cano: código escrito com assistência de IA | Igual à da Perseguidora; cano nosso |
 
+## Protagonista de roupa branca (conceito, 2026-12-21)
+
+| Arquivo | Como foi feito | IA? | Licença |
+| --- | --- | --- | --- |
+| `docs/arte/conceito/11-heroi-branco-*.jpg` | GPT Image 2.6 (OpenAI) a partir das imagens aprovadas do protagonista; as `-jogo-*` são edição de capturas reais do jogo; pranchas montadas por script (`hb_prancha.py`) | Sim | Termos da OpenAI: a imagem gerada é do cliente |
+
 Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.

@@ -1341,3 +1341,93 @@ Só no atalho `-lr-teste arte`. No jogo normal nada mudou: `ProvaArma.Rastro` d�
 - **A recusa do rifle se entende só "um pouco"** ("talvez porque eu saiba o porquê"): precisa ficar clara para quem não conhece a história.
 - **Cinco inimigos do setor 1: aprovados** ("ficaram ótimos"). **Leitura da luta: aprovada** ("ficou mais claro"). Não ficou preso em parede, mas jogou pouco.
 - Efeito nas contradições listadas acima: as ilustrações 16 e 19 voltam à roupa impressa, agora esta roupa branca. As outras cinco e os nomes com "Lâmina" seguem esperando o dono.
+
+## Protagonista de roupa branca (ficha, 2026-12-21, AGUARDA O DONO)
+
+```text
+DECISÃO D-ARTE-7 — A roupa branca do protagonista e a mancha que a suja
+
+O que você está aprovando: "O protagonista usa a roupa A: camisa branca lisa de manga
+comprida, por dentro de uma calça branca reta, sapatos brancos, rosto e mãos à mostra, nada
+na cabeça. Ela suja com o que sai dos inimigos: névoa negra enquanto o
+filtro o engana, sangue vermelho quando o filtro cai, a mesma mancha nos mesmos lugares.
+Ele já pode virar personagem 3D."
+
+Por que agora: você rejeitou o manto e pediu para aprovar a imagem antes do modelo. Sem a
+escolha, o modelo novo dele não começa.
+
+Onde ver (as duas foram feitas para o celular):
+- docs/arte/conceito/11-heroi-branco-prancha-roupas.jpg: A, B e C de frente, de costas,
+  correndo, socando e no tamanho real da tela.
+- docs/arte/conceito/11-heroi-branco-prancha-mancha.jpg: limpo, pouco e muito, com e sem o
+  filtro.
+- docs/arte/conceito/11-heroi-branco-cena.jpg: a A um pouco manchada contra dois inimigos.
+
+Contexto que você precisa saber:
+- Você pediu só a roupa branca, sem nada no rosto, "o mais humano e limpo possível", e feita
+  para sujar com o que sai dos inimigos. (suas palavras, 2026-12-21)
+- É o mesmo homem de cerca de 43 anos nas três; só muda o corte. O branco é levemente
+  quebrado, para não estourar na luz da sala.
+- No tamanho do jogo as três se leem bem contra o chão escuro e as sombras pretas, e quase não
+  se distinguem entre si. A escolha é pela cara de perto e por onde a mancha aparece melhor.
+- Pela história, a cápsula imprime o homem "e a roupa que vestia". Logo, a roupa escolhida é
+  também a que o soldado original usava ao ser copiado, e as memórias devem mostrá-lo assim.
+- São imagens de IA: as do jogo foram pintadas sobre capturas reais, não são o jogo rodando.
+  Em movimento, ainda não testamos.
+- No "muito" da prancha, a névoa cobre cerca de 60% da roupa. Ele ainda se distingue das
+  sombras pelo rosto, pelo cabelo e pelo que sobrou de branco, mas é o limite.
+- Defeitos das imagens, a acertar no modelo: nas imagens manchadas a barra da camisa parece de
+  moletom (vale a da roupa limpa), as mãos muito sujas parecem luvas e o sangue cobre um
+  pouco mais que a névoa. No jogo será uma mancha só, que muda de cor.
+
+Nos riscos, a ordem é: chance; tamanho do problema; o que fazer.
+
+Pergunta 1, a roupa:
+A) Camisa por dentro da calça (recomendada).
+   + A mais humana e a mais lisa: sem gola nem costura no peito, a mancha aparece inteira.
+   - Riscos: parecer simples demais ou roupa de dormir (média; baixo; tecido firme e calça
+     reta, como na imagem).
+B) Macacão inteiriço, com gola e fecho.
+   + Uma peça só; parece roupa que já saiu pronta com ele.
+   - Riscos: lembrar mecânico ou técnico (alta; médio; difícil de evitar); a costura do meio
+     corta a mancha (certa; baixo).
+C) Casaco curto reto, de gola alta.
+   + A silhueta mais marcada de longe.
+   - Riscos: lembrar farda, dentista ou cozinheiro (alta; médio; difícil de evitar); a barra
+     do casaco atravessar a perna ao correr (média; médio; ajustar no modelo).
+
+Pergunta 2, a mancha está certa?
+S) Sim, com o desenho da prancha e um teto: cobre no máximo cerca de metade da roupa, um pouco
+   menos que o "muito", e sempre sobram partes claras nos ombros, braços e lados. (recomendada)
+   - Riscos: na luta escura, a névoa no máximo ainda confundir (média; alto; baixar o teto no
+     jogo); o jogador achar que a mancha é a vida dele (média; médio; não ligar as duas
+     coisas); sangue forte subir a classificação de idade na loja (média; médio; reduzir).
+M) Menos: o máximo passa a ser perto do "pouco" da prancha.
+   + Ele se lê sempre. - Risco: perde a sensação de ser consumido (alta; médio).
+O sangue da prancha é forte de propósito. Se achar demais, responda "S, com menos sangue".
+
+O que esta ficha não decide: quando a mancha aumenta, se ela sai entre as salas e a que ritmo.
+Isso fica para a etapa de arte que faz as sombras e o sangue.
+
+Custo: esta rodada, US$ 1,88 em 20 imagens. Depois do sim, de US$ 0,50 a 1 no modelo 3D
+(estimativa pela rodada do modelo anterior).
+Dá para voltar atrás? Sim, fácil até o modelo ficar pronto. Depois, refaz-se o corpo; os
+movimentos se aproveitam.
+
+Recomendação: A e S. É o que você pediu ao pé da letra e a roupa em que a mancha mais aparece.
+Segunda opinião (fable, viu as imagens antes de ler esta ficha): também A, "a mais humana e a
+única sem gola nem costura cortando a mancha", embora a ache perto de pijama. Aprovou a mancha,
+mas pediu teto menor para a névoa, de 40 a 50%; por isso baixamos de 60% para metade.
+Se você não responder: o modelo novo espera; o jogo de prova segue com o protagonista de
+manto, e o resto da arte continua.
+
+Responda: por exemplo "A e S", outra letra, letra + ajuste, ou "explica melhor".
+```
+
+Nota para o modelo 3D (técnica, não é pergunta):
+- **Mancha:** uma máscara única em tons de cinza no mapa do corpo, em que cada ponto diz em que momento suja (peito e mão direita primeiro, sapatos por último), e um número de 0 a 1 por personagem que o shader `LastResort/Pessoa` compara com ela. Preto ou vermelho sai do número do filtro que já existe, sem segunda textura de mancha. Com o filtro, a borda se move devagar e solta fiapos de névoa; sem ele, fica parada, com brilho de molhado. O teto fica na própria máscara: o que nunca suja (ombros, faixas dos braços, lados, rosto e cabelo) não recebe valor.
+- **Mapa do corpo:** a máscara exige que frente, costas, braços e pernas não dividam o mesmo pedaço da textura (sem espelhar), senão a mancha se repete nos dois lados.
+- **Reaproveita do modelo atual:** os 52 ossos do esqueleto e o osso do cano, os 22 movimentos (sem as curvas do manto), os alcances medidos dos golpes, o `Cano.fbx`, os scripts e o processo. Cabeça e mãos são candidatas; o rosto sem capuz já existe em `Protagonista_Cor_SemCapuz.jpg`.
+- **Sai:** capuz, manto e os 18 ossos do manto. **Não basta esconder o manto:** a camisa embaixo dele está afundada; o corpo vestido é refeito, com pesos novos.
+- **Referência da camisa:** `11-heroi-branco-a-camisa.jpg` (por dentro da calça, sem punho nem barra canelada), não as imagens manchadas.
+- **A conferir no jogo:** o branco do herói contra o arco claro do golpe e os números de dano; os fiapos de névoa, mais fracos que os dos inimigos para não parecer um deles; o branco sob a luz da sala (nas imagens nada estourou), a névoa no máximo nos cantos escuros e o rosto, que agora fica à mostra em todas as cenas.
