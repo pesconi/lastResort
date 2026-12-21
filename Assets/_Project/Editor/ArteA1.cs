@@ -36,17 +36,12 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Configura o modelo como Humanoid, separa os clipes e mantém a curva do osso extra (a arma), que não é do corpo.</summary>
-        static void ImportCharacter(string model, string maskPath, string extraBone)
-        {
-            var importer = (ModelImporter)AssetImporter.GetAtPath(model);
-            importer.animationType = ModelImporterAnimationType.Human;
-            importer.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            importer.materialImportMode = ModelImporterMaterialImportMode.None;
-            importer.importCameras = importer.importLights = importer.importBlendShapes = false;
-            importer.isReadable = true; // a fumaça nasce da superfície da malha em movimento
-            importer.animationCompression = ModelImporterAnimationCompression.Optimal;
-            importer.SaveAndReimport();
+        internal static void ImportCharacter(string model, string maskPath, params string[] extraBones) => ImportCharacter(model, null, maskPath, extraBones);
 
+        /// <summary><paramref name="body"/>: avatar do modelo, para o arquivo que só traz clipes (sem malha ele não tem pose de repouso própria).</summary>
+        internal static void ImportCharacter(string model, Avatar body, string maskPath, params string[] extraBones)
+        {
+            var importer = ImportHumanoid(model, body);
             var root = AssetDatabase.LoadAssetAtPath<GameObject>(model).transform;
             var mask = AssetDatabase.LoadAssetAtPath<AvatarMask>(maskPath);
             bool isNew = mask == null;
@@ -55,7 +50,7 @@ namespace LastResort.EditorTools
             mask.transformCount = 0;
             mask.AddTransformPath(root);
             for (int i = 0; i < mask.transformCount; i++)
-                mask.SetTransformActive(i, mask.GetTransformPath(i).EndsWith("/" + extraBone, StringComparison.Ordinal));
+                mask.SetTransformActive(i, extraBones.Any(b => mask.GetTransformPath(i).EndsWith("/" + b, StringComparison.Ordinal)));
             if (isNew) AssetDatabase.CreateAsset(mask, maskPath); else EditorUtility.SetDirty(mask);
 
             var clips = importer.defaultClipAnimations;
@@ -73,10 +68,25 @@ namespace LastResort.EditorTools
             importer.SaveAndReimport();
         }
 
+        /// <summary>Modelo com esqueleto humanoide próprio, sem material, câmera nem luz (serve ao modelo sem clipes e ao arquivo de clipes).</summary>
+        internal static ModelImporter ImportHumanoid(string model, Avatar body = null)
+        {
+            var importer = (ModelImporter)AssetImporter.GetAtPath(model);
+            importer.animationType = ModelImporterAnimationType.Human;
+            importer.avatarSetup = body == null ? ModelImporterAvatarSetup.CreateFromThisModel : ModelImporterAvatarSetup.CopyFromOther;
+            if (body != null) importer.sourceAvatar = body;
+            importer.materialImportMode = ModelImporterMaterialImportMode.None;
+            importer.importCameras = importer.importLights = importer.importBlendShapes = false;
+            importer.isReadable = true; // a fumaça nasce da superfície da malha em movimento
+            importer.animationCompression = ModelImporterAnimationCompression.Optimal;
+            importer.SaveAndReimport();
+            return importer;
+        }
+
         static AnimationClip Clip(string model, string name) =>
             AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().First(c => c.name == name);
 
-        static AnimatorController BuildController(string model, string path)
+        internal static AnimatorController BuildController(string model, string path)
         {
             var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(path);
             if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(path);

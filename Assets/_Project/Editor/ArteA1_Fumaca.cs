@@ -112,7 +112,7 @@ namespace LastResort.EditorTools
             foreach (float wait in Steps(PlayerScript(errors, player))) yield return wait;
         }
 
-        static IEnumerable<float> Steps(IEnumerator<float> steps) { while (steps.MoveNext()) yield return steps.Current; }
+        internal static IEnumerable<float> Steps(IEnumerator<float> steps) { while (steps.MoveNext()) yield return steps.Current; }
 
         const float RunMeters = 4.6f; // 0,75 s de corrida
 

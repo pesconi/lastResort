@@ -60,7 +60,7 @@ namespace LastResort.EditorTools
 
         static Vector3 Min(System.Collections.Generic.IEnumerable<Vector3> points) => points.Aggregate(Vector3.positiveInfinity, Vector3.Min);
 
-        static Material PersonMaterial(string path, string texture, bool eyes, float metal = 0f)
+        internal static Material PersonMaterial(string path, string texture, bool eyes, float metal = 0f)
         {
             var mat = LoadOrCreate(path, "LastResort/Pessoa");
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texture));
@@ -85,7 +85,7 @@ namespace LastResort.EditorTools
             return mat;
         }
 
-        static GameObject BuildPerson(string model, string controller, string prefabPath, float clipSpeed, bool shadow, System.Func<Renderer, Material> material)
+        internal static GameObject BuildPerson(string model, string controller, string prefabPath, float clipSpeed, bool shadow, System.Func<Renderer, Material> material)
         {
             var root = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(model));
             root.name = System.IO.Path.GetFileNameWithoutExtension(prefabPath);
@@ -112,7 +112,7 @@ namespace LastResort.EditorTools
             so.FindProperty("hasShadow").boolValue = shadow;
             if (shadow)
             {
-                so.FindProperty("smoke").objectReferenceValue = Smoke(root.transform, skins.First(s => s.name != "Cano"));
+                so.FindProperty("smoke").objectReferenceValue = Smoke(root.transform, skins.FirstOrDefault(s => s.name == "Corpo") ?? skins.First(s => s.name != "Cano"));
                 so.FindProperty("groundGlow").objectReferenceValue = GroundGlow(root.transform);
             }
             so.ApplyModifiedPropertiesWithoutUndo();

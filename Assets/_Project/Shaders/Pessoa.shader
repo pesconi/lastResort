@@ -20,6 +20,7 @@ Shader "LastResort/Pessoa"
         _Brilho("Brilho de metal", Range(0, 3)) = 0
         _RaioOlho("Raio do olho (0 = sem olhos)", Float) = 0.013
         _Desfiar("Desfiado da borda", Range(0, 0.6)) = 0.34
+        _SoCurva("Fio de luz so onde a superficie curva (1 = pano liso nao acende)", Range(0, 1)) = 0
         _Filtro("Filtro", Range(0, 1)) = 0
         _Sumir("Sumir", Range(0, 1)) = 0
         _Olhos("Olhos acesos", Range(0, 1)) = 1
@@ -150,7 +151,9 @@ Shader "LastResort/Pessoa"
 
                     half cima = smoothstep(0.15h, 0.85h, n.y);
                     half3 fioDeLuz = lerp(_FioDeLuz.rgb, _LR_ContornoQuente.rgb * 0.5h, saturate(_LR_Falha * 1.5h));
-                    cor = _CorSombra.rgb + fioDeLuz * (cima * fresnel * fresnel * fresnel * fresnel * (0.55h + 0.45h * fio));
+                    // Pano grande e liso (o avental) visto de raspão acenderia inteiro: ali o fio fica só na dobra e na beira.
+                    half curva = smoothstep(3.0, 11.0, length(fwidth(n)) / max(1e-5, length(fwidth(i.positionWS))));
+                    cor = _CorSombra.rgb + fioDeLuz * (lerp(1.0h, curva, _SoCurva) * cima * fresnel * fresnel * fresnel * fresnel * (0.55h + 0.45h * fio));
                     if (frente && _RaioOlho > 0.0h)
                     {
                         // De longe o olho não pode ficar menor que um ponto da tela.

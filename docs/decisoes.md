@@ -1124,6 +1124,18 @@ antigos pelos novos quando todos estiverem prontos, para não misturar os dois e
 - **Restos da prova:** o rodapé foi para baixo do painel do setor; o pé do dublê descia rente ao chão ainda indo com o corpo, e agora volta antes de tocar (escorregava de 20% a 29% do caminho para a frente e os lados, agora de 3% a 7%; `volta` em `perna`, `arte/a1/scripts/lib.py`); o dublê ganhou um fio de luz azul (`_FioPessoa` no shader, preto para todos os outros).
 - **Achado fora desta fatia, não corrigido:** empurrado contra a parede, o jogador pode subir na base dela, sair da área andável e ficar preso; os inimigos param de atacar. Em 2 casos ele caiu para fora da sala: (8,32; -3,24; 9,26) no chefão 1 e (9,37; -3,09; 7,44) no chefão 3. Outros pontos: (-4,58; 0,34; 8,76), (5,27; 1,04; -9,05), (-8,60; 0,74; -1,07). Visto com o jogo a 4 vezes a velocidade e o jogador imortal; falta confirmar em velocidade normal.
 
+## Arte A2a, parte 3 (item c): os quatro inimigos do setor 1 com modelo e movimento próprios (2026-12-21, decisões técnicas)
+
+- **O que entrou, só no atalho `-lr-teste arte`:** Perseguidora, Atirador, Aríete e Soldadora com os modelos definitivos. Os quatro foram aceitos pela Unity como Humanoid. Cada um tem parado, andar, golpe, tomar golpe e cair; o combate dá o tempo e o clipe só acompanha (aviso até 0,5 do clipe, impacto até 0,6, recuperação até 1). Nenhum número, colisor, alcance ou tempo mudou; o protagonista segue sendo o manequim.
+- **Golpes:** a Perseguidora abre os ganchos e salta baixa; o Atirador encara a mira e recua com o tiro; o Aríete se agacha e vai de ombro, com o braço da ombreira sempre baixo (levantado, a peça escorrega); a Soldadora ergue o maçarico e o desce sobre o chão.
+- **Tiro pela boca do cano:** a pose foi ajustada até o cano encontrar o ponto onde o combate já criava o projétil. Diferença medida em luta: 0,001 m. O ponto do combate não mudou.
+- **Queda:** o tanque da Soldadora termina a 0,31 m do chão, não entra. Parados no chão, todos ficam a no máximo 0,05 m para dentro, menos a ponta da trança da Perseguidora (0,10 m). Durante a queda, por instantes, até 0,14 m (Aríete).
+- **Sombra igual à do Civil**, com o mesmo material e a mesma ponte. Duas correções: (1) o avental da Soldadora, liso e grande, acendia inteiro de raspão; nele o fio de luz fica só onde a superfície curva (`_SoCurva`, desligado em todos os outros); (2) quem nascia no meio de um quadro aparecia como pessoa por cerca de 1 s antes de escurecer (`PersonLook.BirthFilter`).
+- **Avatar dos clipes:** o FBX só com esqueleto usa o avatar do próprio modelo. Com avatar próprio, a mão ficava 0,56 m fora e os pés entravam no chão.
+- **Salas do atalho:** a cápsula mostra um de cada; em cada sala, onda 1 com Perseguidora, Atirador, Soldadora e Civil, onda 2 com os cinco. As fumaças da A1 pedem as salas antigas, só com Civis (`ArtProof.OnlyCivilians`).
+- **Refazer a importação** (modelo novo, por exemplo os ganchos da Perseguidora): `bash C:/Projects/lastResort-builds/arte/a2a/scripts/leva.sh` e depois `val/a2a.sh MontarElenco quit`.
+- **Falta para a próxima entrega:** corrigir o jogador preso na parede, depois pacote, `.exe` e vídeo. `ArtProofRun` e `ArtCostRun` (fotos e custo no `.exe`) foram feitos para salas só de Civis e não foram revistos.
+
 ## Protagonista de manto, sem o óculo: ficha para o dono (2026-12-21)
 
 ```text

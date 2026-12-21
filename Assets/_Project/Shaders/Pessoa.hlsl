@@ -23,6 +23,7 @@ CBUFFER_START(UnityPerMaterial)
     half _RaioOlho;
     half4 _FioPessoa;
     half _Desfiar;
+    half _SoCurva;
     half _Filtro;
     half _Sumir;
     half _Olhos;

@@ -21,7 +21,7 @@ namespace LastResort.EditorTools
         const string CaptureDir = @"C:\Projects\lastResort-builds\capturas-arte-a1";
 
         /// <summary>Roda um roteiro em Play pelo menu, no atalho <c>arte</c>, com pasta temporária. Cada <c>yield</c> devolve quantos segundos esperar.</summary>
-        static void RunScript(string tag, float limit, Func<List<string>, IEnumerator<float>> script)
+        internal static void RunScript(string tag, float limit, Func<List<string>, IEnumerator<float>> script, bool onlyCivilians = true)
         {
             string folder = Path.Combine(Path.GetTempPath(), "lastresort-arte-" + Guid.NewGuid().ToString("N"));
             IEnumerator<float> steps = null;
@@ -39,6 +39,7 @@ namespace LastResort.EditorTools
                     if (menu == null || frame < 3) return;
                     Directory.CreateDirectory(folder);
                     TestStart.Activate(TestStartMode.Art, folder);
+                    ArtProof.OnlyCivilians = onlyCivilians;
                     menu.StartTestIfPending();
                     steps = script(errors);
                     resumeAt = now + 2f;
@@ -69,7 +70,7 @@ namespace LastResort.EditorTools
         static CivilianEnemy[] Civilians => Object.FindObjectsByType<CivilianEnemy>().Where(c => !c.Combatant.IsDead).ToArray();
 
         /// <summary>Vai à sala seguinte da tentativa, como a porta faria.</summary>
-        static void NextRoom()
+        internal static void NextRoom()
         {
             RunState.Advance(-1);
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);

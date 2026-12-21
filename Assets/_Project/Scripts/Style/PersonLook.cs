@@ -48,17 +48,25 @@ namespace LastResort.Style
         /// <summary>Ainda não desenhou nenhum quadro: quem nasce agora já nasce com o filtro certo, sem transição.</summary>
         public bool IsNew { get; private set; } = true;
 
+        /// <summary>O filtro com que nasce quem tem sombra: nem no primeiro quadro ela aparece como pessoa.</summary>
+        public static float BirthFilter { get; set; }
+
         void OnEnable() => All.Add(this);
         void OnDisable() => All.Remove(this);
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() => All.Clear();
+        static void ResetStatics()
+        {
+            All.Clear();
+            BirthFilter = 0f;
+        }
 
         void Awake()
         {
             block = new MaterialPropertyBlock();
             glowBlock = new MaterialPropertyBlock();
             seed = Random.value * 10f;
+            if (hasShadow) filter = target = BirthFilter;
             Write();
         }
 

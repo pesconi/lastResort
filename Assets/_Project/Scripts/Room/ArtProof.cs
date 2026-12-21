@@ -12,7 +12,7 @@ using UnityEngine.InputSystem;
 namespace LastResort.Room
 {
     /// <summary>
-    /// Prova de arte (Arte A1), só com <c>-lr-teste arte</c>: veste o Civil e o jogador com os modelos novos, põe Civis de vitrine na
+    /// Prova de arte (Arte A1 e A2a), só com <c>-lr-teste arte</c>: veste os inimigos e o jogador com os modelos novos, põe um de cada na
     /// cápsula (a sala limpa) e liga a tecla F1 (filtro). Só o desenho muda; no jogo normal nada disto existe.
     /// </summary>
     public sealed class ArtProof : MonoBehaviour
@@ -22,12 +22,16 @@ namespace LastResort.Room
         /// <summary>O filtro escolhido vale de uma sala para a outra.</summary>
         public static bool FilterOn { get; private set; } = true;
 
+        /// <summary>Só as fumaças e capturas da A1: salas e vitrine com Civis, como na prova que o dono aprovou.</summary>
+        public static bool OnlyCivilians { get; set; }
+
         public static bool Enabled => TestStart.Active && TestStart.Mode == TestStartMode.Art;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
             FilterOn = true;
+            OnlyCivilians = false;
         }
 
         ArtProofKit kit;
@@ -37,7 +41,7 @@ namespace LastResort.Room
         GUIStyle label;
 
         /// <summary>Chamado pelo <see cref="RoomLoader"/> antes de os inimigos nascerem: o molde já sai vestido.</summary>
-        public static ArtProof Install(PlayerController player, EnemyBrain civilianTemplate, bool cleanRoom)
+        public static ArtProof Install(PlayerController player, System.Func<EnemyRole, EnemyBrain> templateOf, bool cleanRoom)
         {
             var kit = Resources.Load<ArtProofKit>(KitPath);
             if (kit == null)
@@ -48,10 +52,26 @@ namespace LastResort.Room
             var proof = new GameObject("Prova de arte").AddComponent<ArtProof>();
             proof.kit = kit;
             proof.player = player;
-            if (civilianTemplate != null) Dress(civilianTemplate.transform, kit.civilian, "Visual");
+            var civilian = templateOf(EnemyRole.Civilian);
+            if (civilian != null) Dress(civilian.transform, kit.civilian, "Visual");
+            foreach (var entry in kit.cast)
+            {
+                var template = templateOf(entry.role);
+                if (template == null || entry.model == null) continue;
+                HideGrey(template.transform);
+                Dress(template.transform, entry.model);
+            }
             if (kit.player != null) Dress(player.transform, kit.player, "Corpo", "Frente");
             if (cleanRoom) proof.PlaceShowcase();
             return proof;
+        }
+
+        /// <summary>Apaga toda forma cinza do molde, menos o aviso do golpe (a linha de mira, a faixa no chão).</summary>
+        static void HideGrey(Transform body)
+        {
+            var warning = body.Find("Aviso");
+            foreach (var r in body.GetComponentsInChildren<Renderer>(true))
+                if (warning == null || !r.transform.IsChildOf(warning)) r.enabled = false;
         }
 
         /// <summary>Esconde as formas cinza e põe o modelo no lugar. Colisor, agente, aviso do chão e luz ficam como estão.</summary>
@@ -77,15 +97,25 @@ namespace LastResort.Room
             (-2.4f, -5.4f, 200f, CharacterAct.Strike), (4.6f, 3.2f, 235f, CharacterAct.Move),
         };
 
+        /// <summary>Um de cada, na ordem do conjunto; o que não muda de lugar é o Civil que hesita.</summary>
+        static readonly (float right, float ahead, float turn, CharacterAct act)[] CastStands =
+        {
+            (-1.6f, 4.4f, 180f, CharacterAct.Strike), (4.6f, 3.2f, 235f, CharacterAct.Strike),
+            (-2.4f, -5.4f, 200f, CharacterAct.Strike), (1.6f, 4.6f, 205f, CharacterAct.Strike),
+        };
+
         void PlaceShowcase()
         {
             // Relativo à câmera, para ficarem em arco diante do jogador, de frente para quem olha.
             Vector3 ahead = new Vector3(0.7071f, 0f, 0.7071f), right = new Vector3(0.7071f, 0f, -0.7071f);
-            foreach (var s in Stands)
+            bool mixed = !OnlyCivilians && kit.cast.Length > 0;
+            for (int i = 0; i < (mixed ? 1 + Mathf.Min(kit.cast.Length, CastStands.Length) : Stands.Length); i++)
             {
+                var s = mixed && i > 0 ? CastStands[i - 1] : Stands[i];
+                var model = mixed && i > 0 ? kit.cast[i - 1].model : kit.civilian;
                 Vector3 at = player.transform.position + right * s.right + ahead * s.ahead;
                 if (!NavMesh.SamplePosition(at, out var hit, 3f, NavMesh.AllAreas)) continue;
-                var go = Instantiate(kit.civilian, hit.position, Quaternion.Euler(0f, 45f + s.turn, 0f), transform);
+                var go = Instantiate(model, hit.position, Quaternion.Euler(0f, 45f + s.turn, 0f), transform);
                 go.name = "Vitrine";
                 showcase.Add((go.GetComponent<CharacterAnimator>(), s.act));
             }
@@ -100,6 +130,7 @@ namespace LastResort.Room
             foreach (var (body, act) in showcase)
                 body.Pose(act, act == CharacterAct.Strike ? Mathf.Repeat(Time.time / 2.6f, 1f) : 0f);
 
+            PersonLook.BirthFilter = FilterOn ? 1f : 0f;
             foreach (var look in PersonLook.All)
                 if (look.HasShadow) look.SetFilter(FilterOn ? 1f : 0f, look.IsNew);
         }

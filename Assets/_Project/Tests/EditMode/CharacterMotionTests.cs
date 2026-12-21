@@ -1,3 +1,4 @@
+using System.Linq;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Style;
@@ -90,7 +91,7 @@ namespace LastResort.Tests
         {
             var kit = Resources.Load<ArtProofKit>("ProvaArte");
             Assert.IsNotNull(kit);
-            foreach (var model in new[] { kit.civilian, kit.player })
+            foreach (var model in kit.cast.Select(c => c.model).Concat(new[] { kit.civilian, kit.player }))
             {
                 Assert.IsNotNull(model);
                 Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true), model.name + " não pode ter colisor");
@@ -100,6 +101,24 @@ namespace LastResort.Tests
                 Assert.IsFalse(bridge.Animator.applyRootMotion, "quem move o corpo é o jogo");
                 Assert.IsTrue(bridge.Animator.avatar.isHuman);
                 Assert.IsTrue(bridge.Animator.runtimeAnimatorController.animationClips.Length >= 6);
+            }
+        }
+
+        [Test]
+        public void TheCastCoversTheOtherFourKindsOnce()
+        {
+            var kit = Resources.Load<ArtProofKit>("ProvaArte");
+            CollectionAssert.AreEquivalent(new[] { EnemyRole.Light, EnemyRole.Ranged, EnemyRole.Heavy, EnemyRole.Welder }, kit.cast.Select(c => c.role));
+            foreach (var entry in kit.cast)
+            {
+                Assert.IsTrue(entry.model.GetComponent<PersonLook>().HasShadow, entry.model.name);
+                // Aviso em contorno no corpo e em cada peça; olhos só no corpo.
+                foreach (var renderer in entry.model.GetComponentsInChildren<SkinnedMeshRenderer>())
+                {
+                    Assert.Greater(renderer.sharedMaterial.GetFloat("_Contorno"), 0f, entry.model.name + "/" + renderer.name);
+                    Assert.IsNotNull(renderer.sharedMaterial.GetTexture("_BaseMap"), entry.model.name + "/" + renderer.name);
+                }
+                Assert.IsTrue(entry.model.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.sharedMaterial.GetFloat("_RaioOlho") > 0f), entry.model.name);
             }
         }
 

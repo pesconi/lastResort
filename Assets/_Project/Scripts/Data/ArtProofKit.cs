@@ -8,7 +8,16 @@ namespace LastResort.Data
     {
         [Tooltip("Modelo do Civil armado.")]
         public GameObject civilian;
+        [Tooltip("Modelos dos outros inimigos, por papel no combate (Arte A2a).")]
+        public CastModel[] cast = System.Array.Empty<CastModel>();
         [Tooltip("Modelo do protagonista (hoje, um dublê provisório). Trocar o modelo é trocar esta referência.")]
         public GameObject player;
+
+        [System.Serializable]
+        public struct CastModel
+        {
+            public EnemyRole role;
+            public GameObject model;
+        }
     }
 }
