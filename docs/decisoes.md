@@ -994,3 +994,84 @@ Responda: letra, ou letra + ajuste (ex.: "A, mas o Corredor mais velho"), ou "ex
 - **Contraste sem mudar o clima:** clarão fraco no chão só em volta de cada sombra (`ClaraoChao`), em vez de clarear a sala.
 - **Módulo de partículas da Unity ligado** no manifesto (oficial, gratuito), para a fumaça.
 - **Só no atalho `-lr-teste arte`:** o molde do Civil é vestido na carga da sala; a cena e o jogo normal não mudam.
+
+## Três versões do protagonista: ficha para o dono (2026-12-21)
+
+```text
+DECISÃO D-ARTE-5 — Quem você vai controlar: qual das três versões vira o protagonista
+
+O que você está aprovando: "O protagonista passa a ser a versão 2, o manto: homem de cerca de
+43 anos, roupa clara recém-impressa, manto rígido em degraus só no ombro esquerdo com borda
+laranja, visor de duas lentes de tamanhos diferentes e lâmina curta. Ele já pode ganhar a
+folha de quatro vistas e virar personagem 3D." (texto da opção 2; nas outras muda a descrição)
+
+Por que agora: a prova jogável já tem o inimigo Civil com o modelo novo. O protagonista só
+entra nela depois desta escolha. As imagens da tela de jogo e do golpe também esperam para
+trocar a roupa dele.
+
+Onde ver: docs/arte/conceito/prancha-5-protagonista.jpg, feita para o celular. Cada versão
+aparece de frente, de cima, na sala e no tamanho real do jogo. No fim, as três lado a lado e
+só o contorno.
+
+Contexto que você precisa saber:
+- Você aprovou as outras imagens e recusou o protagonista anterior: o visor parecia venda, a
+  roupa era lisa demais e não havia ideia de corpo impresso. (decisão sua, 2026-12-21)
+- No jogo ele tem cerca de 115 pixels de altura em Full HD. A essa distância o que se vê é cor,
+  contorno e movimento; rosto e linhas finas somem. (medido)
+- A história esconde do jogador, até o setor 3, que ele é uma cópia fabricada. No começo ele
+  tem de passar por soldado humano. (regra da história)
+- Comum às três: mesma idade, olhos sempre cobertos, linhas finas de impressão na pele e na
+  roupa, tudo novo demais, cor clara, lâmina curta, laranja como cor de destaque.
+- As imagens mostram a ideia. A folha de quatro vistas, com as costas, vem depois da escolha:
+  ninguém viu ainda nenhuma das três por trás. O modelo 3D perde parte do acabamento. (fato)
+- Laranja também é a cor da luz da porta e de lâmpadas da sala. Na imagem parada não
+  confundiu, mas não testamos em combate. (inferência nossa)
+- Custo desta rodada: US$ 1,76 por 22 imagens, direto na OpenAI, cujos termos passam a imagem
+  ao cliente. (medido)
+
+Opções:
+1) O anel — um anel grosso e rígido nos ombros, como a gola de um escafandro sem o capacete.
+   + O contorno mais original; de cima, a cabeça fica dentro de um círculo. Peça simples de
+     modelar, presa ao peito. Parece lacre de cápsula e não entrega a história.
+   - Riscos: ficar cômico, com cara de boia ou travesseiro de pescoço, num jogo trágico
+     (média; alto; só se vê em movimento); o anel atravessar queixo e braços na esquiva e no
+     golpe (média; médio; diminuir o anel).
+2) O manto — um manto curto e rígido, em degraus, só no ombro esquerdo; a borda laranja cruza
+   o peito.
+   + O tom mais sério. A diagonal laranja ainda se vê no tamanho do jogo, embora fina; o
+     braço da lâmina fica livre e o segredo está guardado.
+   - Riscos: é a ideia menos original, lembra andarilhos de faroeste e de ficção científica
+     (alta; baixo a médio; os degraus de impressão e o visor de duas lentes diferenciam); o
+     manto grudar no braço no modelo gerado ou atravessar o corpo na esquiva (média; médio;
+     modelar o manto como peça separada, presa ao ombro); só pelo contorno, sem cor, parece um
+     homem de casaco (média; baixo); de costas, que é metade do tempo de jogo, a diagonal pode
+     não aparecer (média; médio; a folha de quatro vistas mostra isso antes do 3D, e a borda
+     pode ser engrossada); as duas lentes saltadas ficarem cômicas de perto (baixa; baixo;
+     achatar as lentes).
+3) O braço cru — o braço esquerdo saiu da máquina sem acabamento, em camadas laranja.
+   + A imagem mais marcante e a única que diz "impresso" sozinha. Nenhuma peça extra para
+     animar.
+   - Riscos: entregar cedo demais que ele foi fabricado (alta; alto; daria para tratar como
+     prótese ou curativo, mudando o desenho ou o texto do começo); lembrar personagens de
+     braço marcante, como Hellboy e Soldado Invernal (média; médio); só pelo contorno é um
+     homem comum (alta; baixo, porque a cor resolve).
+4) Pedir ajuste ou mistura (ex.: "2 com o visor da 1") antes de escolher.
+   + Sai mais perto do que você imagina.
+   - Riscos: a prova continua com o boneco de hoje por mais uma rodada (certa; baixo).
+
+Custo: na 1, 2 ou 3, cerca de US$ 0,30 em imagens (quatro vistas e a troca da roupa nas duas
+imagens antigas) e US$ 0,50 a 1 no modelo 3D. Na 4, cerca de US$ 0,10 por imagem refeita.
+Dá para voltar atrás? Sim, fácil até o modelo 3D ficar pronto; depois, refaz-se o modelo e
+parte das animações.
+
+Recomendação: 2 — é a que mantém o tom e o segredo da história, com um sinal próprio que ainda
+se vê no tamanho do jogo. Se de costas ela não funcionar, corrigimos na folha, antes do 3D. A 3 é a mais forte como imagem, mas conta o final no primeiro minuto.
+Segunda opinião (fable): também escolhe a 2: "é a única que guarda o segredo sem virar piada, e o
+braço do golpe fica livre. O preço é ser a menos original; quem decide se ela funciona é a
+vista de costas, que ainda não existe." Na primeira passada pediu três correções (visor do
+manto, braço grosso demais na 3, anel mole na sala), todas feitas e conferidas por ele.
+Ponto tolerável que sobrou: na 3, a lente parece mudar de olho entre as duas vistas.
+Se você não responder: a prova segue só com o Civil armado; o protagonista espera.
+
+Responda: 1, 2 ou 3, ou número + ajuste (ex.: "2, com o manto menor"), ou "explica melhor".
+```

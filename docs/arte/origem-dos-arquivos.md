@@ -9,3 +9,12 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | `Assets/_Project/Arte/Civil/Civil_Cor.jpg` | Textura do mesmo modelo do Tripo, reduzida de 4K para 2K | Sim | Igual à malha |
 | `Assets/_Project/Arte/Civil/Cano_Cor.png` | Textura gerada por script próprio (`cano_tex.py`) | Código escrito com assistência de IA | Nossa |
 | `Assets/_Project/Arte/Fumaca/Fiapos.png` | Fiapos de fumaça desenhados por script próprio (`fumaca_tex.py`) | Código escrito com assistência de IA | Nossa |
+
+## Imagens de conceito (não vão para o jogo)
+
+| Arquivo | Como foi feito | IA? | Licença |
+| --- | --- | --- | --- |
+| `docs/arte/conceito/09-protagonista-*.jpg` (três versões: frente, de cima e na sala) | GPT Image 2.6 (`gpt-image-2.6-sunburst`), direto na OpenAI, com a 1B como referência de estilo e a imagem 2 como sala. Textos em `p5base.py`, `p5a.py` a `p5d.py`; originais `p5-g-*` e `p5-s-*` | Sim | Os termos da OpenAI passam a imagem ao cliente |
+| `docs/arte/conceito/prancha-5-protagonista.jpg` | Montagem das imagens acima por script próprio (`p5p.py`); o contorno é recortado da vista de cima | Só nas imagens | Igual às imagens |
+
+Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.
