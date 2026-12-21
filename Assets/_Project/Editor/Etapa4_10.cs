@@ -31,7 +31,7 @@ namespace LastResort.EditorTools
         /// <summary>Mede a estrutura do ciclo com o piloto que luta: <c>-executeMethod LastResort.EditorTools.Etapa4_10.Medir</c> (sem <c>-quit</c>).</summary>
         public static void Medir() => Run("Etapa4_10m", fight: true, timeout: 3000f);
 
-        static void Run(string tag, bool fight, float timeout)
+        internal static void Run(string tag, bool fight, float timeout, System.Action eachFrame = null, System.Action atEnd = null)
         {
             AudioListener.volume = 0f;
             string folder = Path.Combine(Path.GetTempPath(), "lastresort-ciclo-" + System.Guid.NewGuid().ToString("N"));
@@ -50,6 +50,7 @@ namespace LastResort.EditorTools
             SmokeRunner.Run(Etapa3_5.MenuScenePath, tag, int.MaxValue, (frame, errors) =>
             {
                 if (done) return;
+                eachFrame?.Invoke();
                 float now = Time.unscaledTime;
                 if (start < 0f) start = now;
                 if (pilot == null)
@@ -82,6 +83,7 @@ namespace LastResort.EditorTools
             void Finish(List<string> errors)
             {
                 done = true;
+                atEnd?.Invoke();
                 foreach (var w in warnings)
                 {
                     Debug.Log("[" + tag + "] aviso no log: " + w);

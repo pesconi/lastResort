@@ -186,6 +186,7 @@ namespace LastResort.EditorTools
                 Debug.LogError("[Etapa3] Jogador (PlayerController) não encontrado em " + Etapa2.ScenePath);
                 return;
             }
+            ArteA2a.WireCamera(player);
 
             var exit = BuildDoor(player.transform, trim, cold, warm);
             var types = Etapa4_1.EnsureEnemies();

@@ -14,8 +14,8 @@ using UnityEngine.InputSystem.LowLevel;
 namespace LastResort.Diagnostics
 {
     /// <summary>
-    /// Confere a prova de arte dentro do <c>.exe</c> (só com <c>-lr-teste arte -lr-arte-fotos PASTA</c>): aperta F1 e F2 de verdade logo na
-    /// primeira sala, fotografa a troca desde o primeiro quadro, mede o quadro com 8 Civis e fecha o jogo. Nada disto existe sem o argumento.
+    /// Confere a prova de arte dentro do <c>.exe</c> (só com <c>-lr-teste arte -lr-arte-fotos PASTA</c>): aperta F1 de verdade logo na
+    /// primeira sala, fotografa a troca desde o primeiro quadro e fecha o jogo. Nada disto existe sem o argumento.
     /// </summary>
     public sealed class ArtProofRun : MonoBehaviour
     {
@@ -23,7 +23,6 @@ namespace LastResort.Diagnostics
         /// <summary>Em vez das fotos e da medida, grava um trecho curto (quadros RGB crus) andando na cápsula e trocando o filtro.</summary>
         const string VideoArg = "-lr-arte-video";
         const int VideoFps = 25;
-        const int Crowd = 8;
         string folder;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -52,6 +51,13 @@ namespace LastResort.Diagnostics
                 Application.Quit(0);
                 yield break;
             }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), ArtCostRun.Arg) >= 0)
+            {
+                yield return ArtCostRun.Run();
+                Debug.Log("[ArtProofRun] fim");
+                Application.Quit(0);
+                yield break;
+            }
             yield return Shot("1-sombra");
             yield return Press(keys, Key.F1);
             yield return Shot("2-primeiro-f1-comeco");
@@ -59,27 +65,6 @@ namespace LastResort.Diagnostics
             yield return Shot("3-primeiro-f1-meio");
             yield return new WaitForSecondsRealtime(1.4f);
             yield return Shot("4-pessoa");
-            yield return Press(keys, Key.F2);
-            yield return new WaitForSecondsRealtime(1f);
-            yield return Shot("5-pessoa-perto");
-            yield return Press(keys, Key.F2);
-            yield return Press(keys, Key.F1);
-            yield return new WaitForSecondsRealtime(2f);
-
-            QualitySettings.vSyncCount = 0;
-            Application.targetFrameRate = -1;
-            foreach (var look in PersonLook.All.ToArray()) look.gameObject.SetActive(false);
-            yield return Measure("sem Civis");
-            var kit = Resources.Load<ArtProofKit>(ArtProof.KitPath);
-            Vector3 center = Camera.main.transform.position + Camera.main.transform.forward * (Camera.main.transform.position.y / -Camera.main.transform.forward.y);
-            for (int i = 0; i < Crowd; i++)
-                Instantiate(kit.civilian, center + new Vector3(i % 4 * 2f - 3f, 0f, i / 4 * 2.5f - 1f), Quaternion.Euler(0f, 200f + i * 15f, 0f));
-            yield return Measure(Crowd + " Civis em sombra");
-            yield return Shot("6-oito-sombras");
-            ArtProof.Set(false, false);
-            yield return new WaitForSecondsRealtime(1.6f);
-            yield return Measure(Crowd + " Civis como pessoa");
-            yield return Shot("7-oito-pessoas");
             Debug.Log("[ArtProofRun] fim");
             Application.Quit(0);
         }
@@ -115,7 +100,7 @@ namespace LastResort.Diagnostics
         static readonly (float until, Key[] keys)[] FilmScript =
         {
             (1.2f, new Key[0]), (2.2f, new[] { Key.D }), (3.0f, new[] { Key.W }), (3.4f, new Key[0]), (3.5f, new[] { Key.F1 }), (5.6f, new Key[0]),
-            (6.6f, new[] { Key.A }), (6.7f, new[] { Key.A, Key.Space }), (7.4f, new[] { Key.S }), (8.0f, new Key[0]), (8.1f, new[] { Key.F2 }),
+            (6.6f, new[] { Key.A }), (6.7f, new[] { Key.A, Key.Space }), (7.4f, new[] { Key.S }),
             (9.6f, new Key[0]), (9.7f, new[] { Key.F1 }), (12f, new Key[0]),
         };
 
@@ -145,20 +130,6 @@ namespace LastResort.Diagnostics
                 }
             }
             Destroy(picture);
-        }
-
-        static IEnumerator Measure(string what)
-        {
-            yield return new WaitForSecondsRealtime(2f);
-            var frames = new List<float>();
-            float until = Time.realtimeSinceStartup + 5f;
-            while (Time.realtimeSinceStartup < until)
-            {
-                yield return null;
-                frames.Add(Time.unscaledDeltaTime * 1000f);
-            }
-            frames.Sort();
-            Debug.Log(FormattableString.Invariant($"[ArtProofRun] {what}: media {frames.Average():F2} ms, mediana {frames[frames.Count / 2]:F2} ms, pior 1% {frames[(int)(frames.Count * 0.99f)]:F2} ms, {frames.Count} quadros, {Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName}"));
         }
     }
 }

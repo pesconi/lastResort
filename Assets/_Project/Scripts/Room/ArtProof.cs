@@ -12,7 +12,7 @@ namespace LastResort.Room
 {
     /// <summary>
     /// Prova de arte (Arte A1), só com <c>-lr-teste arte</c>: veste o Civil e o jogador com os modelos novos, põe Civis de vitrine na
-    /// cápsula (a sala limpa) e liga duas teclas, F1 (filtro) e F2 (câmera). Só o desenho muda; no jogo normal nada disto existe.
+    /// cápsula (a sala limpa) e liga a tecla F1 (filtro). Só o desenho muda; no jogo normal nada disto existe.
     /// </summary>
     public sealed class ArtProof : MonoBehaviour
     {
@@ -20,7 +20,6 @@ namespace LastResort.Room
 
         /// <summary>O filtro escolhido vale de uma sala para a outra.</summary>
         public static bool FilterOn { get; private set; } = true;
-        public static bool CloseCamera { get; private set; }
 
         public static bool Enabled => TestStart.Active && TestStart.Mode == TestStartMode.Art;
 
@@ -28,14 +27,11 @@ namespace LastResort.Room
         static void ResetStatics()
         {
             FilterOn = true;
-            CloseCamera = false;
         }
 
         ArtProofKit kit;
         PlayerController player;
-        Camera view;
         MemoryOverlay memory;
-        float gameCameraSize;
         readonly List<(CharacterAnimator body, CharacterAct act)> showcase = new List<(CharacterAnimator, CharacterAct)>();
         GUIStyle label;
 
@@ -71,9 +67,6 @@ namespace LastResort.Room
 
         void Start()
         {
-            view = Camera.main;
-            if (view != null) gameCameraSize = view.orthographicSize;
-            if (view != null && CloseCamera) view.orthographicSize = kit.closeCameraSize;
             memory = FindAnyObjectByType<MemoryOverlay>();
         }
 
@@ -102,33 +95,22 @@ namespace LastResort.Room
             if (memory != null && memory.IsShowing) memory.Skip(); // a prova é de arte: sem memórias no caminho
             var keys = Keyboard.current;
             if (keys != null && keys.f1Key.wasPressedThisFrame) FilterOn = !FilterOn;
-            if (keys != null && keys.f2Key.wasPressedThisFrame) CloseCamera = !CloseCamera;
 
             foreach (var (body, act) in showcase)
                 body.Pose(act, act == CharacterAct.Strike ? Mathf.Repeat(Time.time / 2.6f, 1f) : 0f);
 
             foreach (var look in PersonLook.All)
                 if (look.HasShadow) look.SetFilter(FilterOn ? 1f : 0f, look.IsNew);
-
-            if (view == null) return;
-            float size = CloseCamera ? kit.closeCameraSize : gameCameraSize;
-            float step = Mathf.Abs(gameCameraSize - kit.closeCameraSize) / kit.cameraSeconds * Time.unscaledDeltaTime;
-            view.orthographicSize = Mathf.MoveTowards(view.orthographicSize, size, step);
         }
 
-        /// <summary>O mesmo que as teclas (fumaça e capturas).</summary>
-        public static void Set(bool filterOn, bool closeCamera)
-        {
-            FilterOn = filterOn;
-            CloseCamera = closeCamera;
-        }
+        /// <summary>O mesmo que a tecla (fumaça e capturas).</summary>
+        public static void Set(bool filterOn) => FilterOn = filterOn;
 
         void OnGUI()
         {
             if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, richText = false };
             label.fontSize = Mathf.RoundToInt(Screen.height * 0.018f);
-            string text = "PROVA DE ARTE   F1: " + (FilterOn ? "tirar o filtro" : "ligar o filtro")
-                + "   F2: câmera " + (CloseCamera ? "do jogo" : "mais perto");
+            string text = "PROVA DE ARTE   F1: " + (FilterOn ? "tirar o filtro" : "ligar o filtro");
             var area = new Rect(0f, 0f, Screen.width, Screen.height * 0.985f);
             label.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
             GUI.Label(new Rect(area.x + 1.5f, area.y + 1.5f, area.width, area.height), text, label);

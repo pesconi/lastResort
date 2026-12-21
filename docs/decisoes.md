@@ -1107,6 +1107,14 @@ antigos pelos novos quando todos estiverem prontos, para não misturar os dois e
 
 **Resposta do dono à D-ARTE-5 (2026-12-21): 2, o manto, sem o óculo** ("Escolho o manto, mas quero tirar esse óculo estranho do rosto dele, nao combina."). O rosto dele fica visível no jogo; a regra da bíblia de que o rosto dele nunca aparece vale para as 22 memórias e continua valendo. O filtro é da percepção dele e não depende de um aparelho no rosto. A versão corrigida volta ao dono antes de virar modelo 3D.
 
+## Arte A2a, parte 1: câmera mais próxima no jogo todo (2026-12-21, decisões técnicas)
+
+- **Tamanho 6,5 em todos os setores e chefões** (escolha do dono na A1; era 8). A câmera antiga era parada; com 6,5 os cantos da sala de 18 m saem do quadro.
+- **A câmera desliza com o jogador só o que falta** para o canto onde ele está caber: em 16:9, até 2,2 m para os lados, 2,3 m para cima e 1,1 m para baixo. Em tela larga o bastante ela não se mexe para os lados. Contas em `Core/CameraFraming`, componente `Feedback/RoomCamera`; o tremor soma por cima. Descartado: centrar no jogador, que esconderia mais do lado oposto da sala.
+- **Medido** (`ArteA2a.MedirQuadro`, uma partida do piloto pelos 3 setores, 31 salas, mesma partida nas três câmeras, 16:9): avisos de golpe, tiros do Atirador e inimigos nascendo fora do quadro: 0 com a câmera antiga, 1 (por 0,3 m) com 6,5 parada, 0 com 6,5 que desliza.
+- **Falta medir os chefões:** o piloto os vence rápido demais (6, 8 e 2 avisos) e nenhum tiro do chefão 1 entrou na conta. Vale para as salas comuns, não para eles.
+- **Nenhum número de combate mudou.** A tecla F2 da prova de arte saiu: a câmera dela agora é a do jogo.
+
 ## Protagonista de manto, sem o óculo: ficha para o dono (2026-12-21)
 
 ```text

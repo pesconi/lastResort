@@ -91,15 +91,14 @@ namespace LastResort.EditorTools
             // Filtro: começa na sombra, troca aos poucos, chega à pessoa.
             Expect(errors, Mathf.Approximately(bridge.Look.Filter, 1f), "Devia nascer como sombra: " + bridge.Look.Filter);
             player.Combatant.GodMode = true;
-            ArtProof.Set(false, true);
+            ArtProof.Set(false);
             yield return 0.4f;
             Expect(errors, bridge.Look.Filter > 0.2f && bridge.Look.Filter < 0.95f, "A troca devia ser gradual: " + bridge.Look.Filter);
             yield return 1.6f;
             Expect(errors, bridge.Look.Filter == 0f, "A troca não terminou: " + bridge.Look.Filter);
-            Expect(errors, Mathf.Abs(Camera.main.orthographicSize - 6.5f) < 0.01f, "Câmera de perto: " + Camera.main.orthographicSize);
-            ArtProof.Set(true, false);
+            Expect(errors, Mathf.Abs(Camera.main.orthographicSize - 6.5f) < 0.01f, "Câmera do jogo: " + Camera.main.orthographicSize);
+            ArtProof.Set(true);
             yield return 1f;
-            Expect(errors, Mathf.Abs(Camera.main.orthographicSize - 8f) < 0.01f, "Câmera do jogo: " + Camera.main.orthographicSize);
 
             // Morte: o corpo fica, sem colisor, e some sozinho.
             foe.Combatant.ReceiveHit(new HitInfo(Team.Player, 1000, Vector3.forward, 5f, "fumaca"));

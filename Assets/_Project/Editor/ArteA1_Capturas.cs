@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using LastResort.Core;
 using LastResort.Enemies;
+using LastResort.Feedback;
 using LastResort.Player;
 using LastResort.Room;
 using LastResort.Style;
@@ -103,41 +104,36 @@ namespace LastResort.EditorTools
             yield return 1f;
             foreach (bool on in new[] { false, true })
             {
-                ArtProof.Set(on, false);
+                ArtProof.Set(on);
                 yield return 1.7f;
                 float patience = Time.unscaledTime + 60f;
                 while (ShaderUtil.anythingCompiling && Time.unscaledTime < patience) yield return 0.2f;
                 yield return 0.5f;
             }
-            Shot("01-vitrine-sombra-longe"); yield return 0.3f;
-            ArtProof.Set(false, false); yield return 0.75f;
+            Shot("01-vitrine-sombra"); yield return 0.3f;
+            ArtProof.Set(false); yield return 0.75f;
             Shot("02-vitrine-troca"); yield return 1.2f;
-            Shot("03-vitrine-pessoa-longe"); yield return 0.3f;
-            ArtProof.Set(false, true); yield return 1f;
-            Shot("04-vitrine-pessoa-perto"); yield return 0.3f;
+            Shot("03-vitrine-pessoa"); yield return 0.3f;
             // Bem de perto (só para a revisão; o jogo não tem esta câmera).
             foreach (bool on in new[] { false, true })
             {
-                ArtProof.Set(on, true); yield return 1.8f;
+                ArtProof.Set(on); yield return 1.8f;
                 foreach (var v in Close(on ? "sombra" : "pessoa")) { yield return 0.15f; Shot(v); yield return 0.25f; }
                 Restore();
             }
-            Shot("07-vitrine-sombra-perto"); yield return 0.3f;
 
             for (int room = 1; room <= 2; room++)
             {
                 NextRoom(); yield return 1.2f;
                 Player.Combatant.ExternalInvulnerable = true;
                 Player.Combatant.GodMode = true;
-                ArtProof.Set(true, false); yield return 1.6f;
-                Shot("1" + room + "-luta-sombra-longe"); yield return 0.5f;
-                ArtProof.Set(true, true); yield return 0.9f;
-                Shot("1" + room + "-luta-sombra-perto"); yield return 0.2f;
-                ArtProof.Set(false, true); yield return 1.7f;
-                Shot("1" + room + "-luta-pessoa-perto"); yield return 0.2f;
+                ArtProof.Set(true); yield return 1.6f;
+                Shot("1" + room + "-luta-sombra"); yield return 0.2f;
+                ArtProof.Set(false); yield return 1.7f;
+                Shot("1" + room + "-luta-pessoa"); yield return 0.2f;
                 var target = Civilians.FirstOrDefault();
                 if (target != null) target.Combatant.ReceiveHit(new Combat.HitInfo(Combat.Team.Player, 1000, Vector3.forward, 3f, "captura"));
-                ArtProof.Set(false, false); yield return 1.6f;
+                ArtProof.Set(false); yield return 1.6f;
                 Shot("1" + room + "-corpo-no-chao"); yield return 0.3f;
             }
             // Sala 3: Civis afastados uns dos outros, olhando para o jogador, com e sem filtro; depois o aviso do golpe e o dublê.
@@ -160,17 +156,16 @@ namespace LastResort.EditorTools
                 group[i].transform.rotation = Quaternion.LookRotation(to);
             }
             foreach (bool on in new[] { true, false })
-                foreach (bool near in new[] { false, true })
-                {
-                    ArtProof.Set(on, near); yield return 1.7f;
-                    Shot("20-afastados-" + (on ? "sombra" : "pessoa") + (near ? "-perto" : "-longe")); yield return 0.2f;
-                }
+            {
+                ArtProof.Set(on); yield return 1.7f;
+                Shot("20-afastados-" + (on ? "sombra" : "pessoa")); yield return 0.2f;
+            }
             // Aviso no meio e no fim (o golpe de verdade, com o tempo parado para a foto).
             var foe = group[0];
             foe.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(hero.transform.position + side * -1.2f + ahead * 1.0f);
             foreach (bool on in new[] { false, true })
             {
-                ArtProof.Set(on, true); yield return 1.7f;
+                ArtProof.Set(on); yield return 1.7f;
                 foe.enabled = true;
                 float limit = Time.unscaledTime + 8f;
                 while (Time.unscaledTime < limit && !(foe.Phase == AttackPhase.Windup && foe.PhaseProgress > 0.55f)) yield return 0f;
@@ -198,7 +193,7 @@ namespace LastResort.EditorTools
                 var cam = Camera.main;
                 home = (cam.transform.position, cam.orthographicSize);
                 int n = 0;
-                Object.FindAnyObjectByType<ArtProof>().enabled = false;
+                Object.FindAnyObjectByType<RoomCamera>().enabled = false;
                 foreach (var look in PersonLook.All.Where(l => l.name == "Vitrine").ToArray())
                 {
                     cam.orthographicSize = 1.35f;
@@ -211,7 +206,7 @@ namespace LastResort.EditorTools
             {
                 Camera.main.transform.position = home.Item1;
                 Camera.main.orthographicSize = home.Item2;
-                Object.FindAnyObjectByType<ArtProof>().enabled = true;
+                Object.FindAnyObjectByType<RoomCamera>().enabled = true;
             }
         }
 

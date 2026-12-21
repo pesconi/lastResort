@@ -17,6 +17,12 @@ namespace LastResort.Combat
 
         ObjectPool<Projectile> pool;
 
+        /// <summary>Um projétil saiu: posição, time e quem atirou. Só para medir; ninguém do jogo escuta.</summary>
+        public static event System.Action<Vector3, Team, string> Fired;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetFired() => Fired = null;
+
         /// <summary>Projéteis voando agora.</summary>
         public int Live { get; private set; }
         /// <summary>O máximo de vivos visto desde o início da cena.</summary>
@@ -44,6 +50,7 @@ namespace LastResort.Combat
                 return false;
             }
             pool.Get().Launch(position, direction, team, data, source);
+            Fired?.Invoke(position, team, source);
             return true;
         }
 
