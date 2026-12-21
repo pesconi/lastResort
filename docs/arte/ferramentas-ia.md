@@ -79,3 +79,5 @@ O mesmo pedido (metade sombra, metade homem, mesma pose) em três modelos:
 ## Como gerar de novo
 
 Os scripts ficam fora do repositório, em `C:\Projects\lastResort-builds\arte\ferramentas`: `gerar.py` manda um lote de pedidos em paralelo e anota o gasto em `gastos.jsonl`; os `lote*.py` guardam os textos finais; `montar_prancha.py` refaz as pranchas. Regra que funcionou: gerar uma imagem boa, usá-la como referência em todas as outras e pedir correções por edição, dizendo o que não pode mudar.
+
+Desde a rodada de correção (2026-12-21), as imagens saem direto da OpenAI por `openai_img.py` (`gpt-image-2.6-sunburst`, mesma qualidade e preço parecido: US$ 0,05 a 0,11 por imagem, medido); as pranchas, por `pranchas2.py`.

@@ -14,7 +14,7 @@ Escrita em 2026-12-21, a pedido do dono: "inimigos e protagonista são low poly,
 6. O rosto aparece onde a câmera consegue mostrá-lo: aproximação da câmera em momentos marcados e retratos pintados na faixa de fala, além das memórias.
 7. As "sombras sinistras com sangue" (ideia 3 do dono) cabem inteiras: são a aparência do filtro. A mancha escura no chão é a mesma que fica vermelha quando o filtro cai.
 8. Primeiro passo: imagens de conceito (feitas, `docs/arte/conceito/`) e um teste de personagem 3D fora do jogo; depois a prova numa sala (A1).
-9. Custo: só consumo das APIs do dono, sem teto, informado a cada entrega. As 10 imagens finais, com as rejeitadas, custaram menos de US$ 2.
+9. Custo: só consumo das APIs do dono, sem teto, informado a cada entrega. As 10 primeiras imagens, com as rejeitadas, custaram menos de US$ 2; a rodada de correção, US$ 2,26 por 29 imagens geradas, direto na OpenAI.
 10. O que muda no plano: a frase "sem filtro é troca de material, não arte nova" continua valendo como mecanismo, mas a arte da pessoa precisa ser feita agora, uma vez. A etapa 5 fica mais barata; entra um bloco de arte antes dela.
 
 Imagens desta análise (montagens sobre capturas reais, não são proposta de visual):
@@ -158,7 +158,7 @@ A armadura (ideia 2) também: com filtro, é uma casca dura e brilhante sobre o 
 | --- | --- | --- |
 | Corpo-base com esqueleto humanoide padrão da Unity | 2 (homem, mulher) | Um esqueleto para todos, como o plano já dizia |
 | Roupas por função e setor | cerca de 6 | Carga (setor 1), segurança, civil recém-acordado, hidroponia e alojamento (setor 2), criogenia (setor 3), comando |
-| Equipamento | cerca de 10 | Escudo, maçarico, arma, armas improvisadas, armação pesada, tanque de criogenia, tala e muleta |
+| Equipamento | cerca de 10 | Escudo, maçarico, arma, armas improvisadas, placas de proteção amarradas (Guarda), tanque de criogenia, tala e muleta |
 | Cabeças e cabelos trocáveis | 10 a 12 | Variedade do segundo ciclo |
 | Personagens com cabeça própria | 5 | Protagonista, esposa, chefe de segurança, colega, comandante |
 | Dormentes das cápsulas | 4 a 6, com 2 crianças | Parados; os dois filhos com cuidado |
@@ -282,7 +282,44 @@ A etapa 5 (segundo ciclo) passa a depender da A4 e da A5 para o visual; elites, 
 
 ## Prompts das imagens de conceito (versão original)
 
-**Imagens já geradas em 2026-12-21**, com prompts melhorados a partir destes e o modelo GPT Image 2.6 pelo fal.ai. O texto abaixo fica como registro da intenção.
+**Imagens geradas em 2026-12-21** com prompts melhorados a partir destes e **refeitas no mesmo dia** com as correções da ficha D-ARTE-3. O que está em "Regras que valem agora" substitui o texto original abaixo, que fica como registro da intenção.
+
+### Regras que valem agora (rodada de correção)
+
+Geradas com o GPT Image 2.6 **direto na OpenAI** (`gpt-image-2.6-sunburst`, o mesmo modelo de antes; os termos dela passam a imagem ao cliente). Prompts exatos em `C:\Projects\lastResort-builds\arte\ferramentas\v2-*.json`; script `openai_img.py`; pranchas por `pranchas2.py`.
+
+Trechos fixos de todos os prompts:
+
+- Estilo: `identical to the human in reference image 1 [a 1B]: stylized hand-painted 3D game character art, soft visible brush strokes, smoothly rounded organic forms, natural soft fabric folds, believable human proportions, muted worn materials. Absolutely NOT low poly: no facets, no polygon planes.`
+- Sombra: `matte pitch-black body, clothed human silhouette (clothes, hair and boots of a normal person), hem and hair fraying into thin wisps of black smoke, exactly TWO small dim pale eyes. No claws, no fur, no bare feet, no monster anatomy. No neon outline.`
+
+| Nº | Arquivo | O que é agora |
+| --- | --- | --- |
+| 1A | `01a-sombra-e-pessoa-rasgo.jpg` | O rasgo, com a roupa da 1B. Um olho pálido no lado da sombra, o olho dele no lado humano |
+| 1B | `01b-sombra-e-pessoa-par.jpg` | A referência; só ganhou o segundo olho na sombra, por retoque local |
+| 2 | `02-tela-de-jogo.jpg` | Setor 1, só sombras: Atirador, Soldador, dois Civis, Aríete e Perseguidor. Chão mais claro, luz fraca só por cima do corpo |
+| 3 | `03-protagonista.jpg` | Cerca de 43 anos, macacão de tecido claro e novo, painéis de malha cinza, visor, lâmina reta sem guarda |
+| 3 | `03-protagonista-folha.jpg` e `03-protagonista-lamina.jpg` | Quatro vistas em pose neutra, mãos vazias; a lâmina à parte. As vistas separadas, em tamanho cheio, estão em `C:\Projects\lastResort-builds\arte\conceito\protagonista-vistas` |
+| 4 | `04-sombra-com-sangue.jpg` | A vítima é o homem da 1B em sombra, vestido e de botas |
+| 5 | `05-queda-do-filtro.jpg` | Esposa com cerca de 42 anos; as crianças são as da 8 |
+| 6 | `06-comandante.jpg` | Cerca de 43 anos |
+| 7A e 7B | `07a-elenco-pessoas.jpg`, `07b-elenco-sombras.jpg` | O elenco da tabela abaixo, como pessoas e como sombras |
+| 8 | `08-memoria.jpg` | As mãos dele com cerca de 43 anos; o resto igual |
+
+Elenco (vale para os modelos 3D):
+
+| Inimigo | Pessoa |
+| --- | --- |
+| Perseguidor | Mulher do leste asiático, cerca de 30, trança, dois ganchos de carga |
+| Atirador | Homem negro, cerca de 50, óculos, barba grisalha, boné, rifle de rebites |
+| Aríete | Homem do norte da Europa, cerca de 45, forte, capacete, ombreira acolchoada de carga; sempre em pé, inclinado para a investida |
+| Soldador | Mulher do sul da Ásia, cerca de 35, avental de couro, máscara de solda erguida, tanque nas costas |
+| Escudeiro | Mulher indígena andina, cerca de 60 a 65, cachecol vermelho, escudo de porta |
+| Corredor | Homem ruivo e magro, cerca de 30, roupa de estufa, sapatos, tesoura de poda; corrida baixa em duas pernas |
+| Civil armado | O homem da 1B |
+| Guarda pesado | Mulher latina alta e larga, cerca de 42, traje acolchoado de câmara fria com placas de cápsula amarradas, barra pesada; esqueleto humano comum |
+
+### Texto original
 
 Os prompts vão em inglês, que é como esses modelos respondem melhor. São imagens de **conceito**, para escolher direção; não vão para o jogo.
 

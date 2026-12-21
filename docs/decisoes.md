@@ -907,3 +907,76 @@ Responda: letra, ou letra + ajuste, ou "explica melhor".
 - **Animações feitas no Blender por script próprio**, sem Mixamo, Meshy nem conta nova: o cano pede as duas mãos na mesma peça, o que clipe de biblioteca não resolve sem ajuste. Seis clipes: parado, correr, hesitar, golpe, dano e morrer.
 - **Esqueleto Humanoid da Unity**, para os clipes servirem a outros corpos. O cano tem osso próprio, filho da mão direita, mantido por uma máscara, para poder cair na morte.
 - **Dedos:** cada dedo fecha até encostar no cano, em vez de dobrar um ângulo fixo. A textura de metal com ferrugem do cano está pronta (`Cano_Cor.png`), ainda sem material no jogo.
+
+## Imagens de conceito corrigidas: ficha para o dono (2026-12-21)
+
+```text
+DECISÃO D-ARTE-4 — As imagens corrigidas valem? (a do protagonista destrava a prova no jogo)
+
+O que você está aprovando: "Aprovo as imagens de conceito corrigidas como alvo da arte do
+jogo. O protagonista passa a ser o da imagem 3: homem de cerca de 43 anos, macacão de tecido
+claro e novo, visor escuro, lâmina curta e reta. Ele já pode virar personagem 3D para a prova
+numa sala. O elenco dos 8 inimigos é o da imagem 7A." (texto da opção A)
+
+Por que agora: a prova jogável já está sendo montada com o inimigo Civil armado. O
+protagonista só entra nela depois do seu sim na imagem 3. As outras imagens não travam a
+prova; travam o resto do elenco, que vem depois.
+
+Onde ver: quatro pranchas para celular, em docs/arte/conceito/ (prancha-1 a prancha-4), com
+o "antes" pequeno ao lado.
+
+Contexto que você precisa saber:
+- Você aprovou o estilo em 2026-12-21, com a imagem 1B (o mesmo homem como sombra e como
+  pessoa) de referência, e mandou corrigir as outras. (decisão sua)
+- Prancha 1, imagem 3, PROTAGONISTA: o traje de placas com cara de low poly virou um macacão
+  de tecido claro, limpo demais para aquele mundo, de propósito: ele acabou de ser impresso.
+  Já há a folha de quatro vistas que o gerador de 3D pede, com a lâmina separada.
+- Prancha 2, imagem 4, GOLPE: quem leva o golpe agora é uma pessoa vestida e de botas, em
+  sombra. O sangue preto no chão e na parede ficou.
+- Prancha 2, imagem 2, TELA DE JOGO: no setor 1 só há sombras. O chão clareou para elas se
+  lerem, sem contorno de neon. No jogo isso pede clarear um pouco o chão de verdade.
+- Prancha 2, imagens 1A e 1B: a 1A perdeu a camuflagem. A 1B só ganhou o segundo olho.
+- Prancha 3, imagens 7A e 7B, ELENCO, da esquerda para a direita: Perseguidora do leste
+  asiático; Atirador negro de óculos; Aríete, um homem loiro forte, em pé; Soldadora do sul
+  da Ásia; Escudeira andina de 60 e poucos anos; Corredor ruivo e magro, vestido e calçado;
+  o Civil da 1B; Guarda, uma mulher latina grande, em traje acolchoado com placas amarradas.
+  São 4 mulheres e 4 homens. A distribuição é escolha nossa e pode mudar.
+- Prancha 4, imagens 5, 8 e 6, FAMÍLIA E COMANDANTE: ele, a esposa e o melhor amigo têm agora
+  todos por volta de 43 anos. As crianças da cápsula são as mesmas da mesa do café.
+- Para você olhar com atenção: (a) na 5, há um corpo em sombra e manchas de sangue no chão no
+  mesmo quadro em que as crianças dormem; elas não participam de nada violento e a
+  composição é a que você já tinha visto, mas a escolha é sua; (b) na 7A, a Guarda é muito
+  larga por causa do traje, no limite do esqueleto comum; (c) o rosto do protagonista, abaixo
+  do visor, é de um homem comum de queixo quadrado, sem marca própria.
+- Uma imagem não garante o modelo: no teste do Civil, o 3D perdeu parte da expressão do rosto
+  e os dedos pediram ajuste. (fato, teste no Blender)
+- Custo desta rodada: US$ 2,26 por 29 imagens geradas, tudo direto na OpenAI, cujos termos passam a imagem ao
+  cliente. Nada no fal.ai. (medido)
+
+Opções:
+A) Aprovar todas.
+   + O protagonista entra na prova já; o elenco fica definido para depois.
+   - Riscos: o modelo 3D perder parte do acabamento da imagem (média; médio; a prova mostra
+     antes de fazer o elenco); o macacão claro parecer simples demais em movimento (baixa;
+     médio; troca-se a roupa sem refazer o corpo).
+   Custo: cerca de US$ 0,50 a 1 pelo modelo do protagonista. Volta atrás? Sim, fácil até o
+   elenco ser modelado.
+B) Aprovar só o protagonista (imagem 3) e comentar as outras com calma.
+   + Destrava a prova sem pressa no resto.
+   - Riscos: o elenco esperar pelos seus comentários (média; baixo agora).
+   Custo: o mesmo. Volta atrás? Sim, fácil.
+C) Pedir ajustes antes, dizendo o número da imagem e o que mudar.
+   + Nada vira modelo com algo de que você não gostou.
+   - Riscos: se for na imagem 3, a prova roda sem o protagonista novo (certa; médio).
+   Custo: menos de US$ 0,10 por imagem, minutos. Volta atrás? Sim.
+
+Recomendação: A — os defeitos que você apontou saíram, e a dúvida que resta (como fica em
+movimento) só a prova responde.
+Segunda opinião (fable): revisou as imagens, não esta ficha. Apontou quatro correções
+obrigatórias (lâmina e botas na 4, a sombra do comandante na 6, recorte e legenda de duas
+pranchas), todas feitas depois e conferidas por nós, e os pontos (a) e (b) acima. A revisão
+da ficha é do maestro, antes de apresentar.
+Se você não responder: a prova segue só com o Civil armado; protagonista e elenco esperam.
+
+Responda: letra, ou letra + ajuste (ex.: "A, mas o Corredor mais velho"), ou "explica melhor".
+```
