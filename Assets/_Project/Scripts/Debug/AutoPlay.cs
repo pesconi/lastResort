@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using System.Linq;
 using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Enemies;
@@ -36,6 +37,7 @@ namespace LastResort.Diagnostics
         float nextLog;
         int checkedLoad = -1;
         int roomsSeen;
+        bool photoTaken;
         int sceneLoads;
         string lastScene = "";
         bool fight, cycle, finalEnded, cycleDone;
@@ -138,7 +140,7 @@ namespace LastResort.Diagnostics
             if (Time.realtimeSinceStartup > nextLog)
             {
                 nextLog = Time.realtimeSinceStartup + 10f;
-                Debug.Log("[AutoPlay] cena " + SceneManager.GetActiveScene().name + " setor " + RunState.Sector + " sala " + RunState.Index + " estado " + director.Status + " timeScale " + Time.timeScale + " cargas " + sceneLoads);
+                Debug.Log("[AutoPlay] cena " + SceneManager.GetActiveScene().name + " setor " + RunState.Sector + " sala " + RunState.Index + " estado " + director.Status + " arma " + player.WeaponName + " timeScale " + Time.timeScale + " cargas " + sceneLoads);
             }
             var memory = FindAnyObjectByType<MemoryOverlay>();
             if (memory != null && memory.IsShowing)
@@ -188,6 +190,14 @@ namespace LastResort.Diagnostics
             var alive = new List<EnemyBrain>();
             foreach (var e in FindObjectsByType<EnemyBrain>(FindObjectsSortMode.None))
                 if (e != null && !e.Combatant.IsDead) alive.Add(e);
+            if (!photoTaken && inRoom > 6f && alive.Count > 0)
+            {
+                // Uma foto da luta no jogo normal (prova de que a lâmina e os bonecos de sempre seguem): só com -lr-auto-foto ARQUIVO.PNG.
+                var args = System.Environment.GetCommandLineArgs();
+                int at = System.Array.IndexOf(args, "-lr-auto-foto");
+                photoTaken = true;
+                if (at >= 0 && at + 1 < args.Length) StartCoroutine(Snap(args[at + 1]));
+            }
             if (fight)
             {
                 FightStep(player, alive);
@@ -211,6 +221,23 @@ namespace LastResort.Diagnostics
                 e.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, e.transform.forward, 8f, "AutoPlay")); // por trás: o Escudeiro (4.4) barra golpes de frente
                 if (alive.Count == 1) roomsSeen++;
             }
+        }
+
+        /// <summary>Foto em PPM cru (não pede módulo a mais no jogo).</summary>
+        System.Collections.IEnumerator Snap(string path)
+        {
+            yield return new WaitForEndOfFrame();
+            var picture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            picture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+            using (var file = System.IO.File.Create(path))
+            {
+                var head = System.Text.Encoding.ASCII.GetBytes("P6\n" + Screen.width + " " + Screen.height + "\n255\n");
+                file.Write(head, 0, head.Length);
+                var pixels = picture.GetPixelData<byte>(0).ToArray();
+                int row = Screen.width * 3;
+                for (int y = Screen.height - 1; y >= 0; y--) file.Write(pixels, y * row, row);
+            }
+            Destroy(picture);
         }
 
         /// <summary>Direção no mundo -> direcional da tela (o inverso de <see cref="CombatMath.CameraRelative"/>).</summary>

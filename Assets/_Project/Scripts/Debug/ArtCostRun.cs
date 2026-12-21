@@ -20,6 +20,9 @@ namespace LastResort.Diagnostics
         const int Crowd = 8, Rounds = 5;
         const float Settle = 0.6f, Seconds = 2.2f, Spike = 8f;
 
+        /// <summary>A multidão é mista como as salas de hoje: o Civil e os quatro do elenco, em rodízio (só o Civil na A1).</summary>
+        static GameObject Model(ArtProofKit kit, int i) => i % 5 == 0 || kit.cast.Length == 0 || kit.cast[(i % 5 - 1) % kit.cast.Length].model == null ? kit.civilian : kit.cast[(i % 5 - 1) % kit.cast.Length].model;
+
         public static IEnumerator Run()
         {
             QualitySettings.vSyncCount = 0;
@@ -30,7 +33,7 @@ namespace LastResort.Diagnostics
             Vector3 center = cam.position + cam.forward * (cam.position.y / -cam.forward.y);
             var crowd = new List<GameObject>();
             for (int i = 0; i < Crowd; i++)
-                crowd.Add(UnityEngine.Object.Instantiate(kit.civilian, center + new Vector3(i % 4 * 2f - 3f, 0f, i / 4 * 2.5f - 1f), Quaternion.Euler(0f, 200f + i * 15f, 0f)));
+                crowd.Add(UnityEngine.Object.Instantiate(Model(kit, i), center + new Vector3(i % 4 * 2f - 3f, 0f, i / 4 * 2.5f - 1f), Quaternion.Euler(0f, 200f + i * 15f, 0f)));
             var cases = new (string name, bool crowd, bool shadow, bool smoke)[]
             {
                 ("sem ninguem", false, true, false), ("sombra", true, true, true), ("sombra sem fumaca", true, true, false), ("pessoa", true, false, false),
@@ -48,8 +51,10 @@ namespace LastResort.Diagnostics
                     for (int i = 0; i < Crowd; i++)
                     {
                         crowd[i].SetActive(c.crowd);
-                        crowd[i].GetComponent<PersonLook>().SetFilter(c.shadow ? 1f : 0f, true);
-                        crowd[i].transform.Find("Fumaca").gameObject.SetActive(c.smoke);
+                        var look = crowd[i].GetComponent<PersonLook>();
+                        if (look != null) look.SetFilter(c.shadow ? 1f : 0f, true);
+                        var smoke = crowd[i].transform.Find("Fumaca");
+                        if (smoke != null) smoke.gameObject.SetActive(c.smoke);
                     }
                     yield return new WaitForSecondsRealtime(Settle);
                     var frames = new List<float>();

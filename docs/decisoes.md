@@ -1321,3 +1321,13 @@ Só no atalho `-lr-teste arte`. No jogo normal nada mudou: `ProvaArma.Rastro` d�
 
 - Trocar só o texto visível e manter ids e nomes de arquivo. Acompanham `ChoiceScreenTests`, `HudTests` e a fumaça `Etapa4_3a`.
 - Também esbarram na regra do escudo: "Sensor de esquiva" (sugestão: Instinto de esquiva) e "Armadura de chumbo" (Corpo de chumbo). Mais leves: "Casco de série" e "Casco reforçado".
+
+## Pacote de arte A2a: conferência no .exe (2026-12-21, decisões técnicas)
+
+- **Pacote** `C:/Projects/lastResort-builds/LastResort-teste-arte-a2a.zip` (64 MB; montagem em `val/pacote-a2a.py`): `Teste - arte.bat`, os atalhos de sempre e um `LEIA-ME.txt` com o que é novo, as teclas, seis perguntas ao dono e o que é provisório. Aberto de uma pasta nova pelo `.bat`, mudo, rodou a conferência inteira sem erro.
+- **Conferência automática** (`Scripts/Debug/ArtProofScenario`, só com `-lr-teste arte -lr-arte-fotos PASTA -lr-arte-conferir`): joga com a entrada de piloto e confere por log (`[Conferir] ok/FALHOU`, saída 1 se algo falha): arma inicial Punhos, os três socos vistos (0, 1, 2), F1 tirando e devolvendo o filtro, troca de sala, o cano pego com 4 golpes, o cano quebrando, o rifle recusando com o texto, a morte e o recomeço de punhos. Tira 8 fotos em tamanho cheio (`c01` a `c08`). Passou no `.exe` quatro vezes seguidas e a partir do zip.
+- **Vídeo** (`-lr-arte-video` junto): grava só os trechos que o roteiro marca (socos, F1, do cano no chão até 5 s depois da recusa), a 25 quadros, e o ffmpeg monta `docs/arte/prova-a2a/prova-a2a.mp4` (20,5 s, 0,9 MB; os últimos 1,5 s são o quadro final parado).
+- **Custo de quadro** (`ArtCostRun` agora usa 8 personagens mistos: Civil e os quatro do elenco; 1080p, RX 7900 XTX, mediana de 5 rodadas do pior 1%): sem ninguém 1,72 ms, sombra 2,31, sombra sem fumaça 2,25, pessoa 2,31. A A2a registrou 1,86 a 2,84 (sombra) e 2,04 a 2,80 (pessoa) com 8 Civis: não piorou. Picos de ~27 ms continuam sendo a espera do Windows (também aparecem com a sala vazia).
+- **Jogo normal no mesmo .exe** (`-lr-autoplay -lr-lutar` pelo menu, 8 salas): arma "Lâmina", bonecos cinza, aviso e HUD de sempre; foto em `-lr-auto-foto ARQUIVO.ppm` (novo, só no piloto).
+- **Visto nas fotos, para o dono julgar:** o texto vermelho da recusa cruza a linha de luz da parede quando o rifle cai perto da borda; a leitura fica boa mas não é limpa.
+- Gasto de API: US$ 0. Nenhum número de combate, arte ou texto aprovado mudou.

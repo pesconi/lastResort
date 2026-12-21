@@ -44,11 +44,21 @@ namespace LastResort.Diagnostics
             var keys = InputSystem.AddDevice<Keyboard>("prova-teclas");
             while (PersonLook.All.Count(l => l.HasShadow) < 4) yield return null;
             yield return new WaitForSecondsRealtime(2f);
-            if (Array.IndexOf(Environment.GetCommandLineArgs(), VideoArg) >= 0)
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), VideoArg) >= 0 && Array.IndexOf(Environment.GetCommandLineArgs(), ArtProofScenario.Arg) < 0)
             {
                 yield return Film(keys);
                 Debug.Log("[ArtProofRun] fim");
                 Application.Quit(0);
+                yield break;
+            }
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), ArtProofScenario.Arg) >= 0)
+            {
+                if (Array.IndexOf(Environment.GetCommandLineArgs(), VideoArg) >= 0)
+                {
+                    ArtProofScenario.Speed = 1f;
+                    StartCoroutine(Record());
+                }
+                yield return ArtProofScenario.Run(this, keys);
                 yield break;
             }
             if (Array.IndexOf(Environment.GetCommandLineArgs(), ArtCostRun.Arg) >= 0)
@@ -69,7 +79,7 @@ namespace LastResort.Diagnostics
             Application.Quit(0);
         }
 
-        static IEnumerator Press(Keyboard keys, Key key)
+        internal static IEnumerator Press(Keyboard keys, Key key)
         {
             InputSystem.QueueStateEvent(keys, new KeyboardState(key));
             yield return null;
@@ -78,7 +88,7 @@ namespace LastResort.Diagnostics
             yield return null;
         }
 
-        IEnumerator Shot(string name)
+        internal IEnumerator Shot(string name)
         {
             // PPM cru: não pede nenhum módulo a mais no jogo.
             yield return new WaitForEndOfFrame();
@@ -103,6 +113,30 @@ namespace LastResort.Diagnostics
             (6.6f, new[] { Key.A }), (6.7f, new[] { Key.A, Key.Space }), (7.4f, new[] { Key.S }),
             (9.6f, new Key[0]), (9.7f, new[] { Key.F1 }), (12f, new Key[0]),
         };
+
+        /// <summary>Grava, no ritmo do jogo, só enquanto o roteiro da conferência diz <see cref="ArtProofScenario.Keep"/>.</summary>
+        IEnumerator Record()
+        {
+            var picture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            using (var file = File.Create(Path.Combine(folder, FormattableString.Invariant($"video-{Screen.width}x{Screen.height}-{VideoFps}.rgb"))))
+            {
+                float kept = 0f;
+                int written = 0;
+                while (!ArtProofScenario.Finished)
+                {
+                    yield return new WaitForEndOfFrame();
+                    if (!ArtProofScenario.Keep) continue;
+                    kept += Time.unscaledDeltaTime;
+                    int due = Mathf.FloorToInt(kept * VideoFps) + 1;
+                    if (due <= written) continue;
+                    picture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+                    var pixels = picture.GetPixelData<byte>(0).ToArray();
+                    for (; written < due; written++) file.Write(pixels, 0, pixels.Length);
+                }
+                Debug.Log("[ArtProofRun] vídeo: " + written + " quadros (" + (written / (float)VideoFps).ToString("F1") + " s)");
+            }
+            Destroy(picture);
+        }
 
         IEnumerator Film(Keyboard keys)
         {
