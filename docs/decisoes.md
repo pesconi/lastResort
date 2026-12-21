@@ -1090,3 +1090,17 @@ Se você não responder: a prova segue só com o Civil armado; o protagonista es
 
 Responda: 1, 2 ou 3, ou número + ajuste (ex.: "2, com o manto menor"), ou "explica melhor".
 ```
+
+## Aceite da prova de arte A1 (dono, 2026-12-21)
+
+O dono jogou o pacote `LastResort-teste-arte-a1.zip` e respondeu às quatro perguntas:
+1. Sombra e pessoa: "sombra excelente, é o tom do jogo".
+2. Contorno laranja do aviso do golpe: "Sim, ficou ótimo".
+3. Câmera: prefere a mais próxima (tamanho ortográfico 6,5 no lugar de 8), que passa a ser a do jogo.
+4. Elenco: "sim, siga esse caminho".
+
+A A1 está aceita. O visual do protagonista (D-ARTE-5) continua esperando a escolha dele.
+Decisões do maestro para a A2 (técnicas): dividida em A2a (câmera, pico de quadro com muitas sombras,
+inimigos do setor 1), A2b (inimigos dos setores 2 e 3) e A2c (chefões e jogador). Os modelos do elenco
+aprovado na imagem 7A são gerados em paralelo, fora de `Assets/`. O jogo normal só troca os bonecos
+antigos pelos novos quando todos estiverem prontos, para não misturar os dois estilos.
