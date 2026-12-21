@@ -1342,7 +1342,9 @@ Só no atalho `-lr-teste arte`. No jogo normal nada mudou: `ProvaArma.Rastro` d�
 - **Cinco inimigos do setor 1: aprovados** ("ficaram ótimos"). **Leitura da luta: aprovada** ("ficou mais claro"). Não ficou preso em parede, mas jogou pouco.
 - Efeito nas contradições listadas acima: as ilustrações 16 e 19 voltam à roupa impressa, agora esta roupa branca. As outras cinco e os nomes com "Lâmina" seguem esperando o dono.
 
-## Protagonista de roupa branca (ficha, 2026-12-21, AGUARDA O DONO)
+## Protagonista de roupa branca (ficha, 2026-12-21, RESPONDIDA pelo dono em 2026-12-21)
+
+**Resposta do dono (2026-12-21): "Pode fazer"**, à pergunta "Posso fazer o modelo 3D com a roupa A e a mancha cobrindo no máximo metade da roupa, e montar o pacote para você jogar?". Vale: roupa **A** (camisa branca lisa de manga comprida por dentro da calça branca reta, sapatos brancos, rosto e mãos à mostra, nada na cabeça) e mancha **S** (como na prancha, com teto de cerca de metade da roupa). Quando a mancha cresce e se sai entre salas continua em aberto (fatia A3).
 
 ```text
 DECISÃO D-ARTE-7 — A roupa branca do protagonista e a mancha que a suja
