@@ -983,3 +983,5 @@ Se você não responder: a prova segue só com o Civil armado; protagonista e el
 
 Responda: letra, ou letra + ajuste (ex.: "A, mas o Corredor mais velho"), ou "explica melhor".
 ```
+
+**Resposta do dono à D-ARTE-4 (2026-12-21): C** ("Opçao C"). As imagens 1A, 1B, 2, 4, 5, 6, 7A, 7B e 8 valem como alvo da arte, e o elenco dos 8 inimigos é o da 7A. O protagonista (imagem 3) ganha três versões novas para o dono escolher, antes de virar personagem 3D; depois as imagens 2 e 4 recebem o traje escolhido.
