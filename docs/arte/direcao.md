@@ -339,3 +339,14 @@ Os prompts vão em inglês, que é como esses modelos respondem melhor. São ima
 ## Conferência dos links (2026-12-21)
 
 Todos os endereços citados foram abertos nesta data. Vinte e quatro respondem a uma consulta automática simples; quatro (Midjourney, Adobe Mixamo, Meshy e Tripo) recusam consulta automática e foram lidos pelo navegador. Não confirmados na página oficial e marcados no texto como estimativa ou "não confirmado": preços de artistas (blogs de fornecedores), suporte do Cascadeur e do Character Creator a placa AMD, e o funcionamento do 3D por IA local na placa do dono.
+
+## Ajustes da segunda opinião (2026-12-21)
+
+O revisor (Fable, independente) concordou com a direção B, com ajustes já incorporados às fichas em `docs/decisoes.md`, que valem sobre o texto acima quando divergirem:
+
+- O total da B, com as ilustrações das memórias, chega a uns US$ 25 mil; o prazo de 6 a 10 semanas é otimista.
+- A animação pode mudar a sensação do combate mesmo com os números iguais: a prova A1 pede novo aceite jogando.
+- A A1 ganha uma tecla para comparar a câmera de hoje (tamanho 8) com uma mais perto (cerca de 6,5).
+- A A1 feita em casa julga o mecanismo, não o estilo. O estilo é julgado com um personagem feito por artista (opção B da D-ARTE-2).
+- Pesquisar kits modulares de corpo e roupa, além da Synty, antes de fixar o teto do elenco.
+- A declaração de IA da Steam inclui texto e narrativa: conferir a autoria das falas e memórias antes da página da loja.

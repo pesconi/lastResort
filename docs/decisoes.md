@@ -699,144 +699,117 @@ DECISÃO D-ARTE-1 — Que cara o jogo vai ter: a direção de arte dos personage
 O que você está aprovando: "Os personagens do LastResort passam a ser pessoas modeladas em
 estilo pintado (não realista), com esqueleto e animação de verdade. A sombra do primeiro
 ciclo vira um efeito escuro e sinistro por cima desse mesmo modelo, e não um boneco
-separado. A câmera de combate continua como está, e ganha aproximações curtas em momentos
-marcados (entrada de chefão, a esposa, a queda do filtro, a reimpressão). O primeiro passo
-é uma prova pequena, sem gasto grande, que você aprova antes de qualquer contratação."
+separado. A câmera pode se aproximar por instantes em momentos marcados (entrada de
+chefão, a esposa, a queda do filtro, a reimpressão). Uma prova numa sala só vem antes de
+fazer o elenco, e eu aprovo essa prova."
 
-Por que agora: o próximo passo do jogo é arte (as sombras sinistras com sangue que você
-pediu). Feito sobre os bonecos atuais, esse trabalho seria refeito logo depois. Sem esta
-escolha, a arte não começa; o resto do jogo não trava.
+Por que agora: o próximo passo é arte (as sombras sinistras com sangue). Feito sobre os
+bonecos atuais, esse trabalho seria refeito logo depois.
 
 Contexto que você precisa saber:
-- Na câmera de combate, um personagem tem cerca de 115 pixels de altura e a cabeça 22, em
-  tela Full HD (medido nas capturas). Nessa distância não se vê rosto nem pele: vê-se
-  silhueta, roupa, cabelo e movimento. Rosto só aparece com a câmera perto, em retrato ou
-  nas memórias. (fato, medido)
-- Hoje o protagonista é uma pílula sem braços, os inimigos são bonecos de cápsulas, o rosto
-  da esposa no final é um disco laranja de 96 pixels e as memórias são um borrão. Não
-  existe esqueleto nem animação de golpe, esquiva ou morte: o "esqueleto único" do plano
-  nunca foi feito. Cenário, luz por setor e HUD estão bons. (fato, visto no código e nas
-  capturas)
-- O plano dizia que tirar o filtro é "troca de material, não arte nova". Isso só vale se a
-  pessoa já estiver modelada por baixo. Ou seja: a arte da pessoa precisa ser feita agora,
-  uma vez, e depois serve ao primeiro ciclo, aos lampejos, ao final e ao segundo ciclo
-  inteiro. (inferência nossa)
-- Nenhuma opção muda inimigos, mecânicas ou números de combate. O combate que você aceitou
-  fica igual.
-- As sombras sinistras com sangue (sua ideia) entram em qualquer opção: a mancha no chão é
-  preta com filtro e fica vermelha quando ele cai.
-- Aproximação de câmera é um sistema novo e pequeno; retratos pintados na faixa de fala
-  (como no Hades) são um extra opcional da opção B. Os dois estão fora do escopo atual e
-  por isso passam por você.
+- O protagonista hoje é uma pílula sem braços, os inimigos são bonecos de cápsulas e o
+  rosto da esposa no final é um disco laranja. Não existe esqueleto nem animação de golpe,
+  esquiva ou morte. Cenário, luz e HUD já estão bons. (fato, conferido no código)
+- No combate, um personagem ocupa cerca de 115 pixels de altura em Full HD, 160 em 1440p e
+  240 em 4K. Ali se lê corpo, roupa, cabelo e movimento; rosto só com a câmera perto, em
+  retrato ou nas memórias. (fato, medido)
+- O plano dizia que tirar o filtro é "troca de material, não arte nova". Só vale se a
+  pessoa já existir por baixo da sombra: ela é modelada uma vez e serve ao primeiro ciclo,
+  aos lampejos, ao final e ao segundo ciclo. (inferência nossa)
+- Nenhuma opção muda inimigos, mecânicas ou números de combate. As sombras com sangue
+  entram em todas: a mancha é preta com filtro e fica vermelha quando ele cai.
 
 Opções:
-A) Vultos sem rosto — as pessoas nunca ganham feições; sem filtro viram figuras lisas de
-   roupa e cor (como INSIDE e Ashen).
-   + O mais barato e rápido; dá para fazer tudo em casa.
-   - Riscos: a revelação do final perde força, "continuam bonecos" (chance: alta; impacto:
-     alto); as memórias com rosto destoam do jogo (média; médio).
-   Custo: até uns US$ 800, 3 a 5 semanas. Dá para voltar atrás? Sim, com custo (refazer
-   modelos).
-B) Gente pintada sob a sombra — pessoas de verdade em estilo pintado (como Hades), com a
-   sombra como efeito por cima; rosto em aproximação de câmera, retrato e memória.
-   + Entrega o que você pediu: o inimigo vira gente de forma convincente, e o mesmo modelo
-     serve aos dois ciclos.
-   - Riscos: depender de achar um bom artista, se você quiser o nível recomendado (média;
-     médio; contrata-se por etapas, começando por um personagem); estilo incoerente entre
-     modelo, retrato e memória (média; médio; aprova-se uma folha de estilo antes); mais
-     trabalho de código que hoje (certo; médio).
-   Custo: de US$ 300 a 16 mil conforme o nível (é a ficha seguinte), 4 a 10 semanas. Dá
-   para voltar atrás? Sim até a prova, que não custa nada; depois, com custo.
-C) Realismo — pessoas realistas de gerador de humanos (MetaHuman, Character Creator).
-   + O melhor rosto possível nos closes.
-   - Riscos: rosto realista mal animado fica estranho, pior que o pintado (alta; alto);
-     destoa do cenário de neon e das memórias (alta; médio); custo e manutenção grandes
-     para um estúdio de uma pessoa (alta; alto). Na câmera de combate quase não se nota
-     diferença para a B.
-   Custo: US$ 15 mil ou mais (estimativa), 3 meses ou mais. Dá para voltar atrás? Com
-   custo alto.
-D) Adiar — seguir com os bonecos e fazer só as sombras com sangue por cima deles.
+A) Vultos sem rosto — sem filtro, viram figuras lisas de roupa e cor (como INSIDE).
+   + O mais barato; dá para fazer em casa.
+   - Riscos: a revelação do final perde força (chance alta; impacto alto); destoa das
+     memórias com rosto (média; médio).
+   Custo: até US$ 800, 3 a 5 semanas ou mais. Volta atrás? Sim, refazendo os modelos.
+B) Gente pintada sob a sombra — pessoas em estilo pintado (como Hades), com a sombra por
+   cima; rosto nas aproximações e nas memórias.
+   + O inimigo vira gente de forma convincente, com um modelo só para os dois ciclos.
+   - Riscos: a animação mudar a sensação do combate que você aceitou, mesmo com os números
+     iguais (média; alto; por isso a prova é jogada, não só vista); depender de um bom
+     artista (média; médio; contrata-se por etapas); estilo incoerente entre modelo e
+     memórias (média; médio; aprova-se uma folha de estilo antes).
+   Custo: US$ 8 a 16 mil no nível recomendado, mais US$ 3 a 9 mil das 22 ilustrações das
+   memórias, ou seja, até uns US$ 25 mil no total. Há uma versão toda feita em casa por
+   US$ 300 a 800, sem as memórias, com elenco genérico. São estimativas. Prazo estimado de
+   6 a 10 semanas; o revisor acha otimista, então trate 10 como o começo, não o teto.
+   Volta atrás? Fácil até a prova; depois, com custo.
+C) Realismo — pessoas realistas de gerador de humanos.
+   + O melhor rosto possível de perto.
+   - Riscos: rosto realista mal animado fica estranho (alta; alto); destoa do cenário e das
+     memórias (alta; médio); pesado para um estúdio de uma pessoa (alta; alto).
+   Custo: US$ 15 mil ou mais, 3 meses ou mais (estimativa). Volta atrás? Com custo alto.
+D) Adiar — fazer só as sombras com sangue sobre os bonecos atuais.
    + Nenhum gasto agora.
-   - Riscos: o trabalho das sombras é refeito quando a arte vier (alta; médio); o final
-     continua fraco (certo; alto).
-   Custo: 1 a 2 semanas agora, repetidas depois. Dá para voltar atrás? Sim.
+   - Riscos: o trabalho é refeito depois (alta; médio); o final continua fraco (certo; alto).
+   Custo: 1 a 2 semanas agora, repetidas depois. Volta atrás? Sim.
 
-Recomendação: B — é a única que põe a pessoa onde a câmera mostra (corpo, roupa, gesto) e
-o rosto onde ele cabe (close, retrato, memória), sem pagar por detalhe que não aparece.
-Segunda opinião (fable): pendente, o maestro roda antes de apresentar.
-Se você não responder: a arte não começa. O maestro segue com o que não depende dela.
+Recomendação: B — põe a pessoa onde a câmera mostra (corpo, roupa, gesto) e o rosto onde
+ele cabe, sem pagar por detalhe que não aparece. A prova terá também uma tecla para
+comparar a câmera de hoje com uma um pouco mais perto; você escolhe jogando.
+Segunda opinião (fable): concorda com a B; pediu custo total, prazo menos otimista, o risco
+da sensação do combate e a comparação de câmera. Tudo incluído acima.
+Se você não responder: a arte não começa e as sombras com sangue esperam.
 
-Responda: letra, ou letra + ajuste (por exemplo "B, sem retratos"), ou "explica melhor".
+Responda: letra, ou letra + ajuste, ou "explica melhor".
 ```
 
 ```text
-DECISÃO D-ARTE-2 — Quanto gastar com a arte dos personagens (teto de gasto)
+DECISÃO D-ARTE-2 — Quanto gastar agora com a arte (só se a direção for a B)
 
-O que você está aprovando: "Autorizo gastar até US$ 50 agora, em geração de imagens de
-conceito, para eu escolher o visual por imagem. A prova dentro do jogo (um inimigo e o
-protagonista numa sala, com e sem filtro) é feita em casa, sem gasto. O teto para o elenco
-inteiro eu decido depois de ver essa prova." (texto da opção recomendada; muda conforme a
-letra)
+O que você está aprovando: "Autorizo até US$ 50 em imagens de conceito e, depois de eu
+escolher o visual por elas, até US$ 2.500 para um artista fazer um personagem de prova. A
+contratação só acontece depois que eu vir o artista, o preço e as condições. O teto para o
+elenco inteiro eu decido depois de jogar a prova." (texto da opção B)
 
-Por que agora: sem um teto, nenhuma imagem de conceito pode ser gerada, e você só aprova
-mudança no jogo depois de ver imagem. Vale só se a direção escolhida na ficha anterior
-for a B (gente pintada sob a sombra).
+Por que agora: sem isto nenhuma imagem é gerada, e você só aprova mudança no jogo depois de
+ver imagem.
 
 Contexto que você precisa saber:
-- Valores em dólar, como os serviços cobram. Preço de ferramenta: lido na página oficial em
-  2026-12-21. Preço de artista: estimativa, de faixas publicadas por fornecedores (folha de
-  personagem US$ 300 a 2.000; modelo 3D estilizado US$ 300 a 1.500, ou 1.500 a 5.000 para
-  personagem principal). Não há pesquisa neutra de 2026.
-- O que precisa existir: um corpo-base com esqueleto, umas 6 roupas por função e setor,
-  10 a 12 cabeças para o segundo ciclo não parecer um exército de clones, 5 personagens
-  com cabeça própria (protagonista, esposa, chefe de segurança, colega, comandante) e
-  cerca de 40 animações (a maior parte grátis, de biblioteca).
-- As 22 ilustrações das memórias já estavam no escopo e ficam fora destes valores:
-  estimativa nossa, sem fonte, de US$ 3 a 9 mil com ilustrador.
-- Regra da Steam (página oficial): arte, modelo, textura, som ou texto gerado por IA que
-  chega ao jogador tem de ser declarado, e a declaração aparece na página da loja. Imagem
-  de conceito usada só como referência interna não vai no jogo (leitura nossa, não é
-  parecer jurídico).
-- Sua placa de vídeo é AMD. As ferramentas de 3D por IA que rodam no próprio PC pedem
-  NVIDIA; em AMD só há adaptações não oficiais. Por isso o caminho usa serviço na nuvem
-  para objetos de cenário, e não usa IA para personagem (o rosto e as dobras saem ruins).
+- A primeira rodada pode sair sem dinheiro novo: a sua conta do vidIQ tem 114 créditos, e 8
+  imagens custam 96. Sobram 18 até a renovação, em 15 de janeiro. (fato, consultado hoje)
+- A prova feita em casa mostra se funcionam o efeito da sombra, a animação e a câmera. Não
+  mostra a qualidade final: o modelo sai de um gerador gratuito, com cara genérica.
+- Preço de artista é estimativa, tirada de sites de fornecedores: folha de desenho do
+  personagem US$ 300 a 2.000; modelo 3D estilizado US$ 300 a 1.500 (principal: até 5.000).
+- A Steam exige declarar o que é gerado por IA e chega ao jogador. Imagem usada só como
+  referência interna não vai no jogo e, na nossa leitura, não entra. Texto também conta:
+  se as falas ou memórias tiverem sido escritas com IA, isso terá de ser declarado.
 
 Opções:
-A) Só a prova agora — até US$ 50 em imagens de conceito; prova no jogo feita em casa; o
-   teto do elenco fica para depois de você ver a prova.
-   + Você vê o resultado dentro do jogo antes de comprometer dinheiro de verdade.
-   - Riscos: a prova feita em casa mostra o efeito e a animação, mas não a qualidade final
-     de um artista, e você pode julgar o estilo por um modelo simples (média; médio; a
-     prova vem acompanhada das imagens de conceito do visual final).
-   Custo: até US$ 50; 1 a 2 semanas. Dá para voltar atrás? Sim, fácil.
-B) Mínimo — até US$ 800 no total; tudo feito em casa (corpo-base gratuito, animações de
-   biblioteca, um pacote de animações de cerca de 110 euros, serviço de IA para objetos de
-   cenário).
-   + Barato e sem depender de ninguém.
-   - Riscos: elenco genérico e closes medianos (alta; médio); objetos de IA no jogo
-     obrigam ao aviso na loja (certo; baixo a médio).
-   Custo: US$ 300 a 800; 4 a 6 semanas. Dá para voltar atrás? Sim, subindo de nível depois.
-C) Recomendado para o elenco — até US$ 16 mil no total, pago por etapas: primeiro só a
-   folha de dois personagens e os dois modelos da prova (uns US$ 2 a 4 mil); o resto só
-   depois de você ver esses dois no jogo.
-   + O visual descrito na direção B: elenco com identidade, comandante e esposa
-     reconhecíveis, closes que seguram a cena.
-   - Riscos: artista atrasar ou entregar abaixo do esperado (média; médio; pagamento por
-     etapa e teste com um personagem); estimativa estourar (média; médio; o teto é o seu).
-   Custo: US$ 8 a 16 mil (estimativa); 6 a 10 semanas. Dá para voltar atrás? Sim a cada
-   etapa; o já pago não volta.
-D) Alto — US$ 30 a 60 mil, com estúdio de arte terceirizado (modelo único por inimigo,
-   captura de movimento, arte de cenário, retratos).
-   + Acabamento de estúdio em tudo.
-   - Riscos: gestão de fornecedor consumir seu tempo (alta; médio); o ganho sobre a opção
-     C aparece pouco na câmera de combate (alta; médio).
-   Custo: US$ 30 a 60 mil (estimativa); 3 a 5 meses. Dá para voltar atrás? Com custo.
+A) Só imagens e prova em casa — até US$ 50.
+   + Quase nenhum gasto.
+   - Riscos: você rejeitar uma boa direção por ver um boneco genérico ao lado de imagens
+     bonitas (média; alto); modelagem feita pelas sessões é caminho não testado (média;
+     médio).
+   Custo: até US$ 50. Volta atrás? Sim, fácil.
+B) Imagens, prova em casa e um personagem de artista — até US$ 2.550, em etapas.
+   + Você julga a qualidade real dentro do jogo antes de pagar pelo elenco.
+   - Riscos: artista atrasar ou decepcionar (média; médio; é um personagem só). Pede tempo
+     seu: aprovar o artista, assinar, pagar e comentar as revisões. Eu preparo a busca, o
+     pedido e a comparação.
+   Custo: até US$ 2.550. Volta atrás? Sim entre as etapas; o que já foi pago não volta.
+C) Autorizar já o elenco — até US$ 16 mil, por etapas, sem as memórias.
+   + Menos paradas para decidir.
+   - Riscos: comprometer o dinheiro antes de ver algo no jogo (média; alto); a estimativa
+     estourar (média; médio). Mais tempo seu com artista e revisões.
+   Custo: US$ 8 a 16 mil. Volta atrás? Sim entre as etapas; o que já foi pago não volta.
+D) Kit comprado com artista só nos 5 personagens principais — corpos e roupas prontos,
+   cabeças e pintura sob medida.
+   + Pode sair bem mais barato que a C.
+   - Riscos: cara de "jogo de peças prontas" (média; alto); não achar kit que combine com a
+     história (média; médio). Os kits ainda não foram pesquisados a fundo.
+   Custo: não estimado. Volta atrás? Sim, antes de comprar.
 
-Recomendação: A agora, mirando a C — gastar até US$ 50, ver a prova no jogo e só então
-fixar o teto do elenco. É a ordem que você já usa: imagem primeiro, jogo depois.
-Segunda opinião (fable): pendente, o maestro roda antes de apresentar.
-Se você não responder: nenhuma imagem é gerada e nada é comprado.
+Recomendação: B — a prova em casa testa o funcionamento e o personagem do artista testa a
+beleza. Enquanto você olha as imagens, pesquiso os kits da D, para compará-los com preço
+antes de decidir o elenco.
+Segunda opinião (fable): concorda com ajustes; foi quem propôs pagar um personagem de
+artista já na prova e lembrar a opção dos kits.
+Se você não responder: nada é gerado nem comprado.
 
-Responda: letra, ou letra + valor (por exemplo "A, e o teto do elenco é 10 mil"), ou
-"explica melhor".
+Responda: letra, ou letra + valor, ou "explica melhor".
 ```
