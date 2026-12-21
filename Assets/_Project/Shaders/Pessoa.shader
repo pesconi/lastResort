@@ -8,6 +8,7 @@ Shader "LastResort/Pessoa"
         [MainTexture] _BaseMap("Pintura", 2D) = "white" {}
         [MainColor] _BaseColor("Tom", Color) = (1, 1, 1, 1)
         _LuzPropria("Luz propria da pessoa", Color) = (1.22, 1.13, 1.06, 1)
+        [HDR] _FioPessoa("Fio de luz da pessoa (preto = nenhum)", Color) = (0, 0, 0, 1)
         _FioDeLuz("Fio de luz de cima", Color) = (0.95, 1.08, 1.30, 1)
         _CorSombra("Corpo da sombra", Color) = (0.002, 0.002, 0.003, 1)
         [HDR] _CorBrasa("Borda da troca", Color) = (3.2, 1.05, 0.28, 1)
@@ -185,6 +186,7 @@ Shader "LastResort/Pessoa"
                     luz *= forte > 1.3h ? (1.3h + (forte - 1.3h) * 0.25h) / forte : 1.0h;
                     half metal = pow(saturate(dot(n, normalize(v + float3(0, 1.2, 0)))), 22.0h) * _Brilho;
                     cor = pintura * luz + pintura * metal + pintura * fresnel * fresnel * saturate(n.y) * 0.25h;
+                    cor += _FioPessoa.rgb * (fresnel * fresnel * fresnel * saturate(0.6h + 0.4h * n.y)); // recorta do chão escuro
                     cor += _CorAviso.rgb * (_Aviso * _Aviso * 0.22h * fresnel * fresnel * fresnel);
                 }
                 cor += _CorBrasa.rgb * brasa;

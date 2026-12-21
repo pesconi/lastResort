@@ -21,6 +21,7 @@ CBUFFER_START(UnityPerMaterial)
     half _Contorno;
     half _Brilho;
     half _RaioOlho;
+    half4 _FioPessoa;
     half _Desfiar;
     half _Filtro;
     half _Sumir;

@@ -174,7 +174,7 @@ namespace LastResort.EditorTools
                 float share = Vector3.Dot(slide, travel.normalized) / Mathf.Max(0.01f, travel.magnitude);
                 Debug.Log($"[ArteA1] {room} (abertura {open:F1} m) correr {name}: {bridge.Act}, passo lado {x:F2} frente {z:F2}, corpo {local.x:F2}/{local.z:F2}, pé apoiado escorrega {share * 100f:F0}% do caminho ({planted:F2} s)");
                 Expect(errors, bridge.Act == CharacterAct.Move && Mathf.Abs(x - move.x) < 0.25f && Mathf.Abs(z - move.y) < 0.25f, "Passo errado ao correr para " + name + " em " + room + ": " + bridge.Act + " " + x + "/" + z);
-                Expect(errors, share < 0.5f, "O pé patina ou o passo está invertido ao correr para " + name + ": " + share);
+                Expect(errors, share < 0.25f, "O pé patina ou o passo está invertido ao correr para " + name + ": " + share);
             }
         }
 

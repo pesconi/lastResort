@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Enemies;
+using LastResort.Hud;
 using LastResort.Player;
 using LastResort.Style;
 using UnityEngine;
@@ -108,10 +109,13 @@ namespace LastResort.Room
 
         void OnGUI()
         {
-            if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.LowerCenter, richText = false };
-            label.fontSize = Mathf.RoundToInt(Screen.height * 0.018f);
+            // Embaixo do painel do setor: o rodapé é da legenda da Voz e o alto do meio é dos avisos e do chefão.
+            float scale = HudLayout.Scale(Screen.width, Screen.height);
+            Rect panel = HudLayout.Sector(HudLayout.CanvasSize(Screen.width, Screen.height));
+            var area = new Rect(panel.x * scale, (panel.yMax + 8f) * scale, panel.width * scale, 28f * scale);
+            if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight, richText = false, wordWrap = false };
+            label.fontSize = Mathf.RoundToInt(19f * scale);
             string text = "PROVA DE ARTE   F1: " + (FilterOn ? "tirar o filtro" : "ligar o filtro");
-            var area = new Rect(0f, 0f, Screen.width, Screen.height * 0.985f);
             label.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
             GUI.Label(new Rect(area.x + 1.5f, area.y + 1.5f, area.width, area.height), text, label);
             label.normal.textColor = new Color(0.85f, 0.9f, 0.95f, 0.9f);

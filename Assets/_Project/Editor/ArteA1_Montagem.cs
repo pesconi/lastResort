@@ -42,6 +42,7 @@ namespace LastResort.EditorTools
             }
             var suit = PersonMaterial(DoubleFolder + "/Duble.mat", DoubleFolder + "/Duble_Cor.png", false, 0.25f);
             suit.SetColor("_BaseColor", new Color(0.62f, 0.62f, 0.64f)); // casca clara sem estourar de branco
+            suit.SetColor("_FioPessoa", new Color(0.55f, 0.95f, 1.35f)); // recortado em azul frio até no chão mais escuro; os Civis não têm
             kit.player = BuildPerson(DoubleModel, DoubleFolder + "/Duble.controller", DoubleFolder + "/DubleVisual.prefab", 6f, false, _ => suit);
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
@@ -64,7 +65,7 @@ namespace LastResort.EditorTools
             var mat = LoadOrCreate(path, "LastResort/Pessoa");
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texture));
             // O código é a fonte dos valores: os padrões do shader, mais o que muda por peça.
-            foreach (string name in new[] { "_LuzPropria", "_FioDeLuz", "_CorSombra", "_CorBrasa", "_CorOlhos", "_CorAviso", "_OlhoE", "_OlhoD" })
+            foreach (string name in new[] { "_LuzPropria", "_FioPessoa", "_FioDeLuz", "_CorSombra", "_CorBrasa", "_CorOlhos", "_CorAviso", "_OlhoE", "_OlhoD" })
                 mat.SetVector(name, mat.shader.GetPropertyDefaultVectorValue(mat.shader.FindPropertyIndex(name)));
             mat.SetFloat("_Desfiar", mat.shader.GetPropertyDefaultFloatValue(mat.shader.FindPropertyIndex("_Desfiar")) * (eyes ? 1f : 0.4f));
             mat.SetFloat("_Contorno", mat.shader.GetPropertyDefaultFloatValue(mat.shader.FindPropertyIndex("_Contorno")));
