@@ -4,10 +4,13 @@ using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Enemies;
+using LastResort.Player;
 using LastResort.Room;
 using LastResort.Style;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.InputSystem;
+using UnityEngine.InputSystem.LowLevel;
 using Object = UnityEngine.Object;
 
 namespace LastResort.EditorTools
@@ -18,7 +21,7 @@ namespace LastResort.EditorTools
     /// </summary>
     public static partial class ArteA1
     {
-        public static void SmokeTest() => RunScript("ArteA1", 110f, SmokeScript);
+        public static void SmokeTest() => RunScript("ArteA1", 170f, SmokeScript);
 
         static void Expect(List<string> errors, bool ok, string what) { if (!ok) errors.Add(what); }
 
@@ -107,6 +110,133 @@ namespace LastResort.EditorTools
             Expect(errors, director.EnemiesLeft == 4 && Civilians.Length == 4, "Onda 2 devia ter 4 Civis: " + director.EnemiesLeft + "/" + Civilians.Length);
             yield return 4.8f;
             Expect(errors, bridge == null, "O corpo devia ter sumido");
+            foreach (float wait in Steps(PlayerScript(errors, player))) yield return wait;
+        }
+
+        static IEnumerable<float> Steps(IEnumerator<float> steps) { while (steps.MoveNext()) yield return steps.Current; }
+
+        /// <summary>O dublê do protagonista: mesmos números, resposta no mesmo quadro, passo para o lado certo, sem patinar, queda no chão.</summary>
+        static IEnumerator<float> PlayerScript(List<string> errors, PlayerController player)
+        {
+            var tuning = player.Tuning;
+            var hit = tuning.attack;
+            Expect(errors, (hit.timing.windup, hit.timing.active, hit.timing.recovery, hit.damage) == (0.12f, 0.10f, 0.25f, 25), "Golpe do jogador mudou");
+            Expect(errors, tuning.dodgeDuration == 0.25f, "Esquiva do jogador mudou: " + tuning.dodgeDuration);
+            var bridge = player.GetComponentInChildren<CharacterAnimator>();
+            Expect(errors, bridge != null && !bridge.Look.HasShadow, "O jogador devia estar com o dublê, sem sombra");
+            if (bridge == null) yield break;
+            Expect(errors, !player.transform.Find("Corpo").GetComponentsInChildren<Renderer>().Any(r => r.enabled), "A cápsula do jogador continua à mostra");
+            Expect(errors, bridge.GetComponentsInChildren<Collider>().Length == 0, "O dublê trouxe colisor");
+
+            var foes = Civilians;
+            for (int i = 1; i < foes.Length; i++) foes[i].Combatant.ReceiveHit(new HitInfo(Team.Player, 1000, Vector3.forward, 0f, "fumaca"));
+            var foe = foes[0];
+            foe.enabled = false; // alvo parado
+            var input = player.GetComponentInChildren<PlayerInputReader>();
+            var animator = bridge.Animator;
+
+            // O ponto mais aberto da sala, para nenhuma corrida acabar escorregando numa parede ou pilar.
+            Vector3 middle = player.transform.position;
+            float open = 0f;
+            for (int x = -7; x <= 7; x++)
+                for (int z = -7; z <= 7; z++)
+                    if (UnityEngine.AI.NavMesh.SamplePosition(new Vector3(x, 0f, z), out var spot, 0.5f, UnityEngine.AI.NavMesh.AllAreas)
+                        && UnityEngine.AI.NavMesh.FindClosestEdge(spot.position, out var edge, UnityEngine.AI.NavMesh.AllAreas) && edge.distance > open)
+                    {
+                        open = edge.distance;
+                        middle = new Vector3(spot.position.x, player.transform.position.y, spot.position.z);
+                    }
+            foe.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(middle + new Vector3(open, 0f, open));
+            // Correr nas quatro direções olhando para o mesmo lado.
+            foreach (var (name, move) in new[] { ("frente", Vector2.up), ("trás", Vector2.down), ("direita", Vector2.right), ("esquerda", Vector2.left) })
+            {
+                // Do mesmo ponto a cada vez, para não terminar escorregando numa parede.
+                player.GetComponent<CharacterController>().enabled = false;
+                player.transform.position = middle;
+                player.GetComponent<CharacterController>().enabled = true;
+                input.Script(move, Vector2.up);
+                yield return 0.35f;
+                var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                Vector3 lastLeft = left.position, lastRight = right.position, lastRoot = player.transform.position, slide = Vector3.zero, travel = Vector3.zero;
+                float until = Time.unscaledTime + 0.4f, planted = 0f;
+                while (Time.unscaledTime < until)
+                {
+                    yield return 0f;
+                    Vector3 l = left.position, r = right.position, root = player.transform.position;
+                    bool useLeft = l.y < r.y;
+                    if (Mathf.Min(l.y, r.y) - root.y < 0.145f) { slide += useLeft ? l - lastLeft : r - lastRight; travel += root - lastRoot; planted += Time.deltaTime; }
+                    lastLeft = l; lastRight = r; lastRoot = root;
+                }
+                Vector3 local = bridge.transform.InverseTransformDirection(travel).normalized;
+                float x = animator.GetFloat(CharacterAnimator.MoveX), z = animator.GetFloat(CharacterAnimator.MoveZ);
+                float share = Vector3.Dot(slide, travel.normalized) / Mathf.Max(0.01f, travel.magnitude);
+                Debug.Log($"[ArteA1] correr {name}: passo lado {x:F2} frente {z:F2}, corpo {local.x:F2}/{local.z:F2}, pé apoiado escorrega {share * 100f:F0}% do caminho ({planted:F2} s)");
+                Expect(errors, bridge.Act == CharacterAct.Move && Mathf.Abs(x - move.x) < 0.25f && Mathf.Abs(z - move.y) < 0.25f, "Passo errado ao correr para " + name + ": " + x + "/" + z);
+                Expect(errors, share < 0.5f, "O pé patina ou o passo está invertido ao correr para " + name + ": " + share);
+            }
+
+            // Golpe: clipe no ponto do combate, mesma duração, mesmo dano, no mesmo quadro do comando.
+            input.Script(Vector2.zero, Vector2.up);
+            yield return 0.3f;
+            foe.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(player.transform.position + player.transform.forward * 1.3f);
+            yield return 0.1f;
+            int before = foe.Combatant.Health.Current, wrong = 0;
+            input.ScriptAttack();
+            float started = -1f, total = 0f, slowest = 0f, limit = Time.unscaledTime + 3f;
+            while (Time.unscaledTime < limit)
+            {
+                yield return 0f;
+                if (player.Phase == AttackPhase.Idle) { if (started >= 0f) { total = Time.time - started; break; } continue; }
+                if (started < 0f) started = Time.time;
+                slowest = Mathf.Max(slowest, Time.deltaTime);
+                float want = StrikeClipTime.Evaluate(player.Phase, player.PhaseProgress);
+                if (bridge.Act != CharacterAct.Strike || Mathf.Abs(animator.GetFloat(CharacterAnimator.StrikeTime) - want) > 1e-3f) wrong++;
+            }
+            Debug.Log($"[ArteA1] golpe do jogador: {total:F3} s, dano {before - foe.Combatant.Health.Current}, quadros fora {wrong}");
+            Expect(errors, started >= 0f && Mathf.Abs(total - 0.47f) <= slowest * 2f + 0.005f, "Duração do golpe do jogador: " + total);
+            Expect(errors, before - foe.Combatant.Health.Current == 25, "O golpe do jogador devia tirar 25: " + (before - foe.Combatant.Health.Current));
+            Expect(errors, wrong == 0, "Clipe do jogador fora do ponto em " + wrong + " quadros");
+
+            // Esquiva pela tecla de verdade.
+            // Em batch o Editor não tem foco: sem isto o Input System descarta os eventos do teclado virtual.
+            InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            InputSystem.settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
+            var keys = InputSystem.AddDevice<Keyboard>("arte-teclas");
+            yield return 0.3f;
+            input.Script(Vector2.right, Vector2.up);
+            InputSystem.QueueStateEvent(keys, new KeyboardState(Key.Space));
+            started = -1f; total = 0f; wrong = 0; slowest = 0f; limit = Time.unscaledTime + 2f;
+            while (Time.unscaledTime < limit)
+            {
+                yield return 0f;
+                if (!player.IsDodging) { if (started >= 0f) { total = Time.time - started; break; } continue; }
+                if (started < 0f) started = Time.time;
+                slowest = Mathf.Max(slowest, Time.deltaTime);
+                if (bridge.Act != CharacterAct.Dodge || Mathf.Abs(animator.GetFloat(CharacterAnimator.DodgeTime) - player.DodgeProgress) > 1e-3f) wrong++;
+            }
+            InputSystem.QueueStateEvent(keys, new KeyboardState());
+            Debug.Log($"[ArteA1] esquiva do jogador: {total:F3} s, quadros fora {wrong}");
+            Expect(errors, started >= 0f && Mathf.Abs(total - 0.25f) <= slowest * 2f + 0.005f, "Duração da esquiva: " + total);
+            Expect(errors, wrong == 0, "Esquiva fora do ponto em " + wrong + " quadros");
+
+            // F1 de verdade: a tecla alterna o filtro.
+            bool filter = ArtProof.FilterOn;
+            InputSystem.QueueStateEvent(keys, new KeyboardState(Key.F1));
+            yield return 0.2f;
+            Expect(errors, ArtProof.FilterOn != filter, "F1 não alternou o filtro");
+            InputSystem.RemoveDevice(keys);
+
+            // Morte: quem cai é o clipe, o corpo do combate só gira por baixo.
+            input.Script(Vector2.zero, Vector2.up);
+            yield return 0.3f;
+            player.Combatant.GodMode = false;
+            player.Combatant.ExternalInvulnerable = false;
+            player.Combatant.ReceiveHit(new HitInfo(Team.Enemy, 5000, Vector3.forward, 0f, "fumaca"));
+            Expect(errors, player.IsDead, "O jogador devia ter morrido");
+            yield return 1.5f;
+            var head = animator.GetBoneTransform(HumanBodyBones.Head).position;
+            Expect(errors, bridge.Act == CharacterAct.Dead && head.y > 0f && head.y < 0.6f && Vector3.Dot(bridge.transform.up, Vector3.up) > 0.99f, "O dublê não caiu direito: cabeça a " + head.y);
         }
     }
 }

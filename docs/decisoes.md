@@ -995,6 +995,14 @@ Responda: letra, ou letra + ajuste (ex.: "A, mas o Corredor mais velho"), ou "ex
 - **Módulo de partículas da Unity ligado** no manifesto (oficial, gratuito), para a fumaça.
 - **Só no atalho `-lr-teste arte`:** o molde do Civil é vestido na carga da sala; a cena e o jogo normal não mudam.
 
+## Arte A1, parte 3: dublê, aviso em contorno e contraste (2026-12-21, decisões técnicas)
+
+- **O aviso do golpe é um contorno por fora do corpo** (passe "Aviso" de `LastResort/Pessoa`), em vez de tinta por cima: o rosto, a roupa e o preto da sombra ficam inteiros. Mesmo tempo e mesma origem (`BodyTint.Warning`); a placa no chão não mudou.
+- **Guarda baixa:** parado, o Civil segura o cano para o lado direito, abaixo do queixo; com a câmera de cima, ele não entra mais na frente do rosto. No meio do golpe o cano ainda cruza o rosto por instantes.
+- **O clarão do chão segue a câmera, não o corpo:** cobre o chão que aparece atrás da figura inteira. Medido colado ao corpo: 25/255 ou mais em todas as posições, menos na beira da plataforma com a câmera de perto (18 a 19).
+- **Dublê do protagonista:** manequim provisório no mesmo esqueleto; trocar o modelo é trocar uma referência em `Dados/Resources/ProvaArte.asset`. Medido em jogo: golpe 0,47 s e dano 25, esquiva 0,25 s, clipe no ponto do combate em todos os quadros. O pé apoiado ainda escorrega cerca de um terço do caminho ao correr de lado.
+- **Capturas em ciano** eram o Editor desenhando antes de compilar o shader; as capturas agora esperam a compilação. A conferência no `.exe` (`Scripts/Debug/ArtProofRun`, `-lr-arte-fotos PASTA`) está escrita e ainda não foi rodada.
+
 ## Três versões do protagonista: ficha para o dono (2026-12-21)
 
 ```text

@@ -35,7 +35,7 @@ Shader "LastResort/ClaraoChao"
             }
             half4 Frag(Varyings i) : SV_Target
             {
-                half d = saturate(1.0h - length(i.uv - 0.5) * 2.0h);
+                half d = saturate((1.0h - length(i.uv - 0.5) * 2.0h) * 1.7h); // patamar no meio, borda macia
                 return half4(_BaseColor.rgb * (d * d * (3.0h - 2.0h * d) * _Filtro), 1.0h);
             }
             ENDHLSL

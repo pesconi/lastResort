@@ -92,7 +92,7 @@ namespace LastResort.Tests
             Assert.IsNotNull(kit);
             foreach (var model in new[] { kit.civilian, kit.player })
             {
-                if (model == null) continue;
+                Assert.IsNotNull(model);
                 Assert.IsEmpty(model.GetComponentsInChildren<Collider>(true), model.name + " não pode ter colisor");
                 Assert.IsEmpty(model.GetComponentsInChildren<Rigidbody>(true), model.name);
                 Assert.IsNotNull(model.GetComponent<PersonLook>());
@@ -100,6 +100,20 @@ namespace LastResort.Tests
                 Assert.IsFalse(bridge.Animator.applyRootMotion, "quem move o corpo é o jogo");
                 Assert.IsTrue(bridge.Animator.avatar.isHuman);
                 Assert.IsTrue(bridge.Animator.runtimeAnimatorController.animationClips.Length >= 6);
+            }
+        }
+
+        [Test]
+        public void WarningIsAnOutlineAndTheDoubleHasNoShadow()
+        {
+            var kit = Resources.Load<ArtProofKit>("ProvaArte");
+            Assert.IsTrue(kit.civilian.GetComponent<PersonLook>().HasShadow);
+            Assert.IsFalse(kit.player.GetComponent<PersonLook>().HasShadow, "o protagonista nunca vira sombra");
+            foreach (var renderer in kit.civilian.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                // O aviso do golpe é um passe à parte, por fora do corpo: não pinta o rosto nem o preto.
+                Assert.GreaterOrEqual(renderer.sharedMaterial.FindPass("Aviso"), 0, renderer.name);
+                Assert.Greater(renderer.sharedMaterial.GetFloat("_Contorno"), 0f, renderer.name);
             }
         }
     }

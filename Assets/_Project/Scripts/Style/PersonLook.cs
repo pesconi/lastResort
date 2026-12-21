@@ -12,6 +12,7 @@ namespace LastResort.Style
     public sealed class PersonLook : MonoBehaviour
     {
         public const float FadeOutSeconds = 1.2f;
+        const float GlowHeight = 0.02f, GlowBehind = 0.95f;
 
         /// <summary>Todos os modelos vivos na cena (quem decide o filtro percorre esta lista).</summary>
         public static readonly List<PersonLook> All = new List<PersonLook>();
@@ -33,6 +34,7 @@ namespace LastResort.Style
         [SerializeField] private bool hasShadow = true;
         [SerializeField, Min(0.05f)] private float changeSeconds = 1.4f;
 
+        Camera view;
         MaterialPropertyBlock block, glowBlock;
         BodyTint tint;
         float filter, target, seed, eyes = 1f;
@@ -83,7 +85,22 @@ namespace LastResort.Style
             // Tempo real: a troca do filtro continua mesmo no congelamento do impacto.
             filter = Mathf.MoveTowards(filter, target, Time.unscaledDeltaTime / changeSeconds);
             if (dead) eyes = Mathf.MoveTowards(eyes, 0f, Time.deltaTime / 0.5f);
+            PlaceGlow();
             Write();
+        }
+
+        /// <summary>O clarão acompanha a câmera, não o corpo: ele cobre o chão que aparece atrás da figura inteira, dos pés à cabeça.</summary>
+        void PlaceGlow()
+        {
+            if (groundGlow == null) return;
+            if (view == null) view = Camera.main;
+            if (view == null) return;
+            Vector3 away = view.transform.forward;
+            away.y = 0f;
+            away.Normalize();
+            Vector3 feet = transform.position;
+            groundGlow.transform.SetPositionAndRotation(new Vector3(feet.x, feet.y + GlowHeight, feet.z) + away * (dead ? 0f : GlowBehind),
+                Quaternion.LookRotation(Vector3.down, away));
         }
 
         void Write()

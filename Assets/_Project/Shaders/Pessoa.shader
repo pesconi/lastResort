@@ -7,14 +7,16 @@ Shader "LastResort/Pessoa"
     {
         [MainTexture] _BaseMap("Pintura", 2D) = "white" {}
         [MainColor] _BaseColor("Tom", Color) = (1, 1, 1, 1)
-        _LuzPropria("Luz propria da pessoa", Color) = (0.95, 0.95, 1.0, 1)
+        _LuzPropria("Luz propria da pessoa", Color) = (1.22, 1.13, 1.06, 1)
         _FioDeLuz("Fio de luz de cima", Color) = (0.95, 1.08, 1.30, 1)
         _CorSombra("Corpo da sombra", Color) = (0.002, 0.002, 0.003, 1)
         [HDR] _CorBrasa("Borda da troca", Color) = (3.2, 1.05, 0.28, 1)
         [HDR] _CorOlhos("Olhos da sombra", Color) = (1.35, 1.32, 1.12, 1)
-        [HDR] _CorAviso("Aviso de golpe", Color) = (2.6, 0.45, 0.12, 1)
+        [HDR] _CorAviso("Aviso de golpe", Color) = (1.7, 0.30, 0.05, 1)
         _OlhoE("Olho esquerdo (repouso)", Vector) = (-0.034, 1.665, 0.075, 0)
         _OlhoD("Olho direito (repouso)", Vector) = (0.034, 1.665, 0.075, 0)
+        _Contorno("Contorno do aviso (pontos numa tela de 1080)", Range(0, 8)) = 3
+        _Brilho("Brilho de metal", Range(0, 3)) = 0
         _RaioOlho("Raio do olho (0 = sem olhos)", Float) = 0.013
         _Desfiar("Desfiado da borda", Range(0, 0.6)) = 0.34
         _Filtro("Filtro", Range(0, 1)) = 0
@@ -29,6 +31,45 @@ Shader "LastResort/Pessoa"
     {
         Tags { "RenderType" = "Opaque" "RenderPipeline" = "UniversalPipeline" "Queue" = "Geometry" }
         Cull Off // a borda desfiada deixa ver o avesso, que também é preto
+
+        // O aviso de golpe é um contorno por fora do corpo: acende forte sem cobrir o rosto, a roupa nem o preto da sombra.
+        Pass
+        {
+            Name "Aviso"
+            Tags { "LightMode" = "SRPDefaultUnlit" }
+            Cull Front
+
+            HLSLPROGRAM
+            #pragma target 3.5
+            #pragma vertex Vert
+            #pragma fragment Frag
+            #include "Pessoa.hlsl"
+
+            struct Attributes { float4 positionOS : POSITION; float3 normalOS : NORMAL; float3 repouso : TEXCOORD2; };
+            struct Varyings { float4 positionCS : SV_POSITION; float3 repouso : TEXCOORD0; };
+
+            Varyings Vert(Attributes input)
+            {
+                Varyings o;
+                o.repouso = input.repouso;
+                float3 positionWS = TransformObjectToWorld(input.positionOS.xyz);
+                float3 olhar = GetWorldSpaceNormalizeViewDir(positionWS);
+                // Um pouco atrás do corpo, para não riscar por dentro (braço sobre o peito).
+                o.positionCS = TransformWorldToHClip(positionWS - olhar * 0.10);
+                float2 lado = mul((float3x3)UNITY_MATRIX_VP, TransformObjectToWorldNormal(input.normalOS)).xy * _ScreenParams.xy;
+                float pontos = _Contorno * _ScreenParams.y / 1080.0 * saturate(_Aviso * 1.5);
+                o.positionCS.xy += lado / max(length(lado), 1e-4) * pontos * 2.0 / _ScreenParams.xy * o.positionCS.w;
+                if (_Aviso <= 0.001h) o.positionCS = float4(2, 2, 2, 1); // sem aviso, nada a desenhar
+                return o;
+            }
+
+            half4 Frag(Varyings i) : SV_Target
+            {
+                PessoaSumir(i.repouso);
+                return half4(_CorAviso.rgb * (0.25h + 0.75h * _Aviso * _Aviso), 1.0h);
+            }
+            ENDHLSL
+        }
 
         Pass
         {
@@ -117,7 +158,7 @@ Shader "LastResort/Pessoa"
                         half olho = max(Olho(i.repouso, _OlhoE.xyz, raio), Olho(i.repouso, _OlhoD.xyz, raio));
                         cor += _CorOlhos.rgb * (olho * _Olhos);
                     }
-                    cor += _CorAviso.rgb * (_Aviso * _Aviso * (0.10h + 0.9h * fresnel));
+                    cor += _CorAviso.rgb * (_Aviso * _Aviso * 0.22h * fresnel * fresnel * fresnel);
                 }
                 else
                 {
@@ -139,8 +180,12 @@ Shader "LastResort/Pessoa"
                         luz += Macia(GetAdditionalLight(lightIndex, i.positionWS, half4(1, 1, 1, 1)), n);
                     LIGHT_LOOP_END
                     #endif
-                    cor = pintura * luz + pintura * fresnel * fresnel * saturate(n.y) * 0.25h;
-                    cor += _CorAviso.rgb * (_Aviso * _Aviso * (0.06h + 0.6h * fresnel));
+                    // Luz forte de perto (placa do aviso, brasa) não pode lavar a pintura.
+                    half forte = max(luz.r, max(luz.g, luz.b));
+                    luz *= forte > 1.3h ? (1.3h + (forte - 1.3h) * 0.25h) / forte : 1.0h;
+                    half metal = pow(saturate(dot(n, normalize(v + float3(0, 1.2, 0)))), 22.0h) * _Brilho;
+                    cor = pintura * luz + pintura * metal + pintura * fresnel * fresnel * saturate(n.y) * 0.25h;
+                    cor += _CorAviso.rgb * (_Aviso * _Aviso * 0.22h * fresnel * fresnel * fresnel);
                 }
                 cor += _CorBrasa.rgb * brasa;
                 cor = lerp(cor, _Flash.rgb, _Flash.a * 0.85h);

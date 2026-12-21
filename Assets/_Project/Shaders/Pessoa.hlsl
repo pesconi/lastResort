@@ -18,6 +18,8 @@ CBUFFER_START(UnityPerMaterial)
     half4 _CorAviso;
     float4 _OlhoE;
     float4 _OlhoD;
+    half _Contorno;
+    half _Brilho;
     half _RaioOlho;
     half _Desfiar;
     half _Filtro;

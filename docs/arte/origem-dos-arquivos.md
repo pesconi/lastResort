@@ -9,6 +9,7 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | `Assets/_Project/Arte/Civil/Civil_Cor.jpg` | Textura do mesmo modelo do Tripo, reduzida de 4K para 2K | Sim | Igual à malha |
 | `Assets/_Project/Arte/Civil/Cano_Cor.png` | Textura gerada por script próprio (`cano_tex.py`) | Código escrito com assistência de IA | Nossa |
 | `Assets/_Project/Arte/Fumaca/Fiapos.png` | Fiapos de fumaça desenhados por script próprio (`fumaca_tex.py`) | Código escrito com assistência de IA | Nossa |
+| `Assets/_Project/Arte/Duble/Duble.fbx` e `Duble_Cor.png` | Dublê PROVISÓRIO do protagonista: manequim, lâmina, clipes e paleta de quatro cores feitos por script próprio no Blender (`duble.py`), no esqueleto do Civil | Código escrito com assistência de IA | Nossos |
 
 ## Imagens de conceito (não vão para o jogo)
 

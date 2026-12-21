@@ -13,6 +13,8 @@ namespace LastResort.EditorTools
     public static partial class ArteA1
     {
         const string KitAsset = "Assets/_Project/Dados/Resources/ProvaArte.asset";
+        const string DoubleFolder = Folder + "/Duble";
+        const string DoubleModel = DoubleFolder + "/Duble.fbx";
         const string SmokeFolder = Folder + "/Fumaca";
 
         [MenuItem("LastResort/Arte A1/Montar a prova")]
@@ -26,8 +28,21 @@ namespace LastResort.EditorTools
                 AssetDatabase.CreateAsset(kit, KitAsset);
             }
             var body = PersonMaterial(CivilFolder + "/Civil.mat", CivilFolder + "/Civil_Cor.jpg", true);
-            var pipe = PersonMaterial(CivilFolder + "/Cano.mat", CivilFolder + "/Cano_Cor.png", false);
+            var pipe = PersonMaterial(CivilFolder + "/Cano.mat", CivilFolder + "/Cano_Cor.png", false, 1.1f);
             kit.civilian = BuildPerson(CivilModel, CivilController, CivilFolder + "/CivilVisual.prefab", 3.5f, true, r => r.name == "Cano" ? pipe : body);
+            ImportCharacter(DoubleModel, DoubleFolder + "/MascaraLamina.mask", "Cano");
+            BuildController(DoubleModel, DoubleFolder + "/Duble.controller");
+            var palette = (TextureImporter)AssetImporter.GetAtPath(DoubleFolder + "/Duble_Cor.png");
+            if (palette.filterMode != FilterMode.Point)
+            {
+                palette.filterMode = FilterMode.Point; // quatro cores lisas, sem mistura entre elas
+                palette.mipmapEnabled = false;
+                palette.textureCompression = TextureImporterCompression.Uncompressed;
+                palette.SaveAndReimport();
+            }
+            var suit = PersonMaterial(DoubleFolder + "/Duble.mat", DoubleFolder + "/Duble_Cor.png", false, 0.25f);
+            suit.SetColor("_BaseColor", new Color(0.62f, 0.62f, 0.64f)); // casca clara sem estourar de branco
+            kit.player = BuildPerson(DoubleModel, DoubleFolder + "/Duble.controller", DoubleFolder + "/DubleVisual.prefab", 6f, false, _ => suit);
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             foreach (var skin in kit.civilian.GetComponentsInChildren<SkinnedMeshRenderer>())
@@ -44,7 +59,7 @@ namespace LastResort.EditorTools
 
         static Vector3 Min(System.Collections.Generic.IEnumerable<Vector3> points) => points.Aggregate(Vector3.positiveInfinity, Vector3.Min);
 
-        static Material PersonMaterial(string path, string texture, bool eyes)
+        static Material PersonMaterial(string path, string texture, bool eyes, float metal = 0f)
         {
             var mat = LoadOrCreate(path, "LastResort/Pessoa");
             mat.SetTexture("_BaseMap", AssetDatabase.LoadAssetAtPath<Texture2D>(texture));
@@ -52,6 +67,8 @@ namespace LastResort.EditorTools
             foreach (string name in new[] { "_LuzPropria", "_FioDeLuz", "_CorSombra", "_CorBrasa", "_CorOlhos", "_CorAviso", "_OlhoE", "_OlhoD" })
                 mat.SetVector(name, mat.shader.GetPropertyDefaultVectorValue(mat.shader.FindPropertyIndex(name)));
             mat.SetFloat("_Desfiar", mat.shader.GetPropertyDefaultFloatValue(mat.shader.FindPropertyIndex("_Desfiar")) * (eyes ? 1f : 0.4f));
+            mat.SetFloat("_Contorno", mat.shader.GetPropertyDefaultFloatValue(mat.shader.FindPropertyIndex("_Contorno")));
+            mat.SetFloat("_Brilho", metal);
             mat.SetFloat("_RaioOlho", eyes ? 0.011f : 0f);
             EditorUtility.SetDirty(mat);
             return mat;
@@ -111,10 +128,10 @@ namespace LastResort.EditorTools
             quad.transform.SetParent(parent, false);
             quad.transform.localPosition = new Vector3(0f, 0.02f, 0f);
             quad.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
-            quad.transform.localScale = Vector3.one * 3.4f;
+            quad.transform.localScale = new Vector3(3.2f, 5.2f, 1f);
             var r = quad.GetComponent<MeshRenderer>();
             r.sharedMaterial = LoadOrCreate(SmokeFolder + "/ClaraoChao.mat", "LastResort/ClaraoChao");
-            r.sharedMaterial.SetColor("_BaseColor", new Color(0.115f, 0.135f, 0.165f)); // chão em volta da sombra em 25/255 ou mais
+            r.sharedMaterial.SetColor("_BaseColor", new Color(0.19f, 0.225f, 0.275f)); // chão em volta da sombra em 25/255 ou mais
             EditorUtility.SetDirty(r.sharedMaterial);
             r.shadowCastingMode = ShadowCastingMode.Off;
             r.receiveShadows = false;
