@@ -106,8 +106,9 @@ namespace LastResort.EditorTools
             var pillow = alongX ? new Vector3(0.5f, 0.14f, wid * 0.7f) : new Vector3(wid * 0.7f, 0.14f, 0.5f);
             var offset = alongX ? new Vector3(-len * 0.5f + 0.42f, 0f, 0f) : new Vector3(0f, 0f, -len * 0.5f + 0.42f);
             D(PrimitiveType.Cube, "Travesseiro", r, c + offset + Vector3.up * (s.y + 0.14f), pillow, mattress);
-            // Escada na lateral: duas hastes e degraus.
-            var side = alongX ? new Vector3(0f, 0f, s.z * 0.5f + 0.07f) : new Vector3(s.x * 0.5f + 0.07f, 0f, 0f);
+            // Escada na lateral: duas hastes e degraus. Cama encostada na parede leste: do lado de dentro.
+            bool againstWall = !alongX && c.x + s.x * 0.5f > 8.8f;
+            var side = alongX ? new Vector3(0f, 0f, s.z * 0.5f + 0.07f) : new Vector3((againstWall ? -1f : 1f) * (s.x * 0.5f + 0.07f), 0f, 0f);
             D(PrimitiveType.Cube, "Escada", r, c + side + Vector3.up * (s.y * 0.5f), alongX ? new Vector3(0.5f, s.y, 0.05f) : new Vector3(0.05f, s.y, 0.5f), frame);
         }
 

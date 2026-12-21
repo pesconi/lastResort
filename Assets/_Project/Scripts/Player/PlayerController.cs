@@ -19,6 +19,7 @@ namespace LastResort.Player
         enum State { Free, Attacking, Dodging, Staggered, Dead }
 
         const float GroundStick = -2f;
+        const int SeparationPasses = 2;
 
         [SerializeField] private PlayerTuning tuning;
         [SerializeField] private PlayerInputReader input;
@@ -45,6 +46,7 @@ namespace LastResort.Player
         Vector3 revideFrom;
         int pendingSlams;
         KnockbackMotion knockback;
+        FloorGuard floorGuard;
         State state;
         float staggerLeft;
         Vector3 facing = Vector3.forward;
@@ -143,6 +145,7 @@ namespace LastResort.Player
             combatant = GetComponent<Combatant>();
             combatant.Initialize(tuning.maxHealth, tuning.invulnerableAfterHit);
             facing = CombatMath.Flatten(transform.forward);
+            floorGuard = new FloorGuard(transform.position);
             if (swingVisual != null) swingVisual.SetActive(false);
         }
 
@@ -191,8 +194,58 @@ namespace LastResort.Player
 
             combatant.ExternalInvulnerable = dodge.IsInvulnerable;
             motion.y = GroundStick * dt;
-            body.Move(motion);
+            MoveBody(motion, dt);
             transform.rotation = Quaternion.LookRotation(facing);
+        }
+
+        /// <summary>
+        /// Anda. Os inimigos andam pela malha e não param no corpo do jogador; se um deles está por dentro, o jogador sai de lado, no
+        /// plano do chão e varrendo o caminho, para a parede sempre segurar. A separação do próprio CharacterController ia pelo caminho
+        /// mais curto, mesmo através ou por cima da parede, por isso ele nunca anda enxergando um inimigo que já o corta.
+        /// </summary>
+        void MoveBody(Vector3 motion, float dt)
+        {
+            bool dodging = state == State.Dodging; // a esquiva atravessa inimigos
+            body.excludeLayers = enemyMask;
+            for (int i = 0; i < SeparationPasses && !dodging; i++)
+            {
+                Vector3 push = PushFromEnemies();
+                if (push == Vector3.zero) break;
+                body.Move(push);
+            }
+            if (!dodging && PushFromEnemies() == Vector3.zero) body.excludeLayers = 0;
+            body.Move(motion);
+
+            if (floorGuard.ShouldReturn(transform.position, body.isGrounded, dt)) ReturnToFloor();
+        }
+
+        /// <summary>Passo para fora dos inimigos que cortam o corpo agora; zero se nenhum corta.</summary>
+        Vector3 PushFromEnemies()
+        {
+            // Mesmas posições que o CharacterController enxerga (as da física, não as dos Transforms).
+            Vector3 at = transform.position, low = at + body.center + Vector3.down * (body.height * 0.5f - body.radius);
+            int n = Physics.OverlapCapsuleNonAlloc(low, low + Vector3.up * (body.height - body.radius * 2f), body.radius, pulseBuffer,
+                enemyMask, QueryTriggerInteraction.Ignore);
+            Vector3 push = Vector3.zero;
+            for (int i = 0; i < n; i++)
+            {
+                var bounds = pulseBuffer[i].bounds;
+                push += BodySeparation.Push(at, body.radius, bounds.center, Mathf.Max(bounds.extents.x, bounds.extents.z), body.skinWidth, -facing);
+            }
+            return push;
+        }
+
+        /// <summary>Vezes em que a rede de segurança devolveu o jogador ao chão (a fumaça confere que é zero).</summary>
+        public int FloorReturns { get; private set; }
+
+        void ReturnToFloor()
+        {
+            FloorReturns++;
+            Debug.LogWarning($"[PlayerController] Jogador fora do chão em {transform.position}; volta a {floorGuard.LastValid}.");
+            knockback.Stop();
+            body.enabled = false;
+            transform.position = floorGuard.LastValid;
+            body.enabled = true;
         }
 
         Vector3 UpdateFree(Vector3 moveDir, float dt)
@@ -285,7 +338,6 @@ namespace LastResort.Player
             if (!dodge.TryStart(tuning.dodgeDuration, tuning.dodgeInvulnerable, tuning.dodgeCooldown)) return false;
             dodgeDirection = moveDir.sqrMagnitude > 0.01f ? moveDir.normalized : facing;
             facing = dodgeDirection;
-            body.excludeLayers = enemyMask; // atravessa inimigos durante a esquiva
             state = State.Dodging;
             ghostSweep.Begin();
             fusions.OnDodgeStarted(tuning.dodgeDuration, Time.unscaledTime);
@@ -293,11 +345,7 @@ namespace LastResort.Player
             return true;
         }
 
-        void EndDodge()
-        {
-            body.excludeLayers = 0;
-            state = State.Free;
-        }
+        void EndDodge() => state = State.Free;
 
         void StartAttack()
         {

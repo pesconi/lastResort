@@ -78,6 +78,9 @@ namespace LastResort.Player
         /// <summary>Piloto automático: aperta o ataque (entra no buffer como um aperto de verdade).</summary>
         public void ScriptAttack() => attackPressedAt = Time.time;
 
+        /// <summary>Piloto automático: aperta a esquiva (entra no buffer como um aperto de verdade).</summary>
+        public void ScriptDodge() => dodgePressedAt = Time.time;
+
         public void EndScript() => Scripted = false;
 
         void Update()

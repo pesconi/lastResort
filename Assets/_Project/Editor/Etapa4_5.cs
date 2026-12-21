@@ -75,7 +75,7 @@ namespace LastResort.EditorTools
                 new (string, Vector3, float)[] { ("cloth", V(-1f, 1f), 50f), ("mug", V(8f, 4.5f), 0f) }),
             Room("Cabines de tripulação",
                 new[] { B("partition", -4.5f, 2.4f, 0.3f, 1.6f, 3.6f), B("partition", 4.5f, 2.4f, 0.3f, 1.6f, 3.6f), B("partition", -6.9f, 5f, 3f, 1.6f, 0.3f), B("partition", 6.9f, 5f, 3f, 1.6f, 0.3f),
-                    B("bunk", -7.4f, 2.2f, 1.4f, 1.5f, 3f), B("bunk", 7.4f, 2.2f, 1.4f, 1.5f, 3f) },
+                    B("bunk", -8.3f, 2.2f, 1.4f, 1.5f, 3f), B("bunk", 8.3f, 2.2f, 1.4f, 1.5f, 3f) },
                 new[] { V(0f, 6.4f), V(-2f, 7f), V(2f, 7f) }, new[] { V(-6.9f, 6.9f), V(6.9f, 6.9f) }, new[] { V(0f, 4.8f) },
                 new (string, Vector3, float)[] { ("shoe", V(-2.2f, 0.4f), 120f), ("toy", V(2.8f, 3.4f), 0f), ("bag", V(-6f, 3.6f), 0f) }),
             Room("Anel do reator",

@@ -135,7 +135,7 @@ namespace LastResort.EditorTools
             m.stripWarm = Unlit("FaixaQuente", Amber * 3.2f);
             m.visor = Unlit("Visor", Cold * 3f);
             m.eye = Unlit("OlhoSombra", tuning.eyeColor);
-            m.warning = Unlit("AvisoEstilo", new Color(4f, 0.55f, 0.15f));
+            m.warning = Unlit("AvisoEstilo", new Color(1.2f, 0.1f, 0.05f)); // só um halo leve: a marca cobre muito chão, e com brilho 4 o bloom a deixava branca
             m.swing = Unlit("GolpeEstilo", Cold * 1.8f);
             m.projectile = Unlit("ProjetilEstilo", new Color(6f, 2.2f, 0.5f));
 

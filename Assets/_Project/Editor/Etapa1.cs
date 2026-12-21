@@ -223,7 +223,7 @@ namespace LastResort.EditorTools
             body.height = BodyHeight;
             body.radius = PlayerRadius;
             body.skinWidth = 0.04f;
-            body.stepOffset = 0.3f;
+            body.stepOffset = 0f; // o chão é plano; com degrau, a base redonda do corpo subia em blocos de até 0,7 m
 
             var attack = tuning.attack;
             var swing = Visual(PrimitiveType.Cylinder, "Golpe", root.transform,

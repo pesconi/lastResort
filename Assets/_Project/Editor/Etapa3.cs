@@ -315,6 +315,10 @@ namespace LastResort.EditorTools
             floorBase.transform.localPosition = new Vector3(0f, 0.15f, 0f);
             floorBase.transform.localScale = new Vector3(2.6f, 0.15f, 2.6f);
             floorBase.GetComponent<Renderer>().sharedMaterial = trim;
+            // Achatado pela escala, o colisor da peça virava uma cúpula por onde o jogador subia; assim é uma coluna do mesmo diâmetro.
+            var column = floorBase.GetComponent<CapsuleCollider>();
+            column.height = 40f;
+            column.center = new Vector3(0f, 9f, 0f);
             Deco(PrimitiveType.Cylinder, "Anel", capsule, new Vector3(0f, 0.32f, 0f), new Vector3(2.2f, 0.02f, 2.2f), cold);
             Deco(PrimitiveType.Cylinder, "Topo", capsule, new Vector3(0f, 3.1f, 0f), new Vector3(2.6f, 0.12f, 2.6f), trim);
             Deco(PrimitiveType.Cylinder, "Anel Topo", capsule, new Vector3(0f, 2.96f, 0f), new Vector3(2.2f, 0.02f, 2.2f), cold);
@@ -372,13 +376,34 @@ namespace LastResort.EditorTools
             {
                 layouts[i].gameObject.SetActive(true);
                 var surface = layouts[i].GetComponent<NavMeshSurface>();
-                surface.BuildNavMesh();
+                BuildFloorMesh(surface);
                 string path = dir + "/NavMesh_" + i.ToString("00") + ".asset";
                 AssetDatabase.DeleteAsset(path);
                 AssetDatabase.CreateAsset(surface.navMeshData, path);
                 surface.RemoveData();
                 layouts[i].gameObject.SetActive(false);
             }
+        }
+
+        /// <summary>
+        /// Constrói a malha só no chão: o topo de blocos e paredes não é andável. Sem isso ficavam ilhas em cima deles, de onde
+        /// um inimigo que caísse ali não sairia. O degrau do agente (<c>agentClimb</c>, 0,2 m) também não sobe bloco nenhum.
+        /// </summary>
+        internal static void BuildFloorMesh(NavMeshSurface surface)
+        {
+            const float StepHeight = 0.3f;
+            const int NotWalkable = 1;
+            var marks = new List<NavMeshModifier>();
+            foreach (var solid in Object.FindObjectsByType<Collider>(FindObjectsSortMode.None))
+            {
+                if (solid.isTrigger || solid.bounds.max.y < StepHeight || solid.GetComponent<NavMeshModifier>() != null) continue;
+                var mark = solid.gameObject.AddComponent<NavMeshModifier>();
+                mark.overrideArea = true;
+                mark.area = NotWalkable;
+                marks.Add(mark);
+            }
+            surface.BuildNavMesh();
+            foreach (var mark in marks) Object.DestroyImmediate(mark);
         }
 
         static EnemyBrain Template(string name)
