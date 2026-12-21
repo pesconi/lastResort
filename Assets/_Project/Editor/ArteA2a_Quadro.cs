@@ -29,13 +29,16 @@ namespace LastResort.EditorTools
         sealed class FrameProbe
         {
             const float Aspect = 16f / 9f;
-            static readonly string[] Cameras = { "8 parada", "6,5 parada", "6,5 desliza" };
+            static readonly string[] Cameras = { "8 parada", "6,5 parada", "6,5 desliza", "no jogo" };
+
+            /// <summary>Acrescentado ao começo de cada linha (a fase do chefão, por exemplo).</summary>
+            public string label = "";
 
             sealed class Tally
             {
                 public int total;
-                public readonly int[] outside = new int[3], far = new int[3];
-                public readonly float[] worst = new float[3];
+                public readonly int[] outside = new int[4], far = new int[4];
+                public readonly float[] worst = new float[4];
             }
 
             readonly SortedDictionary<string, Tally> tallies = new SortedDictionary<string, Tally>();
@@ -69,7 +72,7 @@ namespace LastResort.EditorTools
             void Count(string what, Vector3 at)
             {
                 if (camera == null || player == null) return;
-                string key = "setor " + RunState.Sector + "  " + what;
+                string key = "setor " + RunState.Sector + "  " + label + what;
                 if (!tallies.TryGetValue(key, out var tally)) tallies[key] = tally = new Tally();
                 tally.total++;
                 Vector2 point = camera.ToScreenPlane(at), self = camera.ToScreenPlane(player.transform.position);
@@ -77,6 +80,7 @@ namespace LastResort.EditorTools
                 Add(0, CameraFraming.Outside(point, Vector2.zero, OldCameraSize, Aspect));
                 Add(1, CameraFraming.Outside(point, Vector2.zero, CameraSize, Aspect));
                 Add(2, CameraFraming.Outside(point, follow, CameraSize, Aspect));
+                Add(3, CameraFraming.Outside(point, camera.Offset, CameraSize, Aspect)); // com o atraso da câmera
                 void Add(int i, float outside)
                 {
                     if (outside > 0f) tally.outside[i]++;

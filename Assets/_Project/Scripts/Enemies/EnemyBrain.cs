@@ -51,6 +51,13 @@ namespace LastResort.Enemies
         public float StaggerProgress => tuning.staggerTime > 0f ? Mathf.Clamp01(1f - staggerLeft / tuning.staggerTime) : 1f;
         public virtual bool IsHesitating => false;
 
+        static readonly System.Collections.Generic.List<EnemyBrain> active = new System.Collections.Generic.List<EnemyBrain>();
+        /// <summary>Os inimigos em cena agora (só leitura).</summary>
+        public static System.Collections.Generic.IReadOnlyList<EnemyBrain> Active => active;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        static void ResetActive() => active.Clear();
+
         protected virtual void Awake()
         {
             agent = GetComponent<NavMeshAgent>();
@@ -68,12 +75,14 @@ namespace LastResort.Enemies
 
         protected virtual void OnEnable()
         {
+            active.Add(this);
             self.Damaged += OnDamaged;
             self.Died += OnDied;
         }
 
         protected virtual void OnDisable()
         {
+            active.Remove(this);
             self.Damaged -= OnDamaged;
             self.Died -= OnDied;
         }

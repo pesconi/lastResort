@@ -16,6 +16,7 @@ namespace LastResort.Combat
         [SerializeField, Min(1)] private int maxLive = 160;
 
         ObjectPool<Projectile> pool;
+        readonly System.Collections.Generic.List<Projectile> liveItems = new System.Collections.Generic.List<Projectile>();
 
         /// <summary>Um projétil saiu: posição, time e quem atirou. Só para medir; ninguém do jogo escuta.</summary>
         public static event System.Action<Vector3, Team, string> Fired;
@@ -23,6 +24,8 @@ namespace LastResort.Combat
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetFired() => Fired = null;
 
+        /// <summary>Os projéteis voando agora (só leitura; a ordem não importa).</summary>
+        public System.Collections.Generic.List<Projectile> LiveItems => liveItems;
         /// <summary>Projéteis voando agora.</summary>
         public int Live { get; private set; }
         /// <summary>O máximo de vivos visto desde o início da cena.</summary>
@@ -65,6 +68,7 @@ namespace LastResort.Combat
         void OnGet(Projectile p)
         {
             p.gameObject.SetActive(true);
+            liveItems.Add(p);
             Live++;
             if (Live > PeakLive) PeakLive = Live;
         }
@@ -72,6 +76,7 @@ namespace LastResort.Combat
         void OnRelease(Projectile p)
         {
             p.gameObject.SetActive(false);
+            liveItems.Remove(p);
             Live--;
         }
 

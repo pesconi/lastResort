@@ -33,6 +33,7 @@ namespace LastResort.Feedback
             shake = GetComponent<CameraShake>();
             center = transform.position;
             view.orthographicSize = size;
+            EdgeMarks.Attach(view);
         }
 
         void Start()

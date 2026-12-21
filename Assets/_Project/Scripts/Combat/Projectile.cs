@@ -26,6 +26,8 @@ namespace LastResort.Combat
         Rigidbody body;
 
         public bool IsReleased => released;
+        public Team Owner => team;
+        public Vector3 Velocity => velocity;
 
         void Awake() => body = GetComponent<Rigidbody>();
 
