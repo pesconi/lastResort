@@ -12,8 +12,8 @@ Marcas: **medido** = cobrado nesta entrega; **oficial** = lido na página do for
 | Ilustrações das memórias e retratos (vão no jogo) | O mesmo modelo, chamado **direto na OpenAI** | Mesma tabela por token | Os termos da OpenAI passam a propriedade da imagem ao cliente; os do fal.ai não dizem isso com clareza |
 | Rascunho rápido e barato | FLUX 3.1 ou Seedream 5.5 no fal.ai | US$ 0,03 a 0,06 (oficial) | Servem para variar ideia; o FLUX errou a composição pedida no teste |
 | Segunda opção de imagem | Nano Banana 3 (Google) no fal.ai | US$ 0,08 (medido) | Limpo e obediente, mas saiu com cara de desenho 2D |
-| Imagem para 3D (personagem e objeto) | Meshy 7.5, Tripo H3.5 ou Seed3D 3.0, no fal.ai | US$ 0,50 a 1,40 (oficial) | A escolha sai do teste: `docs/arte/teste-3d.md` |
-| Esqueleto automático | Meshy Rigging no fal.ai, esqueleto padrão dele ou `mixamo` | US$ 0,20 (oficial) | Anuncia esqueleto `unity_humanoid` com dedos, mas **recusou os dois** na malha do Civil; a confirmar no teste de 3D |
+| Imagem para 3D (personagem e objeto) | **Tripo H3.5** com 4 vistas; reserva: Meshy 7.5 | US$ 0,50 e 1,20 (medido) | Venceu o teste: silhueta fiel, 24.860 triângulos, malha fechada que dobrou bem. Meshy tem o rosto mais nítido. Ver `docs/arte/teste-3d.md` |
+| Esqueleto | **Script nosso no Blender** (52 ossos, com dedos) | Zero | A Unity aceitou como Humanoid. O Meshy Rigging (US$ 0,20) recusou `unity_humanoid` com dedos na malha do Civil; fica de reserva |
 | Limpeza de malha | Blender 5.3 (grátis); Tripo Remesh se precisar | Zero; US$ 0,01 por unidade | O Blender já está no PC |
 | Trocar a textura de um modelo | Meshy 7 Retexture no fal.ai | US$ 0,30 (oficial) | Várias roupas e peles sobre a mesma malha |
 | Animação | **Mixamo** (grátis) como base; presets do Meshy (US$ 0,12 cada) e Hunyuan Motion por texto (US$ 0,08) para os gestos que faltarem | ver ao lado | Testar na A1. Hunyuan: ver o aviso de licença abaixo |

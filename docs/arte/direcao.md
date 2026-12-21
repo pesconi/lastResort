@@ -101,7 +101,7 @@ Modela-se a pessoa de verdade, em estilo pintado: proporção um pouco heroica (
 - **Na aproximação**: o modelo aguenta ser visto com 400 a 600 px de altura, com rosto pintado e expressão simples. O rosto fino vem em **retrato pintado** na faixa de fala e nas memórias, gerados a partir da mesma folha de personagem, para o comandante do jogo ser o comandante da memória.
 - **Sombra e humano**: é o centro desta direção, descrito abaixo.
 - **Produção**: um corpo-base com esqueleto humanoide padrão, roupas e cabeças trocáveis, cinco personagens com cabeça própria. Tudo gerado por IA a partir de folhas de personagem aprovadas, com limpeza no Blender.
-- **Riscos**: malha de IA que não dobra bem e rosto que muda de uma geração para outra (testado na A0, `docs/arte/teste-3d.md`); o estilo pintado pede coerência entre modelo, retrato e memória (médio; resolve-se usando as imagens aprovadas como referência em toda geração); mais trabalho de código que a A.
+- **Riscos**: malha de IA que não dobra bem (no Civil dobrou; casaco longo e armação não testados, `docs/arte/teste-3d.md`) e rosto que muda de uma geração para outra; o estilo pintado pede coerência entre modelo, retrato e memória (médio; resolve-se usando as imagens aprovadas como referência em toda geração); mais trabalho de código que a A.
 
 ### C. "Realismo"
 
@@ -131,7 +131,7 @@ Pessoas realistas, de gerador de humanos, com pele e tecido físicos.
 
 Na direção B (e na C), cada personagem é **um modelo humano só**, com um número de 0 a 1 chamado aqui de **filtro**:
 
-- **Filtro 1 (sombra)**: o corpo fica preto fosco e não recebe luz; a borda desfia em fiapos de fumaça que ficam para trás no movimento; o vulto é um pouco maior e mais esticado que a pessoa; os olhos são dois pontos pálidos; nada de contorno de neon. É a "sombra sinistra" pedida pelo dono (a referência dele: o Sentinela da Marvel tomado pelo lado sombrio).
+- **Filtro 1 (sombra)**: o corpo fica preto fosco e não recebe luz; a borda desfia em fiapos de fumaça que ficam para trás no movimento; o vulto é um pouco maior e mais esticado que a pessoa; os olhos são dois pontos pálidos; nada de contorno de neon. Para não sumir no chão escuro (testado em `docs/arte/teste-3d.md`), leva um fio de luz fraca só nas bordas viradas para cima, e o chão de luta fica com brilho 25 (de 255) ou mais. É a "sombra sinistra" pedida pelo dono (a referência dele: o Sentinela da Marvel tomado pelo lado sombrio).
 - **Filtro 0 (humano)**: o modelo como ele é.
 - **Entre 0 e 1**: um ruído decide, ponto a ponto, onde a sombra ainda cobre. A borda entre os dois acende em tom quente.
 
@@ -170,8 +170,8 @@ A armadura (ideia 2) também: com filtro, é uma casca dura e brilhante sobre o 
 
 | Caminho | Para quê serve | Preço e licença (2026-12-21) | Avaliação |
 | --- | --- | --- | --- |
-| **IA de imagem para 3D pelo fal.ai** (Meshy, Tripo, Seed3D) | Personagens, a partir de uma folha de vistas em pose neutra; também objetos | Por modelo, sem mensalidade: ver `docs/arte/ferramentas-ia.md` | **Caminho escolhido pelo dono.** A malha que dobra mal e o rosto instável são o risco: ver `docs/arte/teste-3d.md` |
-| **Feito em casa no Blender** (MPFB, gerador de humanos gratuito) | Corpo-base correto, roupas simples | Gratuito. Malha, formas e peles do MPFB em CC0 (domínio público); [pode vender os modelos](https://static.makehumancommunity.org/mpfb/faq/can_i_sell_models.html). Blender 5.3 instalado no PC | Alternativa se a malha da IA não dobrar bem: corpo-base com roupa e textura por IA |
+| **IA de imagem para 3D pelo fal.ai** (Meshy, Tripo, Seed3D) | Personagens, a partir de uma folha de vistas em pose neutra; também objetos | Por modelo, sem mensalidade: ver `docs/arte/ferramentas-ia.md` | **Caminho escolhido pelo dono, testado: serve com retoque** (Tripo; Meshy de reserva). Dobrou bem no Civil armado; o punho pede ajuste e roupas longas não foram testadas: ver `docs/arte/teste-3d.md` |
+| **Feito em casa no Blender** (MPFB, gerador de humanos gratuito) | Corpo-base correto, roupas simples | Gratuito. Malha, formas e peles do MPFB em CC0 (domínio público); [pode vender os modelos](https://static.makehumancommunity.org/mpfb/faq/can_i_sell_models.html). Blender 5.3 instalado no PC | Testado: só um manequim sem roupa nem rosto. Alternativa se a malha da IA não dobrar bem: corpo-base com roupa e textura por IA |
 | **Mixamo** (Adobe) | Esqueleto automático e animações | Gratuito, [uso comercial em jogos permitido](https://helpx.adobe.com/creative-cloud/faq/mixamo-faq.html) | Usar. Só não se pode redistribuir os arquivos soltos |
 | **Kits da Unity Asset Store** | Animações de combate; peças de cenário | [Licença da loja](https://unity.com/legal/as-terms): uso em jogo comercial liberado, proibido redistribuir solto. Pacote de animações de RPG da Explosive: € 110,40. Kits Synty de ficção científica: € 46 a 138, com termos próprios da Synty a ler antes | Animações sim. Personagens de kit não: têm estilo próprio (boneco de blocos) e a cara de "jogo de asset pronto" |
 | **Character Creator 5** | Gerar humanos com roupa | US$ 299 ([preço](https://www.reallusion.com/plan-and-pricing/individual/perpetual?product=cc)). Atenção: a [licença padrão do conteúdo](https://www.reallusion.com/license/content.html) cobre um personagem por jogo; elenco pede licença estendida por item | Só para a direção C. O custo real fica no conteúdo |
