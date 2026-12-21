@@ -1177,3 +1177,5 @@ Responda: A, B, ou letra + ajuste, ou "explica melhor".
 ```
 
 Notas técnicas: a folha da lâmina é desenho por script, porque o filtro de segurança da OpenAI recusou o pedido da lâmina isolada; medidas de cerca de 38 cm no total, a conferir com o modelo. Vistas separadas para o gerador de 3D em `C:\Projects\lastResort-builds\arte\conceito\pm-vistas`. O manto deve ser modelado como peça à parte, presa ao ombro. O revisor viu a prancha antes das últimas correções (olhos da B na sombra, mão de costas, colar da lâmina), que não voltaram a ele.
+
+**Resposta do dono à D-ARTE-6 (2026-12-21): B, com capuz** ("Prefiro com capuz"). O protagonista usa o capuz do próprio manto, com os olhos na sombra e nenhum aparelho no rosto; já pode virar personagem 3D. Para reduzir os riscos da ficha sem mudar a escolha: abertura do capuz bem marcada (forro laranja e interior escuro) para mostrar de cima para onde ele olha, contorno próprio para não lembrar personagem conhecido, e capuz e manto como peças separadas do corpo.
