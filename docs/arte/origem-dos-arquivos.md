@@ -20,6 +20,7 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | `docs/arte/conceito/10-manto-a-*.jpg` e `10-manto-b-*.jpg` (protagonista de manto sem o óculo: A rosto à mostra, B capuz) | GPT Image 2.6 (`gpt-image-2.6-sunburst`), direto na OpenAI, editando a versão 2 do protagonista; a 1B só como referência de acabamento e a folha do Civil só como referência de pose. A imagem das costas na sala é composta por script (`pm_comp.py`). Textos em `pm_base.py` e `pm_a.py` a `pm_e.py`; originais `pm-*` | Sim | Os termos da OpenAI passam a imagem ao cliente |
 | `docs/arte/conceito/10-manto-lamina.jpg` | Desenho por script próprio (`pm_lamina.py`), face e perfil, com medidas | Código escrito com assistência de IA | Nosso |
 | `docs/arte/conceito/prancha-6-manto.jpg` | Montagem das imagens acima por script próprio (`pm_prancha.py`) | Só nas imagens | Igual às imagens |
+| `docs/arte/conceito/02-tela-de-jogo-manto.jpg` e `04-sombra-com-sangue-manto.jpg` (as imagens 2 e 4 com o traje novo; as antigas ficam) | GPT Image 2.6 (`gpt-image-2.6-sunburst`), direto na OpenAI, só no recorte do protagonista, colado por script sobre a imagem aprovada. Textos em `cenas24.py`, colagem em `cola24.py` (`arte\protagonista\scripts`); originais `hp-cena*` | Sim | Os termos da OpenAI passam a imagem ao cliente |
 | `docs/arte/prova-a1/prova-a1.mp4` e `.gif` | Gravação do próprio jogo (`Scripts/Debug/ArtProofRun`, `-lr-arte-video`), recortada com ffmpeg | Sim | Só material do projeto |
 
 ## Modelos do elenco (prontos fora do jogo, em `C:\Projects\lastResort-builds\arte\elenco`)
@@ -30,5 +31,13 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | Atirador: corpo, arma e óculos (`atirador/Atirador.fbx` e texturas; prancha `docs/arte/modelos/atirador.jpg`) | Corpo como o da Perseguidora (GPT Image 2.6, Tripo H3.5, esqueleto por script); arma e óculos modelados e texturizados por script próprio no Blender (`pecas.py`, `feito.py`) | Corpo sim; peças: código escrito com assistência de IA | Corpo igual ao da Perseguidora; peças nossas |
 | Aríete: corpo e ombreira (`ariete/Ariete.fbx` e texturas; prancha `docs/arte/modelos/ariete.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos por script próprio | Sim | Igual à da Perseguidora |
 | Soldadora: corpo, maçarico, tanque e mangueira (`soldadora/Soldadora.fbx` e texturas; prancha `docs/arte/modelos/soldadora.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos (avental incluído) por script próprio; mangueira modelada por script | Sim; mangueira: código escrito com assistência de IA | Igual à da Perseguidora; mangueira nossa |
+
+## Protagonista (pronto fora do jogo, em `C:\Projects\lastResort-builds\arte\protagonista`)
+
+| Arquivo | Como foi feito | IA? | Licença |
+| --- | --- | --- | --- |
+| Corpo e rosto (`Protagonista.fbx`, `Protagonista_Cor.jpg`, `Protagonista_Cor_SemCapuz.jpg`; prancha `docs/arte/modelos/protagonista.jpg` e `.gif`) | Folhas de vistas no GPT Image 2.6 (OpenAI) a partir da B aprovada; malha e textura no Tripo H3.5 pelo fal.ai; esqueleto, pesos e sombra do rosto por script próprio no Blender | Sim | OpenAI: a imagem é do cliente. Tripo pelo fal.ai: **confirmar por escrito antes do lançamento** (D-ARTE-3) |
+| Capuz, manto e lâmina (mesmo FBX, `ProtagonistaPecas_Cor.jpg`) | Modelados, pintados e com o movimento do pano calculado por script próprio (`pecas.py`, `pinta.py`, `simula.py`, `ajusta.py`) | Código escrito com assistência de IA | Nossos |
+| Movimentos (mesmo FBX) | Os nove clipes do dublê, feitos por script próprio | Código escrito com assistência de IA | Nossos |
 
 Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.
