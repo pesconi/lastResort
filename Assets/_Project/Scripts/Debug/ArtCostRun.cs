@@ -11,13 +11,14 @@ namespace LastResort.Diagnostics
 {
     /// <summary>
     /// Mede o tempo de quadro com 8 personagens da prova de arte, no <c>.exe</c> (<c>-lr-teste arte -lr-arte-fotos PASTA -lr-arte-medir</c>).
-    /// Cada situação é medida em três rodadas intercaladas, para um engasgo do Windows não virar conclusão.
+    /// Cada situação é medida em cinco rodadas intercaladas, e vale a mediana delas: um engasgo do Windows ou de
+    /// outro programa cai em qualquer situação, até sem ninguém na tela. Uma rodada só já fez a A1 culpar a fumaça à toa.
     /// </summary>
     public static class ArtCostRun
     {
         public const string Arg = "-lr-arte-medir";
-        const int Crowd = 8, Rounds = 3;
-        const float Settle = 0.8f, Seconds = 3f;
+        const int Crowd = 8, Rounds = 5;
+        const float Settle = 0.6f, Seconds = 2.2f, Spike = 8f;
 
         public static IEnumerator Run()
         {
@@ -30,26 +31,16 @@ namespace LastResort.Diagnostics
             var crowd = new List<GameObject>();
             for (int i = 0; i < Crowd; i++)
                 crowd.Add(UnityEngine.Object.Instantiate(kit.civilian, center + new Vector3(i % 4 * 2f - 3f, 0f, i / 4 * 2.5f - 1f), Quaternion.Euler(0f, 200f + i * 15f, 0f)));
-            var fresh = new List<SkinSmoke>();
-            foreach (var go in crowd)
+            var cases = new (string name, bool crowd, bool shadow, bool smoke)[]
             {
-                var old = go.transform.Find("Fumaca");
-                var copy = UnityEngine.Object.Instantiate(old.gameObject, old.parent).AddComponent<SkinSmoke>();
-                var shape = copy.GetComponent<ParticleSystem>().shape;
-                shape.enabled = false;
-                var emission = copy.GetComponent<ParticleSystem>().emission;
-                emission.enabled = false;
-                copy.Sample(go.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.name != "Cano"), 240, 7);
-                fresh.Add(copy);
-            }
-
-            var cases = new (string name, bool crowd, bool shadow, bool smoke, bool glow, bool fresh)[]
-            {
-                ("sem ninguem", false, true, false, false, false), ("sombra como na A1", true, true, true, true, false),
-                ("sombra sem fumaca", true, true, false, true, false), ("sombra sem clarao", true, true, true, false, false),
-                ("sombra com a fumaca nova", true, true, false, true, true), ("pessoa", true, false, false, false, false),
+                ("sem ninguem", false, true, false), ("sombra", true, true, true), ("sombra sem fumaca", true, true, false), ("pessoa", true, false, false),
             };
             var results = cases.ToDictionary(c => c.name, _ => new List<string>());
+            var worst = cases.ToDictionary(c => c.name, _ => new List<float>());
+            var timing = new FrameTiming[1];
+            var causes = new List<string>();
+            ulong seen = 0;
+            var work = cases.ToDictionary(c => c.name, _ => new List<float>());
             for (int round = 0; round < Rounds; round++)
                 foreach (var c in cases)
                 {
@@ -59,22 +50,49 @@ namespace LastResort.Diagnostics
                         crowd[i].SetActive(c.crowd);
                         crowd[i].GetComponent<PersonLook>().SetFilter(c.shadow ? 1f : 0f, true);
                         crowd[i].transform.Find("Fumaca").gameObject.SetActive(c.smoke);
-                        crowd[i].transform.Find("ClaraoChao").gameObject.SetActive(c.glow);
-                        fresh[i].gameObject.SetActive(c.fresh);
-                        fresh[i].Rate = c.fresh ? 34f : 0f;
                     }
                     yield return new WaitForSecondsRealtime(Settle);
                     var frames = new List<float>();
+                    int spikes = 0, withCollection = 0, collections = GC.CollectionCount(0), first = collections;
                     float until = Time.realtimeSinceStartup + Seconds;
                     while (Time.realtimeSinceStartup < until)
                     {
                         yield return null;
-                        frames.Add(Time.unscaledDeltaTime * 1000f);
+                        float ms = Time.unscaledDeltaTime * 1000f;
+                        int now = GC.CollectionCount(0);
+                        frames.Add(ms);
+                        if (ms > Spike)
+                        {
+                            spikes++;
+                            if (now != collections) withCollection++;
+                        }
+                        collections = now;
+                        // Onde o pico foi gasto; só com "Frame Timing Stats" ligado nas opções do Player (fica desligado no jogo).
+                        FrameTimingManager.CaptureFrameTimings();
+                        if (FrameTimingManager.GetLatestTimings(1, timing) == 1 && timing[0].frameStartTimestamp != seen)
+                        {
+                            seen = timing[0].frameStartTimestamp;
+                            work[c.name].Add((float)timing[0].cpuMainThreadFrameTime);
+                            if (timing[0].cpuFrameTime > Spike) causes.Add(FormattableString.Invariant($"{c.name}: quadro {timing[0].cpuFrameTime:F1}, principal {timing[0].cpuMainThreadFrameTime:F1}, espera da tela {timing[0].cpuMainThreadPresentWaitTime:F1}, desenho {timing[0].cpuRenderThreadFrameTime:F1}, placa {timing[0].gpuFrameTime:F1}"));
+                        }
                     }
                     frames.Sort();
-                    results[c.name].Add(FormattableString.Invariant($"media {frames.Average():F2} mediana {frames[frames.Count / 2]:F2} pior1% {frames[(int)(frames.Count * 0.99f)]:F2} max {frames[frames.Count - 1]:F2}"));
+                    worst[c.name].Add(frames[(int)(frames.Count * 0.99f)]);
+                    results[c.name].Add(FormattableString.Invariant($"media {frames.Average():F2} mediana {frames[frames.Count / 2]:F2} pior1% {frames[(int)(frames.Count * 0.99f)]:F2} max {frames[frames.Count - 1]:F2} picos {spikes} (coleta {withCollection} de {collections - first})"));
                 }
-            foreach (var c in cases) Debug.Log("[ArtCostRun] " + c.name + " (ms): " + string.Join(" | ", results[c.name]));
+            foreach (var c in cases)
+            {
+                float middle = worst[c.name].OrderBy(v => v).ElementAt(Rounds / 2);
+                Debug.Log(FormattableString.Invariant($"[ArtCostRun] {c.name}: pior1% mediana das rodadas {middle:F2} ms; ") + string.Join(" | ", results[c.name]));
+            }
+            foreach (var c in cases)
+            {
+                var own = work[c.name];
+                if (own.Count == 0) continue;
+                own.Sort();
+                Debug.Log(FormattableString.Invariant($"[ArtCostRun] trabalho do jogo, sem a espera da tela | {c.name}: mediana {own[own.Count / 2]:F2} pior1% {own[(int)(own.Count * 0.99f)]:F2} max {own[own.Count - 1]:F2} ms, {own.Count} quadros"));
+            }
+            foreach (string cause in causes) Debug.Log("[ArtCostRun] pico | " + cause);
             Debug.Log("[ArtCostRun] " + Screen.width + "x" + Screen.height + ", " + SystemInfo.graphicsDeviceName);
         }
     }
