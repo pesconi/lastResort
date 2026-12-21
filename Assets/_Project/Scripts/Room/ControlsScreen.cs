@@ -15,7 +15,7 @@ namespace LastResort.Room
     /// </summary>
     public sealed class ControlsScreen
     {
-        const float RowHeight = 31f;
+        float RowHeight => Screen.height < 900 ? 26f : 31f;
 
         InputActionMap map;
         InputActionRebindingExtensions.RebindingOperation operation;
@@ -30,10 +30,12 @@ namespace LastResort.Room
 
         const float VolumeStep = 0.1f;
 
-        int RowCount => ControlScheme.Slots.Length + 3;
+        int RowCount => ControlScheme.Slots.Length + 5;
         int VolumeRow => ControlScheme.Slots.Length;
-        int RestoreRow => ControlScheme.Slots.Length + 1;
-        int BackRow => ControlScheme.Slots.Length + 2;
+        int TakenRow => ControlScheme.Slots.Length + 1;
+        int DealtRow => ControlScheme.Slots.Length + 2;
+        int RestoreRow => ControlScheme.Slots.Length + 3;
+        int BackRow => ControlScheme.Slots.Length + 4;
 
         public void Open()
         {
@@ -63,7 +65,20 @@ namespace LastResort.Room
                 if (MenuInput.Left) ChangeVolume(-VolumeStep);
                 else if (MenuInput.Right) ChangeVolume(VolumeStep);
             }
+            if (selected == TakenRow || selected == DealtRow)
+            {
+                if (MenuInput.Left) SetDamageNumber(selected == TakenRow, false);
+                else if (MenuInput.Right) SetDamageNumber(selected == TakenRow, true);
+            }
             if (MenuInput.Confirm) Activate(selected);
+        }
+
+        /// <summary>Liga ou desliga o número de dano tomado (<paramref name="taken"/>) ou causado, e grava em <c>opcoes.json</c>.</summary>
+        public void SetDamageNumber(bool taken, bool on)
+        {
+            if (taken) DisplayOptions.SetShowTaken(on);
+            else DisplayOptions.SetShowDealt(on);
+            message = (taken ? "Dano tomado" : "Dano causado") + " na tela: " + (on ? "ligado" : "desligado") + ".";
         }
 
         void Activate(int row)
@@ -71,6 +86,8 @@ namespace LastResort.Room
             AudioService.Play(SoundCue.MenuConfirm);
             if (row == BackRow) Close();
             else if (row == VolumeRow) ChangeVolume(AudioService.Master >= 0.995f ? -1f : VolumeStep);
+            else if (row == TakenRow) SetDamageNumber(true, !DisplayOptions.ShowTaken);
+            else if (row == DealtRow) SetDamageNumber(false, !DisplayOptions.ShowDealt);
             else if (row == RestoreRow) Restore();
             else BeginRebind(ControlScheme.Slots[row]);
         }
@@ -185,9 +202,13 @@ namespace LastResort.Room
                 y += RowHeight;
             }
             y += 6f;
-            GUI.Label(new Rect(x, y, width, 24), "Som", header);
+            GUI.Label(new Rect(x, y, width, 24), "Som e tela", header);
             y += 24f;
             DrawRow(new Rect(x, y, width, RowHeight - 3f), VolumeRow, "Volume:  " + Mathf.RoundToInt(AudioService.Master * 100f) + "%   (setas esquerda e direita ajustam)");
+            y += RowHeight;
+            DrawRow(new Rect(x, y, width, RowHeight - 3f), TakenRow, "Número do dano que você toma:  " + (DisplayOptions.ShowTaken ? "ligado" : "desligado"));
+            y += RowHeight;
+            DrawRow(new Rect(x, y, width, RowHeight - 3f), DealtRow, "Número do dano que você causa:  " + (DisplayOptions.ShowDealt ? "ligado" : "desligado"));
             y += RowHeight + 6f;
             DrawRow(new Rect(x, y, width, RowHeight - 3f), RestoreRow, "Restaurar teclas padrão");
             y += RowHeight;

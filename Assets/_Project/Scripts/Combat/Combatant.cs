@@ -42,11 +42,36 @@ namespace LastResort.Combat
         public event Action<HitResult> Damaged;
         public event Action Died;
 
+        /// <summary>Um combatente recuperou vida (quantidade de fato curada). Só para exibição.</summary>
+        public static event Action<Combatant, int> AnyHeal;
+
+        /// <summary>Ponto acima da cabeça, onde os números de dano aparecem.</summary>
+        public Vector3 HeadPoint
+        {
+            get
+            {
+                if (hurtbox == null) return transform.position + Vector3.up * 1.8f;
+                var b = hurtbox.bounds;
+                return new Vector3(b.center.x, b.max.y, b.center.z);
+            }
+        }
+
+        /// <summary>Cura <paramref name="amount"/> (limitada ao máximo) e avisa a exibição. Devolve quanto de fato curou.</summary>
+        public int Heal(int amount)
+        {
+            if (health.IsDead || amount <= 0) return 0;
+            int before = health.Current;
+            health.SetCurrent(before + amount);
+            int healed = health.Current - before;
+            if (healed > 0) AnyHeal?.Invoke(this, healed);
+            return healed;
+        }
+
         /// <summary>Qualquer combatente levou golpe. Usado pela sensação de impacto.</summary>
         public static event Action<Combatant, HitResult> AnyHit;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
-        static void ResetStatics() { AnyHit = null; AnyBlock = null; }
+        static void ResetStatics() { AnyHit = null; AnyBlock = null; AnyHeal = null; }
 
         public void Initialize(int maxHealth, float invulnerableAfterHitSeconds)
         {

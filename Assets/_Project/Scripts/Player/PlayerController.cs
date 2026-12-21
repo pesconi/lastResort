@@ -370,8 +370,7 @@ namespace LastResort.Player
         {
             if (fusions.Has(FusionEffect.Armadura))
             {
-                var h = combatant.Health;
-                h.SetCurrent(h.Current + fusions.Tuning.armaduraHeal);
+                combatant.Heal(fusions.Tuning.armaduraHeal);
                 fusions.Signal(FusionEffect.Armadura, Time.unscaledTime);
                 Pulse(transform.position, 1.2f, UpgradeInfo.BodyColor);
             }
@@ -402,7 +401,7 @@ namespace LastResort.Player
                     if (!CombatantRegistry.TryGet(pulseBuffer[i], out var target) || target.Team == Team.Player) continue;
                     Vector3 away = CombatMath.Flatten(target.transform.position - revideFrom);
                     if (away == Vector3.zero) away = facing;
-                    target.ReceiveHit(new HitInfo(Team.Player, t.revideDamage, away, t.revideKnockback, "Revide"));
+                    target.ReceiveHit(new HitInfo(Team.Player, t.revideDamage, away, t.revideKnockback, "Revide", HitFlavor.Fusion));
                 }
                 fusions.Signal(FusionEffect.Revide, Time.unscaledTime);
                 Pulse(revideFrom, t.revideRadius, new Color(1f, 0.82f, 0.32f), 0.4f);
@@ -412,7 +411,7 @@ namespace LastResort.Player
                 foreach (var enemy in slams)
                 {
                     if (enemy == null || enemy.IsDead) continue;
-                    enemy.ReceiveHit(new HitInfo(Team.Player, fusions.Tuning.arieteDamage, Vector3.zero, 0f, "Aríete"));
+                    enemy.ReceiveHit(new HitInfo(Team.Player, fusions.Tuning.arieteDamage, Vector3.zero, 0f, "Aríete", HitFlavor.Fusion));
                     Pulse(enemy.transform.position, 1.1f, new Color(1f, 0.82f, 0.32f), 0.3f);
                 }
                 slams.Clear();
@@ -426,7 +425,7 @@ namespace LastResort.Player
             var echo = strike;
             echo.damage = fusions.EcoDamage(strike.damage);
             ecoSweep.Begin();
-            ecoSweep.Sweep(transform, Team.Player, echo, enemyMask);
+            ecoSweep.Sweep(transform, Team.Player, echo, enemyMask, HitFlavor.Fusion);
             fusions.Signal(FusionEffect.Eco, Time.unscaledTime);
             if (swingVisual != null) swingVisual.SetActive(false);
             Pulse(transform.position + facing * strike.reach, strike.radius + 0.6f, UpgradeInfo.AttackColor, 0.25f);
@@ -436,7 +435,7 @@ namespace LastResort.Player
         {
             var t = fusions.Tuning;
             var cut = new MeleeAttackData { damage = t.fantasmaDamage, reach = 0f, radius = t.fantasmaRadius, arcDegrees = 360f, knockback = 0f };
-            if (ghostSweep.Sweep(transform, Team.Player, cut, enemyMask) > 0)
+            if (ghostSweep.Sweep(transform, Team.Player, cut, enemyMask, HitFlavor.Fusion) > 0)
             {
                 fusions.Signal(FusionEffect.LaminaFantasma, Time.unscaledTime);
                 Pulse(transform.position, t.fantasmaRadius + 0.5f, UpgradeInfo.DodgeColor, 0.25f);

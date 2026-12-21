@@ -4,6 +4,9 @@ namespace LastResort.Combat
 {
     public enum Team { Player, Enemy }
 
+    /// <summary>Só para a exibição do número de dano: golpe comum ou efeito de fusão dourada.</summary>
+    public enum HitFlavor { Normal, Fusion }
+
     /// <summary>Um golpe que chega a um combatente.</summary>
     public readonly struct HitInfo
     {
@@ -14,14 +17,17 @@ namespace LastResort.Combat
         public readonly float knockback;
         /// <summary>Quem deu o golpe, para a medição (causa da morte); nulo = desconhecido.</summary>
         public readonly string source;
+        /// <summary>Não muda o dano nem o efeito; o número na tela usa para pintar de dourado.</summary>
+        public readonly HitFlavor flavor;
 
-        public HitInfo(Team attacker, int damage, Vector3 direction, float knockback, string source = null)
+        public HitInfo(Team attacker, int damage, Vector3 direction, float knockback, string source = null, HitFlavor flavor = HitFlavor.Normal)
         {
             this.attacker = attacker;
             this.damage = damage;
             this.direction = direction;
             this.knockback = knockback;
             this.source = source;
+            this.flavor = flavor;
         }
     }
 

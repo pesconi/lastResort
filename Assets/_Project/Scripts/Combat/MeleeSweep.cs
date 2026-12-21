@@ -17,7 +17,7 @@ namespace LastResort.Combat
         public void Begin() => alreadyHit.Clear();
 
         /// <summary>Procura alvos e aplica o golpe. Devolve quantos foram acertados neste quadro.</summary>
-        public int Sweep(Transform attacker, Team team, in MeleeAttackData data, int targetMask)
+        public int Sweep(Transform attacker, Team team, in MeleeAttackData data, int targetMask, HitFlavor flavor = HitFlavor.Normal)
         {
             Vector3 forward = CombatMath.Flatten(attacker.forward);
             Vector3 origin = attacker.position;
@@ -32,7 +32,7 @@ namespace LastResort.Combat
                 if (!CombatMath.IsInsideArc(forward, toTarget, data.arcDegrees)) continue;
                 Vector3 push = CombatMath.Flatten(toTarget);
                 if (push == Vector3.zero) push = forward;
-                if (!target.ReceiveHit(new HitInfo(team, data.damage, push, data.knockback, attacker.name))) continue;
+                if (!target.ReceiveHit(new HitInfo(team, data.damage, push, data.knockback, attacker.name, flavor))) continue;
                 alreadyHit.Add(target);
                 hits++;
             }
