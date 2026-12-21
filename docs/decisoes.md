@@ -1106,3 +1106,66 @@ aprovado na imagem 7A são gerados em paralelo, fora de `Assets/`. O jogo normal
 antigos pelos novos quando todos estiverem prontos, para não misturar os dois estilos.
 
 **Resposta do dono à D-ARTE-5 (2026-12-21): 2, o manto, sem o óculo** ("Escolho o manto, mas quero tirar esse óculo estranho do rosto dele, nao combina."). O rosto dele fica visível no jogo; a regra da bíblia de que o rosto dele nunca aparece vale para as 22 memórias e continua valendo. O filtro é da percepção dele e não depende de um aparelho no rosto. A versão corrigida volta ao dono antes de virar modelo 3D.
+
+## Protagonista de manto, sem o óculo: ficha para o dono (2026-12-21)
+
+```text
+DECISÃO D-ARTE-6 — O protagonista de manto, agora sem o óculo: rosto à mostra ou com capuz
+
+O que você está aprovando: "O protagonista é a versão A: homem de cerca de 43 anos, rosto à
+mostra e sem nenhum aparelho, cabelo curto escuro com grisalho nas têmporas, roupa clara, manto
+rígido em degraus só no ombro esquerdo com borda laranja mais larga, lâmina curta. Ele já pode
+virar personagem 3D." (na B muda só isto: usa o capuz do próprio manto, com os olhos na sombra)
+
+Por que agora: é o que falta para fazer o modelo 3D dele. Até lá o jogo de prova usa um
+boneco provisório no lugar do protagonista.
+
+Onde ver: docs/arte/conceito/prancha-6-manto.jpg, feita para o celular: antes, A e B lado a
+lado, rosto de perto, de cima, na sala, de costas e no tamanho real do jogo.
+
+Contexto que você precisa saber:
+- Você escolheu o manto e pediu para tirar o óculo. Saiu, e nada entrou no lugar. (decisão
+  sua, 2026-12-21)
+- Mudou também: borda laranja mais larga, para se ler no tamanho do jogo, e cabelo liso e
+  curto, para não parecer o Civil, que tem cachos.
+- As costas, que ninguém tinha visto, funcionam: na imagem, a faixa laranja cruza as costas
+  e se lê no tamanho do jogo com a câmera mais próxima que você escolheu. Em movimento, não
+  testamos.
+- O jogador só descobre no setor 3 que ele é uma cópia fabricada. De perto, a única pista é a
+  pele lisa demais. O rosto dele continua fora das 22 memórias. (regra da história)
+- As quatro vistas para o 3D existem só da A. O modelo 3D perde parte do acabamento.
+
+Opções:
+A) Rosto à mostra — o seu pedido ao pé da letra.
+   + Parece um soldado comum e guarda o segredo. De cima, o cabelo escuro mostra onde está a
+     cabeça e para onde ele olha.
+   - Riscos: rosto comum ou bonito demais para um homem exausto (média; baixo; ajusta-se no
+     retrato); a gola rígida atravessar o queixo nas animações (média; médio; baixar a gola
+     no modelo).
+B) Capuz do próprio manto, olhos na sombra.
+   + Mais misterioso, e o rosto quase não precisa de detalhe.
+   - Riscos: parecer o assassino encapuzado de outros jogos (alta; alto; difícil de evitar);
+     avisar cedo que ele esconde algo (média; alto); de cima virar um bloco claro, sem cabeça
+     nem direção (alta; médio; escurecer o capuz); o capuz grudar no rosto no modelo 3D (alta;
+     médio; modelar à parte).
+C) Pedir ajuste (ex.: "A, mais velho" ou "A, com a gola mais baixa").
+   + Sai mais perto do que você imagina.
+   - Riscos: o protagonista espera mais uma rodada (certa; baixo).
+Nas duas, o manto cobre o braço esquerdo e pode deformar nos golpes (média; médio; fazer o
+manto como peça separada).
+
+Custo: esta rodada, US$ 1,97 em 23 imagens. Depois do sim, US$ 0,50 a 1 no modelo 3D; na B,
+mais cerca de US$ 0,10 para as quatro vistas; na C, cerca de US$ 0,10 por imagem refeita.
+Dá para voltar atrás? Sim, fácil até o modelo 3D ficar pronto; depois, refaz-se o modelo e
+parte das animações.
+
+Recomendação: A — é o que você pediu, guarda o segredo da história e se lê melhor de cima.
+Segunda opinião (fable, sem saber da nossa preferência): também A: "passa por soldado humano e
+guarda a surpresa do setor 3; o capuz da B avisa que há um segredo". Achou o rosto de perto
+com cara de 35 a 38 anos; se você também achar novo demais, responda "A, mais velho".
+Se você não responder: o elenco inimigo segue sendo feito; o protagonista espera.
+
+Responda: A, B, ou letra + ajuste, ou "explica melhor".
+```
+
+Notas técnicas: a folha da lâmina é desenho por script, porque o filtro de segurança da OpenAI recusou o pedido da lâmina isolada; medidas de cerca de 38 cm no total, a conferir com o modelo. Vistas separadas para o gerador de 3D em `C:\Projects\lastResort-builds\arte\conceito\pm-vistas`. O manto deve ser modelado como peça à parte, presa ao ombro. O revisor viu a prancha antes das últimas correções (olhos da B na sombra, mão de costas, colar da lâmina), que não voltaram a ele.
