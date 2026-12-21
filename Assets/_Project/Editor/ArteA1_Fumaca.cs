@@ -115,6 +115,70 @@ namespace LastResort.EditorTools
 
         static IEnumerable<float> Steps(IEnumerator<float> steps) { while (steps.MoveNext()) yield return steps.Current; }
 
+        const float RunMeters = 4.6f; // 0,75 s de corrida
+
+        /// <summary>Metros livres de parede e bloco a partir de um ponto, na direção do comando (até 5).</summary>
+        static float Free(Vector3 at, Vector2 move, Vector3 view)
+        {
+            Vector3 chest = new Vector3(at.x, 0.6f, at.z), way = CombatMath.CameraRelative(move, view);
+            bool Solid(Collider c) => c.GetComponentInParent<Combatant>() == null;
+            if (Physics.OverlapSphere(chest, 0.5f, ~0, QueryTriggerInteraction.Ignore).Any(Solid)) return 0f;
+            var walls = Physics.SphereCastAll(chest, 0.5f, way, 5f, ~0, QueryTriggerInteraction.Ignore).Where(h => Solid(h.collider)).ToArray();
+            return walls.Length == 0 ? 5f : walls.Min(h => h.distance);
+        }
+
+        /// <summary>Corre nas quatro direções olhando para o mesmo lado: passo para o lado certo e pé sem patinar.</summary>
+        static IEnumerator<float> RunScript(List<string> errors, PlayerController player, EnemyBrain foe)
+        {
+            var bridge = player.GetComponentInChildren<CharacterAnimator>();
+            var animator = bridge.Animator;
+            var input = player.GetComponentInChildren<PlayerInputReader>();
+            // O ponto mais aberto da sala: cada corrida (uns 4,5 m) passa por ele no meio do caminho, sem chegar a parede ou pilar.
+            // Medido com a física, que é o que segura o jogador: a borda da NavMesh já apontou um ponto dentro de um bloco.
+            Vector3 view = Camera.main.transform.forward, middle = player.transform.position;
+            float open = -1f;
+            for (int x = -7; x <= 7; x++)
+                for (int z = -7; z <= 7; z++)
+                {
+                    if (!UnityEngine.AI.NavMesh.SamplePosition(new Vector3(x, 0f, z), out var spot, 0.5f, UnityEngine.AI.NavMesh.AllAreas)) continue;
+                    var at = new Vector3(spot.position.x, player.transform.position.y, spot.position.z);
+                    float free = Mathf.Min(Free(at, Vector2.up, view), Free(at, Vector2.down, view), Free(at, Vector2.left, view), Free(at, Vector2.right, view));
+                    if (free > open) { open = free; middle = at; }
+                }
+            Expect(errors, open >= RunMeters * 0.5f, "Sem espaço para correr na sala: " + open);
+            // O alvo parado fica entre duas direções de corrida (elas são diagonais no mundo), fora do caminho das quatro.
+            foe.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(middle + new Vector3(3f, 0f, 0f));
+            string room = Object.FindAnyObjectByType<RoomLoader>().Current.DisplayName;
+            // Correr nas quatro direções olhando para o mesmo lado.
+            foreach (var (name, move) in new[] { ("frente", Vector2.up), ("trás", Vector2.down), ("direita", Vector2.right), ("esquerda", Vector2.left) })
+            {
+                Vector3 way = CombatMath.CameraRelative(move, Camera.main.transform.forward);
+                player.GetComponent<CharacterController>().enabled = false;
+                player.transform.position = middle - way * (RunMeters * 0.5f);
+                player.GetComponent<CharacterController>().enabled = true;
+                input.Script(move, Vector2.up);
+                yield return 0.35f;
+                var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
+                var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
+                Vector3 lastLeft = left.position, lastRight = right.position, lastRoot = player.transform.position, slide = Vector3.zero, travel = Vector3.zero;
+                float until = Time.unscaledTime + 0.4f, planted = 0f;
+                while (Time.unscaledTime < until)
+                {
+                    yield return 0f;
+                    Vector3 l = left.position, r = right.position, root = player.transform.position;
+                    bool useLeft = l.y < r.y;
+                    if (Mathf.Min(l.y, r.y) - root.y < 0.145f) { slide += useLeft ? l - lastLeft : r - lastRight; travel += root - lastRoot; planted += Time.deltaTime; }
+                    lastLeft = l; lastRight = r; lastRoot = root;
+                }
+                Vector3 local = bridge.transform.InverseTransformDirection(travel).normalized;
+                float x = animator.GetFloat(CharacterAnimator.MoveX), z = animator.GetFloat(CharacterAnimator.MoveZ);
+                float share = Vector3.Dot(slide, travel.normalized) / Mathf.Max(0.01f, travel.magnitude);
+                Debug.Log($"[ArteA1] {room} (abertura {open:F1} m) correr {name}: {bridge.Act}, passo lado {x:F2} frente {z:F2}, corpo {local.x:F2}/{local.z:F2}, pé apoiado escorrega {share * 100f:F0}% do caminho ({planted:F2} s)");
+                Expect(errors, bridge.Act == CharacterAct.Move && Mathf.Abs(x - move.x) < 0.25f && Mathf.Abs(z - move.y) < 0.25f, "Passo errado ao correr para " + name + " em " + room + ": " + bridge.Act + " " + x + "/" + z);
+                Expect(errors, share < 0.5f, "O pé patina ou o passo está invertido ao correr para " + name + ": " + share);
+            }
+        }
+
         /// <summary>O dublê do protagonista: mesmos números, resposta no mesmo quadro, passo para o lado certo, sem patinar, queda no chão.</summary>
         static IEnumerator<float> PlayerScript(List<string> errors, PlayerController player)
         {
@@ -135,46 +199,7 @@ namespace LastResort.EditorTools
             var input = player.GetComponentInChildren<PlayerInputReader>();
             var animator = bridge.Animator;
 
-            // O ponto mais aberto da sala, para nenhuma corrida acabar escorregando numa parede ou pilar.
-            Vector3 middle = player.transform.position;
-            float open = 0f;
-            for (int x = -7; x <= 7; x++)
-                for (int z = -7; z <= 7; z++)
-                    if (UnityEngine.AI.NavMesh.SamplePosition(new Vector3(x, 0f, z), out var spot, 0.5f, UnityEngine.AI.NavMesh.AllAreas)
-                        && UnityEngine.AI.NavMesh.FindClosestEdge(spot.position, out var edge, UnityEngine.AI.NavMesh.AllAreas) && edge.distance > open)
-                    {
-                        open = edge.distance;
-                        middle = new Vector3(spot.position.x, player.transform.position.y, spot.position.z);
-                    }
-            foe.GetComponent<UnityEngine.AI.NavMeshAgent>().Warp(middle + new Vector3(open, 0f, open));
-            // Correr nas quatro direções olhando para o mesmo lado.
-            foreach (var (name, move) in new[] { ("frente", Vector2.up), ("trás", Vector2.down), ("direita", Vector2.right), ("esquerda", Vector2.left) })
-            {
-                // Do mesmo ponto a cada vez, para não terminar escorregando numa parede.
-                player.GetComponent<CharacterController>().enabled = false;
-                player.transform.position = middle;
-                player.GetComponent<CharacterController>().enabled = true;
-                input.Script(move, Vector2.up);
-                yield return 0.35f;
-                var left = animator.GetBoneTransform(HumanBodyBones.LeftFoot);
-                var right = animator.GetBoneTransform(HumanBodyBones.RightFoot);
-                Vector3 lastLeft = left.position, lastRight = right.position, lastRoot = player.transform.position, slide = Vector3.zero, travel = Vector3.zero;
-                float until = Time.unscaledTime + 0.4f, planted = 0f;
-                while (Time.unscaledTime < until)
-                {
-                    yield return 0f;
-                    Vector3 l = left.position, r = right.position, root = player.transform.position;
-                    bool useLeft = l.y < r.y;
-                    if (Mathf.Min(l.y, r.y) - root.y < 0.145f) { slide += useLeft ? l - lastLeft : r - lastRight; travel += root - lastRoot; planted += Time.deltaTime; }
-                    lastLeft = l; lastRight = r; lastRoot = root;
-                }
-                Vector3 local = bridge.transform.InverseTransformDirection(travel).normalized;
-                float x = animator.GetFloat(CharacterAnimator.MoveX), z = animator.GetFloat(CharacterAnimator.MoveZ);
-                float share = Vector3.Dot(slide, travel.normalized) / Mathf.Max(0.01f, travel.magnitude);
-                Debug.Log($"[ArteA1] correr {name}: passo lado {x:F2} frente {z:F2}, corpo {local.x:F2}/{local.z:F2}, pé apoiado escorrega {share * 100f:F0}% do caminho ({planted:F2} s)");
-                Expect(errors, bridge.Act == CharacterAct.Move && Mathf.Abs(x - move.x) < 0.25f && Mathf.Abs(z - move.y) < 0.25f, "Passo errado ao correr para " + name + ": " + x + "/" + z);
-                Expect(errors, share < 0.5f, "O pé patina ou o passo está invertido ao correr para " + name + ": " + share);
-            }
+            foreach (float wait in Steps(RunScript(errors, player, foe))) yield return wait;
 
             // Golpe: clipe no ponto do combate, mesma duração, mesmo dano, no mesmo quadro do comando.
             input.Script(Vector2.zero, Vector2.up);

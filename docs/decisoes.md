@@ -1003,6 +1003,13 @@ Responda: letra, ou letra + ajuste (ex.: "A, mas o Corredor mais velho"), ou "ex
 - **Dublê do protagonista:** manequim provisório no mesmo esqueleto; trocar o modelo é trocar uma referência em `Dados/Resources/ProvaArte.asset`. Medido em jogo: golpe 0,47 s e dano 25, esquiva 0,25 s, clipe no ponto do combate em todos os quadros. O pé apoiado ainda escorrega cerca de um terço do caminho ao correr de lado.
 - **Capturas em ciano** eram o Editor desenhando antes de compilar o shader; as capturas agora esperam a compilação. A conferência no `.exe` (`Scripts/Debug/ArtProofRun`, `-lr-arte-fotos PASTA`) está escrita e ainda não foi rodada.
 
+## Arte A1, parte 4: conferência no `.exe` e pacote (2026-12-21, técnica)
+
+- **No `.exe` a prova sai certa:** a primeira troca do filtro é em brasa, sem ciano; o texto da HUD na cápsula é nítido (o borrado era só das capturas do Editor); F1 e F2 funcionam com teclas de verdade.
+- **Tempo de quadro** (1920x1080, Radeon RX 7900 XTX, uma medida de 5 s): sem Civis 1,86 ms; 8 Civis em sombra 2,87 ms (pior 1%: 16,8 ms); 8 Civis como pessoa 2,55 ms (pior 1%: 4,0 ms). A sombra custa cerca de 1 ms nesta placa, que é forte; numa placa fraca não foi medido. O pico do pior 1% não foi investigado.
+- **Conferência automática muda:** `-lr-arte-fotos PASTA` roda sem som; com `-lr-arte-video` grava um trecho curto em vez das fotos. O atalho que o dono usa continua com som.
+- **`ArteA1.SmokeTest` falhava conforme a sala sorteada** (o roteiro, não o jogo): corria a partir de um ponto colado num bloco (sala Esteira) ou até a parede (Corredor de contêineres). O ponto agora é medido com a física; conferido nas 10 salas de combate do setor 1.
+
 ## Três versões do protagonista: ficha para o dono (2026-12-21)
 
 ```text

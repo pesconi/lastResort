@@ -17,5 +17,6 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | --- | --- | --- | --- |
 | `docs/arte/conceito/09-protagonista-*.jpg` (três versões: frente, de cima e na sala) | GPT Image 2.6 (`gpt-image-2.6-sunburst`), direto na OpenAI, com a 1B como referência de estilo e a imagem 2 como sala. Textos em `p5base.py`, `p5a.py` a `p5d.py`; originais `p5-g-*` e `p5-s-*` | Sim | Os termos da OpenAI passam a imagem ao cliente |
 | `docs/arte/conceito/prancha-5-protagonista.jpg` | Montagem das imagens acima por script próprio (`p5p.py`); o contorno é recortado da vista de cima | Só nas imagens | Igual às imagens |
+| `docs/arte/prova-a1/prova-a1.mp4` e `.gif` | Gravação do próprio jogo (`Scripts/Debug/ArtProofRun`, `-lr-arte-video`), recortada com ffmpeg | Sim | Só material do projeto |
 
 Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.

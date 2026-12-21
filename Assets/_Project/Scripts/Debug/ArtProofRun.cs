@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.IO;
 using System.Linq;
+using LastResort.Core;
 using LastResort.Data;
 using LastResort.Room;
 using LastResort.Style;
@@ -18,7 +19,10 @@ namespace LastResort.Diagnostics
     /// </summary>
     public sealed class ArtProofRun : MonoBehaviour
     {
-        const string Arg = "-lr-arte-fotos";
+        const string Arg = AudioMath.ArtProofRunArg;
+        /// <summary>Em vez das fotos e da medida, grava um trecho curto (quadros RGB crus) andando na cápsula e trocando o filtro.</summary>
+        const string VideoArg = "-lr-arte-video";
+        const int VideoFps = 25;
         const int Crowd = 8;
         string folder;
 
@@ -41,6 +45,13 @@ namespace LastResort.Diagnostics
             var keys = InputSystem.AddDevice<Keyboard>("prova-teclas");
             while (PersonLook.All.Count(l => l.HasShadow) < 4) yield return null;
             yield return new WaitForSecondsRealtime(2f);
+            if (Array.IndexOf(Environment.GetCommandLineArgs(), VideoArg) >= 0)
+            {
+                yield return Film(keys);
+                Debug.Log("[ArtProofRun] fim");
+                Application.Quit(0);
+                yield break;
+            }
             yield return Shot("1-sombra");
             yield return Press(keys, Key.F1);
             yield return Shot("2-primeiro-f1-comeco");
@@ -98,6 +109,42 @@ namespace LastResort.Diagnostics
             }
             Destroy(picture);
             yield return null;
+        }
+
+        /// <summary>Trecho do vídeo: até quando (s) e que teclas ficam apertadas.</summary>
+        static readonly (float until, Key[] keys)[] FilmScript =
+        {
+            (1.2f, new Key[0]), (2.2f, new[] { Key.D }), (3.0f, new[] { Key.W }), (3.4f, new Key[0]), (3.5f, new[] { Key.F1 }), (5.6f, new Key[0]),
+            (6.6f, new[] { Key.A }), (6.7f, new[] { Key.A, Key.Space }), (7.4f, new[] { Key.S }), (8.0f, new Key[0]), (8.1f, new[] { Key.F2 }),
+            (9.6f, new Key[0]), (9.7f, new[] { Key.F1 }), (12f, new Key[0]),
+        };
+
+        IEnumerator Film(Keyboard keys)
+        {
+            var picture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
+            using (var file = File.Create(Path.Combine(folder, FormattableString.Invariant($"video-{Screen.width}x{Screen.height}-{VideoFps}.rgb"))))
+            {
+                float start = Time.realtimeSinceStartup;
+                int step = -1, written = 0;
+                while (written < FilmScript[FilmScript.Length - 1].until * VideoFps)
+                {
+                    float now = Time.realtimeSinceStartup - start;
+                    int current = Array.FindIndex(FilmScript, s => now < s.until);
+                    if (current >= 0 && current != step)
+                    {
+                        step = current;
+                        InputSystem.QueueStateEvent(keys, new KeyboardState(FilmScript[step].keys));
+                    }
+                    yield return new WaitForEndOfFrame();
+                    int due = Mathf.FloorToInt((Time.realtimeSinceStartup - start) * VideoFps) + 1;
+                    if (due <= written) continue;
+                    picture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
+                    var pixels = picture.GetPixelData<byte>(0).ToArray();
+                    // Quadro atrasado é repetido: o vídeo mantém o tempo real. De baixo para cima (o ffmpeg vira).
+                    for (; written < due; written++) file.Write(pixels, 0, pixels.Length);
+                }
+            }
+            Destroy(picture);
         }
 
         static IEnumerator Measure(string what)

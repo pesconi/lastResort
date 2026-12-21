@@ -60,6 +60,8 @@ namespace LastResort.Tests
             Assert.IsFalse(AudioMath.IsMutedRun(false, null));
             Assert.IsTrue(AudioMath.IsMutedRun(true, none), "batch");
             Assert.IsTrue(AudioMath.IsMutedRun(false, pilot), "piloto automático");
+            Assert.IsTrue(AudioMath.IsMutedRun(false, new[] { "LastResort.exe", "-lr-teste", "arte", "-lr-arte-fotos", "pasta" }), "conferência de arte");
+            Assert.IsFalse(AudioMath.IsMutedRun(false, new[] { "LastResort.exe", "-lr-teste", "arte" }), "o dono jogando a prova ouve o jogo");
             Assert.IsFalse(AudioMath.IsMutedRun(true, new[] { "Unity.exe", "-lr-som" }), "teste de áudio pede som");
             Assert.IsFalse(AudioMath.IsMutedRun(false, new[] { "LastResort.exe", "-lr-autoplay", "-lr-som" }));
         }

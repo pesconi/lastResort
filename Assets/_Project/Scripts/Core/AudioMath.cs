@@ -11,12 +11,14 @@ namespace LastResort.Core
         /// <summary>Pede som num teste automático (só quando o teste for de áudio).</summary>
         public const string SoundArg = "-lr-som";
         public const string AutoPlayArg = "-lr-autoplay";
+        /// <summary>Conferência da prova de arte dentro do <c>.exe</c> (<c>ArtProofRun</c>).</summary>
+        public const string ArtProofRunArg = "-lr-arte-fotos";
 
-        /// <summary>Teste automático (batch ou piloto) roda mudo, a não ser que peça som; o jogo normal nunca é mudo por isto.</summary>
+        /// <summary>Teste automático (batch, piloto ou conferência de arte) roda mudo, a não ser que peça som; o jogo normal nunca é mudo por isto.</summary>
         public static bool IsMutedRun(bool batchMode, string[] args)
         {
             bool Has(string arg) => args != null && Array.IndexOf(args, arg) >= 0;
-            return (batchMode || Has(AutoPlayArg)) && !Has(SoundArg);
+            return (batchMode || Has(AutoPlayArg) || Has(ArtProofRunArg)) && !Has(SoundArg);
         }
 
         /// <summary>Volume entre 0 e 1; valor inválido (NaN, infinito) vira o padrão.</summary>
