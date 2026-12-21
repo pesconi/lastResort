@@ -1,4 +1,5 @@
 using System;
+using LastResort.Data;
 using UnityEngine;
 
 namespace LastResort.Core
@@ -22,15 +23,18 @@ namespace LastResort.Core
         /// <summary>Multiplica o tamanho base da fonte.</summary>
         public readonly float scale;
         public readonly float duration;
-        /// <summary>Quanto sobe, em fração da altura da tela.</summary>
-        public readonly float rise;
+        /// <summary>Pico do pop de entrada, em fração do tamanho final.</summary>
+        public readonly float popPeak;
+        /// <summary>Se o número nasce com um brilho curto (dano alto e fusão).</summary>
+        public readonly bool flash;
 
-        public NumberStyle(Color color, float scale, float duration, float rise)
+        public NumberStyle(Color color, float scale, float duration, float popPeak, bool flash)
         {
             this.color = color;
             this.scale = scale;
             this.duration = duration;
-            this.rise = rise;
+            this.popPeak = popPeak;
+            this.flash = flash;
         }
     }
 
@@ -78,22 +82,62 @@ namespace LastResort.Core
         static readonly Color FusionGold = new Color(1f, 0.79f, 0.3f);
         static readonly Color HealColor = new Color(0.36f, 0.95f, 0.58f);
 
-        public static NumberStyle Style(NumberKind kind, NumberLayer layer, NumberTier tier)
+        public static NumberStyle Style(NumberKind kind, NumberLayer layer, NumberTier tier, DamageNumberTuning t = null)
         {
+            t = t != null ? t : DamageNumberTuning.Default;
             bool high = tier != NumberTier.Normal;
+            float peak = tier == NumberTier.Fusion ? t.popPeakFusion : high ? t.popPeakHigh : t.popPeakNormal;
             switch (kind)
             {
                 case NumberKind.Heal:
-                    return new NumberStyle(HealColor, 1f, 0.8f, 0.07f);
+                    return new NumberStyle(HealColor, 1f, t.lifeHeal, t.popPeakNormal, false);
                 case NumberKind.Taken:
-                    return new NumberStyle(high ? TakenHigh : TakenColor, high ? 1.6f : 1.15f, high ? 0.95f : 0.8f, 0.08f);
+                    return new NumberStyle(high ? TakenHigh : TakenColor, high ? 1.6f : 1.15f, high ? t.lifeHigh : t.lifeNormal, peak, high);
                 default:
-                    if (tier == NumberTier.Fusion) return new NumberStyle(FusionGold, 1.5f, 0.9f, 0.09f);
+                    if (tier == NumberTier.Fusion) return new NumberStyle(FusionGold, 1.5f, t.lifeFusion, peak, true);
                     if (layer == NumberLayer.Armor)
-                        return new NumberStyle(high ? ArmorHigh : ArmorColor, high ? 1.6f : 1f, high ? 0.9f : 0.75f, 0.08f);
-                    return new NumberStyle(high ? DealtHigh : DealtColor, high ? 1.6f : 1f, high ? 0.9f : 0.75f, 0.08f);
+                        return new NumberStyle(high ? ArmorHigh : ArmorColor, high ? 1.6f : 1f, high ? t.lifeHigh : t.lifeNormal, peak, high);
+                    return new NumberStyle(high ? DealtHigh : DealtColor, high ? 1.6f : 1f, high ? t.lifeHigh : t.lifeNormal, peak, high);
             }
         }
+
+        // ------------------------------------------------------------------ Curvas (tempo em segundos desde o nascimento)
+
+        static float EaseOut(float u) { u = Mathf.Clamp01(u); return 1f - (1f - u) * (1f - u) * (1f - u); }
+
+        /// <summary>
+        /// Multiplicador de tamanho: nasce em <c>popStart</c>, sobe ao pico, volta a 1 ao fim do pop e, nos últimos
+        /// <c>fadeTime</c> segundos, encolhe até <c>endScale</c>.
+        /// </summary>
+        public static float Scale(float time, float duration, float peak, DamageNumberTuning t)
+        {
+            float s;
+            float rise = t.popTime * t.popRiseShare;
+            if (time <= 0f) s = t.popStart;
+            else if (time < rise) s = Mathf.Lerp(t.popStart, peak, EaseOut(time / rise));
+            else if (time < t.popTime) { float u = (time - rise) / (t.popTime - rise); s = Mathf.Lerp(peak, 1f, u * u * (3f - 2f * u)); }
+            else s = 1f;
+            float fadeStart = duration - t.fadeTime;
+            if (time > fadeStart) s *= Mathf.Lerp(1f, t.endScale, Mathf.Clamp01((time - fadeStart) / t.fadeTime));
+            return s;
+        }
+
+        /// <summary>Opacidade: 1 até <c>fadeTime</c> antes do fim, depois cai a 0 sem cortar.</summary>
+        public static float Alpha(float time, float duration, DamageNumberTuning t)
+        {
+            float fadeStart = duration - t.fadeTime;
+            return time <= fadeStart ? 1f : 1f - Mathf.Clamp01((time - fadeStart) / t.fadeTime);
+        }
+
+        /// <summary>Fração da subida total já percorrida (ease-out: rápida no começo, desacelera).</summary>
+        public static float Travel(float time, float duration) => EaseOut(time / duration);
+
+        /// <summary>Altura total da subida em metros.</summary>
+        public static float RiseMeters(DamageNumberTuning t) => t.riseHeads * t.headSize;
+
+        /// <summary>Quanto do brilho (mistura com branco, 0 a 1) ainda resta: cai em <c>flashTime</c>.</summary>
+        public static float Flash(float time, bool flash, DamageNumberTuning t) =>
+            flash ? t.flashMix * Mathf.Clamp01(1f - time / t.flashTime) : 0f;
 
         /// <summary>Deslocamento em pixels (a 1080p) para dois números do mesmo ponto não caírem no mesmo pixel. Determinístico por semente.</summary>
         public static Vector2 Jitter(int seed, float radius = 34f)

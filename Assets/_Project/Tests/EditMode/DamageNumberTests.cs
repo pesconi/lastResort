@@ -85,15 +85,15 @@ namespace LastResort.Tests
         }
 
         [Test]
-        public void Style_AltoEMaiorQueComum_ECurtoAcimaDeMeioSegundo()
+        public void Style_AltoEMaiorQueComum_EVidaCurta()
         {
             foreach (var kind in new[] { NumberKind.Taken, NumberKind.Dealt })
             {
                 var normal = DamageNumberModel.Style(kind, NumberLayer.Life, NumberTier.Normal);
                 var high = DamageNumberModel.Style(kind, NumberLayer.Life, NumberTier.High);
                 Assert.Greater(high.scale, normal.scale);
-                Assert.That(normal.duration, Is.InRange(0.6f, 0.9f));
-                Assert.That(high.duration, Is.InRange(0.6f, 0.95f));
+                Assert.That(normal.duration, Is.InRange(0.45f, 0.6f));
+                Assert.That(high.duration, Is.InRange(0.45f, 0.6f));
             }
         }
 

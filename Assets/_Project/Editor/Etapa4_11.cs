@@ -21,7 +21,7 @@ namespace LastResort.EditorTools
     /// maior, desligar cada tipo nas opções apaga e fica gravado em <c>opcoes.json</c>, e o teto de números vivos vale.
     /// Capturas (sem <c>-quit</c>, com gráficos): <c>C:\Projects\lastResort-builds\capturas-4-11</c>, em 1920x1080 e 2560x1440.
     /// </summary>
-    public static class Etapa4_11
+    public static partial class Etapa4_11
     {
         const string CaptureDir = @"C:\Projects\lastResort-builds\capturas-4-11";
 
