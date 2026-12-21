@@ -41,5 +41,6 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | Movimentos (mesmo FBX) | Os nove clipes do dublê, feitos por script próprio | Código escrito com assistência de IA | Nossos |
 | Corredor: corpo e alicate (`corredor/Corredor.fbx` e texturas; prancha `docs/arte/modelos/corredor.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos por script próprio | Sim | Igual à da Perseguidora |
 | Guarda: corpo, duas ombreiras, cilindro e clava (`guarda/Guarda.fbx` e texturas; prancha `docs/arte/modelos/guarda.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos por script próprio; clava modelada por script | Sim; clava: código escrito com assistência de IA | Igual à da Perseguidora; clava nossa |
+| Escudeira: corpo, escudo e cano (`escudeira/Escudeira.fbx` e texturas; prancha `docs/arte/modelos/escudeira.jpg`) | Como a Perseguidora: folhas no GPT Image 2.6, malhas no Tripo H3.5, esqueleto e pesos por script próprio; cano modelado por script | Sim; cano: código escrito com assistência de IA | Igual à da Perseguidora; cano nosso |
 
 Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.
