@@ -27,6 +27,14 @@ Shader "LastResort/Pessoa"
         _Semente("Semente", Float) = 0
         _Aviso("Aviso", Range(0, 1)) = 0
         _Flash("Flash", Color) = (0, 0, 0, 0)
+        [NoScaleOffset] _ManchaMapa("Mancha: quando cada ponto se suja (linear; branco = nunca)", 2D) = "white" {}
+        _NevoaBorda("Mancha com filtro, borda (linear)", Vector) = (0.030, 0.030, 0.040, 0)
+        _NevoaMiolo("Mancha com filtro, miolo (linear)", Vector) = (0.006, 0.006, 0.009, 0)
+        _SangueBorda("Mancha sem filtro, borda (linear)", Vector) = (0.270, 0.010, 0.008, 0)
+        _SangueMiolo("Mancha sem filtro, miolo (linear)", Vector) = (0.075, 0.002, 0.002, 0)
+        _Molhado("Brilho molhado do sangue", Range(0, 2)) = 0.55
+        _Mancha("Mancha", Range(0, 1)) = 0
+        _ManchaFiltro("Mancha vista com o filtro", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Faces("Faces escondidas (Back = pano com avesso proprio)", Float) = 0
     }
 
@@ -128,6 +136,21 @@ Shader "LastResort/Pessoa"
                 return repouso.z > 0.02 ? 1.0h - smoothstep(raio * 0.55, raio, distance(repouso.xy, centro.xy)) : 0.0h;
             }
 
+            // A mancha do protagonista: um número (_Mancha) revela a máscara. O filtro só muda como ela é vista: névoa preta que se mexe na
+            // borda ou sangue parado e molhado, no mesmo lugar; a troca se abre nas mesmas manchas da sombra dos inimigos.
+            half3 Manchar(half3 limpa, Varyings i, float manchas, out half molhado)
+            {
+                half mascara = SAMPLE_TEXTURE2D(_ManchaMapa, sampler_ManchaMapa, i.uv).r;
+                half nevoa = smoothstep(-0.05, 0.05, _ManchaFiltro * 1.2 - 0.1 - _LR_Falha * 0.22 * _ManchaFiltro - manchas);
+                float onda = PessoaRuido(i.repouso * float3(17, 12, 17) - float3(0, _Time.y * 0.35, 0)) - 0.5;
+                half passou = _Mancha - mascara + onda * 0.16 * nevoa * saturate(_Mancha * 5.0h);
+                half suja = mascara < 0.998h ? smoothstep(0.0h, 0.46h, passou) * 0.96h : 0.0h;
+                half fundo = saturate(passou / 0.70h);
+                half3 mancha = lerp(lerp(_SangueBorda.rgb, _SangueMiolo.rgb, fundo), lerp(_NevoaBorda.rgb, _NevoaMiolo.rgb, fundo), nevoa);
+                molhado = suja * (1.0h - nevoa);
+                return lerp(limpa, mancha, suja);
+            }
+
             half4 Frag(Varyings i, bool frente : SV_IsFrontFace) : SV_Target
             {
                 PessoaSumir(i.repouso);
@@ -168,6 +191,8 @@ Shader "LastResort/Pessoa"
                 else
                 {
                     half3 pintura = SAMPLE_TEXTURE2D(_BaseMap, sampler_BaseMap, i.uv).rgb * _BaseColor.rgb;
+                    half molhado = 0.0h;
+                    if (_Mancha > 0.0h) pintura = Manchar(pintura, i, manchas, molhado);
                     InputData inputData = (InputData)0;
                     inputData.positionWS = i.positionWS;
                     inputData.normalWS = n;
@@ -190,6 +215,8 @@ Shader "LastResort/Pessoa"
                     luz *= forte > 1.3h ? (1.3h + (forte - 1.3h) * 0.25h) / forte : 1.0h;
                     half metal = pow(saturate(dot(n, normalize(v + float3(0, 1.2, 0)))), 22.0h) * _Brilho;
                     cor = pintura * luz + pintura * metal + pintura * fresnel * fresnel * saturate(n.y) * 0.25h;
+                    if (molhado > 0.0h) // sangue fresco: um reflexo claro e estreito, da mesma luz de cima
+                        cor += luz * (pow(saturate(dot(n, normalize(v + float3(0, 1.2, 0)))), 36.0h) * molhado * _Molhado);
                     cor += _FioPessoa.rgb * (fresnel * fresnel * fresnel * saturate(0.6h + 0.4h * n.y)); // recorta do chão escuro
                     cor += _CorAviso.rgb * (_Aviso * _Aviso * 0.22h * fresnel * fresnel * fresnel);
                 }

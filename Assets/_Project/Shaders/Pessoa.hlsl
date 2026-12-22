@@ -5,7 +5,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
-TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap);
+TEXTURE2D(_BaseMap); SAMPLER(sampler_BaseMap); TEXTURE2D(_ManchaMapa); SAMPLER(sampler_ManchaMapa);
 
 CBUFFER_START(UnityPerMaterial)
     float4 _BaseMap_ST;
@@ -30,6 +30,13 @@ CBUFFER_START(UnityPerMaterial)
     half _Semente;
     half _Aviso;
     half4 _Flash;
+    half4 _NevoaBorda;
+    half4 _NevoaMiolo;
+    half4 _SangueBorda;
+    half4 _SangueMiolo;
+    half _Molhado;
+    half _Mancha;
+    half _ManchaFiltro;
 CBUFFER_END
 
 // Globais escritos por LastResort.Style.FilterGlitch.

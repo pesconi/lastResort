@@ -24,7 +24,11 @@ Material:
     serializedVersion: 3
     m_TexEnvs:
     - _BaseMap:
-        m_Texture: {fileID: 2800000, guid: be109baba74ab204e82465e2cc0c01e8, type: 3}
+        m_Texture: {fileID: 2800000, guid: cc1cadbb7f843f34ca44a05c4c5337e8, type: 3}
+        m_Scale: {x: 1, y: 1}
+        m_Offset: {x: 0, y: 0}
+    - _ManchaMapa:
+        m_Texture: {fileID: 2800000, guid: dc27e8ecdb5122d4ea86af6584810fcf, type: 3}
         m_Scale: {x: 1, y: 1}
         m_Offset: {x: 0, y: 0}
     m_Ints: []
@@ -33,8 +37,11 @@ Material:
     - _Brilho: 0
     - _Contorno: 3
     - _Desfiar: 0.136
-    - _Faces: 2
+    - _Faces: 0
     - _Filtro: 0
+    - _Mancha: 0
+    - _ManchaFiltro: 0
+    - _Molhado: 0.55
     - _Olhos: 1
     - _RaioOlho: 0
     - _Semente: 0
@@ -50,7 +57,11 @@ Material:
     - _FioPessoa: {r: 0.2, g: 0.3, b: 0.4, a: 1}
     - _Flash: {r: 0, g: 0, b: 0, a: 0}
     - _LuzPropria: {r: 1.22, g: 1.13, b: 1.06, a: 1}
+    - _NevoaBorda: {r: 0.03, g: 0.03, b: 0.04, a: 0}
+    - _NevoaMiolo: {r: 0.006, g: 0.006, b: 0.009, a: 0}
     - _OlhoD: {r: 0.034, g: 1.665, b: 0.075, a: 0}
     - _OlhoE: {r: -0.034, g: 1.665, b: 0.075, a: 0}
+    - _SangueBorda: {r: 0.27, g: 0.01, b: 0.008, a: 0}
+    - _SangueMiolo: {r: 0.075, g: 0.002, b: 0.002, a: 0}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

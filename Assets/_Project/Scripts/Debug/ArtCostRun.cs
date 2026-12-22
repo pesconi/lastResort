@@ -34,9 +34,18 @@ namespace LastResort.Diagnostics
             var crowd = new List<GameObject>();
             for (int i = 0; i < Crowd; i++)
                 crowd.Add(UnityEngine.Object.Instantiate(Model(kit, i), center + new Vector3(i % 4 * 2f - 3f, 0f, i / 4 * 2.5f - 1f), Quaternion.Euler(0f, 200f + i * 15f, 0f)));
-            var cases = new (string name, bool crowd, bool shadow, bool smoke)[]
+            // O protagonista fica de fora da multidão; entra manchado por inteiro, o pior caso dele, em situações próprias.
+            GameObject hero = null;
+            PersonLook heroLook = null;
+            if (kit.player != null)
             {
-                ("sem ninguem", false, true, false), ("sombra", true, true, true), ("sombra sem fumaca", true, true, false), ("pessoa", true, false, false),
+                hero = UnityEngine.Object.Instantiate(kit.player, center + new Vector3(0f, 0f, -3f), Quaternion.Euler(0f, 200f, 0f));
+                heroLook = hero.GetComponent<PersonLook>();
+            }
+            var cases = new (string name, bool crowd, bool shadow, bool smoke, bool hero)[]
+            {
+                ("sem ninguem", false, true, false, false), ("sombra", true, true, true, false), ("sombra sem fumaca", true, true, false, false), ("pessoa", true, false, false, false),
+                ("sombra e heroi manchado", true, true, true, true), ("pessoa e heroi manchado", true, false, false, true),
             };
             var results = cases.ToDictionary(c => c.name, _ => new List<string>());
             var worst = cases.ToDictionary(c => c.name, _ => new List<float>());
@@ -55,6 +64,12 @@ namespace LastResort.Diagnostics
                         if (look != null) look.SetFilter(c.shadow ? 1f : 0f, true);
                         var smoke = crowd[i].transform.Find("Fumaca");
                         if (smoke != null) smoke.gameObject.SetActive(c.smoke);
+                    }
+                    if (hero != null) hero.SetActive(c.hero);
+                    if (heroLook != null && c.hero)
+                    {
+                        heroLook.SetStain(1f, true);
+                        heroLook.SetStainFilter(c.shadow ? 1f : 0f, true);
                     }
                     yield return new WaitForSecondsRealtime(Settle);
                     var frames = new List<float>();

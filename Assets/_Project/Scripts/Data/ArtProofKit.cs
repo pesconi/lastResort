@@ -14,6 +14,8 @@ namespace LastResort.Data
         public GameObject player;
         [Tooltip("Arma do jogador na prova; os clipes dela são estados do modelo do protagonista.")]
         public WeaponData weapon;
+        [Tooltip("Crescimento provisório da mancha na roupa do protagonista.")]
+        public StainTuning stain;
 
         [Tooltip("Arma que cada papel deixa no chão ao morrer.")]
         public Drop[] drops = System.Array.Empty<Drop>();

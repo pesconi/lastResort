@@ -30,6 +30,7 @@ namespace LastResort.EditorTools
             kit.civilian = BuildPerson(CivilModel, CivilController, CivilFolder + "/CivilVisual.prefab", 3.5f, true, r => r.name == "Cano" ? pipe : body);
             kit.player = ProvaArma.BuildHero();
             kit.weapon = ProvaArma.EnsureFists();
+            kit.stain = ProvaArma.EnsureStain();
             kit.drops = ProvaArma.BuildDrops(kit);
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
@@ -106,6 +107,23 @@ namespace LastResort.EditorTools
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, prefabPath);
             Object.DestroyImmediate(root);
             return prefab;
+        }
+
+        /// <summary>Os fiapos fracos da mancha do protagonista: os mesmos da sombra, menores, mais claros e só em volta do peito.</summary>
+        internal static ParticleSystem Wisps(Transform chest)
+        {
+            var ps = Smoke(chest, null);
+            var main = ps.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.16f, 0.34f);
+            main.startColor = new ParticleSystem.MinMaxGradient(new Color(0.02f, 0.02f, 0.026f, 0.6f), new Color(0.05f, 0.05f, 0.06f, 0.4f));
+            main.maxParticles = 20;
+            var emission = ps.emission;
+            emission.rateOverTime = 0f;
+            var shape = ps.shape;
+            shape.shapeType = ParticleSystemShapeType.Sphere;
+            shape.radius = 0.22f;
+            shape.radiusThickness = 0.2f;
+            return ps;
         }
 
         static Renderer GroundGlow(Transform parent)

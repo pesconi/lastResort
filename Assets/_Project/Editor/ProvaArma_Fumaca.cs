@@ -155,7 +155,7 @@ namespace LastResort.EditorTools
             // O protagonista novo, com os punhos, sem cano nem lâmina à mostra.
             var skins = ring.bridge.GetComponentsInChildren<SkinnedMeshRenderer>();
             Expect(ring.bridge.name == "ProtagonistaVisual", "Modelo do jogador: " + ring.bridge.name);
-            Expect(skins.Single(s => s.name == "Cano").enabled == false && skins.Count(s => s.enabled) == 3, "Peças à mostra: " + string.Join(", ", skins.Where(s => s.enabled).Select(s => s.name)));
+            Expect(skins.Single(s => s.name == "Cano").enabled == false && skins.Count(s => s.enabled) == 1, "Peças à mostra: " + string.Join(", ", skins.Where(s => s.enabled).Select(s => s.name)));
             var hud = Object.FindAnyObjectByType<CombatHud>();
             Expect(player.WeaponName == "Punhos" && hud.WeaponText == "Punhos" && hud.WeaponDrawing is FistGlyph, "HUD: " + hud.WeaponText + " / " + hud.WeaponDrawing);
             var strikes = Resources.Load<ArtProofKit>(ArtProof.KitPath).weapon.strikes;
@@ -229,6 +229,7 @@ namespace LastResort.EditorTools
 
             foreach (float w in ArteA1.Steps(FusionScript(errors, ring))) yield return w;
             foreach (float w in ArteA1.Steps(FloorScript(errors, ring))) yield return w;
+            foreach (float w in ArteA1.Steps(StainSmoke(errors))) yield return w;
             Time.captureDeltaTime = 0f;
         }
 

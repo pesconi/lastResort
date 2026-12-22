@@ -1,4 +1,5 @@
 using System.Collections.Generic;
+using LastResort.Combat;
 using LastResort.Core;
 using LastResort.Data;
 using LastResort.Enemies;
@@ -13,7 +14,7 @@ namespace LastResort.Room
 {
     /// <summary>
     /// Prova de arte (Arte A1 e A2a), só com <c>-lr-teste arte</c>: veste os inimigos e o jogador com os modelos novos, põe um de cada na
-    /// cápsula (a sala limpa) e liga a tecla F1 (filtro). O jogador troca a lâmina pela arma da
+    /// cápsula (a sala limpa) e liga as teclas F1 (filtro) e F3 (mancha na roupa, que também cresce por inimigo morto). O jogador troca a lâmina pela arma da
     /// prova (<see cref="ArtProofKit.weapon"/>); nos inimigos só o desenho muda. No jogo normal nada disto existe.
     /// </summary>
     public sealed class ArtProof : MonoBehaviour
@@ -21,7 +22,10 @@ namespace LastResort.Room
         public const string KitPath = "ProvaArte";
 
         /// <summary>O filtro escolhido vale de uma sala para a outra.</summary>
-        public static bool FilterOn { get; private set; } = true;
+        public static bool FilterOn { get; set; } = true;
+
+        /// <summary>A mancha na roupa do protagonista vale de uma sala para a outra e zera na tentativa seguinte.</summary>
+        public static StainLevel Stain { get; private set; } = new StainLevel();
 
         /// <summary>Só as fumaças e capturas da A1: salas e vitrine com Civis, como na prova que o dono aprovou.</summary>
         public static bool OnlyCivilians { get; set; }
@@ -32,11 +36,13 @@ namespace LastResort.Room
         static void ResetStatics()
         {
             FilterOn = true;
+            Stain = new StainLevel();
             OnlyCivilians = false;
         }
 
         ArtProofKit kit;
         PlayerController player;
+        PersonLook hero;
         MemoryOverlay memory;
         readonly List<(CharacterAnimator body, CharacterAct act)> showcase = new List<(CharacterAnimator, CharacterAct)>();
         GUIStyle label;
@@ -62,7 +68,7 @@ namespace LastResort.Room
                 HideGrey(template.transform);
                 Arm(Dress(template.transform, entry.model), kit.DropOf(entry.role));
             }
-            if (kit.player != null) Dress(player.transform, kit.player, "Corpo", "Frente");
+            if (kit.player != null) proof.hero = Dress(player.transform, kit.player, "Corpo", "Frente").GetComponent<PersonLook>();
             if (kit.weapon != null) player.SetWeapon(kit.weapon);
             WeaponPickup.Install(player);
             if (cleanRoom) proof.PlaceShowcase();
@@ -95,6 +101,14 @@ namespace LastResort.Room
         static void Arm(GameObject model, WeaponDropData drop)
         {
             if (drop != null) model.AddComponent<WeaponCarrier>().Carry(drop);
+        }
+
+        void OnEnable() => Combatant.AnyHit += OnAnyHit;
+        void OnDisable() => Combatant.AnyHit -= OnAnyHit;
+
+        void OnAnyHit(Combatant target, HitResult result)
+        {
+            if (result.killed && target.Team == Team.Enemy && kit.stain != null) Stain.AddKill(kit.stain.killsToMax);
         }
 
         void Start()
@@ -137,6 +151,13 @@ namespace LastResort.Room
             if (memory != null && memory.IsShowing) memory.Skip(); // a prova é de arte: sem memórias no caminho
             var keys = Keyboard.current;
             if (keys != null && keys.f1Key.wasPressedThisFrame) FilterOn = !FilterOn;
+            bool cleaned = Stain.Enter(RunState.Runs);
+            if (keys != null && keys.f3Key.wasPressedThisFrame && kit.stain != null) Stain.Cycle(kit.stain.testSteps);
+            if (hero != null)
+            {
+                hero.SetStain(Stain.Value, hero.IsNew || cleaned);
+                hero.SetStainFilter(FilterOn ? 1f : 0f, hero.IsNew);
+            }
 
             foreach (var (body, act) in showcase)
                 body.Pose(act, act == CharacterAct.Strike ? Mathf.Repeat(Time.time / 2.6f, 1f) : 0f);
@@ -157,7 +178,7 @@ namespace LastResort.Room
             var area = new Rect(panel.x * scale, (panel.yMax + 8f) * scale, panel.width * scale, 28f * scale);
             if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight, richText = false, wordWrap = false };
             label.fontSize = Mathf.RoundToInt(19f * scale);
-            string text = "PROVA DE ARTE   F1: " + (FilterOn ? "tirar o filtro" : "ligar o filtro");
+            string text = "F1: " + (FilterOn ? "tirar o filtro" : "ligar o filtro") + "   F3: mancha " + Mathf.RoundToInt(Stain.Value * 100f) + "%";
             label.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
             GUI.Label(new Rect(area.x + 1.5f, area.y + 1.5f, area.width, area.height), text, label);
             label.normal.textColor = new Color(0.85f, 0.9f, 0.95f, 0.9f);

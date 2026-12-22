@@ -1472,3 +1472,34 @@ Resposta à D-ARTE-7 (roupa A, mancha com teto de cerca de metade da roupa). Pra
 - **Não feito aqui:** movimento da borda e fiapos da névoa, brilho molhado do sangue (são do shader), teste na Unity e a regra de quando a mancha cresce ou sai (A3).
 
 Gasto: cerca de US$ 1,46 (imagens, malhas e pinturas).
+
+## Protagonista de roupa branca no jogo, com a mancha (2026-12-22, decisões técnicas)
+
+Só no atalho `-lr-teste arte`. O jogo normal não mudou (`ProvaArma.Rastro`: 38 cenários da lâmina iguais). Nenhum número de combate, alcance, texto aprovado ou os 4 golpes do cano mudou.
+
+- **Corpo trocado:** modelo de roupa branca com avatar refeito, os 22 movimentos, cano na mão, voo do cano e leitura da mão na recusa. Capuz e manto saíram do projeto (cópia em `C:\Projects\lastResort-builds\arte\protagonista-v4`).
+- **Mancha:** um número de 0 a 1 por personagem (`PersonLook.SetStain`) revela a máscara no shader `LastResort/Pessoa`. Com o filtro é névoa preta, com a borda mexendo devagar e fiapos mais fracos que os dos inimigos. Sem o filtro (F1) é sangue vermelho parado, com brilho de molhado, exatamente no mesmo lugar. A troca acompanha a do filtro.
+- **Área suja no máximo:** 45,0% da roupa, dentro do teto de metade (a 33 e 66%: 3,0 e 14,9%). O rosto nunca suja. Estes números substituem os da seção anterior.
+- **Crescimento PROVISÓRIO, só no atalho:** cada inimigo morto soma 1/40 (`killsToMax` em `Dados/AjustesMancha.asset`), passa de sala em sala e volta a zero ao recomeçar. **F3** percorre 0, 33, 66 e 100% para olhar. A regra de verdade (quando cresce, quando sai) é da fatia A3.
+- **Visto na câmera do jogo:** o branco não estoura; o herói se destaca do arco do golpe e dos números de dano; a 100% continua diferente dos inimigos, que são pretos por inteiro; aparece no canto escuro; o rosto fica à mostra.
+
+**O que ficou abaixo do desenho:**
+
+- A borda no peito agora se desfaz em névoa, mas é mais recortada que a fumaça do desenho. Nas costas, a 66 e 100%, sobram veios claros finos dentro da massa escura.
+- Os fiapos que saem do herói quase não se veem com a câmera do jogo.
+- A 33% a mancha é só um véu cinza (ou rosado, sem filtro); de longe, quase não se percebe.
+- O herói tem pouca sombra no chão e por isso parece um pouco solto dele.
+
+**Custo do quadro** (`.exe`, 1920x1080, RX 7900 XTX, oito inimigos mistos, pior 1% dos quadros, mediana das rodadas, os dois jogos medidos um logo depois do outro). O `-lr-arte-medir` ganhou duas situações com o protagonista manchado por inteiro, o pior caso dele.
+
+| Situação | `.exe` da A2a | `.exe` novo |
+|---|---|---|
+| Sala sem ninguém | 2,80 ms | 2,80 ms |
+| Oito sombras | 3,37 ms | 3,46 ms |
+| Oito pessoas (sem filtro) | 3,40 ms | 3,53 ms |
+| Oito sombras e o herói manchado | não havia | 3,58 ms |
+| Oito pessoas e o herói manchado | não havia | 3,46 ms |
+
+O herói manchado não pesa de forma que se meça: a diferença (cerca de 0,1 ms) é do tamanho da variação entre rodadas. Os números estão acima dos 2,3 ms anotados na A2a porque o PC estava mais carregado nesta medida; a sala vazia subiu igual (de 1,72 para 2,80 ms), por isso só vale comparar as duas colunas entre si.
+
+**Validação:** 709 testes EditMode, `ProvaArma.Rastro` (38 cenários, 0 diferenças: o jogo normal não mudou), fumaças `ProvaArma` (com F1 e F3 apertadas num teclado virtual) e `ArteA2a`. Falta o que só uma pessoa vê: ritmo do crescimento e gosto. Gasto: US$ 0.

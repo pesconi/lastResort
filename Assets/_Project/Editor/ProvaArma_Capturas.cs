@@ -33,6 +33,7 @@ namespace LastResort.EditorTools
         {
             string strips = Path.Combine(CaptureDir, "tiras");
             Directory.CreateDirectory(strips);
+            Directory.CreateDirectory(Path.Combine(CaptureDir, "mancha"));
             ShaderUtil.allowAsyncCompilation = false;
             var views = new Etapa4_3a.GameViewSizes();
             views.Select(new Vector2Int(1920, 1080));
@@ -47,6 +48,8 @@ namespace LastResort.EditorTools
             ArteA1.NextRoom();
             yield return 1.5f;
             Time.captureDeltaTime = 1f / 30f;
+            int stained = Array.IndexOf(args, "-lr-mancha"); // com a roupa manchada em todas as fotos, por exemplo 0.66
+            if (stained >= 0) ArtProof.Stain.Set(float.Parse(args[stained + 1], System.Globalization.CultureInfo.InvariantCulture));
             var ring = new Ring();
             var player = ring.player;
             var cam = Camera.main;
@@ -165,6 +168,7 @@ namespace LastResort.EditorTools
                 mark.SetActive(false);
             }
 
+            foreach (float w in ArteA1.Steps(StainCaptures(ring, Near, Shot, Wanted))) yield return w;
             foreach (float w in ArteA1.Steps(FloorCaptures(ring, Near, Shot, Wanted))) yield return w;
 
             if (Wanted("queda"))
