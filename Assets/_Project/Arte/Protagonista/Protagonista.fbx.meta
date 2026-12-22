@@ -18,7 +18,7 @@ ModelImporter:
     removeConstantScaleCurves: 0
     motionNodeName: 
     animationImportErrors: 
-    animationImportWarnings: "\nClip 'Esqueleto|correr_dir' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'RightUpperLeg' has scale animation that will be discarded.\n\nClip 'Esqueleto|correr_dir_cano' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'RightUpperLeg' has scale animation that will be discarded.\n\nClip 'Esqueleto|esquiva' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'LeftUpperLeg' has scale animation that will be discarded.\n\nClip 'Esqueleto|esquiva_cano' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'LeftUpperLeg' has scale animation that will be discarded.\n\nClip 'Esqueleto|soco3' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'LeftUpperLeg' has scale animation that will be discarded.\n\t'RightUpperLeg' has scale animation that will be discarded.\n"
+    animationImportWarnings: "\nClip 'Esqueleto|esquiva' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'LeftUpperLeg' has scale animation that will be discarded.\n\nClip 'Esqueleto|esquiva_cano' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'LeftUpperLeg' has scale animation that will be discarded.\n\nClip 'Esqueleto|soco3' has import animation warnings that might lower retargeting quality:\nNote: Activate translation DOF on avatar to improve retargeting quality.\n\t'LeftUpperLeg' has scale animation that will be discarded.\n\t'RightUpperLeg' has scale animation that will be discarded.\n"
     animationRetargetingWarnings: 
     animationDoRetargetingWarnings: 0
     importAnimatedCustomProperties: 0
@@ -322,7 +322,7 @@ ModelImporter:
       takeName: Esqueleto|correr
       internalID: 248549377721512619
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 16
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -465,7 +465,7 @@ ModelImporter:
       takeName: Esqueleto|correr_cano
       internalID: -6451739707309933465
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 16
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -608,7 +608,7 @@ ModelImporter:
       takeName: Esqueleto|correr_dir
       internalID: 982693004852869117
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 14
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -751,7 +751,7 @@ ModelImporter:
       takeName: Esqueleto|correr_dir_cano
       internalID: 8715484618677573130
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 14
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -894,7 +894,7 @@ ModelImporter:
       takeName: Esqueleto|correr_esq
       internalID: 4973985475965422584
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 14
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1037,7 +1037,1151 @@ ModelImporter:
       takeName: Esqueleto|correr_esq_cano
       internalID: -8652024978725175611
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 14
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_fd
+      takeName: Esqueleto|correr_fd
+      internalID: -5022172621524773208
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_fd_cano
+      takeName: Esqueleto|correr_fd_cano
+      internalID: 2108742640256100026
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_fe
+      takeName: Esqueleto|correr_fe
+      internalID: 1652845226428920409
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_fe_cano
+      takeName: Esqueleto|correr_fe_cano
+      internalID: 3563647453963552033
+      firstFrame: 0
+      lastFrame: 16
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_td
+      takeName: Esqueleto|correr_td
+      internalID: -4171923175635403726
+      firstFrame: 0
+      lastFrame: 14
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_td_cano
+      takeName: Esqueleto|correr_td_cano
+      internalID: 2899345097709311094
+      firstFrame: 0
+      lastFrame: 14
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_te
+      takeName: Esqueleto|correr_te
+      internalID: -2748304712092195936
+      firstFrame: 0
+      lastFrame: 14
+      wrapMode: 0
+      orientationOffsetY: 0
+      level: 0
+      cycleOffset: 0
+      loop: 0
+      hasAdditiveReferencePose: 0
+      loopTime: 1
+      loopBlend: 0
+      loopBlendOrientation: 1
+      loopBlendPositionY: 1
+      loopBlendPositionXZ: 1
+      keepOriginalOrientation: 1
+      keepOriginalPositionY: 1
+      keepOriginalPositionXZ: 1
+      heightFromFeet: 0
+      mirror: 0
+      bodyMask: 01000000010000000100000001000000010000000100000001000000010000000100000001000000010000000100000001000000u
+      curves: []
+      events: []
+      transformMask:
+      - path: 
+        weight: 0
+      - path: Cano
+        weight: 0
+      - path: Corpo
+        weight: 0
+      - path: Esqueleto
+        weight: 0
+      - path: Esqueleto/Hips
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot
+        weight: 0
+      - path: Esqueleto/Hips/LeftUpperLeg/LeftLowerLeg/LeftFoot/LeftToes
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot
+        weight: 0
+      - path: Esqueleto/Hips/RightUpperLeg/RightLowerLeg/RightFoot/RightToes
+        weight: 0
+      - path: Esqueleto/Hips/Spine
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftIndexProximal/LeftIndexIntermediate/LeftIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftLittleProximal/LeftLittleIntermediate/LeftLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftMiddleProximal/LeftMiddleIntermediate/LeftMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftRingProximal/LeftRingIntermediate/LeftRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/LeftShoulder/LeftUpperArm/LeftLowerArm/LeftHand/LeftThumbProximal/LeftThumbIntermediate/LeftThumbDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/Neck/Head
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/Cano
+        weight: 1
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightIndexProximal/RightIndexIntermediate/RightIndexDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightLittleProximal/RightLittleIntermediate/RightLittleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightMiddleProximal/RightMiddleIntermediate/RightMiddleDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightRingProximal/RightRingIntermediate/RightRingDistal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate
+        weight: 0
+      - path: Esqueleto/Hips/Spine/Chest/UpperChest/RightShoulder/RightUpperArm/RightLowerArm/RightHand/RightThumbProximal/RightThumbIntermediate/RightThumbDistal
+        weight: 0
+      maskType: 1
+      maskSource: {fileID: 31900000, guid: c5ea30ea8e9a9a34a9ae40b7eb893357, type: 2}
+      additiveReferencePoseFrame: 0
+    - serializedVersion: 16
+      name: correr_te_cano
+      takeName: Esqueleto|correr_te_cano
+      internalID: -4655042532810053690
+      firstFrame: 0
+      lastFrame: 14
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1180,7 +2324,7 @@ ModelImporter:
       takeName: Esqueleto|correr_tras
       internalID: 1384257057084589138
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 14
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -1323,7 +2467,7 @@ ModelImporter:
       takeName: Esqueleto|correr_tras_cano
       internalID: 6150242640168908024
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 14
       wrapMode: 0
       orientationOffsetY: 0
       level: 0
@@ -2467,7 +3611,7 @@ ModelImporter:
       takeName: Esqueleto|pegar_cano
       internalID: -1951926509376171400
       firstFrame: 0
-      lastFrame: 18
+      lastFrame: 16
       wrapMode: 0
       orientationOffsetY: 0
       level: 0

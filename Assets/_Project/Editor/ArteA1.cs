@@ -120,7 +120,7 @@ namespace LastResort.EditorTools
             return controller;
         }
 
-        /// <summary>Correr em qualquer direção: quatro clipes misturados pela direção do passo em relação à frente do corpo.</summary>
+        /// <summary>Correr em qualquer direção: clipes misturados pela direção do passo em relação à frente do corpo.</summary>
         static Motion RunInAllDirections(AnimatorController controller, System.Collections.Generic.Dictionary<string, AnimationClip> clips, string suffix)
         {
             var tree = new BlendTree { name = "Correr" + suffix, blendType = BlendTreeType.SimpleDirectional2D, blendParameter = "PassoLado", blendParameterY = "PassoFrente", hideFlags = HideFlags.HideInHierarchy };
@@ -129,6 +129,10 @@ namespace LastResort.EditorTools
             tree.AddChild(clips["correr_tras" + suffix], new Vector2(0f, -1f));
             tree.AddChild(clips["correr_dir" + suffix], new Vector2(1f, 0f));
             tree.AddChild(clips["correr_esq" + suffix], new Vector2(-1f, 0f));
+            // As diagonais têm clipe próprio no protagonista: misturar a corrida de frente com a de lado encolhe o passo e cruza os pés.
+            const float Half = 0.7071f;
+            foreach (var (name, at) in new[] { ("correr_fd", new Vector2(Half, Half)), ("correr_fe", new Vector2(-Half, Half)), ("correr_td", new Vector2(Half, -Half)), ("correr_te", new Vector2(-Half, -Half)) })
+                if (clips.TryGetValue(name + suffix, out var diagonal)) tree.AddChild(diagonal, at);
             return tree;
         }
 

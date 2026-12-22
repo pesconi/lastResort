@@ -16,6 +16,8 @@ namespace LastResort.EditorTools
         const string HeroFolder = ArteA1.Folder + "/Protagonista";
         const string HeroModel = HeroFolder + "/Protagonista.fbx";
         const string HeroController = HeroFolder + "/Protagonista.controller";
+        /// <summary>A corrida foi desenhada para 6 m/s a 30 quadros por segundo, mas o arquivo sai do Blender a 24: na Unity ela anda a 4,8 m/s, e o ritmo compensa.</summary>
+        const float HeroClipSpeed = 6f * 24f / 30f;
         public const string FistsAsset = "Assets/_Project/Dados/Armas/Punhos.asset";
 
         /// <summary>Ossos que não são do corpo humano e cuja curva precisa ficar no clipe: a arma.</summary>
@@ -31,7 +33,7 @@ namespace LastResort.EditorTools
             var body = Material("Corpo", "Protagonista_Cor.png");
             body.SetTexture("_ManchaMapa", ImportStain());
             var pipe = ArteA1.PersonMaterial(HeroFolder + "/Cano.mat", HeroFolder + "/Cano_Cor.png", false, 1.1f);
-            var prefab = ArteA1.BuildPerson(HeroModel, HeroController, HeroFolder + "/ProtagonistaVisual.prefab", 6f, false, r => r.name == "Cano" ? pipe : body);
+            var prefab = ArteA1.BuildPerson(HeroModel, HeroController, HeroFolder + "/ProtagonistaVisual.prefab", HeroClipSpeed, false, r => r.name == "Cano" ? pipe : body);
             using (var edit = new PrefabUtility.EditPrefabContentsScope(AssetDatabase.GetAssetPath(prefab)))
             {
                 var root = edit.prefabContentsRoot;

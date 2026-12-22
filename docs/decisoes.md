@@ -1516,3 +1516,48 @@ O herói manchado não pesa de forma que se meça: a diferença (cerca de 0,1 ms
 - **Para o dono reparar:** com poucas mortes (por volta de 20%) a mancha mal se vê na câmera do jogo; o ritmo é a pergunta 2 do `LEIA-ME`. A dica pequena de teclas (F1 e F3), no alto à direita, fica em parte encoberta pelas luzes da sala; é só do atalho de teste.
 
 **Validação:** 709 testes EditMode, fumaças `ProvaArma`, `ArteA2a` e `Etapa3_5`, todos sem erro. Gasto: US$ 0.
+
+## Andar do protagonista refeito (2026-12-22, decisões técnicas)
+
+Pedido do dono: "O andar do personagem principal ta bem estranho, com as pernas e braços arreganhado". Só aparece no atalho `-lr-teste arte`. Nenhum número de combate ou de velocidade mudou. Antes e depois: `docs/arte/modelos/protagonista-andar.gif`.
+
+**Causa:** o desenho dos clipes, não a conversão para a Unity (os ossos medem o mesmo no Blender e no jogo). Os cotovelos eram puxados para fora, as mãos ficavam longe do corpo, os pés e joelhos corriam afastados, a passada era longa com o quadril baixo e a corrida de lado abria em espacate. Além disso, o pé patinava cerca de 15%: o FBX sai a 24 quadros por segundo, o clipe ficava mais lento e o jogo achava que ele andava a 6 m/s.
+
+| Medido na Unity | Antes | Depois |
+|---|---|---|
+| Braço aberto, correndo (médio / máximo) | 65° / 79° | 13° / 15° |
+| Cotovelo para fora, correndo | 16 cm | 4 cm |
+| Pés afastados de lado, correndo (médio) | 24 cm | 13 cm |
+| Maior distância entre os pés, correndo | 111 cm | 79 cm |
+| O mesmo, correndo de lado | 120 a 122 cm | 70 cm |
+| Pés afastados, parado | 46 cm | 29 cm |
+| Braço aberto, parado | 44° | 17° |
+| Chão percorrido pelo clipe / valor usado pelo jogo | 5,1 / 6,0 m/s | 4,8 / 4,8 m/s |
+
+- **Clipes refeitos:** `parado`, `correr`, `correr_dir`, `correr_esq`, `correr_tras` e os cinco com o cano. Entraram oito novos, as diagonais (com e sem o cano), porque misturar "frente" com "lado" cruzava as pernas. Golpes, esquiva, dano, recusa e morte não mudaram, e os alcances são os mesmos.
+- **Ritmo:** `HeroClipSpeed` = 4,8 (6 x 24/30) em `ProvaArma.cs`. Ele só acerta o passo do clipe com o chão; o herói continua a 6 m/s.
+- **Emendas olhadas quadro a quadro na Unity:** partir, parar, virar, soco parado e correndo, esquiva e diagonais. Sem salto visível.
+- **Feito à mão no Blender**, sem captura de movimento. Fontes em `C:\Projects\lastResort-builds\arte\protagonista`; versão anterior em `protagonista-antes-andar`.
+- **Medir de novo:** `ProvaArma.Andar` (sem `-quit`, com placa, `-lr-andar NOME`), capturas em `C:\Projects\lastResort-builds\capturas-andar`.
+
+**Inimigos: têm parte do mesmo defeito, só registrado (não corrigido).** Imagem: `docs/arte/modelos/inimigos-corrida.jpg`. O caso mais visível é a Perseguidora, com os braços em asa.
+
+| Correndo | Braço aberto | Pés de lado | Entre os pés | Chão do clipe / valor do jogo |
+|---|---|---|---|---|
+| Perseguidora | 53° | 24 cm | 107 cm | 7,5 / 6,5 m/s |
+| Atirador | 52° (segura o rifle) | 27 cm | 104 cm | 5,6 / 5,0 m/s |
+| Aríete | 51° | 38 cm | 96 cm | 3,2 / 2,6 m/s |
+| Soldadora | 58° | 31 cm | 92 cm | 3,6 / 3,0 m/s |
+| Civil | 53° | 29 cm | 102 cm | 4,1 / 3,5 m/s |
+
+No Aríete e no Atirador a pose aberta combina com o corpo e com a arma. O ritmo dos cinco difere do chão em 12 a 25%.
+
+**Pacote:** `C:\Projects\lastResort-builds\LastResort-teste-andar.zip` (62 MB), extraído numa pasta nova e aberto pelo `Teste - arte.bat`.
+
+- **Conferência automática no `.exe`:** tudo passou (três socos, cano pego correndo a 6,0 m/s sem frear, quebra em 4 golpes, recusa do rifle, mancha, F1, F3 e recomeço).
+- **Jogo normal no mesmo `.exe`:** o piloto passou do setor 1 ao 2 com a lâmina e os bonecos antigos.
+- **Validação:** 709 testes EditMode; `ProvaArma.Rastro` com 38 cenários iguais; fumaças `ProvaArma`, `ArteA2a` e `Etapa3_5` sem erro.
+
+**Aguardando o dono:** jogar `Teste - arte.bat` e dizer se o andar ficou natural. Se quiser, a corrida dos inimigos recebe o mesmo tratamento.
+
+Gasto: US$ 0.

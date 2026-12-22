@@ -108,8 +108,8 @@ namespace LastResort.Tests
                 Assert.AreEqual(states[name].timeParameterActive, states[name + pipe.clipSuffix].timeParameterActive, name);
                 Assert.AreEqual(states[name].timeParameter, states[name + pipe.clipSuffix].timeParameter, name);
             }
-            Assert.AreEqual(4, ((BlendTree)states["correr_cano"].motion).children.Length);
-            Assert.AreEqual(4, ((BlendTree)states["correr"].motion).children.Length);
+            Assert.AreEqual(8, ((BlendTree)states["correr_cano"].motion).children.Length);
+            Assert.AreEqual(8, ((BlendTree)states["correr"].motion).children.Length);
             foreach (var s in pipe.strikes) Assert.AreEqual(CharacterAnimator.StrikeParameter(s.clip), states[s.clip].timeParameter);
             Assert.IsTrue(kit.player.GetComponentsInChildren<Renderer>(true).Any(r => r.name == pipe.heldPiece));
         }
