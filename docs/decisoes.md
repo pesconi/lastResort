@@ -1761,3 +1761,12 @@ Só no modo de arte, com os desenhos que o dono escolheu ("Gorila e casaco"). Ne
 **Gasto da entrega:** cerca de US$ 2,51 (chefe US$ 1,93 e colega US$ 0,58).
 
 **Validação:** 714 testes EditMode; `ProvaArma.Rastro` igual nos 38 cenários; fumaças `ProvaArma`, `ArteA2a`, `ArteA2a.FumacaChefe1`, `FumacaChefe2`, `FumacaComandante`, `Etapa3_3`, `Etapa3_7d`, `Etapa4_6` e `Etapa3_5`; conferência da sala de arte e das lutas no `.exe`. As fumaças e o Rastro rodaram antes da mudança no `BossCostRun`, que só toca o medidor; os testes e o `.exe`, depois. Pacote `LastResort-teste-chefoes.zip` testado de pasta nova pelos `.bat` de arte: os três chefões com vida 400, os dois primeiros também com vida normal (100) e as salas. O `Teste - chefao 3 (arte, vida normal).bat` não foi aberto neste pacote.
+## Chefões aceitos e visual novo autorizado no jogo normal (2026-12-22)
+
+O dono jogou os três chefões no modo de arte e respondeu: "Os 3 passaram, vamos para o próximo passo." O próximo passo é a troca no jogo normal, que ficava travada até o aceite dele.
+
+**Já aceito antes, e que vai junto:** punhos e cano (D-ARMA-1), com quebra em 4 golpes que acertam; a recusa das armas travadas com "ARMA TRAVADA"; o herói de roupa branca com a mancha; os oito inimigos comuns.
+
+**O que a troca faz:** herói, inimigos comuns e chefões com modelo e movimentos próprios, punhos como arma de base e cano que se pega e quebra, nas ondas, salas e misturas por setor que já existem. A lâmina sai do jogo normal.
+
+**O que não muda:** números de combate dos inimigos, vida, melhorias e ondas. Os textos com "Lâmina" também não são trocados sem o dono. F1, F2 e F3 continuam só nos atalhos de teste.
