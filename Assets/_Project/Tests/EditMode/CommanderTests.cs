@@ -174,13 +174,16 @@ namespace LastResort.Tests
         }
 
         [Test]
-        public void ArtKit_DressesTheCommanderAndOnlyHim()
+        public void ArtKit_DressesTheBossOfEverySector()
         {
             var kit = Resources.Load<ArtProofKit>("ProvaArte");
-            var third = AssetDatabase.LoadAssetAtPath<SectorDefinition>("Assets/_Project/Dados/Setores/Setor3.asset");
-            Assert.AreEqual(1, kit.bosses.Length, "chefões 1 e 2 esperam o dono escolher o desenho (D-ARTE-8)");
-            Assert.AreSame(third.boss, kit.bosses[0].boss);
-            Assert.IsNotNull(kit.bosses[0].model);
+            foreach (int sector in new[] { 1, 3 }) // o do setor 2 entra com o modelo do colega
+            {
+                var boss = AssetDatabase.LoadAssetAtPath<SectorDefinition>($"Assets/_Project/Dados/Setores/Setor{sector}.asset").boss;
+                var entry = System.Array.Find(kit.bosses, b => b.boss == boss);
+                Assert.IsNotNull(entry.model, "chefão do setor " + sector);
+            }
+            Assert.AreEqual(2, kit.bosses.Length);
         }
     }
 }

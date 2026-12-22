@@ -1681,6 +1681,8 @@ coldre está sobrando. Tudo isso já está corrigido acima.
 Se você não responder: os dois continuam com as formas cinza de hoje, também no
 atalho de teste da arte. O comandante e o resto seguem sem depender disto.
 
+**Resposta do dono (2026-12-22):** "Gorila e casaco". Ou seja, 1B (o gorila) e 2B (casaco comprido e cachecol), com o rosto da imagem B do colega.
+
 Responda: "1A" ou "1B", e "2A" ou "2B" (ou o que mudar, por exemplo "2B com o rosto do A").
 
 ## Respostas do dono ao pacote do elenco (DECIDIDO, 2026-12-22)

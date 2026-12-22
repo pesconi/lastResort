@@ -30,6 +30,8 @@ namespace LastResort.EditorTools
             public string boss;
             /// <summary>Olho direito do modelo em repouso (m, na raiz); o esquerdo é o espelho.</summary>
             public Vector3 eye;
+            /// <summary>Material da peça onde os olhos acendem (capacete fechado); nulo = no corpo.</summary>
+            public string eyePiece;
             /// <summary>Tem um pano grande e liso (avental) que de raspão acenderia inteiro na sombra.</summary>
             public bool flatCloth;
             /// <summary>Malha → material, para as peças; o resto usa o material do corpo.</summary>
@@ -66,6 +68,11 @@ namespace LastResort.EditorTools
         /// <summary>Chefões com modelo (Arte A2c). Os outros entram aqui, com os arquivos na pasta do elenco, e o atalho deles já veste.</summary>
         static readonly Member[] Bosses =
         {
+            // o visor fica no capacete, à frente do corpo: os olhos acendem nele
+            new Member { name = "Chefe", boss = "Inimigo_ChefeSeguranca", clipSpeed = 3f, eye = new Vector3(0.034f, 1.785f, 0.34f), eyePiece = "Capacete",
+                strikes = new[] { "investida", "pisao", "tiro", "fase" },
+                pieces = new[] { ("Capacete", "Capacete"), ("Mochila", "Mochila"), ("OmbreiraDir", "Ombreira"), ("OmbreiraEsq", "Ombreira"),
+                    ("Boneco", "Boneco"), ("Faixa", "Boneco"), ("Gola", "Boneco"), ("LancadorDir", "Boneco"), ("LancadorEsq", "Boneco") } },
             new Member { name = "Comandante", boss = "Inimigo_Comandante", clipSpeed = 2.9f, eye = new Vector3(0.031f, 1.84f, 0.075f),
                 strikes = new[] { "varredura", "varredura_esq", "ordem", "fase" },
                 pieces = new[] { ("Casaco", "Casaco"), ("Muleta", "Muleta") } },
@@ -139,14 +146,18 @@ namespace LastResort.EditorTools
             ArteA1.ImportCharacter(m.Clips, avatar, m.Folder + "/MascaraPecas.mask", ExtraBones);
             ArteA1.BuildController(m.Clips, m.Folder + "/" + m.name + ".controller", m.strikes);
             var materials = new Dictionary<string, Material> { [""] = ArteA1.PersonMaterial(m.Folder + "/" + m.name + ".mat", m.Folder + "/" + m.name + "_Cor.jpg", true) };
-            materials[""].SetVector("_OlhoD", m.eye);
-            materials[""].SetVector("_OlhoE", new Vector3(-m.eye.x, m.eye.y, m.eye.z));
             materials[""].SetFloat("_SoCurva", m.flatCloth ? 1f : 0f);
             foreach (string piece in m.pieces.Select(p => p.material).Distinct())
-                materials[piece] = ArteA1.PersonMaterial(m.Folder + "/" + piece + ".mat", m.Folder + "/" + piece + "_Cor.jpg", false, 0.8f);
+                materials[piece] = ArteA1.PersonMaterial(m.Folder + "/" + piece + ".mat", m.Folder + "/" + piece + "_Cor.jpg", piece == m.eyePiece, 0.8f);
+            foreach (string face in new[] { "", m.eyePiece }.Where(f => f != null))
+            {
+                materials[face].SetVector("_OlhoD", m.eye);
+                materials[face].SetVector("_OlhoE", new Vector3(-m.eye.x, m.eye.y, m.eye.z));
+            }
             var prefab = ArteA1.BuildPerson(m.Model, m.Folder + "/" + m.name + ".controller", m.Prefab, m.clipSpeed, true,
                 r => materials[m.pieces.FirstOrDefault(p => p.mesh == r.name).material ?? ""]);
             if (m.name == "Comandante") PoseCrutch(prefab);
+            if (m.name == "Chefe") LightMuzzles(prefab);
             return prefab;
         }
 
@@ -161,6 +172,28 @@ namespace LastResort.EditorTools
             float floor = points.Min(p => p.y);
             var foot = points.Where(p => p.y < floor + 0.02f).ToArray();
             root.AddComponent<CommanderPose>().Set(bone, bone.InverseTransformPoint(foot.Aggregate(Vector3.zero, (a, b) => a + b) / foot.Length));
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
+        }
+
+        /// <summary>Liga os clarões do aviso do tiro à boca dos lançadores, medida na malha: a ponta deles no rumo do cotovelo para a mão.</summary>
+        static void LightMuzzles(GameObject prefab)
+        {
+            string path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var animator = root.GetComponent<Animator>();
+            var arms = new[] { HumanBodyBones.RightLowerArm, HumanBodyBones.LeftLowerArm }.Select(animator.GetBoneTransform).ToArray();
+            var hands = new[] { HumanBodyBones.RightHand, HumanBodyBones.LeftHand }.Select(animator.GetBoneTransform).ToArray();
+            var mouths = new Vector3[2];
+            for (int i = 0; i < 2; i++)
+            {
+                var points = World(root.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.name == (i == 0 ? "LancadorDir" : "LancadorEsq")));
+                Vector3 axis = (hands[i].position - arms[i].position).normalized;
+                float end = points.Max(p => Vector3.Dot(p, axis));
+                var mouth = points.Where(p => Vector3.Dot(p, axis) > end - 0.02f).ToArray();
+                mouths[i] = arms[i].InverseTransformPoint(mouth.Aggregate(Vector3.zero, (a, b) => a + b) / mouth.Length);
+            }
+            root.AddComponent<MuzzleGlow>().Set(arms, mouths);
             PrefabUtility.SaveAsPrefabAsset(root, path);
             PrefabUtility.UnloadPrefabContents(root);
         }
@@ -201,6 +234,13 @@ namespace LastResort.EditorTools
                 report.Append($"{m.name}: boca do cano no disparo {tip:F3}, tiro nasce em {ShotPoint:F3}, diferença {Vector3.Distance(tip, ShotPoint):F3} m\n");
                 ok &= Vector3.Distance(tip, ShotPoint) < 0.08f;
             }
+            var glow = go.GetComponent<MuzzleGlow>();
+            if (glow != null)
+                foreach (float at in new[] { 0.3f, 0.5f, 0.6f })
+                {
+                    Sample(animator, "tiro", at, 1f);
+                    report.Append($"{m.name}: bocas no tiro em {at:F1}: direita {glow.Mouth(0):F2}, esquerda {glow.Mouth(1):F2} (tiro nasce a 0,9 m do centro e 1,2 m do chão)\n");
+                }
             Object.DestroyImmediate(go);
             return ok;
         }

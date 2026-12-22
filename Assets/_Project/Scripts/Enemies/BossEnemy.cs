@@ -54,6 +54,15 @@ namespace LastResort.Enemies
         public static BossEnemy Active { get; private set; }
 
         public Move Current { get; private set; }
+        /// <summary>Clipe de cada golpe para o modelo novo (só leitura; o soco é o golpe comum).</summary>
+        public override string StrikeClip => Current switch
+        {
+            Move.Charge => "investida",
+            Move.Stomp => "pisao",
+            Move.Burst => "tiro",
+            Move.PhaseChange => "fase",
+            _ => null,
+        };
 
         /// <summary>A formação do ataque de longe em curso (ou do último).</summary>
         public PatternSpec VolleySpec => volleySpec;

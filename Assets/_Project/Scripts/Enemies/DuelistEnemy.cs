@@ -40,6 +40,24 @@ namespace LastResort.Enemies
         Vector3 dodgeDirection;
 
         public DuelistMove Current { get; private set; }
+        /// <summary>Clipe de cada movimento para o modelo novo (só leitura): os golpes da sequência alternam ida e volta.</summary>
+        public override string StrikeClip => Current switch
+        {
+            DuelistMove.Slash => comboLength % 2 == 1 ? null : "golpe_volta",
+            DuelistMove.Finisher => "final",
+            DuelistMove.Dash => "investida",
+            DuelistMove.Backshot => "recuo",
+            DuelistMove.Hold => "barreira",
+            DuelistMove.PhaseChange => "fase",
+            DuelistMove.Dodge => DodgeClip(),
+            _ => null,
+        };
+
+        string DodgeClip()
+        {
+            float side = Vector3.Dot(dodgeDirection, transform.right);
+            return side > 0.4f ? "esquiva_dir" : side < -0.4f ? "esquiva_esq" : "esquiva_tras";
+        }
         /// <summary>Está no início (aviso) de um gesto: nenhum dano dele pode sair agora.</summary>
         public bool IsWindingUp => attack.IsRunning && attack.Phase == AttackPhase.Windup;
         public override BossWaveTuning WaveTuning => waves;
