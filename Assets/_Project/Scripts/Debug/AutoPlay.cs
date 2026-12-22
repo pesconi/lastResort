@@ -276,7 +276,9 @@ namespace LastResort.Diagnostics
             Vector3 to = Flat(nearest.transform.position - player.transform.position);
             float dist = to.magnitude;
             var attack = player.Tuning.attack;
-            float reach = attack.reach + attack.radius;
+            // O golpe alcança a borda do corpo do alvo: sem o raio dele, com punhos o piloto encosta no Guarda (0,85 m) e nunca bate.
+            var targetAgent = nearest.GetComponent<UnityEngine.AI.NavMeshAgent>();
+            float reach = attack.reach + attack.radius + (targetAgent != null ? targetAgent.radius : 0f);
             Vector2 aim = dist > 0.01f ? ToScreen(to / dist) : Vector2.zero;
             Vector2 walk = aim;
             if (dist > reach * 0.85f)

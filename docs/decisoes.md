@@ -1561,3 +1561,48 @@ No Aríete e no Atirador a pose aberta combina com o corpo e com a arma. O ritmo
 **Aguardando o dono:** jogar `Teste - arte.bat` e dizer se o andar ficou natural. Se quiser, a corrida dos inimigos recebe o mesmo tratamento.
 
 Gasto: US$ 0.
+
+## 2026-12-22: Corredor, Escudeira e Guarda pesado com movimentos próprios, e a corrida dos cinco refeita (arte A2b)
+
+Só em `-lr-teste arte`. O jogo normal e os números de combate não mudaram (`ProvaArma.Rastro`: 38 cenários iguais). Os chefões e a troca no jogo normal ficam para a A2c.
+
+**Corrida dos cinco (antes → depois).** Imagem: `docs/arte/modelos/inimigos-andar.gif`.
+
+| Correndo | Pés de lado | Entre os pés | Braço aberto | Chão do clipe | Velocidade no jogo |
+|---|---|---|---|---|---|
+| Perseguidora | 24 → 14 cm | 107 → 72 cm | 53 → 11° | 7,19 → 6,56 m/s | 6,5 m/s |
+| Atirador | 27 → 15 cm | 104 → 64 cm | 52 → 21° | 6,07 → 4,97 m/s | 5,0 m/s |
+| Aríete | 38 → 19 cm | 96 → 58 cm | 51 → 24° | 3,16 → 2,59 m/s | 2,6 m/s |
+| Soldadora | 31 → 15 cm | 92 → 54 cm | 58 → 18° | 3,56 → 2,99 m/s | 3,0 m/s |
+| Civil | 29 → 17 cm | 102 → 63 cm | 53 → 22° | 4,02 → 3,48 m/s | 3,5 m/s |
+
+A pose parada dos cinco também foi fechada (pés e braços mais perto do corpo).
+
+**Os três novos.** Imagem: `docs/arte/modelos/elenco-2-3.gif` (imagem clareada e inimigos posicionados para a gravação).
+
+- **Chão do clipe / jogo:** Corredor 7,56 / 7,5 m/s; Escudeira 2,91 / 3,0; Guarda 2,28 / 2,3.
+- **Tempos de aviso, golpe e recuperação:** os mesmos de antes. O clipe segue o combate, nunca o contrário.
+- **Escudo:** fica a até 18° da frente no aviso e no golpe e só abre (87°) na recuperação, quando o combate também abre a guarda. Ao bloquear, só o escudo clareia por 0,15 s (`PersonLook.FlashShield`).
+- **Salto do Guarda:** clipe próprio, escolhido por `EnemyBrain.StrikeClip` (propriedade só de leitura). Morto no ar, o corpo cai até o chão.
+- **Cano e rifle:** continuam caindo só de quem já os deixava (Civil e Atirador).
+
+**Salas do atalho em ciclo de três** (`RoomWaves.ArtWaves`): a primeira com os cinco de antes, a segunda com Escudeira e bando e depois o Guarda, a terceira mistura os dois grupos.
+
+**Custo no `.exe`** (pior 1%, 1080p, mediana de 5, as duas versões medidas no mesmo dia): 8 sombras 2,20 → 2,32 ms; 8 pessoas 2,25 → 2,31 ms; com o herói manchado 2,26 → 2,39 e 2,33 → 2,41 ms. Cerca de 0,1 ms a mais, sem picos.
+
+**Luta que não andava com o Guarda: era o piloto de teste, não o inimigo.** No teste automático (4 min, velocidade 2x), o piloto precisou de 3 ajudas, todas com o Guarda pesado. Causa: com punhos ele só batia a até cerca de 1,2 m do centro do alvo, e os corpos se encostam a 1,25 m. O piloto (`Scripts/Debug/AutoPlay`, só de teste) agora soma o raio do corpo do alvo; nova rodada igual: 0 ajudas, do setor 1 inteiro até a sala 7 do setor 2, sem erro nem inimigo fora da malha.
+
+**Pontos fracos conhecidos:**
+
+- Corredor e Perseguidora se parecem na sombra.
+- Na sala escura a sombra quase some contra o chão.
+- O herói cobre parte do Corredor no ataque e a cabeça do Guarda na queda.
+- Corpo caído ao lado de uma parede a atravessa; o escudo afunda 9 cm no chão na morte.
+- O Aríete parece um homem curvado andando; o Civil que hesita fica um pouco "sentado no ar"; a Soldadora parada é rígida; a coronha do Atirador parado fica perto do rosto.
+- O clarão do escudo foi conferido na Unity, não numa foto do `.exe`.
+
+**Feito à mão no Blender**, sem captura de movimento e sem IA paga. Gasto: US$ 0.
+
+**Pacote:** `C:\Projects\lastResort-builds\LastResort-teste-elenco.zip`, extraído numa pasta nova e aberto pelo `Teste - arte.bat`. Refazer com `val/pacote-elenco.py`.
+
+**Aguardando o dono:** jogar `Teste - arte.bat` e responder às perguntas do `LEIA-ME`.
