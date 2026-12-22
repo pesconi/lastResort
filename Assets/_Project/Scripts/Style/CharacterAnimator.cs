@@ -211,19 +211,9 @@ namespace LastResort.Style
             if (state == shown) return;
             shown = state;
             float fade = CharacterMotion.FadeSeconds(act);
-            if (act == CharacterAct.Move && MoveOffset != null) animator.CrossFadeInFixedTime(state, fade, 0, MoveOffset() * MoveSeconds());
+            // O começo vai em fração do ciclo: em segundos, a Unity o converteria pela velocidade do momento e o passo entraria fora do ritmo.
+            if (act == CharacterAct.Move && MoveOffset != null) animator.CrossFade(state, fade / Mathf.Max(0.05f, animator.GetCurrentAnimatorStateInfo(0).length), 0, MoveOffset());
             else animator.CrossFadeInFixedTime(state, fade, 0);
-        }
-
-        float moveSeconds;
-
-        /// <summary>Duração do clipe de andar (a transição pede o começo em segundos).</summary>
-        float MoveSeconds()
-        {
-            if (moveSeconds > 0f) return moveSeconds;
-            foreach (var clip in animator.runtimeAnimatorController.animationClips)
-                if (clip.name == StateNames[(int)CharacterAct.Move]) moveSeconds = clip.length;
-            return moveSeconds;
         }
 
         /// <summary>Cada golpe da sequência é um estado do Animator com o nome do clipe.</summary>

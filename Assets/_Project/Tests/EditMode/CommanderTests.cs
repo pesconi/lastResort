@@ -177,13 +177,13 @@ namespace LastResort.Tests
         public void ArtKit_DressesTheBossOfEverySector()
         {
             var kit = Resources.Load<ArtProofKit>("ProvaArte");
-            foreach (int sector in new[] { 1, 3 }) // o do setor 2 entra com o modelo do colega
+            foreach (int sector in new[] { 1, 2, 3 })
             {
                 var boss = AssetDatabase.LoadAssetAtPath<SectorDefinition>($"Assets/_Project/Dados/Setores/Setor{sector}.asset").boss;
                 var entry = System.Array.Find(kit.bosses, b => b.boss == boss);
                 Assert.IsNotNull(entry.model, "chefão do setor " + sector);
             }
-            Assert.AreEqual(2, kit.bosses.Length);
+            Assert.AreEqual(3, kit.bosses.Length);
         }
     }
 }

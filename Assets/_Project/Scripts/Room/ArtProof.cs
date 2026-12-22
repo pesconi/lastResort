@@ -77,8 +77,8 @@ namespace LastResort.Room
             {
                 var template = entry.boss != null && entry.model != null ? bossOf(entry.boss) : null;
                 if (template == null) continue;
-                // Os avisos do chão são filhos da raiz e continuam; só a coluna da troca de fase sai, porque taparia o corpo inteiro (fica o anel, e o contorno acende).
-                Dress(template.transform, entry.model, "Visual", "Aviso Fase/Coluna");
+                // Os avisos do chão são filhos da raiz e continuam; só as colunas da troca de fase e das barreiras saem, porque tapariam o corpo inteiro (fica o anel, e o contorno acende).
+                Dress(template.transform, entry.model, "Visual", "Aviso Fase/Coluna", "Aviso Seguro/Coluna");
             }
             if (kit.player != null) proof.hero = Dress(player.transform, kit.player, "Corpo", "Frente").GetComponent<PersonLook>();
             if (kit.weapon != null) player.SetWeapon(kit.weapon);

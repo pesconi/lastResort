@@ -76,6 +76,9 @@ namespace LastResort.EditorTools
             new Member { name = "Comandante", boss = "Inimigo_Comandante", clipSpeed = 2.9f, eye = new Vector3(0.031f, 1.84f, 0.075f),
                 strikes = new[] { "varredura", "varredura_esq", "ordem", "fase" },
                 pieces = new[] { ("Casaco", "Casaco"), ("Muleta", "Muleta") } },
+            new Member { name = "Colega", boss = "Inimigo_Colega", clipSpeed = 5f, eye = new Vector3(0.031f, 1.69f, 0.124f),
+                strikes = new[] { "golpe_volta", "final", "investida", "recuo", "barreira", "fase", "esquiva_dir", "esquiva_esq", "esquiva_tras" },
+                pieces = new[] { ("Casaco", "Casaco"), ("Cachecol", "Cachecol"), ("Barra", "Barra") } },
         };
 
         /// <summary>Ossos fora do Humanoid que os clipes também mexem.</summary>
@@ -83,6 +86,7 @@ namespace LastResort.EditorTools
         {
             "PecaDir", "PecaEsq", "Tranca1", "Tranca2", "Tranca3",
             "SaiaFE1", "SaiaFE2", "SaiaLE1", "SaiaLE2", "SaiaTE1", "SaiaTE2", "SaiaTD1", "SaiaTD2", "SaiaLD1", "SaiaLD2", "SaiaFD1", "SaiaFD2",
+            "CachF1", "CachF2", "CachF3", "CachA1", "CachA2", "CachA3", "CachB1", "CachB2", "CachB3",
         };
 
         [MenuItem("LastResort/Arte A2a/Montar o elenco")]

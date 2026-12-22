@@ -33,7 +33,7 @@ namespace LastResort.EditorTools
         static void BossScene(TestStartMode mode, bool film, params string[] clips)
         {
             if (film) ShaderUtil.allowAsyncCompilation = false;
-            ArteA1.RunScript("ArteA2a", film ? 480f : 200f, errors => BossScript(mode, film, clips, errors), onlyCivilians: false, mode: mode, art: true);
+            ArteA1.RunScript("ArteA2a", film ? 480f : 360f, errors => BossScript(mode, film, clips, errors), onlyCivilians: false, mode: mode, art: true);
         }
 
         static IEnumerator<float> BossScript(TestStartMode mode, bool film, string[] needed, List<string> errors)
@@ -74,6 +74,8 @@ namespace LastResort.EditorTools
                 Time.captureFramerate = 20;
             }
 
+            else Time.captureFramerate = 30; // o resultado não muda com o computador ocupado
+
             EnemyBrain brain = boss; // a fase do golpe; a de chefão é outra
             var seen = new Dictionary<string, int>();
             var bare = new HashSet<string>();
@@ -113,15 +115,16 @@ namespace LastResort.EditorTools
                     continue;
                 }
                 float at = Time.time - stageAt;
+                bool missing = !film && stage == 2 && at >= PhaseSeconds && at < PhaseSeconds * 3f && needed.Any(Unseen);
                 if (now == null && at > hold * MoveSeconds)
                 {
                     hold++;
-                    near = !near;
+                    near = !near && !missing; // falta golpe de longe: os de perto prendem a alternância do chefe de segurança
                     Etapa3_4.Teleport(Hero, Etapa4_9.SpotNear(boss.transform, near ? 1.8f : 5.5f));
                     // três golpes rápidos: o suficiente para o colega querer esquivar
                     if (hold % 3 == 2) for (int i = 0; i < 3; i++) boss.Combatant.ReceiveHit(new HitInfo(Team.Player, 1, -boss.transform.forward, 0f));
                 }
-                if (now != null || at < PhaseSeconds) continue;
+                if (now != null || at < PhaseSeconds || missing) continue;
                 if (stage == 0) boss.Combatant.ReceiveHit(new HitInfo(Team.Player, 28, -boss.transform.forward, 0f));
                 if (stage < 2) Etapa4_9.DamageBelow(boss, boss.Threshold(stage) - 0.01f);
                 else boss.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, -boss.transform.forward, 0f));
@@ -129,9 +132,11 @@ namespace LastResort.EditorTools
             }
             Time.captureFramerate = 0;
             Debug.Log("[ArteA2a] " + mode + ": clipes vistos " + string.Join(", ", seen.Select(s => s.Key + " " + s.Value)) + (film ? "; " + shot + " quadros em " + dir : ""));
-            foreach (string clip in needed) if (!seen.Keys.Any(k => k == clip || k.StartsWith(clip + "_") && clip == "esquiva")) errors.Add("Clipe não visto: " + clip);
+            foreach (string clip in needed.Where(Unseen)) errors.Add("Clipe não visto: " + clip);
             if (bare.Count > 0) errors.Add("Sem visual novo: " + string.Join(", ", bare));
             if (Hero.GetComponentInChildren<PersonLook>() == null) errors.Add("O herói está sem o visual novo");
+
+            bool Unseen(string clip) => !seen.Keys.Any(k => k == clip || k.StartsWith(clip + "_") && clip == "esquiva");
         }
     }
 }
