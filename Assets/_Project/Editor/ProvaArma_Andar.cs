@@ -81,16 +81,18 @@ namespace LastResort.EditorTools
                 float dt = clip.length / fine;
                 Vector3 ground = Vector3.zero;
                 int touching = 0;
+                var planted = new List<Vector3>(); // a mediana ignora a ponta do pé ao pisar e ao sair, que pesa muito nos passos curtos
                 foreach (var foot in new[] { steps.Select(p => p.left).ToArray(), steps.Select(p => p.right).ToArray() })
                 {
                     float low = foot.Min(p => p.y) + 0.015f;
                     for (int f = 0; f < fine; f++)
-                        if (foot[f].y < low && foot[f + 1].y < low) { ground += Vector3.ProjectOnPlane(foot[f + 1] - foot[f], Vector3.up) / dt; touching++; }
+                        if (foot[f].y < low && foot[f + 1].y < low) { Vector3 v = Vector3.ProjectOnPlane(foot[f + 1] - foot[f], Vector3.up) / dt; ground += v; planted.Add(v); touching++; }
                 }
                 ground /= Mathf.Max(1, touching);
+                float median = planted.Count == 0 ? 0f : planted.Select(v => Vector3.Dot(v, ground.normalized)).OrderBy(v => v).ElementAt(planted.Count / 2);
                 float Mean(int i) => rows.Average(r => r[i]);
                 float Max(int i) => rows.Max(r => r[i]);
-                Debug.Log(FormattableString.Invariant($"[Andar] {go.name.Replace("Visual(Clone)", "")} {clip.name} {n}q pes lat {100 * Mean(0):0} (max {100 * Max(0):0}) joelhos {100 * Mean(1):0} afast max {100 * Max(2):0} quadril {100 * rows.Min(r => r[3]):0}-{100 * Max(3):0} braco {Mean(4):0} (max {Max(4):0}) cot fora {100 * Mean(5):0} maos lat {100 * rows.Min(r => r[6]):0}..{100 * Max(7):0} dura {clip.length:0.000}s chao {ground.magnitude:0.00} m/s"));
+                Debug.Log(FormattableString.Invariant($"[Andar] {go.name.Replace("Visual(Clone)", "")} {clip.name} {n}q pes lat {100 * Mean(0):0} (max {100 * Max(0):0}) joelhos {100 * Mean(1):0} afast max {100 * Max(2):0} quadril {100 * rows.Min(r => r[3]):0}-{100 * Max(3):0} braco {Mean(4):0} (max {Max(4):0}) cot fora {100 * Mean(5):0} maos lat {100 * rows.Min(r => r[6]):0}..{100 * Max(7):0} dura {clip.length:0.000}s chao {ground.magnitude:0.00} m/s mediana {median:0.00}"));
             }
             Object.DestroyImmediate(go);
         }
