@@ -50,6 +50,8 @@ namespace LastResort.Enemies
         public bool IsStaggered => staggerLeft > 0f;
         public float StaggerProgress => tuning.staggerTime > 0f ? Mathf.Clamp01(1f - staggerLeft / tuning.staggerTime) : 1f;
         public virtual bool IsHesitating => false;
+        /// <summary>Nome do clipe do golpe em curso, para quem tem mais de um; nulo no golpe comum. Só leitura do modelo.</summary>
+        public virtual string StrikeClip => null;
 
         static readonly System.Collections.Generic.List<EnemyBrain> active = new System.Collections.Generic.List<EnemyBrain>();
         /// <summary>Os inimigos em cena agora (só leitura).</summary>

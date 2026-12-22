@@ -20,8 +20,12 @@ namespace LastResort.Diagnostics
         const int Crowd = 8, Rounds = 5;
         const float Settle = 0.6f, Seconds = 2.2f, Spike = 8f;
 
-        /// <summary>A multidão é mista como as salas de hoje: o Civil e os quatro do elenco, em rodízio (só o Civil na A1).</summary>
-        static GameObject Model(ArtProofKit kit, int i) => i % 5 == 0 || kit.cast.Length == 0 || kit.cast[(i % 5 - 1) % kit.cast.Length].model == null ? kit.civilian : kit.cast[(i % 5 - 1) % kit.cast.Length].model;
+        /// <summary>A multidão é mista como as salas de hoje: o Civil e todo o elenco, em rodízio (só o Civil na A1).</summary>
+        static GameObject Model(ArtProofKit kit, int i)
+        {
+            int turn = i % (1 + kit.cast.Length);
+            return turn == 0 || kit.cast[turn - 1].model == null ? kit.civilian : kit.cast[turn - 1].model;
+        }
 
         public static IEnumerator Run()
         {

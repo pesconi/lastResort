@@ -46,6 +46,7 @@ namespace LastResort.Enemies
         protected override SoundCue WarningCue => SoundCue.GuardWarning;
 
         public Mode CurrentMode => mode;
+        public override string StrikeClip => mode == Mode.Jump ? "salto" : null;
         public bool IsFlying => flying;
         /// <summary>A marca da queda está acesa (aviso ou impacto recente).</summary>
         public bool MarkerVisible => marker != null && marker.gameObject.activeSelf;

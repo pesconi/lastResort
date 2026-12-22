@@ -54,8 +54,8 @@ namespace LastResort.Room
             var mix = loader.Sector != null ? loader.Mix : default;
             plan = RoomWavePlanner.Plan(light.Length, ranged.Length, heavy.Length, seed, RunState.Index, rules, welderAllowed, mix);
             if (plan.Count == 0) return;
-            if (RoomLoader.ArtTest && !ArtProof.OnlyCivilians) // atalho -lr-teste arte: os cinco com modelo novo, em duas ondas
-                plan = new List<RoomWave> { new RoomWave(1, 1, 0, 1, 0, 0, 1), new RoomWave(1, 1, 1, 1, 0, 0, 1) };
+            if (RoomLoader.ArtTest && !ArtProof.OnlyCivilians) // atalho -lr-teste arte: os oito com modelo novo, em rodízio de três salas
+                plan = ArtWaves(RunState.Index);
             else if (RoomLoader.ArtTest) // conferência da A1: só Civis
                 plan = new List<RoomWave> { new RoomWave(0, 0, 0, 0, 0, 0, 3), new RoomWave(0, 0, 0, 0, 0, 0, 4) };
             else if (RoomLoader.GuardTest) // atalho -lr-teste guarda: o Guarda e os companheiros dele, em duas ondas
@@ -67,6 +67,17 @@ namespace LastResort.Room
             // tem além da sala original (o +1 das salas vazias) entra já na carga.
             if (loader.PlannerOwnsFirstWave) SpawnWave(plan[0]);
             else SpawnGroup(plan[0].chasers - light.Length, plan[0].shooters - ranged.Length, plan[0].rams - heavy.Length, plan[0].welders);
+        }
+
+        /// <summary>As ondas do atalho de arte: três salas diferentes, que se repetem, para os oito tipos aparecerem logo.</summary>
+        static List<RoomWave> ArtWaves(int room)
+        {
+            switch ((Mathf.Max(room, 1) - 1) % 3)
+            {
+                case 1: return new List<RoomWave> { new RoomWave(0, 0, 0, 0, 1, 1, 1), new RoomWave(1, 0, 0, 0, 0, 1, 1, 1) };
+                case 2: return new List<RoomWave> { new RoomWave(1, 1, 0, 0, 1, 0, 1), new RoomWave(0, 0, 0, 1, 1, 0, 1, 1) };
+                default: return new List<RoomWave> { new RoomWave(1, 1, 0, 1, 0, 0, 1), new RoomWave(1, 1, 1, 1, 0, 0, 1) };
+            }
         }
 
         void Start()

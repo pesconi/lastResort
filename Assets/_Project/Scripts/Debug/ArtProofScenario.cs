@@ -243,6 +243,7 @@ namespace LastResort.Diagnostics
                         if (e == null || e.Combatant.IsDead) continue;
                         float d = Flat(e.transform.position - p.transform.position).sqrMagnitude;
                         if (e is CivilianEnemy || e is ShooterEnemy) d *= 0.25f; // quem deixa arma no chão vem antes
+                        if (e is ShieldEnemy guard && !guard.GuardOpen) d *= 4f; // de frente o escudo segura o golpe: fica para o fim
                         if (d < best) { best = d; target = e; }
                     }
                     if (target != null) goal = target.transform.position;

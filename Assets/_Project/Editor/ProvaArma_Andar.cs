@@ -27,7 +27,7 @@ namespace LastResort.EditorTools
         {
             ShaderUtil.allowAsyncCompilation = false;
             MeasureWalk(HeroFolder + "/ProtagonistaVisual.prefab", HeroModel, c => c.StartsWith("parado") || c.StartsWith("correr"));
-            foreach (string name in new[] { "Perseguidora", "Atirador", "Ariete", "Soldadora" })
+            foreach (string name in new[] { "Perseguidora", "Atirador", "Ariete", "Soldadora", "Corredor", "Escudeira", "Guarda" })
                 MeasureWalk($"Assets/_Project/Arte/Elenco/{name}/{name}Visual.prefab", $"Assets/_Project/Arte/Elenco/{name}/{name}Clipes.fbx", c => c == "parado" || c.StartsWith("correr"));
             MeasureWalk(ArteA1.CivilFolder + "/CivilVisual.prefab", ArteA1.CivilModel, c => c == "parado" || c.StartsWith("correr"));
             ArteA1.RunScript("ProvaArma", 560f, WalkScript);

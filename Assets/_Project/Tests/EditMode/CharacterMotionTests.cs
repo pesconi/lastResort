@@ -105,10 +105,10 @@ namespace LastResort.Tests
         }
 
         [Test]
-        public void TheCastCoversTheOtherFourKindsOnce()
+        public void TheCastCoversTheOtherSevenKindsOnce()
         {
             var kit = Resources.Load<ArtProofKit>("ProvaArte");
-            CollectionAssert.AreEquivalent(new[] { EnemyRole.Light, EnemyRole.Ranged, EnemyRole.Heavy, EnemyRole.Welder }, kit.cast.Select(c => c.role));
+            CollectionAssert.AreEquivalent(new[] { EnemyRole.Light, EnemyRole.Ranged, EnemyRole.Heavy, EnemyRole.Welder, EnemyRole.Swarm, EnemyRole.Shield, EnemyRole.Guard }, kit.cast.Select(c => c.role));
             foreach (var entry in kit.cast)
             {
                 Assert.IsTrue(entry.model.GetComponent<PersonLook>().HasShadow, entry.model.name);

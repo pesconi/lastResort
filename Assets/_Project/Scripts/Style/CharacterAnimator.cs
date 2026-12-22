@@ -26,6 +26,7 @@ namespace LastResort.Style
         /// <summary>Camada só do braço direito, por cima do corpo (a recusa).</summary>
         public const string ArmLayer = "Braco";
         const float ArmFadeIn = 0.07f, ArmFadeOut = 0.12f, ArmCut = 0.05f;
+        const float FallSpeed = 9f;
 
         /// <summary>Nome do parâmetro de tempo de um clipe de golpe: um por clipe, para o anterior ficar parado na pose enquanto o novo entra.</summary>
         public static string StrikeParameter(string clip) => string.IsNullOrEmpty(clip) ? "TempoGolpe" : "Tempo_" + clip;
@@ -43,6 +44,7 @@ namespace LastResort.Style
         Vector3 lastPosition, groundPosition;
         Quaternion groundRotation;
         Vector3 velocity;
+        float floorHeight;
         bool died;
         string strikeClip;
         int strikeState = States[(int)CharacterAct.Strike], strikeTime = StrikeTime;
@@ -76,13 +78,25 @@ namespace LastResort.Style
             lastPosition = groundPosition = transform.position;
             groundRotation = transform.rotation;
             armLayer = animator.GetLayerIndex(ArmLayer);
-            if (owner != null) owner.Died += OnDied;
+            floorHeight = transform.position.y;
+            if (owner != null)
+            {
+                owner.Died += OnDied;
+                owner.Blocked += OnBlocked;
+            }
             if (look != null && owner != null) look.Follow(owner.Tint);
         }
 
         void OnDestroy()
         {
-            if (owner != null) owner.Died -= OnDied;
+            if (owner == null) return;
+            owner.Died -= OnDied;
+            owner.Blocked -= OnBlocked;
+        }
+
+        void OnBlocked(HitInfo hit)
+        {
+            if (look != null) look.FlashShield();
         }
 
         void Update()
@@ -92,12 +106,15 @@ namespace LastResort.Style
             if (died)
             {
                 // O jogador deita o próprio corpo ao morrer (leitura do combate em cinza); aqui quem cai é o clipe.
+                // E quem morre no ar (o salto do Guarda) cai: o corpo fica sempre no piso.
+                groundPosition.y = Mathf.MoveTowards(groundPosition.y, floorHeight, FallSpeed * dt);
                 transform.SetPositionAndRotation(groundPosition, groundRotation);
                 return;
             }
             Vector3 moved = transform.position - lastPosition;
             lastPosition = groundPosition = transform.position;
             groundRotation = transform.rotation;
+            if (enemy == null || !enemy.IsAttacking) floorHeight = groundPosition.y;
             moved.y = 0f;
             velocity = Vector3.Lerp(velocity, moved / dt, 1f - Mathf.Exp(-25f * dt));
             Snapshot = Read(velocity.magnitude);
@@ -151,6 +168,7 @@ namespace LastResort.Style
                 s.staggered = enemy.IsStaggered;
                 s.staggerProgress = enemy.StaggerProgress;
                 s.hesitating = enemy.IsHesitating;
+                s.strikeClip = enemy.StrikeClip;
             }
             else if (player != null)
             {

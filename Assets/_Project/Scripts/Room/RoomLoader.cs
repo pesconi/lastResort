@@ -73,7 +73,7 @@ namespace LastResort.Room
         /// <summary>Atalho <c>-lr-teste guarda</c> (4.7): a sala de combate traz o Guarda pesado com Civis, Perseguidor e Aríete.</summary>
         public static bool GuardTest => TestStart.Active && TestStart.Mode == TestStartMode.Guard;
 
-        /// <summary>Atalho <c>-lr-teste arte</c> (Arte A1): cápsula com um inimigo de cada em vitrine e, nas salas, os cinco tipos misturados, com os modelos novos.</summary>
+        /// <summary>Atalho <c>-lr-teste arte</c> (Arte A1): cápsula com um inimigo de cada em vitrine e, nas salas, os oito tipos misturados, com os modelos novos.</summary>
         public static bool ArtTest => ArtProof.Enabled;
 
         /// <summary>A onda 1 desta sala nasce do planejador (<c>RoomWaves</c>), não dos pontos da sala.</summary>
@@ -127,7 +127,7 @@ namespace LastResort.Room
         {
             var options = Current.EnemiesOf(role);
             if (options.Length == 0) options = Sector.enemies.Where(e => e != null && e.role == role).ToArray();
-            if (options.Length == 0 && NewEnemiesTest) options = templates.Select(t => t.definition).Where(e => e != null && e.role == role).ToArray();
+            if (options.Length == 0 && (NewEnemiesTest || ArtTest)) options = templates.Select(t => t.definition).Where(e => e != null && e.role == role).ToArray();
             return options.Length == 0 ? null : Template(options[turn % options.Length]);
         }
 

@@ -13,6 +13,9 @@ namespace LastResort.Style
     public sealed class PersonLook : MonoBehaviour
     {
         public const float FadeOutSeconds = 1.2f;
+        const float ShieldFlashSeconds = 0.15f;
+        const string ShieldPiece = "Escudo";
+        static readonly Color ShieldFlash = new Color(0.75f, 0.9f, 1f, 0.8f);
         const float GlowHeight = 0.02f, GlowBehind = 0.95f;
 
         /// <summary>Todos os modelos vivos na cena (quem decide o filtro percorre esta lista).</summary>
@@ -43,6 +46,7 @@ namespace LastResort.Style
         float filter, target, seed, eyes = 1f;
         float stain, stainTarget, stainFilter, stainFilterTarget;
         float goneAt = float.PositiveInfinity;
+        float shieldFlashUntil = float.NegativeInfinity;
         bool dead;
 
         /// <summary>0 = a pessoa, 1 = a sombra.</summary>
@@ -101,6 +105,12 @@ namespace LastResort.Style
             if (instant) stainFilter = stainFilterTarget;
         }
 
+        /// <summary>O escudo segurou o golpe: só a peça clareia, para o bloqueio não se confundir com dano.</summary>
+        public void FlashShield() => shieldFlashUntil = Time.time + ShieldFlashSeconds;
+
+        /// <summary>O escudo está claro agora (conferência).</summary>
+        public bool ShieldFlashing => Time.time < shieldFlashUntil;
+
         /// <summary>O corpo morreu: os olhos apagam e, passado <paramref name="delay"/>, ele se desfaz.</summary>
         public void FadeOut(float delay)
         {
@@ -150,6 +160,12 @@ namespace LastResort.Style
             block.SetFloat(WarningId, tint != null && !dead ? tint.Warning : 0f);
             block.SetColor(FlashId, tint != null && tint.IsFlashing ? tint.FlashColor : Color.clear);
             for (int i = 0; i < renderers.Length; i++) renderers[i].SetPropertyBlock(block);
+            if (ShieldFlashing && !dead)
+            {
+                block.SetColor(FlashId, ShieldFlash);
+                for (int i = 0; i < renderers.Length; i++)
+                    if (renderers[i].name.StartsWith(ShieldPiece, System.StringComparison.Ordinal)) renderers[i].SetPropertyBlock(block);
+            }
 
             float presence = filter * (1f - gone);
             if (groundGlow != null)

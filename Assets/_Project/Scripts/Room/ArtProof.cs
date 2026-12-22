@@ -75,12 +75,12 @@ namespace LastResort.Room
             return proof;
         }
 
-        /// <summary>Apaga toda forma cinza do molde, menos o aviso do golpe (a linha de mira, a faixa no chão).</summary>
+        /// <summary>Apaga toda forma cinza do molde, menos o aviso do golpe (a linha de mira, a faixa no chão) e a marca do salto do Guarda.</summary>
         static void HideGrey(Transform body)
         {
-            var warning = body.Find("Aviso");
+            Transform warning = body.Find("Aviso"), target = body.Find("Alvo");
             foreach (var r in body.GetComponentsInChildren<Renderer>(true))
-                if (warning == null || !r.transform.IsChildOf(warning)) r.enabled = false;
+                if ((warning == null || !r.transform.IsChildOf(warning)) && (target == null || !r.transform.IsChildOf(target))) r.enabled = false;
         }
 
         /// <summary>Esconde as formas cinza e põe o modelo no lugar. Colisor, agente, aviso do chão e luz ficam como estão.</summary>
@@ -127,6 +127,8 @@ namespace LastResort.Room
         {
             (-1.6f, 4.4f, 180f, CharacterAct.Strike), (4.6f, 3.2f, 235f, CharacterAct.Strike),
             (-2.4f, -5.4f, 200f, CharacterAct.Strike), (1.6f, 4.6f, 205f, CharacterAct.Strike),
+            (-5.6f, 1.6f, 160f, CharacterAct.Strike), (-8.6f, 0.2f, 150f, CharacterAct.Strike),
+            (-4.6f, -1.2f, 175f, CharacterAct.Strike),
         };
 
         void PlaceShowcase()
