@@ -21,6 +21,10 @@ namespace LastResort.Core
         public const int Health = 400;
         /// <summary>Argumento que tira a vida de sobra (a vida do jogo, 100): para sentir a dificuldade real de um chefão.</summary>
         public const string NormalHealthArgument = "-lr-vida-normal";
+        /// <summary>Junta os modelos novos (o visual da prova de arte) a qualquer atalho: <c>-lr-teste chefao3 -lr-arte</c>.</summary>
+        public const string ArtArgument = "-lr-arte";
+        /// <summary>Visual novo pedido junto de outro atalho.</summary>
+        public static bool Art { get; private set; }
         /// <summary>Atalho sem vida extra (vida normal do jogo).</summary>
         public static bool NormalHealth { get; private set; }
         /// <summary>Vida que o jogador tem no atalho.</summary>
@@ -70,22 +74,26 @@ namespace LastResort.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Active = pending = NormalHealth = false;
+            Active = pending = NormalHealth = Art = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Init()
         {
-            if (!Parse(Environment.GetCommandLineArgs(), out var mode)) return;
-            NormalHealth = Array.IndexOf(Environment.GetCommandLineArgs(), NormalHealthArgument) >= 0;
-            Activate(mode, FolderIn(Application.persistentDataPath));
+            string[] args = Environment.GetCommandLineArgs();
+            if (!Parse(args, out var mode)) return;
+            Activate(mode, FolderIn(Application.persistentDataPath), Has(args, NormalHealthArgument), Has(args, ArtArgument));
         }
 
+        /// <summary>O argumento está escrito inteiro (<c>-lr-arte-fotos</c> não conta como <c>-lr-arte</c>).</summary>
+        public static bool Has(string[] args, string argument) => Array.IndexOf(args, argument) >= 0;
+
         /// <summary>Liga o atalho: pasta própria e partida pendente (a fumaça chama direto com uma pasta temporária).</summary>
-        public static void Activate(TestStartMode mode, string folder, bool normalHealth = false)
+        public static void Activate(TestStartMode mode, string folder, bool normalHealth = false, bool art = false)
         {
             Active = pending = true;
             NormalHealth = normalHealth;
+            Art = art;
             Mode = mode;
             LastResort.Room.Persistence.FolderOverride = folder;
             Debug.Log("[TESTE] Atalho de teste: " + mode + " (pasta " + folder + ")");

@@ -30,7 +30,7 @@ namespace LastResort.Diagnostics
         {
             var args = Environment.GetCommandLineArgs();
             int at = Array.IndexOf(args, Arg);
-            if (at < 0 || at + 1 >= args.Length || !ArtProof.Enabled) return;
+            if (at < 0 || at + 1 >= args.Length || !(ArtProof.Enabled || LastResort.Core.TestStart.Active)) return; // sem -lr-arte: a mesma luta com o visual antigo, para comparar o custo
             Application.runInBackground = true;
             var go = new GameObject("ArtProofRun");
             DontDestroyOnLoad(go);
@@ -41,6 +41,11 @@ namespace LastResort.Diagnostics
         {
             Directory.CreateDirectory(folder);
             InputSystem.settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
+            if (!ArtProof.ArtRooms) // atalho direto para um chefão, com o visual novo
+            {
+                yield return BossCostRun.Run(this);
+                yield break;
+            }
             var keys = InputSystem.AddDevice<Keyboard>("prova-teclas");
             while (PersonLook.All.Count(l => l.HasShadow) < 4) yield return null;
             yield return new WaitForSecondsRealtime(2f);

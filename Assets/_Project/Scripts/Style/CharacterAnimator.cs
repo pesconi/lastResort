@@ -63,6 +63,9 @@ namespace LastResort.Style
         public bool ArmBusy => armSeconds > 0f && !armCut;
         public float ArmWeight => armWeight;
 
+        /// <summary>Em que ponto do ciclo (0 a 1) o andar começa; sem isto, começa do zero.</summary>
+        public System.Func<float> MoveOffset { get; set; }
+
         public CharacterAct Act { get; private set; }
         public CharacterSnapshot Snapshot { get; private set; }
         public Animator Animator => animator;
@@ -207,7 +210,20 @@ namespace LastResort.Style
             int state = act == CharacterAct.Strike ? strikeState : carried[(int)act];
             if (state == shown) return;
             shown = state;
-            animator.CrossFadeInFixedTime(state, CharacterMotion.FadeSeconds(act), 0);
+            float fade = CharacterMotion.FadeSeconds(act);
+            if (act == CharacterAct.Move && MoveOffset != null) animator.CrossFadeInFixedTime(state, fade, 0, MoveOffset() * MoveSeconds());
+            else animator.CrossFadeInFixedTime(state, fade, 0);
+        }
+
+        float moveSeconds;
+
+        /// <summary>Duração do clipe de andar (a transição pede o começo em segundos).</summary>
+        float MoveSeconds()
+        {
+            if (moveSeconds > 0f) return moveSeconds;
+            foreach (var clip in animator.runtimeAnimatorController.animationClips)
+                if (clip.name == StateNames[(int)CharacterAct.Move]) moveSeconds = clip.length;
+            return moveSeconds;
         }
 
         /// <summary>Cada golpe da sequência é um estado do Animator com o nome do clipe.</summary>

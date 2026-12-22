@@ -76,13 +76,16 @@ namespace LastResort.EditorTools
             input.editorInputBehaviorInPlayMode = editorInput;
             ArtProof.FilterOn = true;
 
-            // Vale de uma sala para a outra; a tentativa seguinte começa limpa.
+            // Vale de uma sala para a outra, no mesmo lugar; a tentativa seguinte começa limpa e suja em outro.
+            int place = ArtProof.Stain.Place;
             ArteA1.NextRoom();
             foreach (float w in Frames(30)) yield return w;
             Expect(ArtProof.Stain.Value == 1f, "a sala seguinte limpou a roupa");
+            Expect(ArtProof.Stain.Place == place && look.StainPlace == place, $"a mancha mudou de lugar na sala seguinte: {place}, {ArtProof.Stain.Place}, {look.StainPlace}");
             RunState.NewRun(RunState.Plan);
             foreach (float w in Frames(3)) yield return w;
             Expect(ArtProof.Stain.Value == 0f, "a tentativa seguinte devia começar limpa: " + ArtProof.Stain.Value);
+            Expect(ArtProof.Stain.Place != place, "a tentativa seguinte devia sujar em outro lugar");
             Debug.Log("[ProvaArma] mancha: conferida");
         }
 
@@ -130,6 +133,26 @@ namespace LastResort.EditorTools
                     foreach (float w in Frames(30)) yield return w;
                     shot(name + "-canto"); yield return 0f; yield return 0f;
                 }
+
+            // Os quatro lugares, um por tentativa: mesma quantidade, frente e costas, com e sem filtro.
+            for (int place = 0; place < StainLevel.Places; place++)
+                foreach (bool filter in new[] { true, false })
+                    foreach (float level in new[] { 0.33f, 0.66f, 1f })
+                    {
+                        ArtProof.FilterOn = filter;
+                        ArtProof.Stain.SetPlace(place);
+                        ArtProof.Stain.Set(level);
+                        ring.Reset();
+                        ring.Aim(-view);
+                        foreach (float w in Frames(75)) { near(true); yield return w; }
+                        foreach (var (label, way) in new[] { ("frente", -view), ("costas", view) })
+                        {
+                            ring.Aim(way);
+                            foreach (float w in Frames(20)) { near(true); yield return w; }
+                            shot($"mancha/lugar{place + 1}-{(filter ? "nevoa" : "sangue")}-{Mathf.RoundToInt(level * 100f):000}-{label}"); yield return 0f; yield return 0f;
+                        }
+                    }
+            near(false);
 
             // A borda da névoa se mexe devagar: um quadro a cada meio segundo.
             ArtProof.FilterOn = true;

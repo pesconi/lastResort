@@ -46,16 +46,14 @@ namespace LastResort.EditorTools
             return prefab;
         }
 
-        /// <summary>A máscara da mancha guarda número, não cor: linear, um canal só.</summary>
+        /// <summary>A máscara da mancha guarda número, não cor: linear, um desenho por canal (o alfa também é um desenho, não transparência).</summary>
         static Texture2D ImportStain()
         {
             const string path = HeroFolder + "/Protagonista_Mancha.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            importer.textureType = TextureImporterType.SingleChannel;
-            var settings = new TextureImporterSettings();
-            importer.ReadTextureSettings(settings);
-            settings.singleChannelComponent = TextureImporterSingleChannelComponent.Red;
-            importer.SetTextureSettings(settings);
+            importer.textureType = TextureImporterType.Default;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.alphaIsTransparency = false;
             importer.sRGBTexture = false;
             importer.mipmapEnabled = true;
             importer.maxTextureSize = 2048;

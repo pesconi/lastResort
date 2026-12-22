@@ -204,7 +204,7 @@ namespace LastResort.EditorTools
 
         static void Teleport(PlayerController player, Vector3 point) => Etapa3_4.Teleport(player, point);
 
-        static void DamageBelow(BossBrain boss, float threshold)
+        internal static void DamageBelow(BossBrain boss, float threshold)
         {
             var health = boss.Combatant.Health;
             int damage = health.Current - (Mathf.FloorToInt(health.Max * threshold) - 1);
@@ -218,7 +218,7 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Ponto da malha a <paramref name="distance"/> do chefão, rumo ao centro da arena (nunca atrás da porta).</summary>
-        static Vector3 SpotNear(Transform boss, float distance)
+        internal static Vector3 SpotNear(Transform boss, float distance)
         {
             Vector3 toCenter = new Vector3(0f, 0f, -1f) - boss.position;
             toCenter.y = 0f;
@@ -239,7 +239,10 @@ namespace LastResort.EditorTools
         /// a varredura volta na fase 3, reforços do setor 3 sem Atirador, lampejos de rosto, ele fora do vão da porta, e depois da vitória a
         /// porta leva ao corredor e o jogador chega diante da esposa (memória 21).
         /// </summary>
-        public static void SmokeTest()
+        public static void SmokeTest() => Fight(false, null, null);
+
+        /// <summary>A mesma luta, com o jogo normal ou com o visual novo; <paramref name="look"/> confere a cada quadro e <paramref name="end"/> no fim.</summary>
+        internal static void Fight(bool art, System.Action<CommanderEnemy, List<string>> look, System.Action<List<string>> end)
         {
             const float Timeout = 420f, PhaseLimit = 90f;
             string folder = Path.Combine(Path.GetTempPath(), "lastresort-4-9-" + System.Guid.NewGuid().ToString("N"));
@@ -268,7 +271,7 @@ namespace LastResort.EditorTools
                 {
                     if (menu == null || frame < 3) return;
                     Persistence.FolderOverride = folder;
-                    TestStart.Activate(TestStartMode.Boss3, folder);
+                    TestStart.Activate(TestStartMode.Boss3, folder, art: art);
                     menu.StartTestIfPending();
                     started = true;
                     return;
@@ -335,6 +338,7 @@ namespace LastResort.EditorTools
 
                 if (commander != null)
                 {
+                    look?.Invoke(commander, errors);
                     maxBossZ = Mathf.Max(maxBossZ, commander.transform.position.z);
                     faces = Mathf.Max(faces, commander.FaceFlashes);
                     marks = Mathf.Max(marks, commander.MarksDropped);
@@ -403,6 +407,7 @@ namespace LastResort.EditorTools
                 done = true;
                 BossBrain.PhaseStarted -= onPhase;
                 Time.timeScale = 1f;
+                end?.Invoke(errors);
                 if (stage != 5) errors.Add("Não chegou à esposa (etapa " + stage + ")");
                 if (phaseCalls != 2) errors.Add("O chamado devia sair em 2 trocas de fase, saiu em " + phaseCalls);
                 if (!calledOnBanner) errors.Add("O chamado não apareceu na faixa");

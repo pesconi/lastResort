@@ -30,7 +30,11 @@ namespace LastResort.Room
         /// <summary>Só as fumaças e capturas da A1: salas e vitrine com Civis, como na prova que o dono aprovou.</summary>
         public static bool OnlyCivilians { get; set; }
 
-        public static bool Enabled => TestStart.Active && TestStart.Mode == TestStartMode.Art;
+        /// <summary>O visual novo vale: no atalho <c>arte</c> ou junto de outro atalho (<c>-lr-arte</c>).</summary>
+        public static bool Enabled => TestStart.Active && (TestStart.Mode == TestStartMode.Art || TestStart.Art);
+
+        /// <summary>As salas do atalho <c>arte</c> (os oito inimigos em rodízio); com <c>-lr-arte</c> as salas são as do outro atalho.</summary>
+        public static bool ArtRooms => TestStart.Active && TestStart.Mode == TestStartMode.Art;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
@@ -48,7 +52,8 @@ namespace LastResort.Room
         GUIStyle label;
 
         /// <summary>Chamado pelo <see cref="RoomLoader"/> antes de os inimigos nascerem: o molde já sai vestido.</summary>
-        public static ArtProof Install(PlayerController player, System.Func<EnemyRole, EnemyBrain> templateOf, bool cleanRoom)
+        public static ArtProof Install(PlayerController player, System.Func<EnemyRole, EnemyBrain> templateOf,
+            System.Func<EnemyDefinition, EnemyBrain> bossOf, bool cleanRoom)
         {
             var kit = Resources.Load<ArtProofKit>(KitPath);
             if (kit == null)
@@ -67,6 +72,13 @@ namespace LastResort.Room
                 if (template == null || entry.model == null) continue;
                 HideGrey(template.transform);
                 Arm(Dress(template.transform, entry.model), kit.DropOf(entry.role));
+            }
+            foreach (var entry in kit.bosses)
+            {
+                var template = entry.boss != null && entry.model != null ? bossOf(entry.boss) : null;
+                if (template == null) continue;
+                // Os avisos do chão são filhos da raiz e continuam; só a coluna da troca de fase sai, porque taparia o corpo inteiro (fica o anel, e o contorno acende).
+                Dress(template.transform, entry.model, "Visual", "Aviso Fase/Coluna");
             }
             if (kit.player != null) proof.hero = Dress(player.transform, kit.player, "Corpo", "Frente").GetComponent<PersonLook>();
             if (kit.weapon != null) player.SetWeapon(kit.weapon);
@@ -157,7 +169,9 @@ namespace LastResort.Room
             if (keys != null && keys.f3Key.wasPressedThisFrame && kit.stain != null) Stain.Cycle(kit.stain.testSteps);
             if (hero != null)
             {
-                hero.SetStain(Stain.Value, hero.IsNew || cleaned);
+                bool moved = hero.StainPlace != Stain.Place;
+                if (moved) hero.SetStainPlace(Stain.Place);
+                hero.SetStain(Stain.Value, hero.IsNew || cleaned || moved);
                 hero.SetStainFilter(FilterOn ? 1f : 0f, hero.IsNew);
             }
 
@@ -180,7 +194,7 @@ namespace LastResort.Room
             var area = new Rect(panel.x * scale, (panel.yMax + 8f) * scale, panel.width * scale, 28f * scale);
             if (label == null) label = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.UpperRight, richText = false, wordWrap = false };
             label.fontSize = Mathf.RoundToInt(19f * scale);
-            string text = "F1: " + (FilterOn ? "tirar o filtro" : "ligar o filtro") + "   F3: mancha " + Mathf.RoundToInt(Stain.Value * 100f) + "%";
+            string text = "F1: " + (FilterOn ? "tirar o filtro" : "ligar o filtro") + "   F3: mancha " + Mathf.RoundToInt(Stain.Value * 100f) + "% (lugar " + (Stain.Place + 1) + " de " + StainLevel.Places + ")";
             label.normal.textColor = new Color(0f, 0f, 0f, 0.8f);
             GUI.Label(new Rect(area.x + 1.5f, area.y + 1.5f, area.width, area.height), text, label);
             label.normal.textColor = new Color(0.85f, 0.9f, 0.95f, 0.9f);

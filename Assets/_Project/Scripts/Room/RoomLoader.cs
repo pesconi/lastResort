@@ -74,7 +74,7 @@ namespace LastResort.Room
         public static bool GuardTest => TestStart.Active && TestStart.Mode == TestStartMode.Guard;
 
         /// <summary>Atalho <c>-lr-teste arte</c> (Arte A1): cápsula com um inimigo de cada em vitrine e, nas salas, os oito tipos misturados, com os modelos novos.</summary>
-        public static bool ArtTest => ArtProof.Enabled;
+        public static bool ArtTest => ArtProof.ArtRooms;
 
         /// <summary>A onda 1 desta sala nasce do planejador (<c>RoomWaves</c>), não dos pontos da sala.</summary>
         public bool PlannerOwnsFirstWave =>
@@ -99,7 +99,7 @@ namespace LastResort.Room
             Current = Instantiate(final ? finalRoom : Sector.rooms[RunState.CurrentRoom], roomParent);
             if (final) director.EnterFinalMode();
 
-            if (ArtTest) ArtProof.Install(player, TemplateOf, Current.Spawns.Count == 0 && Current.BossSpawns.Length == 0 && !final);
+            if (ArtProof.Enabled) ArtProof.Install(player, TemplateOf, Template, Current.Spawns.Count == 0 && Current.BossSpawns.Length == 0 && !final);
 
             var enemies = new List<EnemyBrain>();
             // Setor com mistura: o planejador monta a onda 1 inteira (RoomWaves), então os inimigos da sala não nascem aqui.

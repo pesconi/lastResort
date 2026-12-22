@@ -26,6 +26,8 @@ namespace LastResort.EditorTools
             public string name;
             public EnemyRole role;
             public float clipSpeed;
+            /// <summary>Só nos chefões: o inimigo que o modelo veste (<c>Dados/Setores</c>).</summary>
+            public string boss;
             /// <summary>Olho direito do modelo em repouso (m, na raiz); o esquerdo é o espelho.</summary>
             public Vector3 eye;
             /// <summary>Tem um pano grande e liso (avental) que de raspão acenderia inteiro na sombra.</summary>
@@ -61,6 +63,21 @@ namespace LastResort.EditorTools
                 pieces = new[] { ("OmbreiraDir", "Ombreira"), ("OmbreiraEsq", "Ombreira"), ("Cilindro", "Cilindro"), ("Clava", "Clava") } },
         };
 
+        /// <summary>Chefões com modelo (Arte A2c). Os outros entram aqui, com os arquivos na pasta do elenco, e o atalho deles já veste.</summary>
+        static readonly Member[] Bosses =
+        {
+            new Member { name = "Comandante", boss = "Inimigo_Comandante", clipSpeed = 2.9f, eye = new Vector3(0.031f, 1.84f, 0.075f),
+                strikes = new[] { "varredura", "varredura_esq", "ordem", "fase" },
+                pieces = new[] { ("Casaco", "Casaco"), ("Muleta", "Muleta") } },
+        };
+
+        /// <summary>Ossos fora do Humanoid que os clipes também mexem.</summary>
+        static readonly string[] ExtraBones =
+        {
+            "PecaDir", "PecaEsq", "Tranca1", "Tranca2", "Tranca3",
+            "SaiaFE1", "SaiaFE2", "SaiaLE1", "SaiaLE2", "SaiaTE1", "SaiaTE2", "SaiaTD1", "SaiaTD2", "SaiaLD1", "SaiaLD2", "SaiaFD1", "SaiaFD2",
+        };
+
         [MenuItem("LastResort/Arte A2a/Montar o elenco")]
         public static void MontarElenco()
         {
@@ -71,27 +88,81 @@ namespace LastResort.EditorTools
             var built = new List<ArtProofKit.CastModel>();
             foreach (var m in Cast)
             {
-                ArteA1.ImportHumanoid(m.Model);
-                var avatar = AssetDatabase.LoadAllAssetsAtPath(m.Model).OfType<Avatar>().First();
-                ArteA1.ImportCharacter(m.Clips, avatar, m.Folder + "/MascaraPecas.mask", "PecaDir", "PecaEsq", "Tranca1", "Tranca2", "Tranca3");
-                ArteA1.BuildController(m.Clips, m.Folder + "/" + m.name + ".controller", m.strikes);
-                var materials = new Dictionary<string, Material> { [""] = ArteA1.PersonMaterial(m.Folder + "/" + m.name + ".mat", m.Folder + "/" + m.name + "_Cor.jpg", true) };
-                materials[""].SetVector("_OlhoD", m.eye);
-                materials[""].SetVector("_OlhoE", new Vector3(-m.eye.x, m.eye.y, m.eye.z));
-                materials[""].SetFloat("_SoCurva", m.flatCloth ? 1f : 0f);
-                foreach (string piece in m.pieces.Select(p => p.material).Distinct())
-                    materials[piece] = ArteA1.PersonMaterial(m.Folder + "/" + piece + ".mat", m.Folder + "/" + piece + "_Cor.jpg", false, 0.8f);
-                var prefab = ArteA1.BuildPerson(m.Model, m.Folder + "/" + m.name + ".controller", m.Prefab, m.clipSpeed, true,
-                    r => materials[m.pieces.FirstOrDefault(p => p.mesh == r.name).material ?? ""]);
+                var prefab = Build(m);
                 built.Add(new ArtProofKit.CastModel { role = m.role, model = prefab });
                 ok &= Check(m, prefab, report);
             }
             kit.cast = built.ToArray();
+            ok &= BuildBosses(kit, report);
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
             foreach (string line in report.ToString().Split('\n').Where(l => l.Length > 0)) Debug.Log("[ArteA2a] " + line);
             Debug.Log("[ArteA2a] elenco " + (ok ? "OK" : "COM FALHA"));
             if (!ok && Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
+        /// <summary>Só os chefões (o elenco comum fica como está): <c>-executeMethod LastResort.EditorTools.ArteA2a.MontarChefoes -quit</c>.</summary>
+        [MenuItem("LastResort/Arte A2a/Montar os chefões")]
+        public static void MontarChefoes()
+        {
+            AssetDatabase.Refresh();
+            var kit = AssetDatabase.LoadAssetAtPath<ArtProofKit>(KitAsset);
+            var report = new StringBuilder();
+            bool ok = BuildBosses(kit, report);
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            foreach (string line in report.ToString().Split('\n').Where(l => l.Length > 0)) Debug.Log("[ArteA2a] " + line);
+            Debug.Log("[ArteA2a] chefões " + (ok ? "OK" : "COM FALHA"));
+            if (!ok && Application.isBatchMode) EditorApplication.Exit(1);
+        }
+
+        static bool BuildBosses(ArtProofKit kit, StringBuilder report)
+        {
+            bool ok = true;
+            var built = new List<ArtProofKit.BossModel>();
+            foreach (var m in Bosses)
+            {
+                var prefab = Build(m);
+                var definition = AssetDatabase.LoadAssetAtPath<EnemyDefinition>("Assets/_Project/Dados/Setores/" + m.boss + ".asset");
+                if (definition == null) { report.Append($"{m.name}: falta o inimigo {m.boss}\n"); ok = false; }
+                built.Add(new ArtProofKit.BossModel { boss = definition, model = prefab });
+                ok &= Check(m, prefab, report);
+            }
+            kit.bosses = built.ToArray();
+            return ok;
+        }
+
+        static GameObject Build(Member m)
+        {
+            ArteA1.ImportHumanoid(m.Model);
+            var avatar = AssetDatabase.LoadAllAssetsAtPath(m.Model).OfType<Avatar>().First();
+            ArteA1.ImportCharacter(m.Clips, avatar, m.Folder + "/MascaraPecas.mask", ExtraBones);
+            ArteA1.BuildController(m.Clips, m.Folder + "/" + m.name + ".controller", m.strikes);
+            var materials = new Dictionary<string, Material> { [""] = ArteA1.PersonMaterial(m.Folder + "/" + m.name + ".mat", m.Folder + "/" + m.name + "_Cor.jpg", true) };
+            materials[""].SetVector("_OlhoD", m.eye);
+            materials[""].SetVector("_OlhoE", new Vector3(-m.eye.x, m.eye.y, m.eye.z));
+            materials[""].SetFloat("_SoCurva", m.flatCloth ? 1f : 0f);
+            foreach (string piece in m.pieces.Select(p => p.material).Distinct())
+                materials[piece] = ArteA1.PersonMaterial(m.Folder + "/" + piece + ".mat", m.Folder + "/" + piece + "_Cor.jpg", false, 0.8f);
+            var prefab = ArteA1.BuildPerson(m.Model, m.Folder + "/" + m.name + ".controller", m.Prefab, m.clipSpeed, true,
+                r => materials[m.pieces.FirstOrDefault(p => p.mesh == r.name).material ?? ""]);
+            if (m.name == "Comandante") PoseCrutch(prefab);
+            return prefab;
+        }
+
+        /// <summary>Liga o acerto do passo manco e da varredura, com a ponta da muleta medida na malha.</summary>
+        static void PoseCrutch(GameObject prefab)
+        {
+            string path = AssetDatabase.GetAssetPath(prefab);
+            var root = PrefabUtility.LoadPrefabContents(path);
+            var bone = root.GetComponentsInChildren<Transform>().First(t => t.name == "PecaEsq");
+            var skin = root.GetComponentsInChildren<SkinnedMeshRenderer>().First(s => s.name == "Muleta");
+            var points = World(skin);
+            float floor = points.Min(p => p.y);
+            var foot = points.Where(p => p.y < floor + 0.02f).ToArray();
+            root.AddComponent<CommanderPose>().Set(bone, bone.InverseTransformPoint(foot.Aggregate(Vector3.zero, (a, b) => a + b) / foot.Length));
+            PrefabUtility.SaveAsPrefabAsset(root, path);
+            PrefabUtility.UnloadPrefabContents(root);
         }
 
         /// <summary>Humanoid válido e, clipe a clipe, o ponto mais baixo de cada malha; no Atirador, onde fica a boca do cano no disparo.</summary>
@@ -122,7 +193,7 @@ namespace LastResort.EditorTools
                 }
                 report.Append($"{m.name} {state} ({length:F2} s): ponto mais baixo {string.Join(", ", low.Select(l => $"{l.Key} {l.Value.y:F2} em {l.Value.at:F2}"))}\n");
             }
-            if (m.role == EnemyRole.Ranged)
+            if (m.boss == null && m.role == EnemyRole.Ranged)
             {
                 Sample(animator, "golpe", 0.5f, 1f);
                 report.Append($"{m.name}: mão direita no disparo {animator.GetBoneTransform(HumanBodyBones.RightHand).position:F3}, esquerda {animator.GetBoneTransform(HumanBodyBones.LeftHand).position:F3}\n");

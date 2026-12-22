@@ -1455,7 +1455,7 @@ Só no atalho `-lr-teste arte`; responde aos dois pontos do dono sobre o pacote 
 
 **Aviso:** fundo escuro, perto da arma, em 8 posições possíveis (`Hud/RefusalSpot`, `Room/RefusalPanel`): nunca fora da tela, em cima da arma ou do jogador, e de preferência sobre o chão. Conferido com o rifle nas quatro paredes e nos quatro cantos.
 
-**A aprovar pelo dono (provisório):** segunda linha do aviso, "ARMA TRAVADA", embaixo de "MATERIAL GENÉTICO DESCONHECIDO" (que não mudou). Diz o efeito a quem não conhece a história. Fica em `WeaponDropData.lockedText`; vazio tira a linha.
+**APROVADA pelo dono em 2026-12-22 ("pode sim"):** segunda linha do aviso, "ARMA TRAVADA", embaixo de "MATERIAL GENÉTICO DESCONHECIDO" (que não mudou). Diz o efeito a quem não conhece a história. Fica em `WeaponDropData.lockedText`; vazio tira a linha.
 
 Nenhum número de combate, alcance, texto aprovado ou os 4 golpes do cano mudou. Gasto: US$ 0. Sem pacote: sai junto com o protagonista novo.
 
@@ -1682,3 +1682,49 @@ Se você não responder: os dois continuam com as formas cinza de hoje, também 
 atalho de teste da arte. O comandante e o resto seguem sem depender disto.
 
 Responda: "1A" ou "1B", e "2A" ou "2B" (ou o que mudar, por exemplo "2B com o rosto do A").
+
+## Respostas do dono ao pacote do elenco (DECIDIDO, 2026-12-22)
+
+- **Pacote do elenco aceito** (os oito inimigos comuns com modelo).
+- **"ARMA TRAVADA" aprovada** ("pode sim"): deixa de ser provisória.
+- **Corrida dos inimigos aceita**, com um refino das animações para antes de publicar (anotado em `docs/plano.md`).
+- **Mancha do herói:** "só queria que o sangue não fosse sempre no mesmo lugar". Feito abaixo.
+- **Chefões:** quer testar com o visual novo e ir direto para a luta. Feito para o comandante; os outros dois esperam a D-ARTE-8.
+
+## Comandante com modelo e atalho direto (2026-12-22, decisões técnicas)
+
+Só no modo de arte. Nenhum número de combate mudou e o jogo normal segue igual (`ProvaArma.Rastro`).
+
+- **Atalho combinável:** `-lr-arte` liga o visual novo em cima de qualquer atalho de luta (`-lr-teste chefao3 -lr-arte`, e com `-lr-vida-normal`). Os chefões 1 e 2 entram depois só com dados: uma linha em `bosses` de `ProvaArte.asset`.
+- **Defeito antigo corrigido:** `-lr-vida-normal` nunca valia no `.exe`. Os atalhos "vida normal" dos pacotes anteriores abriam com vida 400.
+- **A animação só lê o combate:** o clipe segue a fração do golpe, a varredura do corpo acompanha o ângulo do facho (erro medido 0,0°) e o passo manco segue o ritmo do andar manco do jogo.
+- **Lampejo de rosto:** usa o rosto verdadeiro do modelo, e não o disco desenhado por código.
+- **Coluna vermelha da troca de fase** escondida só no modo de arte: cobria o personagem. O anel e o contorno ficam.
+
+**Pontos fracos, para o refino:**
+
+- A muleta alcança de 2,1 a 2,5 m e o golpe acerta até 3,2 m. Quem mostra o resto é o aviso no chão; mudar o alcance seria mexer no combate.
+- Na ordem de fogo, a sacudida do braço não coincide com cada marca que cai.
+
+## Mancha do herói em lugares diferentes (2026-12-22, decisões técnicas)
+
+- **Quatro desenhos**, um por canal da máscara `Protagonista_Mancha.png`: (1) ombro esquerdo e peito até a cintura direita, o que já existia; (2) ombro e flanco direitos, descendo pelas costas; (3) pernas e barriga, de baixo para cima; (4) costas e braço esquerdo.
+- **Mesmo teto e mesmo ritmo:** 3,0, 14,9 e 45,0% da roupa a 33, 66 e 100% nos quatro. O rosto nunca suja.
+- **O lugar varia por tentativa.** Não repete o da tentativa anterior, não muda no meio nem entre salas, e é o mesmo com e sem filtro.
+- **Não varia pelo lado do golpe,** de propósito: o herói quase sempre está de frente para quem mata, e a mancha voltaria a cair sempre na frente.
+- **F3** passa para o lugar seguinte ao voltar para limpo.
+- O ritmo (40 mortos para encher) continua provisório até a A3.
+
+## Comandante e mancha: custo e validação (2026-12-22)
+
+**Custo na luta do comandante** (`.exe`, 1080p, RX 7900 XTX, três fases, até 4 inimigos com o chefão, com e sem filtro):
+
+- **Trabalho do jogo por quadro:** mediana de 1,4 a 1,5 ms e pior 1% de 2,0 a 2,1 ms no visual novo; 0,9 a 1,0 e 1,4 a 1,5 ms no antigo. Placa de vídeo: 0,6 ms.
+- **Com sincronização vertical (160 quadros por segundo):** pior 1% de 6,25 ms nos dois visuais, em duas rodadas de cada. O novo perde de 0 a 4 quadros por trecho de 14 s, e o antigo de 0 a 2.
+- **Sem sincronização, que é como o jogo abre hoje:** o visual novo tem de 26 a 70 quadros acima de 16,7 ms por trecho, e o pior 1% variou de 2,5 a 26 ms. Quase todos são espera para mostrar a imagem (exemplo: 26,4 ms, com 1,3 de trabalho), sem coleta de lixo. O antigo tem o mesmo tipo de quadro, mas muito menos. **Não se sabe por que é mais comum no novo**, nem se o dono percebe: as medidas foram com a janela fora de foco e outros programas abertos.
+- **Sugestão para depois, não feita:** ligar a sincronização vertical por padrão. Muda o jogo normal, então fica para o dono ou para a etapa de opções de vídeo.
+- `-lr-vsync` liga a sincronização só no medidor (`BossCostRun`).
+
+**Validação:** 714 testes EditMode; `ProvaArma.Rastro` igual nos 38 cenários; fumaças `ProvaArma`, `ArteA2a`, `ArteA2a.FumacaComandante`, `Etapa4_9` e `Etapa3_5`; conferência da sala de arte (`-lr-arte-conferir`) e da luta no `.exe`. As fumaças e o Rastro rodaram antes de duas mudanças que só tocam os medidores (`BossCostRun`, `ArtProofRun`); os testes e o `.exe`, depois. Pacote `LastResort-teste-comandante.zip` testado de pasta nova pelos três `.bat` de arte (vida 400 no direto, 100 no de vida normal).
+
+**Gasto da entrega:** cerca de US$ 1,15 (US$ 0,65 em imagens e US$ 0,50 no modelo da Tripo).

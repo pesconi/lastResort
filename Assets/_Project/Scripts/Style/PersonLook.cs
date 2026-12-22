@@ -28,6 +28,8 @@ namespace LastResort.Style
         static readonly int EyesId = Shader.PropertyToID("_Olhos");
         static readonly int StainId = Shader.PropertyToID("_Mancha");
         static readonly int StainFilterId = Shader.PropertyToID("_ManchaFiltro");
+        static readonly int StainChannelId = Shader.PropertyToID("_ManchaCanal");
+        static readonly int FaceId = Shader.PropertyToID("_Rosto");
         static readonly int SeedId = Shader.PropertyToID("_Semente");
 
         [SerializeField] private Renderer[] renderers = new Renderer[0];
@@ -47,7 +49,7 @@ namespace LastResort.Style
         float stain, stainTarget, stainFilter, stainFilterTarget;
         float goneAt = float.PositiveInfinity;
         float shieldFlashUntil = float.NegativeInfinity;
-        bool dead;
+        bool dead, faceShown;
 
         /// <summary>0 = a pessoa, 1 = a sombra.</summary>
         public float Filter => filter;
@@ -55,6 +57,8 @@ namespace LastResort.Style
         public bool HasShadow => hasShadow;
         /// <summary>Quanto da roupa a mancha tomou, de 0 a 1 (só no protagonista).</summary>
         public float Stain => stain;
+        /// <summary>Qual dos desenhos da máscara (canal: 0 a 3) mostra a mancha.</summary>
+        public int StainPlace { get; private set; }
         /// <summary>Como a mancha é vista: 1 = névoa preta (com filtro), 0 = sangue. Não muda onde ela está nem quanto cobre.</summary>
         public float StainFilter => stainFilter;
         /// <summary>Ainda não desenhou nenhum quadro: quem nasce agora já nasce com o filtro certo, sem transição.</summary>
@@ -98,12 +102,19 @@ namespace LastResort.Style
             if (instant) stain = stainTarget;
         }
 
-        /// <summary>O filtro sobre a mancha, com a mesma transição da sombra dos inimigos.</summary>
+        /// <summary>Escolhe onde a mancha cai: um dos quatro desenhos da máscara (um por canal), na hora.</summary>
+        public void SetStainPlace(int channel) => StainPlace = channel & 3;
+
+        /// <summary>Como a mancha é vista: 1 = névoa preta, 0 = sangue.</summary>
         public void SetStainFilter(float amount, bool instant = false)
         {
             stainFilterTarget = Mathf.Clamp01(amount);
             if (instant) stainFilter = stainFilterTarget;
         }
+
+        /// <summary>Lampejo de rosto: a sombra larga só a cabeça e deixa ver a pessoa (o resto do corpo continua sombra).</summary>
+        public void ShowFace(bool on) => faceShown = on;
+        public bool FaceShown => faceShown;
 
         /// <summary>O escudo segurou o golpe: só a peça clareia, para o bloqueio não se confundir com dano.</summary>
         public void FlashShield() => shieldFlashUntil = Time.time + ShieldFlashSeconds;
@@ -153,9 +164,13 @@ namespace LastResort.Style
             {
                 block.SetFloat(StainId, stain);
                 block.SetFloat(StainFilterId, stainFilter);
+                var channel = Vector4.zero;
+                channel[StainPlace] = 1f;
+                block.SetVector(StainChannelId, channel);
             }
             block.SetFloat(GoneId, gone);
             block.SetFloat(EyesId, eyes);
+            block.SetFloat(FaceId, faceShown && !dead ? 1f : 0f);
             block.SetFloat(SeedId, seed);
             block.SetFloat(WarningId, tint != null && !dead ? tint.Warning : 0f);
             block.SetColor(FlashId, tint != null && tint.IsFlashing ? tint.FlashColor : Color.clear);

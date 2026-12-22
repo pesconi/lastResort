@@ -59,6 +59,16 @@ namespace LastResort.Enemies
         public bool IsWarning => attack.IsRunning && attack.Phase == AttackPhase.Windup;
         /// <summary>Está na abertura de um golpe.</summary>
         public bool IsOpen => attack.IsRunning && attack.Phase == AttackPhase.Recovery;
+        /// <summary>Para onde o facho da varredura aponta, em graus a partir da frente dele (no aviso, de onde ele vai partir).</summary>
+        public float SweepAngle { get; private set; }
+        /// <summary>Clipe do gesto em curso no modelo; o golpe da muleta é o clipe comum.</summary>
+        public override string StrikeClip => Current switch
+        {
+            CommanderMove.Sweep => direction > 0f ? "varredura" : "varredura_esq",
+            CommanderMove.Order => "ordem",
+            CommanderMove.PhaseChange => "fase",
+            _ => null,
+        };
         public int MarksAlive => marks.Count;
         public int MarksDropped { get; private set; }
         /// <summary>Marcas que explodiram antes do atraso inteiro (nunca deve acontecer).</summary>
@@ -311,6 +321,7 @@ namespace LastResort.Enemies
 
         void PlaceBeam(float angle)
         {
+            SweepAngle = angle;
             float reach = ReachTowards(angle, commander.sweepRadius);
             var turn = Quaternion.Euler(0f, angle, 0f);
             beam.localRotation = turn;

@@ -1,3 +1,4 @@
+using LastResort.Style;
 using UnityEngine;
 
 namespace LastResort.Room
@@ -14,6 +15,8 @@ namespace LastResort.Room
 
         Renderer head;
         SpriteRenderer face;
+        bool headWasOn;
+        PersonLook look;
         float left;
 
         public bool Active => head != null && left > 0f;
@@ -23,6 +26,15 @@ namespace LastResort.Room
         {
             if (Active || headRenderer == null || sprite == null || duration <= 0f) return false;
             head = headRenderer;
+            left = duration;
+            // Modelo novo (prova de arte): em vez da figura chapada, a sombra larga só a cabeça e aparece o rosto que ele já tem.
+            look = GetComponentInChildren<PersonLook>();
+            if (look != null)
+            {
+                look.ShowFace(true);
+                return true;
+            }
+            headWasOn = head.enabled;
             var go = new GameObject(FaceName);
             go.transform.SetParent(head.transform.parent != null ? head.transform.parent : transform, false);
             go.transform.position = head.bounds.center + Vector3.up * 0.02f;
@@ -34,7 +46,6 @@ namespace LastResort.Room
             face.color = Warm;
             face.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             head.enabled = false; // a cabeça escura dá lugar ao rosto
-            left = duration;
             Billboard();
             return true;
         }
@@ -48,7 +59,9 @@ namespace LastResort.Room
                 if (Application.isPlaying) Destroy(face.gameObject); else DestroyImmediate(face.gameObject);
             }
             face = null;
-            if (head != null) head.enabled = true;
+            if (look != null) look.ShowFace(false);
+            else if (head != null) head.enabled = headWasOn;
+            look = null;
             head = null;
         }
 

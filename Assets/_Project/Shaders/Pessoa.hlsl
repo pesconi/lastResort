@@ -37,6 +37,8 @@ CBUFFER_START(UnityPerMaterial)
     half _Molhado;
     half _Mancha;
     half _ManchaFiltro;
+    half4 _ManchaCanal;
+    half _Rosto;
 CBUFFER_END
 
 // Globais escritos por LastResort.Style.FilterGlitch.

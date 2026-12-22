@@ -164,5 +164,23 @@ namespace LastResort.Tests
             Assert.IsTrue(TestStart.Parse(new[] { "x", "-lr-teste", "chefao3" }, out var mode));
             Assert.AreEqual(TestStartMode.Boss3, mode);
         }
+
+        [Test]
+        public void ArtArgument_JoinsAnyShortcutAndIsReadWhole()
+        {
+            Assert.IsTrue(TestStart.Has(new[] { "x", "-lr-teste", "chefao3", "-lr-arte" }, TestStart.ArtArgument));
+            Assert.IsFalse(TestStart.Has(new[] { "x", "-lr-teste", "chefao3", "-lr-arte-fotos", "p" }, TestStart.ArtArgument));
+            Assert.IsTrue(TestStart.Has(new[] { "x", "-lr-vida-normal", "-lr-arte" }, TestStart.NormalHealthArgument));
+        }
+
+        [Test]
+        public void ArtKit_DressesTheCommanderAndOnlyHim()
+        {
+            var kit = Resources.Load<ArtProofKit>("ProvaArte");
+            var third = AssetDatabase.LoadAssetAtPath<SectorDefinition>("Assets/_Project/Dados/Setores/Setor3.asset");
+            Assert.AreEqual(1, kit.bosses.Length, "chefões 1 e 2 esperam o dono escolher o desenho (D-ARTE-8)");
+            Assert.AreSame(third.boss, kit.bosses[0].boss);
+            Assert.IsNotNull(kit.bosses[0].model);
+        }
     }
 }

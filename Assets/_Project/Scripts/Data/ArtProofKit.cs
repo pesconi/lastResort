@@ -10,6 +10,8 @@ namespace LastResort.Data
         public GameObject civilian;
         [Tooltip("Modelos dos outros inimigos, por papel no combate (Arte A2a).")]
         public CastModel[] cast = System.Array.Empty<CastModel>();
+        [Tooltip("Modelos dos chefões (Arte A2c). Chefão que não estiver aqui continua cinza.")]
+        public BossModel[] bosses = System.Array.Empty<BossModel>();
         [Tooltip("Modelo do protagonista. Trocar o modelo é trocar esta referência.")]
         public GameObject player;
         [Tooltip("Arma do jogador na prova; os clipes dela são estados do modelo do protagonista.")]
@@ -31,6 +33,13 @@ namespace LastResort.Data
         {
             foreach (var drop in drops) if (drop.role == role) return drop.weapon;
             return null;
+        }
+
+        [System.Serializable]
+        public struct BossModel
+        {
+            public EnemyDefinition boss;
+            public GameObject model;
         }
 
         [System.Serializable]

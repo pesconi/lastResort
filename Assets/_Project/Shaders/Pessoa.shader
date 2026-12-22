@@ -35,6 +35,8 @@ Shader "LastResort/Pessoa"
         _Molhado("Brilho molhado do sangue", Range(0, 2)) = 0.55
         _Mancha("Mancha", Range(0, 1)) = 0
         _ManchaFiltro("Mancha vista com o filtro", Range(0, 1)) = 0
+        _ManchaCanal("Qual dos quatro desenhos da máscara", Vector) = (1, 0, 0, 0)
+        _Rosto("Lampejo de rosto (só a cabeça sai da sombra)", Range(0, 1)) = 0
         [Enum(UnityEngine.Rendering.CullMode)] _Faces("Faces escondidas (Back = pano com avesso proprio)", Float) = 0
     }
 
@@ -140,7 +142,7 @@ Shader "LastResort/Pessoa"
             // borda ou sangue parado e molhado, no mesmo lugar; a troca se abre nas mesmas manchas da sombra dos inimigos.
             half3 Manchar(half3 limpa, Varyings i, float manchas, out half molhado)
             {
-                half mascara = SAMPLE_TEXTURE2D(_ManchaMapa, sampler_ManchaMapa, i.uv).r;
+                half mascara = dot(SAMPLE_TEXTURE2D(_ManchaMapa, sampler_ManchaMapa, i.uv), _ManchaCanal);
                 half nevoa = smoothstep(-0.05, 0.05, _ManchaFiltro * 1.2 - 0.1 - _LR_Falha * 0.22 * _ManchaFiltro - manchas);
                 float onda = PessoaRuido(i.repouso * float3(17, 12, 17) - float3(0, _Time.y * 0.35, 0)) - 0.5;
                 half passou = _Mancha - mascara + onda * 0.16 * nevoa * saturate(_Mancha * 5.0h);
@@ -162,6 +164,8 @@ Shader "LastResort/Pessoa"
                 // Onde a sombra ainda cobre. A falha do filtro abre manchas por instantes: o humano por trás.
                 float manchas = PessoaManchas(i.repouso);
                 float limite = _Filtro * 1.12 - 0.06 - _LR_Falha * 0.22 * _Filtro;
+                // Do queixo para cima (o olho em repouso dá a altura), com a beira desfiada pelo mesmo ruído da sombra.
+                limite -= _Rosto * 1.3 * smoothstep(-0.15, -0.09, i.repouso.y - _OlhoE.y);
                 half sombra = manchas < limite ? 1.0h : 0.0h;
                 half meio = saturate(min(_Filtro, 1.0h - _Filtro) * 12.0h + _LR_Falha * 1.5h * _Filtro);
                 half brasa = (1.0h - smoothstep(0.0h, 0.075h, abs(manchas - limite))) * meio;
