@@ -50,3 +50,13 @@ A Steam exige declarar o conteúdo feito por IA que chega ao jogador. Cada arqui
 | `docs/arte/conceito/11-heroi-branco-*.jpg` | GPT Image 2.6 (OpenAI) a partir das imagens aprovadas do protagonista; as `-jogo-*` são edição de capturas reais do jogo; pranchas montadas por script (`hb_prancha.py`) | Sim | Termos da OpenAI: a imagem gerada é do cliente |
 
 Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Projects\lastResort-builds\arte\conceito`.
+
+## Protagonista de roupa branca (modelo 3D, 2026-12-22)
+
+| Arquivo | Como foi feito | IA? | Licença |
+| --- | --- | --- | --- |
+| Corpo, rosto e cor (`Protagonista.fbx`, `Protagonista_Cor.png`; prancha `docs/arte/modelos/protagonista-branco.jpg` e `.gif`) | Vistas no GPT Image 2.6 (OpenAI) a partir da roupa A aprovada; malha e textura no Tripo H3.5 pelo fal.ai; limpeza, esqueleto, pesos e textura final por script próprio. Pessoa inventada | Sim | Igual à do protagonista anterior |
+| Mancha (`Protagonista_Mancha.png`) | Pintura no GPT Image 2.6 sobre fotos do modelo, projetada e ordenada por script próprio (`textura.py`) | Sim | Termos da OpenAI |
+| Movimentos e cano (mesmo FBX, `Cano.fbx`) | Os da versão anterior, refeitos por script no corpo novo | Código escrito com assistência de IA | Nossos |
+
+Arquivos e scripts em `C:\Projects\lastResort-builds\arte\protagonista`.

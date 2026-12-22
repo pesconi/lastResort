@@ -1458,3 +1458,17 @@ Só no atalho `-lr-teste arte`; responde aos dois pontos do dono sobre o pacote 
 **A aprovar pelo dono (provisório):** segunda linha do aviso, "ARMA TRAVADA", embaixo de "MATERIAL GENÉTICO DESCONHECIDO" (que não mudou). Diz o efeito a quem não conhece a história. Fica em `WeaponDropData.lockedText`; vazio tira a linha.
 
 Nenhum número de combate, alcance, texto aprovado ou os 4 golpes do cano mudou. Gasto: US$ 0. Sem pacote: sai junto com o protagonista novo.
+
+## Modelo 3D do protagonista de roupa branca (2026-12-22, decisões técnicas)
+
+Resposta à D-ARTE-7 (roupa A, mancha com teto de cerca de metade da roupa). Prancha e GIF em `docs/arte/modelos/protagonista-branco.jpg` e `.gif`; arquivos e modo de importar no `LEIA-ME.txt` de `C:\Projects\lastResort-builds\arte\protagonista` (a versão de manto está inteira em `protagonista-v4`). Nada no jogo mudou.
+
+- **Corpo novo:** 24.904 triângulos com o cano (a de manto tinha 42.382), 1,80 m, sem capuz, manto nem os 18 ossos do manto.
+- **Movimentos:** os mesmos 52 ossos, osso do cano e 22 clipes, com os mesmos nomes, durações e alcances. As juntas mudaram até 1,2 cm, então o avatar da Unity precisa ser refeito.
+- **Mancha:** uma textura cinza diz quando cada ponto suja, e um número de 0 a 1 por personagem a revela. Preto ou vermelho sai do número do filtro que já existe. A conta exata está no LEIA-ME.
+- **Área suja medida** (número em 0, 33, 66 e 100%): roupa 0, 3,0, 9,6 e 20,5%; camisa até 28,5%; calça até 16,6%; mão direita até 35%; rosto sempre limpo. Fica bem abaixo do teto de metade.
+- **O que falta para igualar o conceito:** o rosto é um pouco mais anguloso, a borda da mancha é mais dura que a fumaça desenhada e a mancha máxima cobre menos que o "muito" do desenho. Cobrir mais é só refazer a textura, sem mexer no modelo.
+- **Pequenos encostos de braço e corpo** (até 5 cm, por poucos quadros, em golpes de cano, soco 3 e corrida de lado), parecidos com os da versão anterior.
+- **Não feito aqui:** movimento da borda e fiapos da névoa, brilho molhado do sangue (são do shader), teste na Unity e a regra de quando a mancha cresce ou sai (A3).
+
+Gasto: cerca de US$ 1,46 (imagens, malhas e pinturas).
