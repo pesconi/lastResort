@@ -122,10 +122,16 @@ namespace LastResort.Diagnostics
             {
                 float kept = 0f;
                 int written = 0;
+                bool rolling = false;
                 while (!ArtProofScenario.Finished)
                 {
                     yield return new WaitForEndOfFrame();
-                    if (!ArtProofScenario.Keep) continue;
+                    if (rolling != ArtProofScenario.Keep)
+                    {
+                        rolling = ArtProofScenario.Keep;
+                        Debug.Log("[ArtProofRun] vídeo: trecho " + (rolling ? "começa" : "acaba") + " em " + (written / (float)VideoFps).ToString("F1") + " s");
+                    }
+                    if (!rolling) continue;
                     kept += Time.unscaledDeltaTime;
                     int due = Mathf.FloorToInt(kept * VideoFps) + 1;
                     if (due <= written) continue;

@@ -1503,3 +1503,16 @@ Só no atalho `-lr-teste arte`. O jogo normal não mudou (`ProvaArma.Rastro`: 38
 O herói manchado não pesa de forma que se meça: a diferença (cerca de 0,1 ms) é do tamanho da variação entre rodadas. Os números estão acima dos 2,3 ms anotados na A2a porque o PC estava mais carregado nesta medida; a sala vazia subiu igual (de 1,72 para 2,80 ms), por isso só vale comparar as duas colunas entre si.
 
 **Validação:** 709 testes EditMode, `ProvaArma.Rastro` (38 cenários, 0 diferenças: o jogo normal não mudou), fumaças `ProvaArma` (com F1 e F3 apertadas num teclado virtual) e `ArteA2a`. Falta o que só uma pessoa vê: ritmo do crescimento e gosto. Gasto: US$ 0.
+
+## Pacote do protagonista de roupa branca (2026-12-22, decisões técnicas)
+
+`C:\Projects\lastResort-builds\LastResort-teste-heroi-branco.zip` (62 MB), aberto pelo `Teste - arte.bat`. Nenhum número de combate, arte ou texto mudou; só a conferência automática (`Scripts/Debug/ArtProofScenario` e `ArtProofRun`) ganhou passos.
+
+- **Conferência no `.exe`** (`-lr-teste arte -lr-arte-fotos PASTA -lr-arte-conferir`), tudo passou: três socos; cano pego correndo a 6,0 m/s, a velocidade normal da corrida; cano quebrado em 4 golpes; recusa do rifle; mancha de 22,5% depois de 9 mortes e igual ao trocar de sala; F3 em 0, 33, 66 e 100%; F1 trocando névoa por sangue e voltando; roupa limpa ao morrer e recomeçar.
+- **Zip testado de pasta nova**, pelo `.bat`, com a mesma conferência: tudo passou, sem erro no log. Os 4 avisos de shader de pós-processamento retirado do build são antigos, iguais aos do pacote A2a.
+- **Jogo normal no mesmo `.exe`:** entra pelo menu e passa por 5 salas de combate com a lâmina e os bonecos antigos.
+- **Custo do quadro** (mesma medida da seção anterior, pior 1%): sala vazia 3,02 ms, oito sombras 3,32, oito pessoas 3,34, oito sombras com o herói manchado 3,41, oito pessoas com o herói manchado 3,39. Igual ao registrado, dentro da variação entre rodadas.
+- **Vídeo:** `docs/arte/prova-heroi-branco/prova-heroi-branco.mp4` (30 s, 1,3 MB). O trecho da mancha está ampliado duas vezes, porque no tamanho do jogo ela fica pequena.
+- **Para o dono reparar:** com poucas mortes (por volta de 20%) a mancha mal se vê na câmera do jogo; o ritmo é a pergunta 2 do `LEIA-ME`. A dica pequena de teclas (F1 e F3), no alto à direita, fica em parte encoberta pelas luzes da sala; é só do atalho de teste.
+
+**Validação:** 709 testes EditMode, fumaças `ProvaArma`, `ArteA2a` e `Etapa3_5`, todos sem erro. Gasto: US$ 0.
