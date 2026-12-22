@@ -1606,3 +1606,79 @@ A pose parada dos cinco também foi fechada (pés e braços mais perto do corpo)
 **Pacote:** `C:\Projects\lastResort-builds\LastResort-teste-elenco.zip`, extraído numa pasta nova e aberto pelo `Teste - arte.bat`. Refazer com `val/pacote-elenco.py`.
 
 **Aguardando o dono:** jogar `Teste - arte.bat` e responder às perguntas do `LEIA-ME`.
+
+## Desenhos dos chefões 1 e 2 (2026-12-22)
+
+DECISÃO D-ARTE-8 — A cara dos chefões 1 e 2
+
+O que você está aprovando: "O chefe de segurança (chefão 1) e o colega (chefão 2) terão o
+desenho que eu escolher aqui, e já podem virar personagem 3D."
+
+Por que agora: você pediu para testar os chefões com o visual novo. O comandante (chefão 3) já
+tinha imagem aprovada e está sendo feito. Estes dois não tinham imagem nenhuma, e sem a sua
+escolha o modelo deles não começa. Nada mais espera por isso.
+
+Onde ver (feitas para o celular):
+- docs/arte/conceito/12-chefe-seguranca-prancha.jpg: chefão 1, A e B, sombra e pessoa.
+- docs/arte/conceito/13-colega-prancha.jpg: chefão 2, A e B, sombra e pessoa.
+
+Contexto que você precisa saber:
+- Direção que você já aprovou (D-ARTE-1): por baixo da sombra há gente. O chefão 1 é "um traje
+  pesado que só parece monstro", e o rosto dele fica escondido até a memória 7 e o segundo
+  ciclo. O chefão 2 tem o tamanho do herói, corpo ágil, casaco, gesto de quem fala, e o rosto
+  aparece. (docs/arte/direcao.md)
+- Pela história, o chefe trabalhava no porão de carga e ria com o protagonista num vestiário de
+  trajes pesados (memória 7). O colega é o amigo que disse "vai, eu seguro aqui" (memória 13).
+- Na luta, o chefão 1 dá soco, investe, pisa e atira pelos dois antebraços: os lançadores do
+  desenho estão ali. O chefão 2 luta com uma barra na mão direita, investe e esquiva.
+- Dois inimigos comuns também são grandes: o Aríete, que divide o setor 1 com o chefe, e o
+  Guarda pesado, do setor 3. Os dois desenhos do chefe são bem maiores e têm outra cabeça.
+- Os colegas A e B são homens diferentes. A escolha também define o rosto do amigo nas
+  memórias 13 e 14. Dá para juntar o rosto de um com a roupa do outro: é só dizer.
+- Os dois colegas saíram com um coldre na cintura. É erro da imagem: ele só luta com a barra,
+  e o modelo não terá coldre.
+- São imagens de IA, não são o jogo rodando. Em movimento, nada foi testado.
+- A luta não muda: nenhum tempo, alcance ou dano depende desta escolha.
+
+Nos riscos, a ordem é: chance; tamanho do problema; o que fazer.
+
+Pergunta 1, o chefe de segurança:
+A) O escafandrista: capacete redondo com uma fenda, mangueiras nas costas, em pé e reto.
+   + Lê-se logo como um homem dentro de um traje. Mais simples de animar.
+   - Riscos: parecer mergulhador, e não segurança (média; baixo; a braçadeira e as
+     ferramentas ajudam); menos monstro na sombra (média; médio; difícil de evitar).
+B) O gorila: ombros enormes, capacete afundado no peito, braços até o joelho (recomendada).
+   + O que mais parece monstro na sombra, e o mais fácil de reconhecer de longe. De perto, o
+     boneco no cinto mostra que ali há alguém.
+   - Riscos: as ombreiras atravessarem o capacete quando ele levanta o braço (média; médio;
+     fazê-las como peças separadas do corpo); lembrar o Aríete, que também tem ombreira
+     (baixa; médio; comparar os dois lado a lado antes de fechar o modelo).
+
+Pergunta 2, o colega:
+A) Jaqueta curta verde com gola de pele, suéter claro.
+   + Mais simples de animar: não há pano solto.
+   - Riscos: de longe, parecer um inimigo comum (alta; médio; difícil de evitar).
+B) Casaco comprido e cachecol azul que voa (recomendada).
+   + O pano mostra a esquiva e a investida, e só o comandante, do setor 3, também usa
+     casaco comprido. O azul do cachecol só aparece quando o filtro cai: na sombra é preto.
+   - Riscos: o casaco atravessar a perna ao correr (média; médio; o casaco do comandante,
+     feito agora, testa isso antes); o cachecol parecer duro (média; baixo; precisa de
+     movimento próprio, feito à mão).
+
+C) Nas duas perguntas: nenhuma serve. Diga o que mudar e faço outras imagens.
+
+Custo: cada modelo custa menos de US$ 2 de IA, dentro do que você já liberou, mais o trabalho
+desta equipe. É o mesmo em A e B, fora o pano do casaco, que dá mais trabalho.
+Dá para voltar atrás? Antes do modelo, de graça. Depois, só refazendo o personagem.
+
+Recomendação: 1B e 2B. São os dois que se reconhecem de longe, e na tela do jogo cada um tem o
+tamanho de uma unha.
+
+Segunda opinião (fable): concorda com 1B e 2B. Apontou que o azul do cachecol não se vê com o
+filtro, que o Aríete também usa ombreira, que os dois colegas têm rostos diferentes e que o
+coldre está sobrando. Tudo isso já está corrigido acima.
+
+Se você não responder: os dois continuam com as formas cinza de hoje, também no
+atalho de teste da arte. O comandante e o resto seguem sem depender disto.
+
+Responda: "1A" ou "1B", e "2A" ou "2B" (ou o que mudar, por exemplo "2B com o rosto do A").
