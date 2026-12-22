@@ -1730,3 +1730,34 @@ Só no modo de arte. Nenhum número de combate mudou e o jogo normal segue igual
 **Validação:** 714 testes EditMode; `ProvaArma.Rastro` igual nos 38 cenários; fumaças `ProvaArma`, `ArteA2a`, `ArteA2a.FumacaComandante`, `Etapa4_9` e `Etapa3_5`; conferência da sala de arte (`-lr-arte-conferir`) e da luta no `.exe`. As fumaças e o Rastro rodaram antes de duas mudanças que só tocam os medidores (`BossCostRun`, `ArtProofRun`); os testes e o `.exe`, depois. Pacote `LastResort-teste-comandante.zip` testado de pasta nova pelos três `.bat` de arte (vida 400 no direto, 100 no de vida normal).
 
 **Gasto da entrega:** cerca de US$ 1,15 (US$ 0,65 em imagens e US$ 0,50 no modelo da Tripo).
+
+## Chefões 1 e 2 com modelo e movimentos próprios (2026-12-22, decisões técnicas)
+
+Só no modo de arte, com os desenhos que o dono escolheu ("Gorila e casaco"). Nenhum número de combate mudou.
+
+- **Chefe de segurança (chefão 1):** gigante de 2,02 m com ombreiras largas, mochila e um lançador em cada antebraço. Soco, investida, pisão, rajadas, troca de fase e morte.
+- **Colega (chefão 2):** 1,88 m, casaco comprido e cachecol com ossos próprios. Os golpes da sequência alternam de lado; há golpe final, investida, recuo com tiro, barreiras, esquiva para três lados, troca de fase e morte.
+- **De onde sai o tiro do colega:** da ponta da barra, que ele aponta. O desenho não tem arma nem coldre, e nada foi inventado. A ponta fica a 3 cm do ponto em que o projétil já nascia.
+- **Coluna vermelha do aviso das barreiras** ("Aviso Seguro") escondida só no modo de arte: cobria o corpo inteiro do colega. O anel e o contorno ficam. É o mesmo ajuste feito na troca de fase.
+- **O desenho do colega também define o rosto do amigo nas memórias 13 e 14.** Elas não foram mexidas; ficam para a etapa das ilustrações.
+
+**O que se vê e o que acerta:**
+
+- **Soco do chefe:** o punho chega a cerca de 1,3 m e o golpe acerta até 2,4 m, fora o avanço de 0,8 m.
+- **Barra do colega:** a ponta chega a 1,4 m no golpe, 1,35 m no de volta e 1,6 m no final; os golpes acertam até 2,3 e 2,5 m, fora o avanço de 1,4 e 1,8 m.
+- Nos dois, quem mostra o resto é o aviso no chão. Mudar o alcance seria mexer no combate.
+- **Rajada do chefe:** o projétil nasce a 0,9 m do centro e a 1,2 m do chão; a boca dos lançadores está a cerca de 0,6 m e 1,37 m. O clarão na boca disfarça a diferença.
+
+**Passo do comandante corrigido:** o andar dele às vezes entrava fora do ritmo da perna que manca, porque a Unity convertia o ponto de entrada pela velocidade do momento. Agora entra na fração certa do passo (`Style/CharacterAnimator`). Só visual e só no modo de arte.
+
+**Custo nas duas lutas** (`.exe`, 1080p, RX 7900 XTX, sincronização vertical a 160 quadros por segundo, três fases com e sem filtro, duas rodadas de cada visual):
+
+- **Colega:** pior 1% de 6,25 ms nos dois visuais, com 0 ou 1 quadro acima de 16,7 ms por trecho de 14 s.
+- **Chefe de segurança (até 6 inimigos com ele):** mediana de 6,25 ms nos dois visuais. No novo, o pior 1% foi de 6,25 ms, menos na fase 3 com filtro: 12,5 ms, com 13 e 20 quadros acima de 16,7 ms. No antigo, de 6,25 a 6,38 ms e no máximo 1 quadro.
+- **De onde vêm esses quadros** (build de diagnóstico, mais duas rodadas de cada visual): o trabalho do jogo é de 2,0 a 2,3 ms no novo e de 1,6 a 1,7 ms no antigo, com pior 1% de até 2,9 e 2,3 ms. Fora os quadros da foto do próprio medidor, os lentos têm cerca de 2 ms de trabalho e o resto de espera para mostrar a imagem, sem coleta de lixo. O trecho lento mudou de lugar entre as rodadas, e o visual antigo também teve dezenas deles.
+- **Conclusão:** o modelo novo custa cerca de 0,5 ms por quadro e não é o que segura a imagem. A causa da espera continua desconhecida, como na luta do comandante. As medidas foram com a janela fora de foco e outros programas abertos.
+- O medidor (`BossCostRun`) agora faz o herói trocar de lugar, perto e longe. Parado e colado no chefe, só apareciam o soco e a pisada.
+
+**Gasto da entrega:** cerca de US$ 2,51 (chefe US$ 1,93 e colega US$ 0,58).
+
+**Validação:** 714 testes EditMode; `ProvaArma.Rastro` igual nos 38 cenários; fumaças `ProvaArma`, `ArteA2a`, `ArteA2a.FumacaChefe1`, `FumacaChefe2`, `FumacaComandante`, `Etapa3_3`, `Etapa3_7d`, `Etapa4_6` e `Etapa3_5`; conferência da sala de arte e das lutas no `.exe`. As fumaças e o Rastro rodaram antes da mudança no `BossCostRun`, que só toca o medidor; os testes e o `.exe`, depois. Pacote `LastResort-teste-chefoes.zip` testado de pasta nova pelos `.bat` de arte: os três chefões com vida 400, os dois primeiros também com vida normal (100) e as salas. O `Teste - chefao 3 (arte, vida normal).bat` não foi aberto neste pacote.

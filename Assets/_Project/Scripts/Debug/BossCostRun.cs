@@ -9,17 +9,18 @@ using LastResort.Player;
 using LastResort.Room;
 using LastResort.Style;
 using UnityEngine;
+using UnityEngine.AI;
 
 namespace LastResort.Diagnostics
 {
     /// <summary>
     /// Confere e mede a luta de um chefão com o visual novo, dentro do <c>.exe</c> (<c>-lr-teste chefao3 -lr-arte -lr-arte-fotos PASTA</c>): o herói não
-    /// morre e fica parado, o chefão luta de verdade nas três fases, com reforços, com e sem o filtro. Diz o tempo de quadro de cada fase,
+    /// morre e troca de lugar entre um golpe e outro (perto e longe, para o chefão usar tudo o que tem), o chefão luta de verdade nas três fases, com reforços, com e sem o filtro. Diz o tempo de quadro de cada fase,
     /// fotografa os golpes (sem <c>-lr-arte</c>, mede a mesma luta com o visual antigo) e falha (saída 1) se alguém na sala estiver sem o visual novo.
     /// </summary>
     public static class BossCostRun
     {
-        const float StageSeconds = 14f, Deadline = 60f;
+        const float StageSeconds = 14f, Deadline = 60f, StaySeconds = 2.6f, Near = 1.8f, Far = 5.5f;
 
         public static IEnumerator Run(ArtProofRun run)
         {
@@ -71,7 +72,8 @@ namespace LastResort.Diagnostics
                     int collections = GC.CollectionCount(0);
                     int most = 0;
                     bool shot = false, skip = false;
-                    float left = StageSeconds;
+                    float left = StageSeconds, stay = 0f;
+                    bool near = false;
                     while (left > 0f)
                     {
                         yield return null;
@@ -87,6 +89,13 @@ namespace LastResort.Diagnostics
                             work.Add((float)timing[0].cpuMainThreadFrameTime);
                             if (timing[0].cpuFrameTime > 8f) causes.Add(FormattableString.Invariant($"{stage} aos {StageSeconds - left:F2} s, {brain.Phase} {brain.StrikeClip}: quadro {timing[0].cpuFrameTime:F1}, principal {timing[0].cpuMainThreadFrameTime:F1}, espera da tela {timing[0].cpuMainThreadPresentWaitTime:F1}, desenho {timing[0].cpuRenderThreadFrameTime:F1}, placa {timing[0].gpuFrameTime:F1}, coletas {GC.CollectionCount(0) - collections}"));
                             collections = GC.CollectionCount(0);
+                        }
+                        stay -= Time.unscaledDeltaTime;
+                        if (stay <= 0f && brain.Phase == AttackPhase.Idle)
+                        {
+                            near = !near;
+                            stay = StaySeconds;
+                            Move(hero, boss.transform.position, near ? Near : Far);
                         }
                         if (brain.Phase == AttackPhase.Active) clips.Add(brain.StrikeClip ?? "golpe");
                         if (Time.frameCount % 30 != 0) continue;
@@ -117,6 +126,24 @@ namespace LastResort.Diagnostics
             foreach (string problem in problems) Debug.LogError("[BossCostRun] falhou: " + problem);
             Debug.Log("[BossCostRun] " + Screen.width + "x" + Screen.height + ", " + SystemInfo.graphicsDeviceName + (problems.Count == 0 ? ", tudo ok" : ", com falhas"));
             Application.Quit(problems.Count == 0 ? 0 : 1);
+        }
+
+        /// <summary>Põe o herói a esta distância do chefão, no chão livre e com a linha de visão aberta, de preferência para o lado do meio da sala.</summary>
+        static void Move(PlayerController hero, Vector3 boss, float distance)
+        {
+            Vector3 way = new Vector3(-boss.x, 0f, -boss.z);
+            way = way.sqrMagnitude > 1f ? way.normalized : Vector3.back;
+            for (int k = 0; k < 12; k++)
+            {
+                Vector3 want = boss + Quaternion.Euler(0f, (k % 2 == 0 ? 1f : -1f) * ((k + 1) / 2) * 30f, 0f) * way * distance;
+                if (!NavMesh.SamplePosition(want, out var hit, 0.6f, NavMesh.AllAreas)) continue;
+                if (Physics.Linecast(boss + Vector3.up, hit.position + Vector3.up, 1, QueryTriggerInteraction.Ignore)) continue;
+                var body = hero.GetComponent<CharacterController>();
+                body.enabled = false;
+                hero.transform.position = hit.position + Vector3.up * 0.05f;
+                body.enabled = true;
+                return;
+            }
         }
 
         static List<EnemyBrain> Alive() => UnityEngine.Object.FindObjectsByType<EnemyBrain>().Where(e => !e.Combatant.IsDead).ToList();

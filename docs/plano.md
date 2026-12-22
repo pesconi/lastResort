@@ -73,7 +73,7 @@ Só visual: nenhuma mecânica, número de combate ou conteúdo muda, com uma exc
 | A6 Cenário | Materiais e objetos por setor | Uma captura por setor que "parece um jogo que se compraria" |
 | Em paralelo | As 22 ilustrações das memórias, com variante sem filtro | O dono aprova uma a uma |
 
-A A2 está sendo entregue em partes: A2a (câmera, Perseguidora, Atirador, Aríete, Soldadora), A2b (Corredor, Escudeira, Guarda pesado e a corrida refeita; aceita pelo dono em 2026-12-22) e A2c (chefões e troca no jogo normal). Da A2c, o comandante está pronto no modo de arte; os chefões 1 e 2 esperam a ficha D-ARTE-8, e a troca no jogo normal ainda não foi autorizada.
+A A2 está sendo entregue em partes: A2a (câmera, Perseguidora, Atirador, Aríete, Soldadora), A2b (Corredor, Escudeira, Guarda pesado e a corrida refeita; aceita pelo dono em 2026-12-22) e A2c (chefões e troca no jogo normal). Da A2c, os três chefões têm modelo e movimentos próprios no modo de arte (comandante, chefe de segurança e colega, estes dois com os desenhos da ficha D-ARTE-8); falta o aceite do dono, e a troca no jogo normal ainda não foi autorizada.
 
 **Antes de publicar (pedido do dono, 2026-12-22):** uma passada de refino nas animações dos inimigos. A corrida atual foi aceita para seguir; o refino entra depois do conteúdo e antes do lançamento.
 
