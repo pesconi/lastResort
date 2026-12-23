@@ -90,6 +90,7 @@ namespace LastResort.Room
             stageStart = Time.unscaledTime;
             voiceSpoken = silenced = false;
             StoryState.Progress.CompleteFirstCycle();
+            ArtProof.Set(false); // o filtro cai de verdade: a névoa na roupa do protagonista vira sangue e a sombra vira gente
             return true;
         }
 

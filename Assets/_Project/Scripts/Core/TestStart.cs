@@ -21,10 +21,13 @@ namespace LastResort.Core
         public const int Health = 400;
         /// <summary>Argumento que tira a vida de sobra (a vida do jogo, 100): para sentir a dificuldade real de um chefão.</summary>
         public const string NormalHealthArgument = "-lr-vida-normal";
-        /// <summary>Junta os modelos novos (o visual da prova de arte) a qualquer atalho: <c>-lr-teste chefao3 -lr-arte</c>.</summary>
+        /// <summary>Junta as ferramentas da prova de arte (F1, F3, vitrine) a qualquer atalho: <c>-lr-teste chefao3 -lr-arte</c>. O visual novo já vale sem ele.</summary>
         public const string ArtArgument = "-lr-arte";
-        /// <summary>Visual novo pedido junto de outro atalho.</summary>
+        /// <summary>Ferramentas da prova de arte pedidas junto de outro atalho.</summary>
         public static bool Art { get; private set; }
+        /// <summary>Volta às formas cinza e à lâmina, só para comparar (custo de quadro, fumaças antigas). O jogador nunca usa.</summary>
+        public const string OldLookArgument = "-lr-visual-antigo";
+        public static bool OldLook { get; set; }
         /// <summary>Atalho sem vida extra (vida normal do jogo).</summary>
         public static bool NormalHealth { get; private set; }
         /// <summary>Vida que o jogador tem no atalho.</summary>
@@ -74,13 +77,14 @@ namespace LastResort.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Active = pending = NormalHealth = Art = false;
+            Active = pending = NormalHealth = Art = OldLook = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         static void Init()
         {
             string[] args = Environment.GetCommandLineArgs();
+            OldLook = Has(args, OldLookArgument);
             if (!Parse(args, out var mode)) return;
             Activate(mode, FolderIn(Application.persistentDataPath), Has(args, NormalHealthArgument), Has(args, ArtArgument));
         }

@@ -192,7 +192,7 @@ namespace LastResort.EditorTools
             float markAt = -1f, lockedAt = -1f, landedAt = -1f;
             Vector3 landPos = Vector3.zero;
             FaceFlashDirector flashes = null;
-            Renderer deadHead = null;
+            LastResort.Style.PersonLook deadLook = null;
 
             SmokeRunner.Run(Etapa3_5.MenuScenePath, "Etapa4_7", int.MaxValue, (frame, errors) =>
             {
@@ -239,6 +239,13 @@ namespace LastResort.EditorTools
                         civil.enabled = false;
                         civils[1].enabled = false;
                         chasers[0].enabled = false;
+                        // Desligar o cérebro não para o agente: ele seguiria até o último destino, esbarrando no Guarda.
+                        foreach (var parked in new EnemyBrain[] { anchor, civil, civils[1], chasers[0] })
+                        {
+                            var agent = parked.GetComponent<NavMeshAgent>();
+                            if (agent.isOnNavMesh) agent.ResetPath();
+                            agent.velocity = Vector3.zero;
+                        }
                         Object.FindAnyObjectByType<RoomWaves>()?.SkipRemaining();
                         player.Combatant.Health.Reset(Big);
                         sight = new SerializedObject(guard).FindProperty("sightBlockers").intValue;
@@ -332,22 +339,22 @@ namespace LastResort.EditorTools
                             return;
                         }
                         if (now - stepAt < 0.4f) return;
-                        Renderer head = phase == 3 ? deadHead : civil.transform.Find("Visual/Cabeca").GetComponent<Renderer>();
+                        var look = phase == 3 ? deadLook : civil.GetComponentInChildren<LastResort.Style.PersonLook>(); // no modelo novo o rosto é dele: a sombra larga a cabeça
                         if (phase == 1)
                         {
                             if (!flashes.TryFlashNow(civil, 0.3f, Time.time)) { errors.Add("O lampejo não começou (habilitado " + flashes.Enabled + ", atacando " + civil.IsAttacking + ", morto " + civil.Combatant.IsDead + ", cabeça " + (civil.transform.Find("Visual/Cabeca") != null) + ", avisando " + Object.FindObjectsByType<EnemyBrain>().Count(x => x.enabled && !x.Combatant.IsDead && x.IsWindingUp) + ")"); Finish(errors); return; }
-                            if (head.enabled || civil.transform.Find("Visual/RostoLampejo") == null) errors.Add("O lampejo não trocou a cabeça pelo rosto");
+                            if (look == null || !look.FaceShown) errors.Add("O lampejo não mostrou o rosto do modelo");
                             if (flashes.TryFlashNow(civil, 0.3f, Time.time)) errors.Add("Dois lampejos ao mesmo tempo");
                             phase = 2; stepAt = now;
                             return;
                         }
                         if (phase == 2)
                         {
-                            if (!head.enabled || civil.transform.Find("Visual/RostoLampejo") != null) errors.Add("A cabeça não voltou ao normal depois do lampejo");
+                            if (look == null || look.FaceShown) errors.Add("A cabeça não voltou ao normal depois do lampejo");
                             if (flashes.TryFlashNow(civil, 0.3f, Time.time)) errors.Add("Lampejos em sequência (sem a pausa)");
                             flashes.Configure(FaceFlashRules.Sector3, 9);
                             civil = SpawnIdle(loader, director, player.transform.position + new Vector3(-2f, 0f, 2f));
-                            deadHead = civil.transform.Find("Visual/Cabeca").GetComponent<Renderer>();
+                            deadLook = civil.GetComponentInChildren<LastResort.Style.PersonLook>();
                             if (!flashes.TryFlashNow(civil, 5f, Time.time)) { errors.Add("O lampejo na segunda sombra não começou"); Finish(errors); return; }
                             civil.enabled = true; // religado só para o diretor ouvir a morte
                             Hit(civil, Big, Vector3.forward); // morre no meio do lampejo
@@ -356,7 +363,7 @@ namespace LastResort.EditorTools
                         }
                         if (phase == 3)
                         {
-                            if (head != null && !head.enabled) errors.Add("A cabeça ficou apagada depois da morte no meio do lampejo");
+                            if (look != null && look.FaceShown) errors.Add("O rosto ficou aceso depois da morte no meio do lampejo");
                             Debug.Log("[Etapa4_7] Lampejos: troca, pausa e volta ao normal conferidas");
                             step = 4; stepAt = now;
                         }

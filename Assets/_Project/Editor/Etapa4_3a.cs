@@ -97,7 +97,7 @@ namespace LastResort.EditorTools
                         if (boss == null || waited < 1.5f) return;
                         CheckBasics(hud, player, errors);
                         if (hud.SectorText != "SETOR 1 · PORÃO") errors.Add("Setor na HUD: " + hud.SectorText);
-                        if (hud.WeaponText != "Lâmina") errors.Add("Arma na HUD: " + hud.WeaponText);
+                        if (hud.WeaponText != "Punhos") errors.Add("Arma na HUD: " + hud.WeaponText);
                         CheckBoss(bossHud, boss, "CHEFE DE SEGURANÇA", errors);
                         CheckVoice(hud, errors);
                         Hurt(boss, 0.85f);

@@ -13,9 +13,9 @@ using UnityEngine.InputSystem;
 namespace LastResort.Room
 {
     /// <summary>
-    /// Prova de arte (Arte A1 e A2a), só com <c>-lr-teste arte</c>: veste os inimigos e o jogador com os modelos novos, põe um de cada na
-    /// cápsula (a sala limpa) e liga as teclas F1 (filtro) e F3 (mancha na roupa, que também cresce por inimigo morto). O jogador troca a lâmina pela arma da
-    /// prova (<see cref="ArtProofKit.weapon"/>); nos inimigos só o desenho muda. No jogo normal nada disto existe.
+    /// O visual do jogo: veste os inimigos, os chefões e o jogador com os modelos, dá ao jogador os punhos (<see cref="ArtProofKit.weapon"/>) e as armas
+    /// que caem no chão, e faz a mancha na roupa crescer por inimigo morto. Nos inimigos só o desenho muda. Com as ferramentas de teste
+    /// (<see cref="Tools"/>) há também um de cada na cápsula e as teclas F1 (filtro) e F3 (mancha); o jogador comum nunca as vê.
     /// </summary>
     public sealed class ArtProof : MonoBehaviour
     {
@@ -30,8 +30,11 @@ namespace LastResort.Room
         /// <summary>Só as fumaças e capturas da A1: salas e vitrine com Civis, como na prova que o dono aprovou.</summary>
         public static bool OnlyCivilians { get; set; }
 
-        /// <summary>O visual novo vale: no atalho <c>arte</c> ou junto de outro atalho (<c>-lr-arte</c>).</summary>
-        public static bool Enabled => TestStart.Active && (TestStart.Mode == TestStartMode.Art || TestStart.Art);
+        /// <summary>O visual novo vale sempre, menos com <c>-lr-visual-antigo</c> (comparações).</summary>
+        public static bool Enabled => !TestStart.OldLook;
+
+        /// <summary>Ferramentas da prova (F1, F3, vitrine, sem memórias): no atalho <c>arte</c> ou com <c>-lr-arte</c>.</summary>
+        public static bool Tools => TestStart.Active && (TestStart.Mode == TestStartMode.Art || TestStart.Art);
 
         /// <summary>As salas do atalho <c>arte</c> (os oito inimigos em rodízio); com <c>-lr-arte</c> as salas são as do outro atalho.</summary>
         public static bool ArtRooms => TestStart.Active && TestStart.Mode == TestStartMode.Art;
@@ -61,6 +64,7 @@ namespace LastResort.Room
                 Debug.LogError("[ArtProof] Falta Resources/" + KitPath);
                 return null;
             }
+            if (!Tools) FilterOn = true; // quem volta depois do final recomeça com o filtro
             var proof = new GameObject("Prova de arte").AddComponent<ArtProof>();
             proof.kit = kit;
             proof.player = player;
@@ -83,7 +87,7 @@ namespace LastResort.Room
             if (kit.player != null) proof.hero = Dress(player.transform, kit.player, "Corpo", "Frente").GetComponent<PersonLook>();
             if (kit.weapon != null) player.SetWeapon(kit.weapon);
             WeaponPickup.Install(player);
-            if (cleanRoom) proof.PlaceShowcase();
+            if (cleanRoom && Tools) proof.PlaceShowcase();
             return proof;
         }
 
@@ -162,8 +166,8 @@ namespace LastResort.Room
 
         void Update()
         {
-            if (memory != null && memory.IsShowing) memory.Skip(); // a prova é de arte: sem memórias no caminho
-            var keys = Keyboard.current;
+            if (Tools && memory != null && memory.IsShowing) memory.Skip(); // a prova é de arte: sem memórias no caminho
+            var keys = Tools ? Keyboard.current : null;
             if (keys != null && keys.f1Key.wasPressedThisFrame) FilterOn = !FilterOn;
             bool cleaned = Stain.Enter(RunState.Runs);
             if (keys != null && keys.f3Key.wasPressedThisFrame && kit.stain != null) Stain.Cycle(kit.stain.testSteps);
@@ -183,11 +187,12 @@ namespace LastResort.Room
                 if (look.HasShadow) look.SetFilter(FilterOn ? 1f : 0f, look.IsNew);
         }
 
-        /// <summary>O mesmo que a tecla (fumaça e capturas).</summary>
+        /// <summary>O mesmo que a tecla, e a queda do filtro no final (<see cref="FinalScene"/>).</summary>
         public static void Set(bool filterOn) => FilterOn = filterOn;
 
         void OnGUI()
         {
+            if (!Tools) return;
             // Embaixo do painel do setor: o rodapé é da legenda da Voz e o alto do meio é dos avisos e do chefão.
             float scale = HudLayout.Scale(Screen.width, Screen.height);
             Rect panel = HudLayout.Sector(HudLayout.CanvasSize(Screen.width, Screen.height));

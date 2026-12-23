@@ -289,19 +289,19 @@ namespace LastResort.EditorTools
             Teleport(player, spot); Face(player, ahead);
             d = Dummy(loader, director, spot + ahead * 1.2f, false);
             yield return null;
-            float t0 = Time.unscaledTime;
+            float t0 = Time.time; // tempo do jogo: a pausa de impacto do golpe que acerta não entra na conta
             Press(AttackPressed);
             yield return null;
-            while (Busy() && Time.unscaledTime - t0 < 2f) yield return null;
-            float hitTime = Time.unscaledTime - t0;
+            while (Busy() && Time.time - t0 < 2f) yield return null;
+            float hitTime = Time.time - t0;
             Remove(d);
             foreach (var w in Wait(0.5f)) yield return w;
             Teleport(player, spot + Vector3.back * 0f); Face(player, -ahead); // virado para o lado vazio: erra
-            t0 = Time.unscaledTime;
+            t0 = Time.time;
             Press(AttackPressed);
             yield return null;
-            while (Busy() && Time.unscaledTime - t0 < 2f) yield return null;
-            float missTime = Time.unscaledTime - t0;
+            while (Busy() && Time.time - t0 < 2f) yield return null;
+            float missTime = Time.time - t0;
             float recovery = player.BaseTuning.attack.timing.recovery;
             if (!(hitTime < missTime - recovery * 0.4f)) errors.Add("Combo: o golpe que acertou durou " + hitTime.ToString("0.00") + " s e o que errou " + missTime.ToString("0.00") + " s");
             Face(player, ahead);
@@ -316,22 +316,30 @@ namespace LastResort.EditorTools
                 var playerAt = edge.position + inward * 1.6f;
                 if (NavMesh.SamplePosition(enemyAt, out var eh, 0.25f, NavMesh.AllAreas) && NavMesh.SamplePosition(playerAt, out var ph, 0.3f, NavMesh.AllAreas))
                 {
-                    // O inimigo anda sozinho; até 3 tentativas com ele ainda colado na parede quando o golpe sai.
+                    // A sequência inteira: os dois primeiros socos empurram pouco e é o último que joga o inimigo na parede.
+                    // O inimigo anda sozinho; até 3 tentativas com ele ainda colado na parede.
+                    int last = player.Weapon.strikes.Length - 1;
+                    int sequence = player.Weapon.strikes.Sum(k => k.attack.damage);
                     int best = 0;
-                    for (int attempt = 0; attempt < 3 && best < baseDamage + tuning.arieteDamage; attempt++)
+                    for (int attempt = 0; attempt < 3 && best < sequence + tuning.arieteDamage; attempt++)
                     {
                         Teleport(player, ph.position);
                         Face(player, -inward);
                         var wall = Dummy(loader, director, eh.position, true);
                         yield return null; yield return null;
-                        Press(AttackPressed);
-                        foreach (var w in Wait(1.0f)) yield return w;
+                        bool closing = false;
+                        for (float end = Time.unscaledTime + 2f; Time.unscaledTime < end; )
+                        {
+                            closing |= Busy() && player.Strike == last;
+                            if (!closing) Press(AttackPressed);
+                            yield return null;
+                        }
                         best = Mathf.Max(best, Lost(wall));
                         Remove(wall);
                         foreach (var w in Wait(0.4f)) yield return w;
                     }
-                    Debug.Log("[Etapa4_3d] Aríete: melhor dano na parede " + best + " (golpe " + baseDamage + " + batida " + tuning.arieteDamage + ")");
-                    if (best < baseDamage + tuning.arieteDamage) errors.Add("Aríete: inimigo empurrado contra a parede perdeu " + best + ", devia perder ao menos " + (baseDamage + tuning.arieteDamage));
+                    Debug.Log("[Etapa4_3d] Aríete: melhor dano na parede " + best + " (sequência " + sequence + " + batida " + tuning.arieteDamage + ")");
+                    if (best < sequence + tuning.arieteDamage) errors.Add("Aríete: inimigo empurrado contra a parede perdeu " + best + ", devia perder ao menos " + (sequence + tuning.arieteDamage));
                 }
                 else Debug.Log("[Etapa4_3d] Aríete: sem ponto na malha junto à parede; efeito coberto só pelo evento");
             }

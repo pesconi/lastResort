@@ -30,7 +30,7 @@ namespace LastResort.Diagnostics
         {
             var args = Environment.GetCommandLineArgs();
             int at = Array.IndexOf(args, Arg);
-            if (at < 0 || at + 1 >= args.Length || !(ArtProof.Enabled || LastResort.Core.TestStart.Active)) return; // sem -lr-arte: a mesma luta com o visual antigo, para comparar o custo
+            if (at < 0 || at + 1 >= args.Length || !LastResort.Core.TestStart.Active) return; // com -lr-visual-antigo: a mesma luta com as formas cinza, para comparar o custo
             Application.runInBackground = true;
             var go = new GameObject("ArtProofRun");
             DontDestroyOnLoad(go);

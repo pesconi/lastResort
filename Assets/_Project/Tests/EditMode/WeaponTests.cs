@@ -14,7 +14,7 @@ namespace LastResort.Tests
     public class WeaponTests
     {
         PlayerTuning blade;
-        WeaponData fists;
+        WeaponData fists, pipe;
         List<UpgradeData> cards;
 
         [SetUp]
@@ -22,6 +22,7 @@ namespace LastResort.Tests
         {
             blade = AssetDatabase.LoadAssetAtPath<PlayerTuning>("Assets/_Project/Dados/AjustesJogador.asset");
             fists = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/_Project/Dados/Armas/Punhos.asset");
+            pipe = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/_Project/Dados/Armas/Cano.asset");
             cards = AssetDatabase.FindAssets("t:UpgradeData", new[] { "Assets/_Project/Dados/Melhorias" })
                 .Select(g => AssetDatabase.LoadAssetAtPath<UpgradeData>(AssetDatabase.GUIDToAssetPath(g))).ToList();
         }
@@ -55,10 +56,10 @@ namespace LastResort.Tests
             }
         }
 
-        [Test]
-        public void EveryUpgradeChangesEveryPunchAsItChangesTheBlade()
+        [TestCase("Punhos"), TestCase("Cano")]
+        public void EveryUpgradeChangesEveryStrikeAsItChangesTheBlade(string weapon)
         {
-            using var loadout = new WeaponLoadout(blade, fists);
+            using var loadout = new WeaponLoadout(blade, weapon == "Cano" ? pipe : fists);
             var before = Enumerable.Range(0, loadout.Count).Select(i => loadout.Current(i).attack).ToArray();
             foreach (var card in cards)
             {
@@ -99,6 +100,9 @@ namespace LastResort.Tests
             loadout.Take(fists);
             Assert.AreEqual(3, loadout.Count);
             for (int i = 0; i < 3; i++) Assert.AreEqual(fists.strikes[i].attack.damage + 4, loadout.Base(i).attack.damage, "corpo no golpe " + i);
+            loadout.Take(pipe);
+            for (int i = 0; i < loadout.Count; i++) Assert.AreEqual(pipe.strikes[i].attack.damage + 4, loadout.Base(i).attack.damage, "corpo no golpe do cano " + i);
+            loadout.Take(fists);
             Assert.AreEqual(400, loadout.Base(0).maxHealth);
             Assert.AreEqual("Punhos", loadout.Name);
             Assert.AreEqual(1f, loadout.LinkAt(2), "o último soco vai até o fim");
