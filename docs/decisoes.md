@@ -1770,3 +1770,24 @@ O dono jogou os três chefões no modo de arte e respondeu: "Os 3 passaram, vamo
 **O que a troca faz:** herói, inimigos comuns e chefões com modelo e movimentos próprios, punhos como arma de base e cano que se pega e quebra, nas ondas, salas e misturas por setor que já existem. A lâmina sai do jogo normal.
 
 **O que não muda:** números de combate dos inimigos, vida, melhorias e ondas. Os textos com "Lâmina" também não são trocados sem o dono. F1, F2 e F3 continuam só nos atalhos de teste.
+
+## Quadros lentos: causa medida e sincronia ligada por padrão (2026-12-23, decisão técnica)
+
+**O que foi medido:** a luta do chefão 1 (a que mais engasgava), no `.exe` de antes da troca, sem som, tela cheia, RX 7900 XTX, seis trechos de 14 s por rodada. Visual antigo e novo, com e sem sincronia vertical.
+
+**Com a janela em foco e o PC ocioso** (foco conferido o tempo todo, uma rodada de cada; a tela estava a 60 Hz):
+
+| Caso | Quadros perdidos | Trabalho e pior caso |
+| --- | --- | --- |
+| Novo, sem sincronia | 99 acima de 16,7 ms em 84 s | mediana de 1,7 a 1,9 ms, máximo de 37 ms |
+| Antigo, sem sincronia | 97 acima de 16,7 ms em 84 s | mediana de 1,3 a 1,4 ms, máximo de 37 ms |
+| Novo, com sincronia | **nenhum** | todo quadro entre 16,7 e 17,2 ms |
+| Antigo, com sincronia | **1** | o mesmo, fora um quadro de 33 ms |
+
+**Causa:** não é o modelo novo nem coleta de lixo. O jogo gasta cerca de 2 ms por quadro. Nos quadros lentos, fora os da foto do próprio medidor, o resto é espera do Windows para mostrar a imagem. Sem sincronia o jogo entregava mais de 500 quadros por segundo, a fila de imagens enchia e a espera saía irregular.
+
+**Correção:** `vSyncCount` passou de 0 a 1 nos dois níveis de `ProjectSettings/QualitySettings.asset`. O jogo segue o ritmo da tela, e a placa trabalha menos. Os medidores continuam podendo desligar.
+
+**O que não ficou resolvido:** com a janela **fora de foco** os engasgos aparecem nos dois visuais, mesmo com sincronia. Foram oito rodadas. No visual antigo com sincronia, uma teve de 95 a 135 quadros perdidos em cinco dos seis trechos, e a outra só 1 no total. O Windows dá menos prioridade à janela de trás, e havia outros programas abertos. Quem joga está com a janela em foco, então isso foi só registrado. Por isso as medidas antigas, todas sem foco, não servem para julgar engasgo.
+
+**Limites:** um só PC, e só a luta do chefão 1. A 160 Hz não houve medida com foco.
