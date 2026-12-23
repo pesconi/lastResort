@@ -1791,3 +1791,33 @@ O dono jogou os três chefões no modo de arte e respondeu: "Os 3 passaram, vamo
 **O que não ficou resolvido:** com a janela **fora de foco** os engasgos aparecem nos dois visuais, mesmo com sincronia. Foram oito rodadas. No visual antigo com sincronia, uma teve de 95 a 135 quadros perdidos em cinco dos seis trechos, e a outra só 1 no total. O Windows dá menos prioridade à janela de trás, e havia outros programas abertos. Quem joga está com a janela em foco, então isso foi só registrado. Por isso as medidas antigas, todas sem foco, não servem para julgar engasgo.
 
 **Limites:** um só PC, e só a luta do chefão 1. A 160 Hz não houve medida com foco.
+
+## Visual novo, punhos e cano no jogo normal (2026-12-23, decisões técnicas)
+
+Quem entra pelo menu vê agora o herói de roupa branca com a mancha, os oito inimigos comuns e os três chefões com modelo próprio, e luta com punhos e cano. A lâmina e as formas cinza saíram. Nenhum número de inimigo, vida, melhoria ou onda mudou.
+
+- **Um interruptor só:** o visual novo vale sempre (`ArtProof.Enabled`). O argumento de teste `-lr-visual-antigo` devolve a lâmina e as formas cinza, só para comparar custo e para o Rastro.
+- **Ferramentas de prova** (vitrine, F1, F3 e rótulo na tela) só existem no atalho de teste. No jogo normal essas teclas não fazem nada.
+- **Queda do filtro:** o botão do corredor final agora derruba o filtro de verdade. As sombras viram pessoas e a mancha vira sangue, até os créditos.
+- **Colunas vermelhas:** escondidas as da troca de fase e das barreiras, como no modo de arte. A coluna fina da ordem de fogo do comandante fica, porque o dono já a viu e aceitou lá.
+- **O que o Rastro prova agora:** a lâmina antiga continua idêntica nos 38 cenários, com o interruptor. Ele não prova os números dos punhos; isso é dos testes `WeaponTests` e das fumaças abaixo.
+
+**Melhorias, corpo e fusões com punhos e cano:** nenhuma quebrou. Dano, alcance e ritmo sobem em cada um dos três socos e nos golpes do cano, sem tocar nos arquivos.
+
+**Só força, sem correção** (para o ajuste de dificuldade):
+
+- **Contra a parede** (fusão): os socos 1 e 2 empurram 3 e a lâmina empurrava 7. A fusão pede batida de 2,5 m/s, então rende quase só no terceiro soco (10) e no cano (8 e 14), ou com o inimigo já encostado.
+- Ganhos fixos de dano, como +2 por nível do corpo, valem mais em socos de 16 do que no golpe antigo de 25.
+
+**Fumaças novas:**
+
+- `JogoNormal.SmokeTest` (com placa, cerca de 5 min): do menu aos créditos e de volta, com modelos conferidos por setor, arma, mancha, F1 e F3 mortos e filtro no final.
+- `JogoNormal.RecomecoSmokeTest`: compra do corpo, sala seguinte, cano, morte, recomeço limpo e Continuar pelo save.
+
+**Fumaças antigas ajustadas ao visual novo:** `Etapa4_3a` e `Etapa4_3d` (esperavam a lâmina) e `Etapa4_7` (o Guarda andava porque o agente continuava ligado no cenário).
+
+**Falta:** a esposa do corredor final ainda é o boneco antigo. O desenho dela espera a resposta do dono. Um segundo jogo logo depois do final, com o filtro religado, foi conferido só na leitura do código.
+
+**Validação:** 715 testes EditMode; `ProvaArma.Rastro` igual; `JogoNormal.SmokeTest` com 28 salas, três chefões, final e créditos, sem erro e sem ajuda ao piloto; `JogoNormal.RecomecoSmokeTest`; `Etapa3_2`, `3_4`, `3_5`, `3_7c`, `4_1`, `4_1b`, `4_2`, `4_3`, `4_3a`, `4_3c`, `4_3d`, `4_4`, `4_7` (quatro vezes), `ArteA2a` e `ProvaArma`. Ainda não rodaram depois da troca as outras fumaças do perfil, `Etapa4_10` e as três dos chefões: são da próxima entrega.
+
+**No `.exe` novo:** aberto pelo menu com o piloto lutando por 2 min e meio (sete cargas de cena, até a sala 6), sem erro no registro; a foto mostra o herói branco, os inimigos com modelo e "Punhos" na tela. Quadros lentos na luta do chefão 1, com foco e sincronia, a 60 Hz: nenhum acima de 16,7 ms em 84 s, tanto no visual novo quanto no antigo (uma rodada de cada).
