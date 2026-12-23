@@ -1921,3 +1921,14 @@ Aceite do dono em 2026-12-23 ("Aceito os modelos"): as duas crianças e as cáps
 - **Conferência no `.exe`:** `-lr-teste final -lr-final-provar PASTA` (muda; fotos da sequência inteira) e, com `-lr-final-custo`, a medida. Montagem `CenaFinal.Montar` (com `-quit`; refaz só o corredor).
 - **Em aberto, do dono:** o que acontece com a esposa depois do botão. Hoje ela só fica parada, pedindo, até a memória 22 cobrir a tela.
 - **Validação final (2026-12-23):** 719 testes EditMode e todas as fumaças do perfil com saída 0, com o jogo normal intacto (`ProvaArma.Rastro`). No `.exe`, três rodadas seguidas mostraram a mancha bem visível; os dois atalhos do `LastResort-teste-final.zip` rodaram de uma pasta nova até gravar o ciclo, sem erro. Imagens em `docs/arte/final/` (`antes-e-depois.jpg` e `queda-do-filtro.gif`).
+
+## D-ARTE-12: o final novo, cápsulas em três andares, a esposa de joelhos e a arca explodindo (DECIDIDO, 2026-12-23)
+
+Resposta do dono: "Vamos co ma opção A." (pedido original dele: a esposa cai de joelhos, o lugar explode e o vazio em volta vira fileiras de cápsulas inclinadas com gente dormindo, "pra dar noção de quantas vidas ele destruiu apertando esse botão").
+
+- **Cápsulas:** três andares dos dois lados do corredor, 78 no total: 7 com pessoa nítida perto dela (4 atrás, 3 na frente) e 71 genéricas, de vidro fosco com luz. Do lado de trás os andares sobem; do lado da câmera eles descem abaixo do piso, para não tapar o jogador, ela nem o botão. As imagens usam cerca de 22° de inclinação, que se lê pouco: testar mais. Caminho, botão, crianças (nas cápsulas em pé já aceitas) e textos não mudam. Pranchas: `docs/arte/conceito/17-final-tres-andares.jpg` e `17-final-capsula.jpg`.
+- **Antes do botão:** tudo frio e azul, cápsulas como caixas congeladas, ninguém visível, ela só uma sombra.
+- **Depois do botão (cerca de 14 s):** 0 a 3 s o filtro cai e as fileiras aparecem; 3 a 5 s primeiro tremor, ela cai de joelhos, a câmera aproxima um pouco; 5 a 8,5 s "Missão cumprida." e a Voz se cala; 8,5 a 14 s as explosões chegam perto e as fileiras se apagam das pontas para o centro; aos 14 s o som corta e vem a última memória. Ao fechar: clarão curto, preto, créditos. Nenhuma morte é mostrada.
+- **Três entregas:** (1) maquete cinza no jogo, sem gasto, que o dono olha; (2) modelos e a queda de joelhos, até US$ 3,21, **só depois do ok dele na maquete**, e ele vê tudo antes de entrar no jogo; (3) montagem no jogo, com o final de hoje guardado.
+- **Se ficar pesado ou estranho:** cortar primeiro as que mal aparecem; plano reserva é três andares atrás e uma fileira na frente (52 cápsulas).
+- Fecha o ponto em aberto da D-ARTE-10 e da seção "Cena final" (o que acontece com a esposa depois do botão).
