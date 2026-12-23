@@ -1905,3 +1905,19 @@ Só a sala "Corredor de contêineres", só no atalho `-lr-teste cenario`. Nada g
 Também pronto, à espera do olhar do dono e fora do jogo: crianças, cápsulas e peças do corredor final (commit `a763069`, imagem `docs/arte/modelos/final-corredor.jpg`).
 
 **Validação:** 715 testes EditMode; `ProvaArma.Rastro` igual; todas as fumaças do perfil (visual novo, jogo normal, três chefões e etapas 0 a 4.11) e `SalaTeste.SmokeTest` (3 salas com o piloto, sem ajuda e sem erro).
+
+## Cena final na Unity: corredor, esposa e crianças (2026-12-23)
+
+Aceite do dono em 2026-12-23 ("Aceito os modelos"): as duas crianças e as cápsulas, como estão. A cena segue a imagem aprovada da D-ARTE-10 (opção A) e já está no jogo normal.
+
+- **Sequência igual à da história:** memória 21, botão (E ou X), queda do filtro, "Missão cumprida.", memória 22, créditos, menu, save. Nenhum texto, regra ou número de combate mudou.
+- **Antes do botão:** luz fria, a esposa é só sombra com a mão estendida, botão aceso, nenhuma cápsula nem criança. **Depois:** luz âmbar, ela aparece como é, as crianças dormem nas cápsulas e o botão apaga. As cápsulas surgem num apagão breve no começo da queda, para ninguém ver peça brotar do chão.
+- **O corredor antigo continua no mesmo prefab.** A camada nova (`Room/FinalScenery`) entra por cima quando o visual novo está ligado; `-lr-visual-antigo` mostra o final de antes.
+- **Jogo parado, gente viva:** na queda e nos créditos o tempo do jogo é zero, então a respiração da esposa e das crianças corre em tempo real.
+- **Esposa e crianças não podem ser feridas:** não têm `Combatant`. As cápsulas não tapam o botão na câmera do jogo nem prendem o jogador (testes em `FinalTests`).
+- **Sangue:** só no herói e em poucos pingos no chão, onde ele está quando o filtro cai; nada nela, nas crianças nem perto das cápsulas. No corredor a mancha da roupa fica sempre cheia: no jogo ela enche com 40 mortes, e o atalho de teste, que começa sem nenhuma, mostrava uma roupa quase limpa. O lugar da mancha continua sorteado por tentativa, então em algumas ela aparece menos deste ângulo.
+- **Brilho do chão (0 a 255, meta 53 a 128), antes e depois da queda:** perto do botão 73 e 140; meio 95 e 116; perto da esposa 125 e 101; frente 94 e 89. Só o ponto ao lado do botão passa um pouco da meta depois da queda, e o herói continua legível ali.
+- **Custo no `.exe` (duas rodadas, 1920x1080):** antes do botão 1,34 ms por quadro contra 1,11 a 1,19 do final antigo; depois da queda 1,33 a 1,42 contra 1,04 a 1,09. No pior 1%, no máximo 2,06 ms. Folga grande para 60 quadros por segundo (16,7 ms).
+- **Conferência no `.exe`:** `-lr-teste final -lr-final-provar PASTA` (muda; fotos da sequência inteira) e, com `-lr-final-custo`, a medida. Montagem `CenaFinal.Montar` (com `-quit`; refaz só o corredor).
+- **Em aberto, do dono:** o que acontece com a esposa depois do botão. Hoje ela só fica parada, pedindo, até a memória 22 cobrir a tela.
+- **Validação final (2026-12-23):** 719 testes EditMode e todas as fumaças do perfil com saída 0, com o jogo normal intacto (`ProvaArma.Rastro`). No `.exe`, três rodadas seguidas mostraram a mancha bem visível; os dois atalhos do `LastResort-teste-final.zip` rodaram de uma pasta nova até gravar o ciclo, sem erro. Imagens em `docs/arte/final/` (`antes-e-depois.jpg` e `queda-do-filtro.gif`).

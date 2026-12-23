@@ -1,4 +1,5 @@
 using LastResort.Feedback;
+using LastResort.Style;
 using UnityEngine;
 
 namespace LastResort.Room
@@ -27,6 +28,9 @@ namespace LastResort.Room
         [SerializeField] private Color filterLight = new Color(0.55f, 0.85f, 1f);
         [SerializeField] private Color revealLight = new Color(1f, 0.72f, 0.5f);
 
+        [Tooltip("Corredor, esposa, crianças e cápsulas com modelo. Vazio ou visual antigo: valem as formas acima.")]
+        [SerializeField] private FinalScenery scenery;
+
         AudioSource noise;
         float[] baseIntensity;
         Vector3 wifeHome;
@@ -40,11 +44,12 @@ namespace LastResort.Room
         public float Reveal => reveal;
         /// <summary>A esposa está feia no material de pessoa (não é mais silhueta).</summary>
         public bool WifeIsHuman { get; private set; }
-        public bool FaceVisible => face != null && face.gameObject.activeSelf;
+        public bool FaceVisible => scenery != null ? scenery.WifeShown : face != null && face.gameObject.activeSelf;
         public int CapsulesVisible
         {
             get
             {
+                if (scenery != null) return scenery.CapsulesVisible;
                 int count = 0;
                 foreach (var capsule in capsules) if (capsule != null && capsule.activeSelf) count++;
                 return count;
@@ -53,6 +58,7 @@ namespace LastResort.Room
 
         void Awake()
         {
+            ChooseLook();
             if (wife != null) wifeHome = wife.localPosition;
             baseIntensity = new float[lights.Length];
             for (int i = 0; i < lights.Length; i++) baseIntensity[i] = lights[i] != null ? lights[i].intensity : 0f;
@@ -70,12 +76,39 @@ namespace LastResort.Room
             }
         }
 
+        /// <summary>Visual novo: some o corredor de formas e entram o cenário e as pessoas. As paredes invisíveis ficam.</summary>
+        void ChooseLook()
+        {
+            if (scenery == null) return;
+            if (!ArtProof.Enabled)
+            {
+                scenery.gameObject.SetActive(false);
+                scenery = null;
+                return;
+            }
+            foreach (var part in GetComponentsInChildren<Renderer>(true))
+                if (!part.transform.IsChildOf(scenery.transform)) part.enabled = false;
+            foreach (var light in GetComponentsInChildren<Light>(true))
+                if (!light.transform.IsChildOf(scenery.transform)) light.enabled = false;
+            foreach (var old in new[] { wife, button })
+                foreach (var hit in old.GetComponentsInChildren<Collider>(true)) hit.enabled = false;
+            scenery.gameObject.SetActive(true);
+            wife = scenery.Wife;
+            button = scenery.Button;
+            wifeParts = new Renderer[0];
+            capsules = new GameObject[0];
+            lights = new Light[0];
+            face = null;
+            faceSprite = null;
+            buttonGlow = null;
+        }
+
         void Update()
         {
             if (wife == null) return;
             if (listener == null && Camera.main != null) listener = Camera.main.transform;
             // A esposa treme (o ruído do filtro) até o filtro cair; depois fica parada, chorando.
-            float shake = reveal > 0f ? 0f : 0.045f;
+            float shake = reveal > 0f || scenery != null ? 0f : 0.045f; // com modelo, quem oscila é a pose
             wife.localPosition = wifeHome + new Vector3(Random.Range(-shake, shake), 0f, Random.Range(-shake, shake));
             if (noise != null)
             {
@@ -89,6 +122,7 @@ namespace LastResort.Room
         public void SetReveal(float amount)
         {
             reveal = Mathf.Clamp01(amount);
+            if (scenery != null) scenery.SetReveal(reveal);
             if (reveal > 0f && !WifeIsHuman)
             {
                 WifeIsHuman = true;

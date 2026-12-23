@@ -25,7 +25,7 @@ namespace LastResort.EditorTools
         public const string CivilController = CivilFolder + "/Civil.controller";
         public const string StrikeParameter = "TempoGolpe";
 
-        static readonly string[] Loops = { "parado", "hesitar", "correr" };
+        static readonly string[] Loops = { "parado", "hesitar", "correr", "pedindo" };
 
         [MenuItem("LastResort/Arte A1/Importar o Civil")]
         public static void ImportCivil()

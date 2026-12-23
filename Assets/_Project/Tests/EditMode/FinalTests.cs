@@ -1,6 +1,9 @@
 using System.IO;
 using LastResort.Core;
+using LastResort.Combat;
+using LastResort.Room;
 using NUnit.Framework;
+using UnityEditor;
 using UnityEngine;
 
 namespace LastResort.Tests
@@ -126,6 +129,76 @@ namespace LastResort.Tests
             {
                 foreach (var f in Directory.GetFiles(Path.GetTempPath(), Path.GetFileName(path) + "*")) File.Delete(f);
                 if (File.Exists(path)) File.Delete(path);
+            }
+        }
+
+        // ---- Corredor novo (D-ARTE-10): camada por cima do antigo, escolhida ao abrir ----
+
+        const string CorridorPath = "Assets/_Project/Salas/Final/Corredor.prefab";
+
+        static FinalScenery Scenery()
+        {
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CorridorPath);
+            Assert.IsNotNull(prefab, CorridorPath);
+            var scenery = prefab.GetComponentInChildren<FinalScenery>(true);
+            Assert.IsNotNull(scenery, "o corredor não tem o cenário novo");
+            return scenery;
+        }
+
+        static Transform Part(string name)
+        {
+            foreach (var t in Scenery().GetComponentsInChildren<Transform>(true)) if (t.name == name) return t;
+            Assert.Fail("Falta a peça " + name);
+            return null;
+        }
+
+        static float Flat(Vector3 a, Vector3 b) => Vector2.Distance(new Vector2(a.x, a.z), new Vector2(b.x, b.z));
+
+        [Test]
+        public void TheNewCorridorSleepsInThePrefabAndNobodyThereCanBeHurt()
+        {
+            Assert.IsFalse(Scenery().gameObject.activeSelf, "com -lr-visual-antigo o corredor antigo abre sozinho");
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CorridorPath);
+            Assert.IsEmpty(prefab.GetComponentsInChildren<Combatant>(true));
+        }
+
+        [Test]
+        public void TheCapsulesNeverCoverTheButtonNorHoldThePlayer()
+        {
+            var button = Part("Botao").position;
+            // Câmera fixa a 45 graus: o que fica entre ela e o botão está na direção (-1, -1) do chão.
+            var toCamera = new Vector2(-1f, -1f).normalized;
+            foreach (var name in new[] { "Capsula (Menino)", "Capsula (Menina)" })
+            {
+                var at = Part(name).position;
+                Assert.Greater(Flat(at, button), 2.6f, name + ": sem espaço para andar em volta do botão");
+                var offset = new Vector2(at.x - button.x, at.z - button.z);
+                float side = Mathf.Abs(offset.x * toCamera.y - offset.y * toCamera.x);
+                Assert.Greater(side, 1.2f, name + " fica na frente do botão");
+            }
+            Assert.Greater(Flat(Part("Capsula (Menino)").position, Part("Capsula (Menina)").position), 3f, "o jogador não passa entre as cápsulas");
+        }
+
+        [Test]
+        public void TheBloodStaysAwayFromTheFamily()
+        {
+            foreach (var stain in new[] { "Mancha A", "Mancha B", "Pingos" })
+                foreach (var person in new[] { "Esposa", "Capsula (Menino)", "Capsula (Menina)" })
+                    Assert.Greater(Flat(Part(stain).position, Part(person).position), 2f, stain + " perto de " + person);
+        }
+
+        [Test]
+        public void TheFamilyBreathesWhileTheGameIsStopped()
+        {
+            var animators = Scenery().GetComponentsInChildren<Animator>(true);
+            Assert.AreEqual(3, animators.Length, "esposa, menino e menina");
+            foreach (var animator in animators)
+            {
+                Assert.AreEqual(AnimatorUpdateMode.UnscaledTime, animator.updateMode, animator.name);
+                Assert.AreEqual(AnimatorCullingMode.AlwaysAnimate, animator.cullingMode, animator.name);
+                Assert.IsNotNull(animator.runtimeAnimatorController, animator.name);
+                foreach (var clip in animator.runtimeAnimatorController.animationClips)
+                    if (clip.name != "chegada") Assert.IsTrue(clip.isLooping, clip.name); // a chegada é um gesto só
             }
         }
     }

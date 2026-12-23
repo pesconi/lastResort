@@ -126,7 +126,7 @@ namespace LastResort.EditorTools
             return ps;
         }
 
-        static Renderer GroundGlow(Transform parent)
+        internal static Renderer GroundGlow(Transform parent)
         {
             var quad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             Object.DestroyImmediate(quad.GetComponent<Collider>());
@@ -145,7 +145,7 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>Fiapos longos que nascem na pele da sombra, ficam para trás quando ela anda e sobem devagar.</summary>
-        static ParticleSystem Smoke(Transform parent, SkinnedMeshRenderer skin)
+        internal static ParticleSystem Smoke(Transform parent, SkinnedMeshRenderer skin)
         {
             string texture = SmokeFolder + "/Fiapos.png";
             var importer = (TextureImporter)AssetImporter.GetAtPath(texture);

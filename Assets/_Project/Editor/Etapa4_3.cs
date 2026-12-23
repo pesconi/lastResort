@@ -36,7 +36,7 @@ namespace LastResort.EditorTools
         }
 
         /// <summary>O corredor: duas paredes, a esposa (sombra), o botão, as cápsulas dos filhos e luzes. Salvo como prefab.</summary>
-        static RoomLayout BuildCorridor()
+        internal static RoomLayout BuildCorridor()
         {
             Etapa3.EnsureFolder(FinalDir);
             var trim = Etapa3.LoadMat("Estrutura");
@@ -140,7 +140,7 @@ namespace LastResort.EditorTools
             var room = root.AddComponent<FinalRoom>();
             Etapa3.Set(room, ("wife", wife), ("button", button), ("wifeParts", parts.ToArray()), ("filtered", silhouette), ("human", human),
                 ("buttonGlow", glow), ("face", faceGo.transform), ("faceSprite", faceSprite),
-                ("capsules", capsules.ToArray()), ("lights", lights.ToArray()));
+                ("capsules", capsules.ToArray()), ("lights", lights.ToArray()), ("scenery", CenaFinal.Build(t)));
 
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, FinalDir + "/Corredor.prefab").GetComponent<RoomLayout>();
             Object.DestroyImmediate(root);
@@ -181,6 +181,7 @@ namespace LastResort.EditorTools
             bool done = false, spoke = false, silenced = false, sawCredits = false;
 
             var seenMemories = new List<int>();
+            float breathAt = -1f, breath = 0f, moved = 0f;
 
             SmokeRunner.Run(Etapa3_5.MenuScenePath, "Etapa4_3", int.MaxValue, (frame, errors) =>
             {
@@ -249,6 +250,7 @@ namespace LastResort.EditorTools
                             if (LastResort.Combat.CombatantRegistry.TryGet(hit, out _) && hit.GetComponentInParent<PlayerController>() == null)
                                 errors.Add("Há combatente perto da esposa: " + hit.name);
                         if (room.FaceVisible || room.CapsulesVisible != 0 || room.WifeIsHuman) errors.Add("O filtro já estava caído no começo");
+                        if ((room.GetComponentInChildren<FinalScenery>() != null) != ArtProof.Enabled) errors.Add("O corredor não abriu com o visual pedido");
                         if (final.PressButton()) errors.Add("O botão disparou antes da esposa");
                         // Diante da esposa: toca a memória 21.
                         Etapa3_4.Teleport(player, room.Wife.position - Vector3.forward * 3.5f);
@@ -286,11 +288,18 @@ namespace LastResort.EditorTools
                             if (!StoryState.Progress.FirstCycleCompleted) errors.Add("Save não foi marcado ao apertar o botão");
                             if (voice != null && voice.Current != null && voice.Current.text == FinalScene.VoiceText) spoke = true;
                             if (spoke && voice.Current == null) silenced = true;
+                            if (ArtProof.Enabled && r.Reveal >= 1f)
+                            {
+                                if (Time.timeScale != 0f) errors.Add("O jogo não parou na revelação");
+                                if (breathAt < 0f) { breathAt = now; breath = Pose(r); }
+                                else moved = Mathf.Max(moved, Mathf.Abs(Pose(r) - breath));
+                            }
                             if (r.Reveal >= 1f && (!r.WifeIsHuman || !r.FaceVisible || r.CapsulesVisible != 2)) errors.Add("Filtro caído sem rosto, pessoa ou cápsulas");
                             if (final.Sequence.Stage == FinalStage.FinalMemory)
                             {
                                 if (!spoke) errors.Add("A Voz não disse \"missão cumprida\"");
                                 if (!silenced) errors.Add("A Voz não se calou");
+                                if (ArtProof.Enabled && moved < 0.01f) errors.Add("As crianças não respiram com o jogo parado");
                                 step = Step.FinalMemory;
                                 stepStart = now;
                             }
@@ -346,9 +355,21 @@ namespace LastResort.EditorTools
                 Finish(errors);
             }, null);
 
+            // Soma dos giros dos ossos das crianças: muda enquanto elas respiram.
+            float Pose(FinalRoom room)
+            {
+                float sum = 0f;
+                foreach (var animator in room.GetComponentsInChildren<Animator>())
+                    if (animator.transform.parent.name.StartsWith("Menin"))
+                        foreach (var bone in animator.GetComponentsInChildren<Transform>())
+                            sum += Quaternion.Angle(Quaternion.identity, bone.localRotation) + bone.localPosition.sqrMagnitude * 100f;
+                return sum;
+            }
+
             void Finish(List<string> errors)
             {
                 done = true;
+                Debug.Log("[Etapa4_3] Visual " + (ArtProof.Enabled ? "novo" : "antigo") + ", respiração " + moved.ToString("0.00"));
                 Debug.Log("[Etapa4_3] Memórias vistas: " + string.Join(",", seenMemories));
                 Debug.Log("[Etapa4_3] Erros: " + errors.Count);
                 foreach (var e in errors) Debug.Log("[Etapa4_3] " + e);
