@@ -1947,3 +1947,17 @@ Só no atalho `-lr-teste maquete`, que começa direto no corredor. O jogo normal
 - **Conferência:** fumaça `MaqueteFinal.SmokeTest`, capturas `MaqueteFinal.Capturas` (sem `-quit`), prova no `.exe` por `-lr-teste maquete -lr-final-provar PASTA` (muda; `-lr-final-custo` mede).
 - **Fumaça `JogoNormal` com sorte no meio:** falhou uma vez no lote ("O jogador nunca pegou o cano do Civil", 29 salas só de punhos) e passou nas duas repetições seguidas, sem mudança no código (0 erros; cano em 52086 e 60775 quadros). Causa provável, não provada: o piloto não procura o cano, só o pega se ele cair no caminho até a porta. A checagem não foi afrouxada; fazer o piloto buscar o cano fica para depois.
 - **Aguardando o dono:** jogar o `LastResort-teste-maquete-final.zip` e responder as 5 perguntas. A entrega 2 (modelos, até US$ 3,21) só começa depois do ok dele.
+
+## Modelos do final novo (entrega 2 da D-ARTE-12), 2026-12-23
+
+O dono aprovou a maquete a 35° em 2026-12-23 ("Aprovo, pode abrir"). Esta entrega fez os modelos no Blender, **fora do jogo**: `Assets/` não mudou e nada foi testado na Unity. Imagens em `docs/arte/modelos/`: `final-capsulas.jpg`, `final-conjunto.jpg`, `esposa-queda.gif` e `esposa-queda.jpg`. Peças, medidas e modo de importar no `LEIA-ME.txt` de `C:\Projects\lastResort-builds\arte\final` (seção "Final novo").
+
+- **Cápsula deitada, uma malha e três materiais:** vidro claro (7, com leito e pessoa), fosco com vulto pintado na tampa e apagada. Só as 7 claras são transparentes, para poupar a placa. Clara com 2.597 triângulos, as outras com 2.121.
+- **Todas com os pés para o mesmo lado:** o mesmo módulo serve à frente e atrás. A estante não inclina, só a cápsula.
+- **Três adultos, sete pessoas:** muda a textura (pele e cabelo). Quatro ossos, só respiram. Roupa e pose repetem.
+- **Peso medido no Blender:** 240.122 triângulos nas 78 cápsulas e estantes, mais 54.660 nas sete pessoas: 294.782. Não é medida de custo no jogo.
+- **Queda da esposa:** clipe `queda` de 2,2 s e pose `joelhos` de 4 s em laço: sentada sobre as pernas, uma mão no chão, a outra estendida para a cápsula do menino. Rosto, roupa e forma iguais aos aceitos; mudaram só os pesos de 476 vértices do colo e do pescoço, que esticavam na queda. A entrega 3 precisa usar a malha de `Esposa_Queda.fbx`.
+- **Conferência:** pontos de apoio a no máximo 3 mm do chão, mão de apoio a até 1 cm, laços e emendas sem salto visível (até 4 mm), arquivo exportado reaberto e comparado, imagens olhadas de perto e na câmera do jogo.
+- **Gasto:** US$ 1,75 de US$ 3,21 (folhas dos adultos 0,25, três modelos no Tripo 1,50).
+- **Falta medir na entrega 3:** custo do vidro no `.exe`, luz e encaixe na sala. Se pesar, sai primeiro o terceiro andar de trás.
+- **Aguardando o dono:** olhar as imagens e dizer se as cápsulas, as pessoas e a queda podem entrar no jogo. A entrega 3 (montagem, explosões e sons) só começa depois disso.
