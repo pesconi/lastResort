@@ -1961,3 +1961,13 @@ O dono aprovou a maquete a 35° em 2026-12-23 ("Aprovo, pode abrir"). Esta entre
 - **Gasto:** US$ 1,75 de US$ 3,21 (folhas dos adultos 0,25, três modelos no Tripo 1,50).
 - **Falta medir na entrega 3:** custo do vidro no `.exe`, luz e encaixe na sala. Se pesar, sai primeiro o terceiro andar de trás.
 - **Aguardando o dono:** olhar as imagens e dizer se as cápsulas, as pessoas e a queda podem entrar no jogo. A entrega 3 (montagem, explosões e sons) só começa depois disso.
+
+## Braço da esposa corrigido e homem grisalho (entrega 3 da D-ARTE-12, etapa 1), 2026-12-23
+
+O dono viu os modelos e respondeu: "Pode usar até o ultimo token, na animação da esposa o braço dela ficou ao contrário quando ela cai de joelho." Com isso, a montagem no jogo está liberada. Antes e depois em `docs/arte/modelos/esposa-braco.jpg`; animação em `esposa-queda.gif`.
+
+- **Causa medida:** o antebraço da mão estendida estava torcido em 147° a 162° (uma pessoa faz cerca de 90°), de 0,5 s até o fim e em todo o laço `joelhos`. A mão de apoio girava pelo lado errado, com saltos de até 30,9° por quadro.
+- **Correção:** só as poses mudaram. A mão estendida termina com 5° de torção e a palma voltada para a cápsula do menino; o braço de apoio fica quase reto, com a palma no chão. Maior salto: 14° por quadro. Arquivo exportado reaberto e igual ao original em ossos, triângulos e duração.
+- **Conferência:** todos os quadros medidos e um revisor independente, sem saber a conclusão, não achou articulação ao contrário. Ele apontou detalhes leves, aceitos: joelhos já dobrados nos primeiros quadros, ombro do casaco alto no meio da queda, mão estendida um pouco em garra vista de cima.
+- **Homens parecidos:** um dos dois de cabeça raspada ganhou barba e sobrancelhas grisalhas. Sem gasto. Escurecer a pele do outro foi testado e descartado (ficava manchado).
+- **Falta:** conferir o braço depois da importação na Unity, na montagem (etapa 2).
