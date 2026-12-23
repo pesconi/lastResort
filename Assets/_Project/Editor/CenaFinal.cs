@@ -18,9 +18,9 @@ namespace LastResort.EditorTools
     /// </summary>
     public static class CenaFinal
     {
-        const string Folder = "Assets/_Project/Arte/Final";
-        const string Scenery = "Assets/_Project/Arte/Cenario";
-        const string Source = "C:/Projects/lastResort-builds/arte";
+        internal const string Folder = "Assets/_Project/Arte/Final";
+        internal const string Scenery = "Assets/_Project/Arte/Cenario";
+        internal const string Source = "C:/Projects/lastResort-builds/arte";
         const float Half = 9.3f;
 
         static readonly string[] Pieces = { "Botao", "Capsula", "MuretaAlta_A", "MuretaAlta_B", "MuretaBaixa" };
@@ -46,11 +46,12 @@ namespace LastResort.EditorTools
                 Bring("final/tex/" + texture + ".png");
             Bring("esposa/modelo/Esposa.fbx");
             Bring("esposa/modelo/Esposa_Cor.png");
+            FinalNovo.BringAll();
             AssetDatabase.Refresh();
             foreach (string path in Directory.GetFiles(Folder, "*.png")) ImportTexture(path.Replace('\\', '/'));
         }
 
-        static void Bring(string relative)
+        internal static void Bring(string relative)
         {
             string from = Source + "/" + relative, to = Folder + "/" + Path.GetFileName(relative);
             if (!File.Exists(from)) return; // os originais ficam fora do repositório; a cópia importada basta
@@ -59,7 +60,7 @@ namespace LastResort.EditorTools
             if (!b.Exists || a.Length != b.Length || a.LastWriteTimeUtc != b.LastWriteTimeUtc) File.Copy(from, to, true);
         }
 
-        static void ImportTexture(string path)
+        internal static void ImportTexture(string path)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(path);
             bool alpha = path.EndsWith("Vidro.png") || path.EndsWith("Sangue.png");
@@ -95,7 +96,7 @@ namespace LastResort.EditorTools
             importer.SaveAndReimport();
         }
 
-        static AnimatorController ImportKid(string name)
+        internal static AnimatorController ImportKid(string name)
         {
             string path = Folder + "/" + name + ".fbx";
             var importer = (ModelImporter)AssetImporter.GetAtPath(path);
@@ -122,13 +123,20 @@ namespace LastResort.EditorTools
             if (controller == null) controller = AnimatorController.CreateAnimatorControllerAtPath(path);
             var machine = controller.layers[0].stateMachine;
             foreach (var old in machine.states.ToArray()) machine.RemoveState(old.state);
+            Chain(controller, model, clips);
+            return controller;
+        }
+
+        static void Chain(AnimatorController controller, string model, params string[] clips)
+        {
+            var machine = controller.layers[0].stateMachine;
             var all = AssetDatabase.LoadAllAssetsAtPath(model).OfType<AnimationClip>().ToArray();
             AnimatorState before = null;
             foreach (string clip in clips)
             {
                 var state = machine.AddState(clip);
                 state.motion = all.First(c => c.name == clip);
-                if (before == null) machine.defaultState = state;
+                if (before == null) { if (machine.states.Length == 1) machine.defaultState = state; }
                 else
                 {
                     var next = before.AddTransition(state);
@@ -139,14 +147,13 @@ namespace LastResort.EditorTools
                 before = state;
             }
             EditorUtility.SetDirty(controller);
-            return controller;
         }
 
         // ================================================================== Materiais
 
-        static Texture2D Tex(string path) => path == null ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        internal static Texture2D Tex(string path) => path == null ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(path);
 
-        static Material Lit(string name, string texture, float smoothness = 0.12f)
+        internal static Material Lit(string name, string texture, float smoothness = 0.12f)
         {
             string path = Folder + "/" + name + ".mat";
             var material = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -163,7 +170,7 @@ namespace LastResort.EditorTools
             return material;
         }
 
-        static Material Glow(string name, string texture, Color glow, string map = null, float smoothness = 0.12f)
+        internal static Material Glow(string name, string texture, Color glow, string map = null, float smoothness = 0.12f)
         {
             var material = Lit(name, texture, smoothness);
             material.EnableKeyword("_EMISSION");
@@ -173,7 +180,7 @@ namespace LastResort.EditorTools
             return material;
         }
 
-        static Material Clear(string name, string texture, float smoothness, int queue)
+        internal static Material Clear(string name, string texture, float smoothness, int queue)
         {
             var material = Lit(name, texture, smoothness);
             material.SetFloat("_Surface", 1f);
@@ -306,6 +313,7 @@ namespace LastResort.EditorTools
                 item.FindPropertyRelative("powerAfter").floatValue = lights[i].powerAfter;
             }
             so.ApplyModifiedPropertiesWithoutUndo();
+            FinalNovo.Build(t, floor);
             return scenery;
         }
 
@@ -333,6 +341,10 @@ namespace LastResort.EditorTools
             string model = Folder + "/Esposa.fbx";
             ArteA1.ImportCharacter(model, Folder + "/Esposa.mask");
             var controller = Controller("Esposa", model, "chegada", "pedindo");
+            // O corpo vem do arquivo da queda (mesma malha e mesmos ossos); os dois clipes de pé continuam vindo do primeiro.
+            model = Folder + "/Esposa_Queda.fbx";
+            ArteA1.ImportCharacter(model, Folder + "/Esposa_Queda.mask");
+            Chain(controller, model, "queda", "joelhos");
             var material = ArteA1.PersonMaterial(Folder + "/Esposa.mat", Folder + "/Esposa_Cor.png", true);
             material.SetVector("_OlhoE", new Vector4(-0.035f, 1.552f, 0.115f, 0f));
             material.SetVector("_OlhoD", new Vector4(0.035f, 1.552f, 0.115f, 0f));
@@ -366,7 +378,7 @@ namespace LastResort.EditorTools
                 skin.sharedMaterials = skin.sharedMaterials.Select(_ => material).ToArray();
         }
 
-        static Animator Unscaled(GameObject body, AnimatorController controller)
+        internal static Animator Unscaled(GameObject body, AnimatorController controller)
         {
             var animator = body.GetComponent<Animator>();
             animator.runtimeAnimatorController = controller;
@@ -376,7 +388,7 @@ namespace LastResort.EditorTools
             return animator;
         }
 
-        static Transform Holder(Transform parent, string name, Vector3 at, float turn)
+        internal static Transform Holder(Transform parent, string name, Vector3 at, float turn)
         {
             var holder = new GameObject(name).transform;
             holder.SetParent(parent, false);
@@ -392,14 +404,14 @@ namespace LastResort.EditorTools
             body.center = new Vector3(0f, height / 2f, 0f);
         }
 
-        static GameObject Put(string model, Transform parent, Vector3 at, float turn)
+        internal static GameObject Put(string model, Transform parent, Vector3 at, float turn)
         {
             var piece = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(model), parent);
             piece.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0f, turn, 0f));
             return piece;
         }
 
-        static FinalScenery.LightTint Point(Transform parent, string name, Vector3 at, float range, Color before, Color after, float powerBefore, float powerAfter)
+        internal static FinalScenery.LightTint Point(Transform parent, string name, Vector3 at, float range, Color before, Color after, float powerBefore, float powerAfter)
         {
             var light = new GameObject(name).AddComponent<Light>();
             light.transform.SetParent(parent, false);
@@ -413,7 +425,7 @@ namespace LastResort.EditorTools
             return new FinalScenery.LightTint { light = light, before = before, after = after, powerBefore = powerBefore, powerAfter = powerAfter };
         }
 
-        static Transform Flat(Transform parent, string name, Vector3 at, Vector2 size, float turn, Material material, float repeat)
+        internal static Transform Flat(Transform parent, string name, Vector3 at, Vector2 size, float turn, Material material, float repeat)
         {
             var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
             go.transform.SetParent(parent, false);
@@ -426,7 +438,7 @@ namespace LastResort.EditorTools
             return go.transform;
         }
 
-        static Mesh Plane(float repeat)
+        internal static Mesh Plane(float repeat)
         {
             string path = Folder + "/Plano" + repeat.ToString("0") + ".asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);

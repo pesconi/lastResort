@@ -126,17 +126,23 @@ namespace LastResort.Room
                     float fall = Mathf.Clamp01(since / RevealSeconds);
                     if (filterVolume != null) filterVolume.weight = filterBase * (1f - fall);
                     revealVolume.weight = fall;
-                    if (!voiceSpoken && since >= RevealSeconds * 0.6f)
+                    // No final novo a cena tem outro relógio (FinalTimeline); no de antes, os tempos de sempre.
+                    var shelves = FinalShelves.Instance;
+                    if (shelves != null) shelves.Play(since);
+                    float voiceAt = shelves != null ? FinalTimeline.VoiceAt : RevealSeconds * 0.6f;
+                    float silenceAt = voiceAt + VoiceSeconds;
+                    float endAt = shelves != null ? FinalTimeline.EndAt : silenceAt + SilenceSeconds;
+                    if (!voiceSpoken && since >= voiceAt)
                     {
                         voiceSpoken = true;
                         if (voice != null) voice.SayText(VoiceText, VoiceSeconds);
                     }
-                    if (!silenced && since >= RevealSeconds * 0.6f + VoiceSeconds)
+                    if (!silenced && since >= silenceAt)
                     {
                         silenced = true;
                         if (voice != null) voice.Silence();
                     }
-                    if (since >= RevealSeconds * 0.6f + VoiceSeconds + SilenceSeconds && Sequence.RevealFinished())
+                    if (since >= endAt && Sequence.RevealFinished())
                     {
                         stageStart = Time.unscaledTime;
                         StoryState.Progress.Unlock(StoryProgress.FinalMemory);
@@ -191,6 +197,13 @@ namespace LastResort.Room
             GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
             GUI.color = previous;
             float since = Time.unscaledTime - stageStart;
+            float flash = FinalShelves.Instance != null ? FinalTimeline.Flash(since) : 0f;
+            if (flash > 0f)
+            {
+                GUI.color = new Color(1f, 0.93f, 0.82f, flash);
+                GUI.DrawTexture(new Rect(0, 0, Screen.width, Screen.height), Texture2D.whiteTexture);
+                GUI.color = previous;
+            }
             float y = Screen.height * 1.05f - since * (Screen.height * 1.5f / CreditsSeconds);
             for (int i = 0; i < Credits.Length; i++)
                 GUI.Label(new Rect(0, y + i * 54f, Screen.width, 50), Credits[i], i == 0 || i == 4 ? big : small);

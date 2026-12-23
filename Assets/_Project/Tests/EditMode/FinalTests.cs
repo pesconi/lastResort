@@ -191,14 +191,14 @@ namespace LastResort.Tests
         public void TheFamilyBreathesWhileTheGameIsStopped()
         {
             var animators = Scenery().GetComponentsInChildren<Animator>(true);
-            Assert.AreEqual(3, animators.Length, "esposa, menino e menina");
+            Assert.AreEqual(3 + NearPeople, animators.Length, "esposa, menino, menina e quem dorme nas cápsulas de perto");
             foreach (var animator in animators)
             {
                 Assert.AreEqual(AnimatorUpdateMode.UnscaledTime, animator.updateMode, animator.name);
                 Assert.AreEqual(AnimatorCullingMode.AlwaysAnimate, animator.cullingMode, animator.name);
                 Assert.IsNotNull(animator.runtimeAnimatorController, animator.name);
                 foreach (var clip in animator.runtimeAnimatorController.animationClips)
-                    if (clip.name != "chegada") Assert.IsTrue(clip.isLooping, clip.name); // a chegada é um gesto só
+                    if (clip.name != "chegada" && clip.name != "queda") Assert.IsTrue(clip.isLooping, clip.name); // gestos de uma vez só
             }
         }
 
@@ -234,6 +234,113 @@ namespace LastResort.Tests
                     Assert.Greater(back.y, FinalMock.Foot(false, tier - 1, tilt).y);
                     Assert.Less(front.y, FinalMock.Foot(true, tier - 1, tilt).y);
                 }
+        }
+
+        const int NearPeople = 7;
+
+        static FinalShelves Shelves()
+        {
+            var shelves = Scenery().GetComponentsInChildren<FinalShelves>(true);
+            Assert.AreEqual(1, shelves.Length, "a estante do final novo");
+            return shelves[0];
+        }
+
+        [Test]
+        public void TheNewEndingHasSeventyEightCapsulesAndSevenPeopleUpClose()
+        {
+            var shelves = Shelves();
+            Assert.IsFalse(shelves.gameObject.activeSelf, "com -lr-final-antigo o final de antes abre sozinho");
+            Assert.AreEqual(78, shelves.Pods.Count);
+            int near = 0;
+            foreach (var pod in shelves.Pods)
+            {
+                Assert.IsTrue(pod.column >= 0 && pod.column < FinalTimeline.Columns, "coluna " + pod.column);
+                Assert.IsTrue(pod.tier >= 0 && pod.tier < 3, "andar " + pod.tier);
+                Assert.IsNotNull(pod.lid);
+                if (!pod.near) continue;
+                near++;
+                Assert.IsNotNull(pod.inside, "cápsula de perto sem ninguém");
+                Assert.IsFalse(pod.inside.activeSelf, "ninguém aparece antes do botão");
+                Assert.IsFalse(float.IsInfinity(FinalTimeline.OffAt(pod.column)) && pod.dead);
+            }
+            Assert.AreEqual(NearPeople, near);
+            Assert.IsEmpty(shelves.GetComponentsInChildren<Collider>(true), "a estante não pode prender o jogador");
+        }
+
+        [Test]
+        public void TheExplosionsRunWhileTheGameIsStopped()
+        {
+            var particles = Shelves().GetComponentsInChildren<ParticleSystem>(true);
+            Assert.IsNotEmpty(particles);
+            foreach (var system in particles) Assert.IsTrue(system.main.useUnscaledTime, system.name);
+        }
+
+        [Test]
+        public void TheOldEndingIsAskedByItsOwnArgument()
+        {
+            Assert.IsTrue(TestStart.Has(new[] { "jogo.exe", "-lr-final-antigo" }, TestStart.OldFinalArgument));
+            Assert.IsFalse(TestStart.Has(new[] { "jogo.exe", "-lr-visual-antigo" }, TestStart.OldFinalArgument));
+        }
+
+        [Test]
+        public void TheLastSceneFollowsItsOrder()
+        {
+            Assert.Less(FinalTimeline.SwapReveal, FinalTimeline.RevealSeconds);
+            Assert.Less(FinalTimeline.Blasts[0].At, FinalTimeline.FallAt, "ela cai por causa do tremor");
+            Assert.Less(FinalTimeline.FallAt, FinalTimeline.VoiceAt);
+            Assert.Less(FinalTimeline.VoiceAt, FinalTimeline.SilenceAt);
+            for (int i = 1; i < FinalTimeline.Blasts.Length; i++)
+            {
+                Assert.Greater(FinalTimeline.Blasts[i].At, FinalTimeline.SilenceAt, "explosão por cima da Voz");
+                Assert.Greater(FinalTimeline.Blasts[i].At, FinalTimeline.Blasts[i - 1].At);
+                Assert.Greater(FinalTimeline.Blasts[i].Power, FinalTimeline.Blasts[i - 1].Power, "cada uma mais perto");
+                Assert.Less(FinalTimeline.Blasts[i].At, FinalTimeline.EndAt);
+            }
+        }
+
+        [Test]
+        public void TheRowsGoDarkFromTheEndsAndTheFamilyKeepsItsLight()
+        {
+            for (int column = 0; column < FinalTimeline.Columns; column++)
+            {
+                int away = Mathf.Abs(column - FinalTimeline.Center);
+                if (away <= 1) Assert.AreEqual(1f, FinalTimeline.ColumnPower(column, FinalTimeline.EndAt), "coluna " + column);
+                else
+                {
+                    Assert.Greater(FinalTimeline.OffAt(column), FinalTimeline.SilenceAt);
+                    Assert.AreEqual(0f, FinalTimeline.ColumnPower(column, FinalTimeline.EndAt), 0.001f, "coluna " + column);
+                    int inner = column < FinalTimeline.Center ? column + 1 : column - 1;
+                    Assert.LessOrEqual(FinalTimeline.OffAt(column), FinalTimeline.OffAt(inner), "das pontas para o centro");
+                }
+            }
+        }
+
+        [Test]
+        public void NothingBlinksAndTheCameraOnlyComesCloser()
+        {
+            const float step = 0.02f;
+            for (float t = step; t <= FinalTimeline.EndAt + 1f; t += step)
+            {
+                for (int column = 0; column < FinalTimeline.Columns; column++)
+                    Assert.LessOrEqual(FinalTimeline.ColumnPower(column, t), FinalTimeline.ColumnPower(column, t - step), "fileira que reacende");
+                Assert.LessOrEqual(FinalTimeline.Dim(t), FinalTimeline.Dim(t - step) + 1e-5f);
+                Assert.LessOrEqual(FinalTimeline.CameraSize(t), FinalTimeline.CameraSize(t - step) + 1e-5f);
+                Assert.LessOrEqual(FinalTimeline.Flash(t), FinalTimeline.Flash(t - step));
+                Assert.That(FinalTimeline.Shake(t), Is.InRange(0f, 1.1f));
+            }
+            Assert.AreEqual(FinalTimeline.RestSize, FinalTimeline.CameraSize(0f), 0.001f);
+            Assert.AreEqual(FinalTimeline.LastSize, FinalTimeline.CameraSize(FinalTimeline.EndAt), 0.001f);
+            Assert.AreEqual(0f, FinalTimeline.Shake(FinalTimeline.EndAt), "o tremor para com a última memória");
+            for (int blast = 0; blast < FinalTimeline.Blasts.Length; blast++)
+            {
+                bool falling = false;
+                for (float t = step; t <= FinalTimeline.EndAt + 2f; t += step)
+                {
+                    float change = FinalTimeline.Glow(blast, t) - FinalTimeline.Glow(blast, t - step);
+                    if (change < -1e-5f) falling = true;
+                    Assert.IsFalse(falling && change > 1e-5f, "a explosão " + blast + " pisca");
+                }
+            }
         }
     }
 }

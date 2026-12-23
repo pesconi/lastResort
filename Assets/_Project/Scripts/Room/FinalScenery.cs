@@ -68,6 +68,12 @@ namespace LastResort.Room
         public Transform Button => button;
         public bool WifeShown => reveal > 0f && wifeLook != null && wifeLook.Filter < 0.5f;
 
+        /// <summary>1 é a luz normal da cena; o final novo a baixa com as explosões.</summary>
+        public float Dim { get; set; } = 1f;
+
+        bool kneeling;
+        float kneelTurn;
+
         public int CapsulesVisible
         {
             get
@@ -165,10 +171,18 @@ namespace LastResort.Room
             wifeAnimator.Play(Arrive, 0, Mathf.Clamp01(pose));
         }
 
+        /// <summary>A queda dela no final novo: cai de joelhos e vira para o lado do menino, com o jogo parado.</summary>
+        public void Fall(float turn)
+        {
+            kneeling = true;
+            kneelTurn = turn;
+            wifeAnimator.CrossFadeInFixedTime("queda", 0.25f);
+        }
+
         void Turn()
         {
             Quaternion target;
-            if (reveal > 0f) target = Quaternion.Euler(0f, pleadTurn, 0f);
+            if (reveal > 0f) target = Quaternion.Euler(0f, kneeling ? kneelTurn : pleadTurn, 0f);
             else
             {
                 if (player == null) return;
@@ -190,18 +204,18 @@ namespace LastResort.Room
             float flicker = reveal > 0.5f ? 0.93f + 0.07f * Mathf.PerlinNoise(Time.unscaledTime * 5f, 0.3f) : 1f;
             for (int i = 0; i < tints.Length; i++)
             {
-                live[i].SetColor(GlowId, Color.Lerp(tints[i].glowBefore, tints[i].glowAfter, warm) * dip);
+                live[i].SetColor(GlowId, Color.Lerp(tints[i].glowBefore, tints[i].glowAfter, warm) * (dip * Dim));
                 live[i].SetColor(ColorId, Color.Lerp(tints[i].colorBefore, tints[i].colorAfter, warm));
             }
             foreach (var entry in lights)
             {
                 entry.light.color = Color.Lerp(entry.before, entry.after, warm);
-                entry.light.intensity = Mathf.Lerp(entry.powerBefore, entry.powerAfter, warm) * dip * flicker;
+                entry.light.intensity = Mathf.Lerp(entry.powerBefore, entry.powerAfter, warm) * dip * flicker * Dim;
             }
-            RenderSettings.ambientLight = Color.Lerp(ambientBefore, ambientAfter, warm) * Mathf.Lerp(0.5f, 1f, dip);
+            RenderSettings.ambientLight = Color.Lerp(ambientBefore, ambientAfter, warm) * (Mathf.Lerp(0.5f, 1f, dip) * Mathf.Lerp(0.5f, 1f, Dim));
             if (sun == null) return;
             sun.color = Color.Lerp(sunBefore, sunAfter, warm);
-            sun.intensity = sunPower * dip;
+            sun.intensity = sunPower * dip * Dim;
         }
     }
 }

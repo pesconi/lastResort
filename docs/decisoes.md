@@ -1971,3 +1971,17 @@ O dono viu os modelos e respondeu: "Pode usar até o ultimo token, na animação
 - **Conferência:** todos os quadros medidos e um revisor independente, sem saber a conclusão, não achou articulação ao contrário. Ele apontou detalhes leves, aceitos: joelhos já dobrados nos primeiros quadros, ombro do casaco alto no meio da queda, mão estendida um pouco em garra vista de cima.
 - **Homens parecidos:** um dos dois de cabeça raspada ganhou barba e sobrancelhas grisalhas. Sem gasto. Escurecer a pele do outro foi testado e descartado (ficava manchado).
 - **Falta:** conferir o braço depois da importação na Unity, na montagem (etapa 2).
+
+## Final novo montado no jogo (entrega 3 da D-ARTE-12, parte 1 de 3), 2026-12-23
+
+O corredor final do jogo normal agora tem as 78 cápsulas em três andares, sete pessoas dormindo, a queda da esposa e as explosões. **Ainda sem som, sem pacote e sem medida de custo no `.exe`** (partes 2 e 3).
+
+- **Sequência depois do botão (14 s):** 0 a 3 s o filtro cai e as fileiras acendem; 3,3 s o primeiro tremor e a queda; 5 s "Missão cumprida."; 8,5 s a Voz se cala e seis explosões vêm das pontas para o centro, apagando as colunas; 14 s a última memória; ao fechar, clarão curto, preto e créditos. Tempos em `Core/FinalTimeline`.
+- **Ninguém morre em cena:** as pessoas só somem no escuro junto com a coluna delas. As explosões ficam atrás das estantes e não piscam rápido.
+- **Jogo parado:** queda, tremor, câmera, fileiras e explosões usam o tempo real, porque o tempo do jogo está congelado nesse momento. A fumaça `FinalNovo.SmokeTest` confere isso.
+- **O braço da esposa continua certo na Unity:** oito momentos entre 3,5 e 11 s, seis ângulos cada, olhados de perto depois da importação Humanoid. A palma de apoio fica no chão e a mão estendida aponta para as crianças, sem torção.
+- **Final anterior guardado:** `-lr-final-antigo` abre o corredor de antes desta entrega; `-lr-visual-antigo` segue com o visual cinza. Saem só depois do aceite do dono.
+- **Menino fora do lugar:** ele aparecia no meio do corredor e tapava a esposa, porque `Etapa3.Set` ignorava posições sem avisar. Agora grava a posição e acusa erro em tipo não tratado.
+- **Não mudaram:** memórias, falas, créditos, save e números de combate.
+- **Conferência:** 727 testes EditMode; fumaças `FinalNovo.SmokeTest`, `Etapa4_3.SmokeTest` (normal, com `-lr-final-antigo` e com `-lr-visual-antigo`), `Etapa4_3.AtalhoSmokeTest` e `Etapa4_10.SmokeTest` (3 setores, 32 salas), todas com zero erros.
+- **Não rodado nesta parte:** as fumaças das outras etapas, o `.exe` e o custo de quadro. Montagem `CenaFinal.Montar` (com `-quit`), capturas `FinalNovo.Capturas` (sem `-quit`, com placa) em `C:\Projects\lastResort-builds\capturas-final-novo`.

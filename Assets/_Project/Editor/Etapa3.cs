@@ -603,6 +603,9 @@ namespace LastResort.EditorTools
                     case Object obj: prop.objectReferenceValue = obj; break;
                     case string text: prop.stringValue = text; break;
                     case int number: prop.intValue = number; break;
+                    case Vector3 place: prop.vector3Value = place; break;
+                    case null: break;
+                    default: Debug.LogError("[Etapa3] Tipo não tratado em " + target.GetType().Name + "." + name); break;
                 }
             }
             so.ApplyModifiedPropertiesWithoutUndo();

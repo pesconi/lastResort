@@ -106,6 +106,7 @@ namespace LastResort.Room
             Current = Instantiate(final ? finalRoom : Sector.rooms[SceneryProof.RoomFor(RunState.CurrentRoom, RunState.IsLastRoom)], roomParent);
             SceneryProof.Install(Current, player.transform);
             if (final) FinalMock.Install(Current);
+            if (final) FinalShelves.Install(Current);
             if (final) director.EnterFinalMode();
 
             if (ArtProof.Enabled) ArtProof.Install(player, TemplateOf, Template, Current.Spawns.Count == 0 && Current.BossSpawns.Length == 0 && !final);
