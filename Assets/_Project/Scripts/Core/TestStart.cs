@@ -5,10 +5,10 @@ using UnityEngine;
 namespace LastResort.Core
 {
     /// <summary>Onde o atalho de teste começa a partida.</summary>
-    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies, Boss2, Guard, Boss3, Boss1, Upgrades, Fusions, Art, Scenery }
+    public enum TestStartMode { Sector1, Sector2, Sector3, Final, Welder, NewEnemies, Boss2, Guard, Boss3, Boss1, Upgrades, Fusions, Art, Scenery, FinalMock }
 
     /// <summary>
-    /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final|soldador|inimigos|chefao1|chefao2|chefao3|guarda|melhorias|fusoes|arte</c>: o jogo abre
+    /// Atalho de TESTE (fatia 4.3), só com o argumento de linha de comando <c>-lr-teste setor1|setor2|setor3|final|soldador|inimigos|chefao1|chefao2|chefao3|guarda|melhorias|fusoes|arte|cenario|maquete</c>: o jogo abre
     /// o menu, começa sozinho uma partida nova no setor pedido (ou direto no corredor do final) e dá vida de sobra
     /// para atravessar. Não existe no menu e não muda nenhum número de combate. Tudo vai para uma pasta própria
     /// (<c>teste/</c> dentro da pasta do jogo): o progresso e a medição reais nunca são lidos, gravados nem alterados.
@@ -68,6 +68,7 @@ namespace LastResort.Core
                 case "fusoes": mode = TestStartMode.Fusions; return true;
                 case "arte": mode = TestStartMode.Art; return true;
                 case "cenario": mode = TestStartMode.Scenery; return true;
+                case "maquete": mode = TestStartMode.FinalMock; return true;
                 default: return false;
             }
         }
@@ -112,7 +113,10 @@ namespace LastResort.Core
             return was;
         }
 
+        /// <summary>O atalho começa direto no corredor do final (o de hoje ou o da maquete).</summary>
+        public static bool StartsAtFinal => Mode == TestStartMode.Final || Mode == TestStartMode.FinalMock;
+
         /// <summary>O setor da partida de teste (1 a 3).</summary>
-        public static int Sector => Mode switch { TestStartMode.Sector2 => 2, TestStartMode.Boss2 => 2, TestStartMode.Sector3 => 3, TestStartMode.Boss3 => 3, TestStartMode.Final => 3, _ => 1 };
+        public static int Sector => Mode switch { TestStartMode.Sector2 => 2, TestStartMode.Boss2 => 2, TestStartMode.Sector3 => 3, TestStartMode.Boss3 => 3, TestStartMode.Final => 3, TestStartMode.FinalMock => 3, _ => 1 };
     }
 }

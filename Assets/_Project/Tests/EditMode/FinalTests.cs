@@ -201,5 +201,39 @@ namespace LastResort.Tests
                     if (clip.name != "chegada") Assert.IsTrue(clip.isLooping, clip.name); // a chegada é um gesto só
             }
         }
+
+        [Test]
+        public void TheMockOnlyExistsInItsOwnTestShortcut()
+        {
+            foreach (TestStartMode mode in System.Enum.GetValues(typeof(TestStartMode)))
+            {
+                Assert.IsFalse(FinalMock.EnabledFor(false, mode), "jogo normal, " + mode);
+                Assert.AreEqual(mode == TestStartMode.FinalMock, FinalMock.EnabledFor(true, mode), mode.ToString());
+            }
+            Assert.IsTrue(TestStart.Parse(new[] { "jogo.exe", "-lr-teste", "maquete" }, out var asked));
+            Assert.AreEqual(TestStartMode.FinalMock, asked);
+            Assert.IsTrue(TestStart.Parse(new[] { "jogo.exe", "-lr-teste", "final" }, out asked));
+            Assert.AreEqual(TestStartMode.Final, asked);
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(CorridorPath);
+            Assert.IsEmpty(prefab.GetComponentsInChildren<FinalMock>(true), "a maquete não pode morar no corredor");
+        }
+
+        [Test]
+        public void TheMockRowsClimbBehindAndSinkInFront()
+        {
+            Assert.AreEqual(78, FinalMock.Total);
+            foreach (float tilt in FinalMock.Tilts)
+                for (int tier = 0; tier < FinalMock.Tiers; tier++)
+                {
+                    Vector2 back = FinalMock.Foot(false, tier, tilt), front = FinalMock.Foot(true, tier, tilt), head = FinalMock.Head(true, tier, tilt);
+                    Assert.Greater(back.x, 3.4f, "atrás, fora do caminho");
+                    Assert.Greater(back.y, 0f);
+                    Assert.Less(head.x, -3.4f, "na frente, fora do caminho");
+                    Assert.Less(head.y, 0f, "na frente, sempre abaixo do piso");
+                    if (tier == 0) continue;
+                    Assert.Greater(back.y, FinalMock.Foot(false, tier - 1, tilt).y);
+                    Assert.Less(front.y, FinalMock.Foot(true, tier - 1, tilt).y);
+                }
+        }
     }
 }

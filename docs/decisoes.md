@@ -1932,3 +1932,18 @@ Resposta do dono: "Vamos co ma opção A." (pedido original dele: a esposa cai d
 - **Três entregas:** (1) maquete cinza no jogo, sem gasto, que o dono olha; (2) modelos e a queda de joelhos, até US$ 3,21, **só depois do ok dele na maquete**, e ele vê tudo antes de entrar no jogo; (3) montagem no jogo, com o final de hoje guardado.
 - **Se ficar pesado ou estranho:** cortar primeiro as que mal aparecem; plano reserva é três andares atrás e uma fileira na frente (52 cápsulas).
 - Fecha o ponto em aberto da D-ARTE-10 e da seção "Cena final" (o que acontece com a esposa depois do botão).
+
+## Maquete cinza do final novo (2026-12-23, entrega 1 da D-ARTE-12)
+
+Só no atalho `-lr-teste maquete`, que começa direto no corredor. O jogo normal e o final de hoje não mudam (teste `FinalTests.TheMockOnlyExistsInItsOwnTestShortcut` e, no `.exe`, o atalho do final de hoje roda sem nenhuma cápsula da maquete). Prancha: `docs/arte/final/maquete.jpg`.
+
+- **O que tem:** 78 caixas cinza (13 por andar, três andares, dois lados), as 7 de destaque mais claras (4 atrás, 3 na frente) e um marcador da esposa de joelhos. Sem colisor e sem luz própria (`Room/FinalMock`).
+- **Inclinação recomendada: 35°.** F2 alterna entre 22°, 35° e 50°. A 22° as de trás ficam deitadas demais e se leem pouco; a 50° as de trás ficam ótimas, mas as da frente escurecem.
+- **Quantas aparecem de fato (35°):** 60 de 78 no começo, 59 perto da esposa, 60 perto do botão; as 7 de destaque sempre. As outras inclinações dão de 60 a 62. A conta é por enquadramento: não desconta a escuridão nem a HUD, que cobre algumas no canto superior direito.
+- **Nada cobre** o jogador, a esposa nem o botão nas nove capturas (três pontos, três inclinações).
+- **Custo no `.exe` (duas rodadas, 1920x1080, na placa do dono), hoje contra maquete a 35°:** andando, 1,34 contra 1,38 a 1,39 ms por quadro; perto do botão, 1,33 contra 1,41 a 1,42 ms. No pior 1%, até 1,91 contra até 2,19 ms. São caixas simples: os modelos e o vidro da entrega 2 precisam ser medidos de novo.
+- **Se precisar cortar:** primeiro o terceiro andar de trás (só 4 a 7 das 13 aparecem), depois o terceiro da frente (6 a 8 das 13, quase preto antes do botão).
+- **Pontos fracos:** o terceiro andar da frente some no escuro antes do botão; o marcador da esposa é grosseiro, e o jogador passa na frente dela em um dos pontos.
+- **Conferência:** fumaça `MaqueteFinal.SmokeTest`, capturas `MaqueteFinal.Capturas` (sem `-quit`), prova no `.exe` por `-lr-teste maquete -lr-final-provar PASTA` (muda; `-lr-final-custo` mede).
+- **Fumaça `JogoNormal` com sorte no meio:** falhou uma vez no lote ("O jogador nunca pegou o cano do Civil", 29 salas só de punhos) e passou nas duas repetições seguidas, sem mudança no código (0 erros; cano em 52086 e 60775 quadros). Causa provável, não provada: o piloto não procura o cano, só o pega se ele cair no caminho até a porta. A checagem não foi afrouxada; fazer o piloto buscar o cano fica para depois.
+- **Aguardando o dono:** jogar o `LastResort-teste-maquete-final.zip` e responder as 5 perguntas. A entrega 2 (modelos, até US$ 3,21) só começa depois do ok dele.

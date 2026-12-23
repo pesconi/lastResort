@@ -13,12 +13,13 @@ namespace LastResort.Diagnostics
     /// <summary>
     /// Conferência do final dentro do <c>.exe</c>, da esposa à volta ao menu: <c>-lr-teste final -lr-final-provar PASTA</c> grava fotos (e a
     /// queda do filtro quadro a quadro); com <c>-lr-final-custo</c> não tira foto e mede o quadro antes e depois da queda. Roda mudo.
+    /// Com <c>-lr-teste maquete</c> passa também pela volta da maquete (<see cref="FinalMockRun"/>).
     /// </summary>
     public sealed class FinalRun : MonoBehaviour
     {
         public const string Arg = AudioMath.FinalRunArg, CostArg = "-lr-final-custo";
         /// <summary>Intervalo entre as fotos da queda (10 por segundo) e até quando gravar, em segundos depois do botão.</summary>
-        const float FilmStep = 0.1f, FilmUntil = 6.5f, StepLimit = 30f;
+        const float FilmStep = 0.1f, FilmUntil = 6.5f, StepLimit = 30f, WalkSeconds = 8f;
 
         string folder;
         bool cost, failed;
@@ -56,10 +57,29 @@ namespace LastResort.Diagnostics
             yield return Until("fechar a memória 21", () => { memory.Skip(); return final.Sequence.Stage == FinalStage.Approach && !memory.IsShowing; });
             if (failed) yield break;
 
+            if (FinalMock.Instance != null)
+            {
+                var errors = new List<string>();
+                yield return FinalMockRun.Tour(final, hero, Photo, errors);
+                if (errors.Count > 0) { Fail("maquete: " + string.Join("; ", errors)); yield break; }
+            }
+            if (cost)
+                for (int i = 0; i < Tilts; i++)
+                {
+                    if (FinalMock.Instance != null) FinalMock.Instance.SetTilt(i);
+                    yield return Cost("andando" + TiltName, WalkSeconds, frames => FinalMockRun.Walk(final, hero, frames.Add, WalkSeconds));
+                }
+
             Put(hero, final.Room.Button.position - Vector3.forward);
             yield return new WaitForSecondsRealtime(1.5f);
             yield return Photo("03-antes-do-botao");
-            if (cost) yield return Cost("antes do botão", 4f);
+            if (cost)
+                for (int i = 0; i < Tilts; i++)
+                {
+                    if (FinalMock.Instance != null) FinalMock.Instance.SetTilt(i);
+                    yield return Cost("antes do botão" + TiltName, 4f);
+                }
+            if (FinalMock.Instance != null) FinalMock.Instance.SetTilt(FinalMock.Recommended);
 
             if (!final.PressButton()) { Fail("o botão não respondeu"); yield break; }
             float start = Time.unscaledTime;
@@ -94,6 +114,9 @@ namespace LastResort.Diagnostics
             Application.Quit(0);
         }
 
+        static int Tilts => FinalMock.Instance != null ? FinalMock.Tilts.Length : 1;
+        static string TiltName => FinalMock.Instance != null ? " " + FinalMock.Instance.Tilt.ToString("0") + " graus" : "";
+
         IEnumerator Until(string what, Func<bool> done)
         {
             float limit = Time.realtimeSinceStartup + StepLimit;
@@ -117,7 +140,7 @@ namespace LastResort.Diagnostics
             yield return ArtProofRun.SavePicture(Path.Combine(folder, name + ".ppm"));
         }
 
-        static IEnumerator Cost(string name, float seconds)
+        static IEnumerator Cost(string name, float seconds, Func<List<float>, IEnumerator> during = null)
         {
             int sync = QualitySettings.vSyncCount;
             QualitySettings.vSyncCount = 0;
@@ -125,13 +148,14 @@ namespace LastResort.Diagnostics
             yield return new WaitForSecondsRealtime(0.3f);
             var frames = new List<float>();
             float until = Time.realtimeSinceStartup + seconds;
-            while (Time.realtimeSinceStartup < until) { yield return null; frames.Add(Time.unscaledDeltaTime * 1000f); }
+            if (during != null) yield return during(frames);
+            else while (Time.realtimeSinceStartup < until) { yield return null; frames.Add(Time.unscaledDeltaTime * 1000f); }
             QualitySettings.vSyncCount = sync;
             frames.Sort();
             Debug.Log(FormattableString.Invariant($"[Final] custo {name}: mediana {frames[frames.Count / 2]:F2} ms, pior1% {frames[(int)(frames.Count * 0.99f)]:F2} ms, {frames.Count} quadros"));
         }
 
-        static void Put(PlayerController hero, Vector3 at)
+        public static void Put(PlayerController hero, Vector3 at)
         {
             var body = hero.GetComponent<CharacterController>();
             body.enabled = false;
