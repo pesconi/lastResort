@@ -1816,8 +1816,14 @@ Quem entra pelo menu vê agora o herói de roupa branca com a mancha, os oito in
 
 **Fumaças antigas ajustadas ao visual novo:** `Etapa4_3a` e `Etapa4_3d` (esperavam a lâmina) e `Etapa4_7` (o Guarda andava porque o agente continuava ligado no cenário).
 
-**Falta:** a esposa do corredor final ainda é o boneco antigo. O desenho dela espera a resposta do dono. Um segundo jogo logo depois do final, com o filtro religado, foi conferido só na leitura do código.
+**Falta:** a esposa do corredor final ainda é o boneco antigo. O desenho dela espera a resposta do dono.
 
-**Validação:** 715 testes EditMode; `ProvaArma.Rastro` igual; `JogoNormal.SmokeTest` com 28 salas, três chefões, final e créditos, sem erro e sem ajuda ao piloto; `JogoNormal.RecomecoSmokeTest`; `Etapa3_2`, `3_4`, `3_5`, `3_7c`, `4_1`, `4_1b`, `4_2`, `4_3`, `4_3a`, `4_3c`, `4_3d`, `4_4`, `4_7` (quatro vezes), `ArteA2a` e `ProvaArma`. Ainda não rodaram depois da troca as outras fumaças do perfil, `Etapa4_10` e as três dos chefões: são da próxima entrega.
+**Validação:** 715 testes EditMode; `ProvaArma.Rastro` igual; `JogoNormal.SmokeTest` com 28 salas, três chefões, final e créditos, sem erro e sem ajuda ao piloto; `JogoNormal.RecomecoSmokeTest`; `Etapa3_2`, `3_4`, `3_5`, `3_7c`, `4_1`, `4_1b`, `4_2`, `4_3`, `4_3a`, `4_3c`, `4_3d`, `4_4`, `4_7` (quatro vezes), `ArteA2a` e `ProvaArma`. Depois, na entrega do pacote, passaram também todas as outras do perfil: `Etapa0`, `CorrecaoParede`, `Etapa1`, `Etapa2`, `Etapa3`, `3_3`, `3_6b`, `3_6c`, `3_6d`, `3_7`, `3_7d`, `3_7b`, `3_7f`, `4_5`, `4_6`, `4_8`, `4_9`, `4_3e`, `4_11`, `ArteA1`, `Etapa4_3.AtalhoSmokeTest`, `Etapa4_10` (três setores, 31 salas, 34 cargas de cena, sem ajuda ao piloto) e as três dos chefões. `ArteA1` agora precisa de placa de vídeo.
+
+**Segunda partida depois do final:** provada por `JogoNormal.SegundaPartidaSmokeTest`. O botão derruba o filtro, os créditos voltam sozinhos ao menu, e tanto "Continuar" quanto "Jogar" abrem a cápsula com o filtro ligado, a roupa limpa e os punhos; na primeira sala os inimigos estão em sombra de novo. O caminho até o corredor é encurtado nesta prova; o ciclo inteiro é da `JogoNormal.SmokeTest`.
+
+**Fumaça do chefão 2 ajustada:** falhou uma vez por "clipe não visto: investida". O roteiro punha o herói a 5,5 m, exatamente o mínimo da investida do colega (`dashMinDistance`), e um passo dele já a impedia. O roteiro agora usa 6,5 m; o chefão e os números dele não mudaram, e a prova continua exigindo todos os golpes.
 
 **No `.exe` novo:** aberto pelo menu com o piloto lutando por 2 min e meio (sete cargas de cena, até a sala 6), sem erro no registro; a foto mostra o herói branco, os inimigos com modelo e "Punhos" na tela. Quadros lentos na luta do chefão 1, com foco e sincronia, a 60 Hz: nenhum acima de 16,7 ms em 84 s, tanto no visual novo quanto no antigo (uma rodada de cada).
+
+**Pacote:** `LastResort-teste-jogo-novo.zip` (mesmo código de jogo do commit `a9e991e`), extraído em pasta nova. De lá, no `.exe`: aberto pelo menu; o ciclo inteiro com o piloto lutando em tempo acelerado (três setores, final, créditos e menu; 32 cargas de cena, nenhuma ajuda, nenhum erro); e os argumentos dos 11 atalhos, que abrem no lugar certo sem erro. Vídeo de 30 s, sem som, em `docs/arte/jogo-novo/`. Quem julga dificuldade e diversão é o dono: nada disso foi medido.

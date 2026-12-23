@@ -255,5 +255,149 @@ namespace LastResort.EditorTools
                 EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
             }
         }
+
+        enum Again { Menu, First, Final, Credits, MenuAgain, Continued, MenuNew, Second, Fight }
+
+        /// <summary>
+        /// A partida depois do final, no jogo normal e sem ferramenta de teste: o botão derruba o filtro, os créditos correm inteiros e voltam sozinhos ao
+        /// menu; daí "Continuar" e "Jogar" têm de abrir a cápsula com o filtro ligado, a roupa limpa e os punhos, e a primeira sala com as sombras de volta.
+        /// O caminho até o corredor é encurtado (a <see cref="SmokeTest"/> joga o ciclo inteiro). Sem <c>-quit</c>, sem som, em pasta temporária.
+        /// </summary>
+        public static void SegundaPartidaSmokeTest()
+        {
+            AudioListener.volume = 0f;
+            string folder = Path.Combine(Path.GetTempPath(), "lastresort-segunda-" + System.Guid.NewGuid().ToString("N"));
+            var step = Again.Menu;
+            float start = -1f, since = 0f;
+            bool done = false, left = false;
+            RoomDirector seen = null;
+
+            SmokeRunner.Run(Etapa3_5.MenuScenePath, "JogoNormalSegunda", int.MaxValue, (frame, errors) =>
+            {
+                if (done) return;
+                float now = Time.unscaledTime;
+                if (start < 0f) start = now;
+                if (now - start > 180f) { errors.Add("Tempo esgotado (" + step + ", " + RunState.Depth + ")"); Finish(errors); return; }
+
+                var menu = Object.FindAnyObjectByType<MainMenu>();
+                if (menu != null)
+                {
+                    if (step == Again.Credits) { step = Again.MenuAgain; since = now; }
+                    if (frame < 3 || now - since < 0.5f) return;
+                    switch (step)
+                    {
+                        case Again.Menu:
+                            Directory.CreateDirectory(folder);
+                            Persistence.FolderOverride = folder;
+                            menu.Refresh();
+                            menu.PlayNew(true);
+                            step = Again.First;
+                            return;
+                        case Again.MenuAgain:
+                            if (ArtProof.FilterOn) errors.Add("O filtro voltou antes de outra partida começar: a prova não vale");
+                            if (!menu.CanContinue) errors.Add("O menu não deixa continuar depois do final");
+                            if (!ProgressStore.Load(Persistence.ProgressPath, out _).firstCycleCompleted) errors.Add("O save não marcou o fim do ciclo");
+                            menu.ContinueSaved();
+                            step = Again.Continued;
+                            return;
+                        case Again.MenuNew:
+                            menu.PlayNew(true);
+                            step = Again.Second;
+                            return;
+                    }
+                    return;
+                }
+
+                var director = Object.FindAnyObjectByType<RoomDirector>();
+                var player = Object.FindAnyObjectByType<PlayerController>();
+                if (director == null || player == null) return;
+                if (director != seen) { seen = director; since = now; left = false; }
+                var memory = Object.FindAnyObjectByType<MemoryOverlay>();
+                if (memory != null && memory.IsShowing) { memory.Skip(); return; }
+                if (left || now - since < 0.6f) return;
+
+                switch (step)
+                {
+                    case Again.First:
+                        CheckStart(errors, player);
+                        var campaign = AssetDatabase.LoadAssetAtPath<SectorCatalog>("Assets/_Project/Dados/Setores/CatalogoSetores.asset");
+                        for (int number = 2; number <= 3; number++) RunState.EnterSector(campaign.Find(number).Plan, -1);
+                        while (!RunState.IsLastRoom) RunState.Advance(-1);
+                        RunState.EnterFinal(-1);
+                        left = true;
+                        step = Again.Final;
+                        UnityEngine.SceneManagement.SceneManager.LoadScene(campaign.Find(3).sceneName);
+                        return;
+
+                    case Again.Final:
+                        var final = Object.FindAnyObjectByType<FinalScene>();
+                        if (final == null || !director.IsFinal) { errors.Add("Não chegou ao corredor do final"); Finish(errors); return; }
+                        if (final.Sequence.Stage == FinalStage.Corridor)
+                        {
+                            ArtProof.Stain.Set(0.5f);
+                            Etapa3_4.Teleport(player, final.Room.Wife.position - Vector3.forward * 3.5f);
+                            return;
+                        }
+                        if (final.Sequence.Stage != FinalStage.Approach) return;
+                        if (!ArtProof.FilterOn) errors.Add("O filtro já estava caído antes do botão");
+                        Etapa3_4.Teleport(player, final.Room.Button.position - Vector3.forward);
+                        if (!final.PressButton()) errors.Add("O botão não disparou");
+                        if (ArtProof.FilterOn) errors.Add("O botão não derrubou o filtro");
+                        step = Again.Credits; // a cena segue sozinha até o menu
+                        return;
+
+                    case Again.Continued:
+                        CheckStart(errors, player);
+                        left = true;
+                        since = now;
+                        step = Again.MenuNew;
+                        director.QuitToMenu("Menu");
+                        return;
+
+                    case Again.Second:
+                        CheckStart(errors, player);
+                        left = true;
+                        step = Again.Fight;
+                        Etapa3_4.Teleport(player, director.Exit.PassPoint);
+                        return;
+
+                    case Again.Fight:
+                        if (director.Status != RoomDirector.Outcome.Fighting) { errors.Add("A primeira sala não abriu em combate: " + director.Status); Finish(errors); return; }
+                        var enemies = EnemyBrain.Active.Where(e => e != null && !e.Combatant.IsDead).ToList();
+                        if (enemies.Count == 0) errors.Add("Nenhum inimigo na primeira sala");
+                        foreach (var enemy in enemies)
+                        {
+                            var look = enemy.GetComponentInChildren<PersonLook>();
+                            if (look == null || look.Filter < 0.99f || look.Target < 0.99f) errors.Add(enemy.name + ": sem modelo ou sem a sombra na segunda partida");
+                        }
+                        Debug.Log("[JogoNormalSegunda] Segunda partida: " + enemies.Count + " inimigos em sombra, filtro " + ArtProof.FilterOn);
+                        Finish(errors);
+                        return;
+                }
+            }, null);
+
+            void CheckStart(List<string> errors, PlayerController player)
+            {
+                string where = step + ": ";
+                if (!RunState.IsCapsule) errors.Add(where + "não começou na cápsula (" + RunState.Depth + ")");
+                if (ArtProof.Tools || !ArtProof.FilterOn) errors.Add(where + "filtro desligado ou ferramentas de teste ligadas");
+                if (ArtProof.Stain.Value != 0f) errors.Add(where + "a roupa começou manchada: " + ArtProof.Stain.Value);
+                var look = player.GetComponentInChildren<PersonLook>();
+                if (look == null || look.Stain > 0.001f || look.StainFilter < 0.99f) errors.Add(where + "modelo do protagonista ausente, manchado ou com a mancha sem o filtro");
+                var fists = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/_Project/Dados/Armas/Punhos.asset");
+                if (fists == null || player.Weapon != fists) errors.Add(where + "arma errada, " + (player.Weapon != null ? player.Weapon.displayName : "Lâmina"));
+                Debug.Log("[JogoNormalSegunda] " + where + "filtro " + ArtProof.FilterOn + ", mancha " + ArtProof.Stain.Value + ", tentativa " + RunState.Runs);
+            }
+
+            void Finish(List<string> errors)
+            {
+                done = true;
+                Debug.Log("[JogoNormalSegunda] Erros: " + errors.Count);
+                foreach (var e in errors) Debug.Log("[JogoNormalSegunda] " + e);
+                Persistence.FolderOverride = null;
+                try { Directory.Delete(folder, true); } catch (System.Exception) { /* pasta temporária */ }
+                EditorApplication.Exit(errors.Count == 0 ? 0 : 1);
+            }
+        }
     }
 }

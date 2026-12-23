@@ -120,7 +120,8 @@ namespace LastResort.EditorTools
                 {
                     hold++;
                     near = !near && !missing; // falta golpe de longe: os de perto prendem a alternância do chefe de segurança
-                    Etapa3_4.Teleport(Hero, Etapa4_9.SpotNear(boss.transform, near ? 1.8f : 5.5f));
+                    // o mínimo da investida do colega é 5,5 m: exatamente aí, um passo dele já a impede
+                    Etapa3_4.Teleport(Hero, Etapa4_9.SpotNear(boss.transform, near ? 1.8f : mode == TestStartMode.Boss2 ? 6.5f : 5.5f));
                     // três golpes rápidos: o suficiente para o colega querer esquivar
                     if (hold % 3 == 2) for (int i = 0; i < 3; i++) boss.Combatant.ReceiveHit(new HitInfo(Team.Player, 1, -boss.transform.forward, 0f));
                 }
