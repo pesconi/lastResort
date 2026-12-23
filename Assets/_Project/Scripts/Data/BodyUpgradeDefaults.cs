@@ -24,11 +24,11 @@ namespace LastResort.Data
 
         public static readonly Entry[] Entries =
         {
-            E("CascoDeSerie", "casco", "Casco de série", "O corpo novo sai com a carcaça reforçada onde o anterior cedeu: +10 de vida máxima por nível.",
+            E("CascoDeSerie", "casco", "Tronco de série", "O corpo volta mais resistente onde cedeu: +10 de vida máxima por nível.",
                 new[] { 20, 40, 70 }, Add(UpgradeStat.MaxHealth, 10f)),
             E("ArticulacaoCalibrada", "articulacao", "Articulação calibrada", "As juntas voltam ao lugar mais rápido depois de um golpe: atordoamento 15% menor por nível.",
                 new[] { 20, 40, 70 }, Mul(UpgradeStat.StaggerTime, 0.85f)),
-            E("LaminaCalibrada", "lamina", "Lâmina calibrada", "O golpe sai ajustado com o que o anterior errou: +2 de dano por nível.",
+            E("LaminaCalibrada", "lamina", "Força calibrada", "O golpe sai ajustado com o que o anterior errou: +2 de dano por nível.",
                 new[] { 30, 60, 100 }, Add(UpgradeStat.Damage, 2f)),
             E("ReflexoCorrigido", "reflexo", "Reflexo corrigido", "A esquiva recarrega 8% mais rápido por nível.",
                 new[] { 25, 50, 80 }, Mul(UpgradeStat.DodgeCooldown, 0.92f)),
@@ -42,7 +42,7 @@ namespace LastResort.Data
                 new[] { 20, 40, 70 }, Mul(UpgradeStat.Knockback, 1.08f)),
             E("BracoDeSerie", "braco", "Braço de série", "O golpe alcança 0,1 m mais longe por nível.",
                 new[] { 25, 45, 75 }, Add(UpgradeStat.Reach, 0.1f)),
-            E("SensorDeEsquiva", "sensor", "Sensor de esquiva", "Fica intocável 0,015 s a mais na esquiva, por nível.",
+            E("SensorDeEsquiva", "sensor", "Instinto de esquiva", "Fica intocável 0,015 s a mais na esquiva, por nível.",
                 new[] { 35, 65, 100 }, Add(UpgradeStat.DodgeInvulnerable, 0.015f)),
         };
 

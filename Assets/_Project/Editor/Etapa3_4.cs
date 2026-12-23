@@ -37,8 +37,8 @@ namespace LastResort.EditorTools
         /// <summary>Falas provisórias da Voz (curtas, tom acolhedor que impõe a missão). id, evento, texto.</summary>
         static readonly (string id, VoiceEvent ev, string text)[] Voices =
         {
-            ("voz_inicio", VoiceEvent.FirstStart, "Bem-vindo de volta. Atravesse a nave, elimine os invasores e aperte o botão de autodestruição."),
-            ("voz_morte_a", VoiceEvent.DeathNoAdvance, "Acontece. Imprimimos você de novo. Foco na missão."),
+            ("voz_inicio", VoiceEvent.FirstStart, "Bem-vindo de volta. O escudo da nave barra armas, então use as mãos. Elimine os invasores e aperte o botão de autodestruição."),
+            ("voz_morte_a", VoiceEvent.DeathNoAdvance, "Acontece. Você está inteiro de novo. Foco na missão."),
             ("voz_morte_b", VoiceEvent.DeathNoAdvance, "Ainda estou aqui. A Terra conta com você."),
             ("voz_morte_c", VoiceEvent.DeathNoAdvance, "Respire. Recomece."),
             ("voz_morte_d", VoiceEvent.DeathNoAdvance, "Sem pressa, mas sem parar. A missão não espera."),
@@ -101,7 +101,8 @@ namespace LastResort.EditorTools
                     v.id = id;
                     v.voiceEvent = ev;
                     v.text = text;
-                    v.textIsPlaceholder = true;
+                    v.textIsPlaceholder = id != "voz_inicio"; // a do começo foi aprovada pelo dono em 2026-12-23 (D-TEXTO-1)
+                    if (id == "voz_inicio") v.seconds = 7f; // frase mais longa: tempo de ler
                 }));
             var voice = LoadOrCreate<VoiceCatalog>(DataDir, "VozSetor1", null);
             voice.lines = lineAssets.ToArray();

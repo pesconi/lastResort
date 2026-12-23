@@ -169,7 +169,7 @@ namespace LastResort.Tests
             Assert.AreEqual(ChoiceCardModel.Square.Empty, model.SquareAt(1));
             Assert.AreEqual("Nível I", model.levelLine);
             Assert.AreEqual("", model.noLevelText);
-            Assert.AreEqual("Lâmina afiada", model.name);
+            Assert.AreEqual("Pulso firme", model.name);
             Assert.IsNotEmpty(model.description);
             Assert.AreEqual(1, model.rows.Count);
             var row = model.rows[0];

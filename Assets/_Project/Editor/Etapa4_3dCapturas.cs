@@ -37,7 +37,7 @@ namespace LastResort.EditorTools
             {
                 new Shot { file = "01_escolha_com_fusao", taken = new[] { "PassoLeve", "Reflexo", "LaminaAfiada" }, select = "Corrida" },
                 new Shot { file = "02_escolha_com_fusoes_na_hud", taken = new[] { "PassoLeve", "Reflexo", "CascoReforcado", "Calo", "Impacto", "Investida", "Alcance" },
-                    fusionsTaken = new[] { "Corrida", "Armadura" }, select = "Contra a parede" },
+                    fusionsTaken = new[] { "Corrida", "Cicatriz" }, select = "Contra a parede" },
             };
             var args = Environment.GetCommandLineArgs();
             int arg = Array.IndexOf(args, "-lr-fotos");

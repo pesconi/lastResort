@@ -152,15 +152,17 @@ namespace LastResort.Data
                     return (u, v) => Mathf.Min(Poly(u, v, false, .1f, .46f, -.2f, .04f, .08f, .04f, -.16f, -.46f), Poly(u, v, false, .2f, -.1f, .42f, -.3f, .2f, -.5f));
                 case FusionEffect.Ariete: // empurrão contra parede
                     return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.42f, 0f, .16f, 0f), Poly(u, v, false, -.04f, .2f, .16f, 0f, -.04f, -.2f)), Seg(u, v, .38f, -.44f, .38f, .44f));
-                case FusionEffect.Armadura: // escudo com cruz
-                    return (u, v) => Mathf.Min(Poly(u, v, true, 0f, .46f, .34f, .32f, .3f, -.1f, 0f, -.46f, -.3f, -.1f, -.34f, .32f),
-                        Mathf.Min(Seg(u, v, 0f, -.2f, 0f, .24f), Seg(u, v, -.22f, .02f, .22f, .02f)));
-                case FusionEffect.LaminaFantasma: // lâmina atravessando um anel
-                    return (u, v) => Mathf.Min(Ring(u, v, 0f, 0f, .3f), Mathf.Min(Seg(u, v, -.44f, -.44f, .44f, .44f), Seg(u, v, -.3f, -.18f, -.18f, -.3f)));
-                case FusionEffect.Eco: // dois cortes em arco
-                    return (u, v) => Mathf.Min(Arc(u, v, 0f, -.5f, .8f, 60f, 120f), Arc(u, v, 0f, -.74f, .8f, 60f, 120f));
-                case FusionEffect.Ceifa: // foice: cabo e lâmina curva
-                    return (u, v) => Mathf.Min(Seg(u, v, -.3f, -.44f, .06f, .3f), Arc(u, v, .0f, .02f, .34f, 0f, 150f));
+                case FusionEffect.Armadura: // cicatriz: risco com pontos atravessados
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.38f, -.38f, .38f, .38f), Seg(u, v, -.38f, -.06f, -.06f, -.38f)),
+                        Mathf.Min(Seg(u, v, -.16f, .16f, .16f, -.16f), Seg(u, v, .06f, .38f, .38f, .06f)));
+                case FusionEffect.LaminaFantasma: // rastro: uma pessoa e o que ela deixa para trás
+                    return (u, v) => Mathf.Min(Mathf.Min(Ring(u, v, .2f, .28f, .14f), Mathf.Min(Arc(u, v, .2f, -.36f, .28f, 0f, 180f), Seg(u, v, -.08f, -.36f, .48f, -.36f))),
+                        Mathf.Min(Seg(u, v, -.44f, .28f, -.12f, .28f), Mathf.Min(Seg(u, v, -.34f, -.02f, -.12f, -.02f), Seg(u, v, -.48f, -.32f, -.24f, -.32f))));
+                case FusionEffect.Eco: // golpe que se repete: o punho e duas ondas à frente dele
+                    return (u, v) => Mathf.Min(Mathf.Min(Poly(u, v, true, -.46f, -.17f, -.46f, .17f, -.12f, .17f, -.12f, -.17f), Seg(u, v, -.29f, 0f, -.12f, 0f)),
+                        Mathf.Min(Arc(u, v, -.3f, 0f, .42f, -42f, 42f), Arc(u, v, -.3f, 0f, .68f, -42f, 42f)));
+                case FusionEffect.Ceifa: // varredura: braço que gira e o arco que ele faz
+                    return (u, v) => Mathf.Min(Mathf.Min(Seg(u, v, -.06f, -.42f, .27f, .02f), Ring(u, v, .34f, .11f, .12f)), Arc(u, v, -.06f, -.42f, .76f, 72f, 138f));
                 case FusionEffect.Combo: // setas encadeadas
                     return (u, v) => Mathf.Min(Poly(u, v, false, -.44f, .2f, -.22f, 0f, -.44f, -.2f), Mathf.Min(Poly(u, v, false, -.08f, .2f, .14f, 0f, -.08f, -.2f), Poly(u, v, false, .28f, .2f, .5f, 0f, .28f, -.2f)));
                 case FusionEffect.Revide: // onda saindo do centro
@@ -173,9 +175,9 @@ namespace LastResort.Data
         {
             switch (stat)
             {
-                case UpgradeStat.Damage: // punhal
-                    return (u, v) => Mathf.Min(Poly(u, v, false, 0f, .5f, .12f, .2f, .12f, -.12f), Mathf.Min(Poly(u, v, false, 0f, .5f, -.12f, .2f, -.12f, -.12f),
-                        Mathf.Min(Seg(u, v, -.25f, -.12f, .25f, -.12f), Seg(u, v, 0f, -.12f, 0f, -.42f))));
+                case UpgradeStat.Damage: // punho fechado, de frente
+                    return (u, v) => Mathf.Min(Mathf.Min(Poly(u, v, true, -.4f, .3f, .4f, .3f, .4f, -.12f, .22f, -.3f, .22f, -.46f, -.22f, -.46f, -.22f, -.3f, -.4f, -.12f), Seg(u, v, -.4f, -.02f, .4f, -.02f)),
+                        Mathf.Min(Seg(u, v, 0f, .3f, 0f, -.02f), Mathf.Min(Seg(u, v, -.2f, .3f, -.2f, -.02f), Seg(u, v, .2f, .3f, .2f, -.02f))));
                 case UpgradeStat.MoveSpeed: // « como no desenho
                     return (u, v) => Mathf.Min(Poly(u, v, false, .1f, .3f, -.12f, 0f, .1f, -.3f), Poly(u, v, false, .34f, .3f, .12f, 0f, .34f, -.3f));
                 case UpgradeStat.MaxHealth:

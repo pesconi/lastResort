@@ -1,6 +1,6 @@
 # LastResort: bíblia da história
 
-Fechada em 2026-12-15; regras do escudo e das armas acrescentadas em 2026-12-21 (D-ARMA-1). Os nomes finais do jogo, do protagonista, da esposa, do comandante e dos criadores ficam para o fim.
+Fechada em 2026-12-15; regras do escudo e das armas acrescentadas em 2026-12-21 (D-ARMA-1); segundo ciclo, cápsula por fora do casco, aviso da arma, pulseira e roupa branca acertados em 2026-12-23 (D-TEXTO-1). Os nomes finais do jogo, do protagonista, da esposa, do comandante e dos criadores ficam para o fim.
 
 ## Premissa
 
@@ -21,7 +21,7 @@ Uma raça de sombras invadiu a Terra e levou a esposa e os filhos dele. Ele é o
 
 A Terra já caiu. A arca leva os últimos humanos: uma tripulação acordada e milhares de pessoas em criogenia.
 
-Os alienígenas (os criadores) não conseguem destruir a arca por fora, e o núcleo só obedece a um humano autorizado. Durante a evacuação, capturaram um tripulante com essa autorização e cravaram no casco uma cápsula de impressão. O homem morreu quando copiaram a mente dele.
+Os alienígenas (os criadores) não conseguem destruir a arca por fora, e o núcleo só obedece a um humano autorizado. Durante a evacuação, capturaram um tripulante com essa autorização e acoplaram por fora do casco uma cápsula de impressão. O homem morreu quando copiaram a mente dele.
 
 O protagonista é essa cópia: um corpo fabricado com o padrão mental do morto. As memórias não são só motivação, são a chave: é a assinatura delas que abre as portas e autoriza o botão.
 
@@ -50,12 +50,12 @@ O "rapto" da família é a evacuação vista ao contrário. Soldados humanos em 
 
 ## Regras do mundo (cada uma explica uma mecânica)
 
-- **A impressão (morrer e voltar).** A cápsula está fundida ao casco e blindada. Os humanos não conseguem abri-la nem destruí-la; só podem soldar portas e lutar. Ela se abre apenas para o que ela mesma imprime.
+- **A impressão (morrer e voltar).** A cápsula está acoplada por fora do casco e é blindada. Os humanos não conseguem abri-la nem destruí-la; só podem soldar portas e lutar. Ela se abre apenas para o que ela mesma imprime. A sala inicial fica dentro dela, e é pela porta dessa sala que ele atravessa o escudo e entra na nave.
 - **A evolução (melhorias entre tentativas).** Cada corpo novo sai corrigido com o que o anterior aprendeu.
-- **O escudo (por que ele chega sem arma).** O escudo da nave barra máquina, arma e matéria não humana. A leitura é rasa: tecido humano vivo passa. A cápsula, acoplada por fora, imprime só o que copiou: o homem e a roupa que vestia.
+- **O escudo (por que ele chega sem arma).** O escudo da nave barra máquina, arma e matéria não humana. A leitura é rasa: gente viva passa, com a roupa do corpo. A cápsula, acoplada por fora, imprime só o que copiou: o homem e a roupa que vestia, a branca e lisa de quem trabalhava na sala de controle da partida.
 - **A chave (por que um corpo humano).** As portas e o botão leem a assinatura mental do tripulante morto. A mente é cópia fiel, por isso obedecem.
 - **As armas (por que punhos e cano).** As armas da tripulação leem o corpo a fundo e recusam o dele: "material genético desconhecido". É uma pista de que ele não é humano. Na mentira, a arma alienígena recusa um humano; na verdade, a arma humana recusa a cópia. Cano, gancho e alicate não têm leitor: ele usa, e quebram porque bate mais forte do que aguentam.
-- **O filtro (por que sombras).** Os criadores taparam a percepção dele: humanos aparecem como sombras e a fala vira ruído. As memórias são humanas e verdadeiras, então corroem o filtro por dentro.
+- **O filtro (por que sombras).** Os criadores taparam a percepção dele: humanos aparecem como sombras e a fala vira ruído. O aviso da arma que o recusa é a exceção: a Voz o traduz na tela, porque na mentira ele faz sentido (arma alienígena recusando um humano). No segundo ciclo, sem filtro, a própria arma fala. As memórias são humanas e verdadeiras, então corroem o filtro por dentro.
 - **As memórias (entrega da história).** São conquistadas por avanço, não por morrer. Uma tentativa que vai mais longe que a anterior libera a próxima memória, exibida na reimpressão seguinte ou na porta do próximo setor, o que vier primeiro. Morrer sem avançar só rende uma fala da Voz.
 - **Os defensores (dificuldade e desgaste).** A tripulação é finita. É a última luta da humanidade, e ela está desesperada: civis recém-acordados, com armas improvisadas, aparecem desde o setor 1, poucos no começo e cada vez mais até o fim.
 
@@ -63,7 +63,7 @@ O "rapto" da família é a evacuação vista ao contrário. Soldados humanos em 
 
 | Setor | Lugar | Como as sombras aparecem | O que as memórias mostram | Chefão |
 | --- | --- | --- | --- | --- |
-| 1 | Porão e doca de carga, onde a cápsula bateu | Silhuetas puras, só ruído | A vida em família antes de tudo | Chefe de segurança num traje pesado; parece um monstro |
+| 1 | Porão e doca de carga, onde a cápsula se acoplou | Silhuetas puras, só ruído | A vida em família antes de tudo | Chefe de segurança num traje pesado; parece um monstro |
 | 2 | Anéis habitacionais e hidroponia | Contornos, objetos humanos pelo chão, ruído que vira palavras soltas | A invasão e o "rapto" | Um colega do homem original, que o chama pelo nome |
 | 3 | Criogenia e núcleo | Rostos em lampejos, cápsulas com gente dormindo, frases inteiras ("é ele de novo", "por favor, pare") | Memórias que se contradizem: ele ficando para trás, a própria captura | O comandante da arca: o melhor amigo, padrinho dos filhos |
 
@@ -88,7 +88,7 @@ A destruição da arca não aconteceu. Era o sonho máximo que os criadores têm
 - **Ele entende o que aconteceu antes.** As falas dos defensores explicam os encontros anteriores. As memórias reaparecem na versão verdadeira.
 - **Ele não consegue parar.** O corpo cumpre a missão até o botão. O colega do setor 2 morre do mesmo jeito; a diferença é que ele pede perdão antes. O comandante também morre, e os dois sabem quem têm na frente. Só diante da esposa a escolha existe.
 - **Mais difícil.** O primeiro ciclo era o sonho idealizado dos criadores; a realidade resiste melhor: formação, barricadas, armadilhas, versões de elite dos mesmos inimigos.
-- **Melhorias novas.** A primeira árvore é do corpo, dada pelos criadores. A segunda é da memória: o que o tripulante morto sabia da arca (atalhos, desligar defesas, usar equipamento humano).
+- **Melhorias novas.** A primeira árvore é do corpo, dada pelos criadores. A segunda é da memória: o que o tripulante morto sabia da arca (atalhos, desligar defesas, operar os painéis e as máquinas da nave, que leem a mente).
 - **A recusa é o trecho mais difícil do jogo.** Ele refaz a nave ao contrário com a Voz sabotando o corpo e um tempo limite. As melhorias de memória existem para tornar isso possível.
 
 ## As memórias
@@ -100,7 +100,7 @@ No setor 3 as memórias já contam quase tudo. A Voz as desmente ("interferênci
 | Nº | Gatilho | O que mostra | Pista que planta |
 | --- | --- | --- | --- |
 | 1 | Primeira reimpressão | Café da manhã: a esposa de costas, duas crianças à mesa | O rosto dele nunca aparece em nenhuma memória |
-| 2 | Avanço | Ele ensina o filho a andar de bicicleta | No pulso, uma pulseira com código: a mesma que abre as portas da nave |
+| 2 | Avanço | Ele ensina o filho a andar de bicicleta | No pulso, uma pulseira com código, a mesma da tripulação: o código identifica, a mente abre |
 | 3 | Avanço | Aniversário da filha; a esposa chega atrasada, de uniforme escuro; o padrinho, um homem alto que manca, traz o bolo | A esposa é tripulante |
 | 4 | Metade do setor 1 | As mãos dele num painel, num corredor metálico | O corredor é igual aos da nave |
 | 5 | Avanço | O casal na varanda, olhando o céu; ela diz algo que vira ruído | A fala dela soa como a dos inimigos |

@@ -37,10 +37,12 @@ As memórias 15 a 20 (setor 3) fecham com uma fala da Voz que as desmente (ver "
 
 ## Voz, setor 1 (VozSetor1)
 
+**Aprovação do dono (2026-12-23, D-TEXTO-1):** as falas `voz_inicio` e `voz_morte_a` trocadas pelo texto abaixo; a do começo já não tem selo de provisória e fica 7 s na tela.
+
 | id | Quando aparece | Texto |
 | --- | --- | --- |
-| `voz_inicio` | Primeira vez que o jogo começa | Bem-vindo de volta. Atravesse a nave, elimine os invasores e aperte o botão de autodestruição. |
-| `voz_morte_a` | Depois de morrer sem ir mais longe | Acontece. Imprimimos você de novo. Foco na missão. |
+| `voz_inicio` | Primeira vez que o jogo começa | Bem-vindo de volta. O escudo da nave barra armas, então use as mãos. Elimine os invasores e aperte o botão de autodestruição. |
+| `voz_morte_a` | Depois de morrer sem ir mais longe | Acontece. Você está inteiro de novo. Foco na missão. |
 | `voz_morte_b` | Depois de morrer sem ir mais longe | Ainda estou aqui. A Terra conta com você. |
 | `voz_morte_c` | Depois de morrer sem ir mais longe | Respire. Recomece. |
 | `voz_morte_d` | Depois de morrer sem ir mais longe | Sem pressa, mas sem parar. A missão não espera. |

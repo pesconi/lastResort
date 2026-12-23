@@ -81,8 +81,8 @@ namespace LastResort.Data
                 case FusionEffect.Corrida: return "Depois de esquivar, o próximo golpe causa +" + Pct(t.corridaBonus) + " de dano (por " + Sec(t.corridaWindow) + ").";
                 case FusionEffect.Ariete: return "Inimigo empurrado contra a parede leva " + t.arieteDamage + " de dano.";
                 case FusionEffect.Armadura: return "Depois de levar um golpe, recupera " + t.armaduraHeal + " de vida.";
-                case FusionEffect.LaminaFantasma: return "A esquiva corta quem ela atravessa: " + t.fantasmaDamage + " de dano.";
-                case FusionEffect.Eco: return "O golpe corta de novo ao fim, com " + Pct(t.ecoFraction) + " do dano.";
+                case FusionEffect.LaminaFantasma: return "A esquiva fere quem ela atravessa: " + t.fantasmaDamage + " de dano.";
+                case FusionEffect.Eco: return "O golpe se repete ao fim, com " + Pct(t.ecoFraction) + " do dano.";
                 case FusionEffect.Ceifa: return "Acertar " + t.ceifaMinHits + " ou mais inimigos num golpe recarrega a esquiva na hora.";
                 case FusionEffect.Combo: return "Golpe que acerta recupera em " + Pct(t.comboRecoveryKept) + " do tempo.";
                 case FusionEffect.Revide: return "Ao levar um golpe, uma onda de " + Meters(t.revideRadius) + " causa " + t.revideDamage + " de dano e empurra quem está em volta.";

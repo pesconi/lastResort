@@ -21,10 +21,10 @@ namespace LastResort.Data
         {
             new FusionEntry { file = "FusaoCorrida", name = "Corrida", effect = FusionEffect.Corrida, requiresA = "PassoLeve", requiresB = "Reflexo" },
             new FusionEntry { file = "FusaoParede", name = "Contra a parede", effect = FusionEffect.Ariete, requiresA = "Impacto", requiresB = "Investida" },
-            new FusionEntry { file = "FusaoArmadura", name = "Armadura", effect = FusionEffect.Armadura, requiresA = "CascoReforcado", requiresB = "Calo" },
-            new FusionEntry { file = "FusaoLaminaFantasma", name = "Lâmina fantasma", effect = FusionEffect.LaminaFantasma, requiresA = "PeleFantasma", requiresB = "DeslizeLongo" },
+            new FusionEntry { file = "FusaoArmadura", name = "Cicatriz", effect = FusionEffect.Armadura, requiresA = "CascoReforcado", requiresB = "Calo" },
+            new FusionEntry { file = "FusaoLaminaFantasma", name = "Rastro fantasma", effect = FusionEffect.LaminaFantasma, requiresA = "PeleFantasma", requiresB = "DeslizeLongo" },
             new FusionEntry { file = "FusaoEco", name = "Eco", effect = FusionEffect.Eco, requiresA = "LaminaAfiada", requiresB = "GolpeLongo" },
-            new FusionEntry { file = "FusaoCeifa", name = "Ceifa", effect = FusionEffect.Ceifa, requiresA = "Alcance", requiresB = "ArcoLargo" },
+            new FusionEntry { file = "FusaoCeifa", name = "Varredura", effect = FusionEffect.Ceifa, requiresA = "Alcance", requiresB = "ArcoLargo" },
             new FusionEntry { file = "FusaoCombo", name = "Combo", effect = FusionEffect.Combo, requiresA = "PreparoCurto", requiresB = "GolpeRapido" },
             new FusionEntry { file = "FusaoRevide", name = "Revide", effect = FusionEffect.Revide, requiresA = "GolpeLargo", requiresB = "Equilibrio" },
         };

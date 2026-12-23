@@ -373,7 +373,7 @@ namespace LastResort.Room
             string top = null, middle = null;
             if (!director.IsFinal)
             {
-                if (director.Status == RoomDirector.Outcome.PlayerDied) middle = "Morreu. Reimprimindo..." + DeathYield();
+                if (director.Status == RoomDirector.Outcome.PlayerDied) middle = "Morreu. Voltando ao início..." + DeathYield();
                 else if (director.Status == RoomDirector.Outcome.Cleared)
                 {
                     if (director.HasExit && RunState.HasRun)

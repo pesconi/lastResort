@@ -58,9 +58,9 @@ namespace LastResort.Data
 
         public static readonly Entry[] Entries =
         {
-            E("LaminaAfiada", "Lâmina afiada", "Golpe com 20% mais dano.", Mul(UpgradeStat.Damage, 1.2f)),
+            E("LaminaAfiada", "Pulso firme", "Golpe com 20% mais dano.", Mul(UpgradeStat.Damage, 1.2f)),
             E("PassoLeve", "Passo leve", "Anda 12% mais rápido.", Mul(UpgradeStat.MoveSpeed, 1.12f)),
-            E("CascoReforcado", "Casco reforçado", "+25 de vida máxima (e de vida agora).", Add(UpgradeStat.MaxHealth, 25f)),
+            E("CascoReforcado", "Couro grosso", "+25 de vida máxima (e de vida agora).", Add(UpgradeStat.MaxHealth, 25f)),
             E("GolpeRapido", "Recolher rápido", "Recupera do golpe 25% mais cedo.", Mul(UpgradeStat.AttackRecovery, 0.75f)),
             E("PreparoCurto", "Preparo curto", "O golpe sai 30% mais rápido.", Mul(UpgradeStat.AttackWindup, 0.7f)),
             E("Reflexo", "Reflexo", "Esquiva recarrega 30% mais rápido.", Mul(UpgradeStat.DodgeCooldown, 0.7f)),
@@ -87,7 +87,7 @@ namespace LastResort.Data
                 Mul(UpgradeStat.AttackWindup, 0.65f), Mul(UpgradeStat.AttackRecovery, 0.8f), Add(UpgradeStat.MaxHealth, -25f)),
             Pact("SemFolego", "Sem fôlego", "Esquiva recarrega pela metade do tempo, mas dura 20% menos.",
                 Mul(UpgradeStat.DodgeCooldown, 0.5f), Mul(UpgradeStat.DodgeDuration, 0.8f)),
-            Pact("ArmaduraDeChumbo", "Armadura de chumbo", "+40 de vida máxima, mas anda 15% mais devagar.",
+            Pact("ArmaduraDeChumbo", "Ossos de chumbo", "+40 de vida máxima, mas anda 15% mais devagar.",
                 Add(UpgradeStat.MaxHealth, 40f), Mul(UpgradeStat.MoveSpeed, 0.85f)),
             Pact("MaoPesada", "Mão pesada", "+25% de dano e empurrão dobrado, mas o golpe demora 25% mais para sair.",
                 Mul(UpgradeStat.Damage, 1.25f), Mul(UpgradeStat.Knockback, 2f), Mul(UpgradeStat.AttackWindup, 1.25f)),

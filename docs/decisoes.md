@@ -1296,7 +1296,7 @@ Só no atalho `-lr-teste arte`. No jogo normal nada mudou: `ProvaArma.Rastro` d�
 
 **Aparência:** pano cor de areia com variação, botas marrons, borda do capuz irregular e luz mais fria no contorno. Continua a figura mais clara da tela. Esqueleto, clipes e alcances iguais. **Limites:** o rosto quase não se lê na distância do jogo; pano amassado no peito quando parado; manto rasgado no antebraço esquerdo nos golpes de cano, visto de perto.
 
-### Contradições com textos já aprovados (nada foi trocado; o dono decide)
+### Contradições com textos já aprovados (FECHADA em 2026-12-23 pela D-TEXTO-1, no fim deste arquivo)
 
 | Onde está hoje | Problema | Proposta |
 |---|---|---|
@@ -1307,7 +1307,7 @@ Só no atalho `-lr-teste arte`. No jogo normal nada mudou: `ProvaArma.Rastro` d�
 | Ilustrações 16 e 19: roupa impressa | O protagonista agora usa manto com capuz | Manto com capuz nas duas |
 | Por que o último soldado chega desarmado | Ninguém explica no jogo | Uma fala curta da Voz, a escrever e aprovar |
 
-### Nomes com "Lâmina" no jogo normal (só listados; a troca depende do aceite da prova)
+### Nomes com "Lâmina" no jogo normal (FECHADA em 2026-12-23 pela D-TEXTO-1, no fim deste arquivo)
 
 | Hoje | Sugestão | Onde |
 |---|---|---|
@@ -1827,3 +1827,55 @@ Quem entra pelo menu vê agora o herói de roupa branca com a mancha, os oito in
 **No `.exe` novo:** aberto pelo menu com o piloto lutando por 2 min e meio (sete cargas de cena, até a sala 6), sem erro no registro; a foto mostra o herói branco, os inimigos com modelo e "Punhos" na tela. Quadros lentos na luta do chefão 1, com foco e sincronia, a 60 Hz: nenhum acima de 16,7 ms em 84 s, tanto no visual novo quanto no antigo (uma rodada de cada).
 
 **Pacote:** `LastResort-teste-jogo-novo.zip` (mesmo código de jogo do commit `a9e991e`), extraído em pasta nova. De lá, no `.exe`: aberto pelo menu; o ciclo inteiro com o piloto lutando em tempo acelerado (três setores, final, créditos e menu; 32 cargas de cena, nenhuma ajuda, nenhum erro); e os argumentos dos 11 atalhos, que abrem no lugar certo sem erro. Vídeo de 30 s, sem som, em `docs/arte/jogo-novo/`. Quem julga dificuldade e diversão é o dono: nada disso foi medido.
+
+## D-TEXTO-1: história e nomes sem lâmina (DECIDIDO, 2026-12-23)
+
+O dono respondeu "Tudo como recomendado": opção A, os 16 itens, mais a fala 5A. Aplicado em `docs/historia.md`, `docs/textos-provisorios.md`, nos geradores e nos assets. Fecha as duas tabelas de 2026-12-21 ("Contradições com textos já aprovados" e "Nomes com Lâmina no jogo normal").
+
+**História (`docs/historia.md`):**
+- **Segundo ciclo:** ele opera os painéis e as máquinas da nave, que leem a mente; não usa mais "equipamento humano".
+- **Cápsula:** acoplada por fora do casco e blindada. A sala inicial fica dentro dela, e é pela porta dessa sala que ele cruza o escudo.
+- **Aviso da arma:** no primeiro ciclo a Voz o traduz na tela; no segundo, a própria arma fala. Os dois avisos do jogo não mudam.
+- **Pulseira (memória 2):** a mesma da tripulação; o código identifica, a mente abre.
+- **Roupa branca:** a roupa simples de quem trabalhava na sala de controle da partida. Gente viva passa pelo escudo vestida. As ilustrações 12, 16 e 19 seguem essa roupa, e não o manto com capuz proposto antes.
+
+**Fala que abre o jogo (5A, `voz_inicio`, texto aprovado, sem selo de provisório):** "Bem-vindo de volta. O escudo da nave barra armas, então use as mãos. Elimine os invasores e aperte o botão de autodestruição." Fica 7 s na tela em vez de 5, por ser mais longa (decisão técnica).
+
+**Nomes e frases do jogo:**
+
+| Antes | Agora |
+|---|---|
+| Lâmina afiada (melhoria) | Pulso firme |
+| Lâmina calibrada (corpo) | Força calibrada |
+| Lâmina fantasma (fusão) | Rastro fantasma: "A esquiva fere quem ela atravessa" |
+| Eco (fusão) | Eco: "O golpe se repete ao fim" |
+| Ceifa (fusão) | Varredura |
+| Sensor de esquiva (corpo) | Instinto de esquiva |
+| Armadura de chumbo (pacto) | Ossos de chumbo |
+| Armadura (fusão) | Cicatriz |
+| Casco reforçado (melhoria) | Couro grosso |
+| Casco de série (corpo) | Tronco de série: "O corpo volta mais resistente onde cedeu" |
+| "Imprimimos você de novo." (Voz, morte) | "Você está inteiro de novo." |
+| "Morreu. Reimprimindo..." | "Morreu. Voltando ao início..." |
+
+- Força calibrada, Instinto de esquiva e Tronco de série trocam nomes de melhorias do corpo que o dono tinha aprovado em 2026-12-18.
+- Nenhum número mudou. Ids, nomes de arquivo, enums e chaves do save continuam os antigos (`lamina`, `sensor`, `casco`, `Ceifa`...), para o progresso e as medições antigas seguirem legíveis.
+- **Ícones redesenhados por código** (`Data/UpgradeIcons`): Cicatriz (risco com pontos), Rastro fantasma (pessoa com rastro), Eco (punho com duas ondas) e Varredura (braço e arco). O punhal das melhorias de dano virou um punho.
+
+## D-ARTE-9: a esposa (DECIDIDO, 2026-12-23)
+
+Roupa da proposta B (casaco de tricô mostarda) com as duas mãos da A. Imagem final aprovada pelo dono em 2026-12-23 ("Aprovo a imagem"): `docs/arte/conceito/14-esposa-final.jpg`. Teto de US$ 3.
+
+**O modelo 3D está feito (commit `67502cd`), mas ainda não foi aceito pelo dono nem está no jogo.** Para olhar: `docs/arte/modelos/esposa.jpg` e `esposa.gif`.
+
+## D-ARTE-10: o corredor final (DECIDIDO, 2026-12-23)
+
+Opção A, como está na ficha e em `docs/arte/conceito/14-corredor-prancha.jpg`. Antes do botão: sombra e botão aceso. Depois: a esposa, o sangue e as duas crianças dormindo em pé nas cápsulas. Teto de US$ 5. **Em aberto:** o que acontece com ela depois do botão.
+
+## D-ARTE-11: cenário dos três setores (DECIDIDO, 2026-12-23)
+
+- **Setor 1:** 1A, Doca em serviço. A parede rasgada do "Porão ferido" vai para a sala da cápsula inicial.
+- **Setor 2:** 2B, Vizinhança, sem placas, fotos nem nomes na primeira partida.
+- **Setor 3:** 3A, Frio limpo.
+
+Liberada **só a sala de teste do setor 1**, com teto de US$ 6. Os três setores completos não estão liberados. Pranchas em `docs/arte/conceito/15-setor1-prancha.jpg`, `15-setor2-prancha.jpg` e `15-setor3-prancha.jpg`.
