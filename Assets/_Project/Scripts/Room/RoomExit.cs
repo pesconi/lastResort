@@ -15,6 +15,9 @@ namespace LastResort.Room
         [SerializeField] private GameObject closedVisual;
         [SerializeField] private GameObject openVisual;
 
+        public GameObject ClosedVisual => closedVisual;
+        public GameObject OpenVisual => openVisual;
+
         bool passed;
 
         public bool IsOpen { get; private set; }

@@ -1,0 +1,295 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using LastResort.Data;
+using UnityEditor;
+using UnityEngine;
+
+namespace LastResort.EditorTools
+{
+    /// <summary>
+    /// Sala de teste do cenário novo (D-ARTE-11): importa as peças, monta o prefab do cenário e o <see cref="SceneryKit"/>.
+    /// Nada da cena, das salas ou da navegação é tocado; a troca acontece em jogo, só no atalho <c>-lr-teste cenario</c>.
+    /// </summary>
+    public static partial class SalaTeste
+    {
+        const string Folder = "Assets/_Project/Arte/Cenario";
+        const string KitAsset = "Assets/_Project/Dados/Resources/CenarioSetor1.asset";
+        const string Source = "C:/Projects/lastResort-builds/arte/cenario/prova";
+        static readonly string[] Models = { "S1_Conteiner_Azul", "S1_Conteiner_Ocre", "S1_Parede", "S1_Porta", "S1_Chao_T" };
+        static readonly string[] Textures = { "S1_Atlas_Cor", "S1_Piso_Cor", "S1_FaixaBeira", "S1_Chao_T_Cor" };
+
+        /// <summary>Copia as peças aprovadas da pasta de arte (só quando elas mudam) e monta tudo.</summary>
+        [MenuItem("LastResort/Sala de teste do cenário/Montar")]
+        public static void Montar()
+        {
+            Directory.CreateDirectory(Folder);
+            foreach (var name in Models) Bring("fbx/" + name + ".fbx");
+            foreach (var name in Textures) Bring("tex/" + name + ".png");
+            AssetDatabase.Refresh();
+            foreach (var name in Textures) ImportTexture(name);
+            var materials = Materials();
+            foreach (var name in Models) ImportModel(name, materials);
+
+            var kit = AssetDatabase.LoadAssetAtPath<SceneryKit>(KitAsset);
+            if (kit == null)
+            {
+                kit = ScriptableObject.CreateInstance<SceneryKit>();
+                AssetDatabase.CreateAsset(kit, KitAsset);
+            }
+            kit.dressing = Save(Dressing(materials), "Cenario");
+            kit.doorClosed = Save(DoorPart("Fechada", "Fechada_Luz"), "PortaFechada");
+            kit.doorOpen = Save(DoorPart("Aberta", "Aberta_Luz"), "PortaAberta");
+            kit.replacedLights = new[] { "Poça A", "Poça B", "Poça C", "Poça Quente" };
+            EditorUtility.SetDirty(kit);
+            AssetDatabase.SaveAssets();
+            CheckSizes();
+        }
+
+        static void Bring(string relative)
+        {
+            string from = Path.Combine(Source, relative), to = Path.Combine(Folder, Path.GetFileName(relative));
+            if (!File.Exists(from)) return; // sem a pasta de arte vale o que já está no projeto
+            if (!File.Exists(to) || new FileInfo(from).Length != new FileInfo(to).Length || File.GetLastWriteTimeUtc(from) > File.GetLastWriteTimeUtc(to))
+                File.Copy(from, to, true);
+        }
+
+        static void ImportTexture(string name)
+        {
+            var importer = (TextureImporter)AssetImporter.GetAtPath(Folder + "/" + name + ".png");
+            bool repeats = name == "S1_Piso_Cor" || name == "S1_FaixaBeira";
+            importer.sRGBTexture = true;
+            importer.mipmapEnabled = true;
+            importer.wrapMode = repeats ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
+            importer.anisoLevel = repeats ? 8 : 4;
+            importer.maxTextureSize = 4096;
+            importer.alphaIsTransparency = name == "S1_FaixaBeira";
+            importer.textureCompression = TextureImporterCompression.CompressedHQ;
+            importer.SaveAndReimport();
+        }
+
+        static void ImportModel(string name, Dictionary<string, Material> materials)
+        {
+            var importer = (ModelImporter)AssetImporter.GetAtPath(Folder + "/" + name + ".fbx");
+            importer.globalScale = 1f;
+            importer.useFileScale = true;
+            importer.bakeAxisConversion = true;
+            importer.addCollider = false;
+            importer.importAnimation = false;
+            importer.animationType = ModelImporterAnimationType.None;
+            importer.importCameras = importer.importLights = false;
+            importer.isReadable = false;
+            importer.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
+            importer.SaveAndReimport();
+            var used = AssetDatabase.LoadAllAssetsAtPath(importer.assetPath).OfType<Material>().Select(m => m.name)
+                .Concat(importer.GetExternalObjectMap().Keys.Where(k => k.type == typeof(Material)).Select(k => k.name)).Distinct().ToArray();
+            foreach (var material in used)
+            {
+                string key = materials.ContainsKey(material) ? material : name == "S1_Chao_T" ? "S1_Chao_T" : null;
+                if (key == null) { Debug.LogError("[SalaTeste] Material sem par em " + name + ": " + material); continue; }
+                importer.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), material), materials[key]);
+            }
+            importer.SaveAndReimport();
+        }
+
+        static Dictionary<string, Material> Materials() => new Dictionary<string, Material>
+        {
+            ["S1_Atlas"] = Lit("S1_Atlas", "S1_Atlas_Cor", Color.black),
+            ["S1_Piso"] = Lit("S1_Piso", "S1_Piso_Cor", Color.black),
+            ["S1_Chao_T"] = Lit("S1_Chao_T", "S1_Chao_T_Cor", Color.black),
+            ["S1_Faixa"] = Strip(),
+            ["S1_LuzFria"] = Lit("S1_LuzFria", null, new Color(0.62f, 0.86f, 1f) * 2.2f),
+            ["S1_LuzQuente"] = Lit("S1_LuzQuente", null, new Color(1f, 0.66f, 0.32f) * 2.2f),
+            ["S1_Barra"] = Lit("S1_Barra", null, new Color(0.35f, 0.9f, 1f) * 2f),
+        };
+
+        static Material Lit(string name, string texture, Color glow)
+        {
+            var material = Asset(name);
+            material.SetFloat("_Metallic", 0f);
+            material.SetFloat("_Smoothness", 0.12f);
+            material.SetTexture("_BaseMap", texture == null ? null : AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "/" + texture + ".png"));
+            bool glows = glow.maxColorComponent > 0f;
+            material.SetColor("_BaseColor", glows ? glow / glow.maxColorComponent : Color.white);
+            if (glows)
+            {
+                material.EnableKeyword("_EMISSION");
+                material.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmissive;
+                material.SetColor("_EmissionColor", glow);
+            }
+            EditorUtility.SetDirty(material);
+            return material;
+        }
+
+        static Material Strip()
+        {
+            var material = Lit("S1_Faixa", "S1_FaixaBeira", Color.black);
+            material.SetFloat("_Surface", 1f);
+            material.SetFloat("_Blend", 0f);
+            material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
+            material.SetFloat("_DstBlend", (float)UnityEngine.Rendering.BlendMode.OneMinusSrcAlpha);
+            material.SetFloat("_ZWrite", 0f);
+            material.SetOverrideTag("RenderType", "Transparent");
+            material.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            material.renderQueue = 2950; // antes dos avisos de golpe, que são transparentes comuns
+            return material;
+        }
+
+        static Material Asset(string name)
+        {
+            string path = Folder + "/" + name + ".mat";
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material == null)
+            {
+                material = new Material(Shader.Find("Universal Render Pipeline/Lit"));
+                AssetDatabase.CreateAsset(material, path);
+            }
+            return material;
+        }
+
+        static GameObject Model(string name) => AssetDatabase.LoadAssetAtPath<GameObject>(Folder + "/" + name + ".fbx");
+
+        static GameObject Put(string model, Transform parent, Vector3 at, float turn = 0f)
+        {
+            var piece = (GameObject)PrefabUtility.InstantiatePrefab(Model(model), parent);
+            piece.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0f, turn, 0f));
+            return piece;
+        }
+
+        static GameObject Dressing(Dictionary<string, Material> materials)
+        {
+            var root = new GameObject("Cenario");
+            var t = root.transform;
+            Flat(t, "Piso", Vector3.zero, new Vector2(18f, 18f), 0f, materials["S1_Piso"], new Vector2(3f, 3f));
+            for (int side = 0; side < 4; side++)
+                Flat(t, "Faixa " + side, Quaternion.Euler(0f, side * 90f, 0f) * new Vector3(0f, 0.006f, 8.1f), new Vector2(16.4f, 0.2f), side * 90f,
+                    materials["S1_Faixa"], new Vector2(4f, 1f));
+            Put("S1_Conteiner_Azul", t, new Vector3(4f, 0f, 0.5f));
+            Put("S1_Conteiner_Ocre", t, new Vector3(-4f, 0f, 0.5f));
+            for (int i = 0; i < 7; i++)
+            {
+                float along = -9f + i * 3f;
+                foreach (bool north in new[] { true, false })
+                {
+                    var wall = Put("S1_Parede", t, north ? new Vector3(along, 0f, 9.5f) : new Vector3(9.5f, 0f, -along), north ? 0f : 90f);
+                    if (i % 3 == 1) Warm(wall, materials);
+                }
+            }
+            KeepOnly(Put("S1_Porta", t, new Vector3(0f, 0f, 8.2f)), "Batente", "Tunel");
+            Put("S1_Chao_T", t, new Vector3(-6.6f, 0f, -6.4f), -20f);
+            Lights(t);
+            foreach (var renderer in root.GetComponentsInChildren<Renderer>())
+                if (renderer.name.StartsWith("Piso") || renderer.name.StartsWith("Faixa")) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            return root;
+        }
+
+        static void Warm(GameObject wall, Dictionary<string, Material> materials)
+        {
+            foreach (var renderer in wall.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m == materials["S1_LuzFria"] ? materials["S1_LuzQuente"] : m).ToArray();
+        }
+
+        static void Flat(Transform parent, string name, Vector3 at, Vector2 size, float turn, Material material, Vector2 repeat)
+        {
+            var go = new GameObject(name, typeof(MeshFilter), typeof(MeshRenderer));
+            go.transform.SetParent(parent, false);
+            go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0f, turn, 0f));
+            go.GetComponent<MeshFilter>().sharedMesh = FlatMesh(name.StartsWith("Faixa") ? "Faixa" : name, size, repeat);
+            go.GetComponent<MeshRenderer>().sharedMaterial = material;
+        }
+
+        static Mesh FlatMesh(string name, Vector2 size, Vector2 repeat)
+        {
+            string path = Folder + "/" + name + ".asset";
+            var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
+            bool isNew = mesh == null;
+            if (isNew) mesh = new Mesh { name = name };
+            float x = size.x / 2f, z = size.y / 2f;
+            mesh.Clear();
+            mesh.vertices = new[] { new Vector3(-x, 0f, -z), new Vector3(-x, 0f, z), new Vector3(x, 0f, z), new Vector3(x, 0f, -z) };
+            mesh.uv = new[] { Vector2.zero, new Vector2(0f, repeat.y), repeat, new Vector2(repeat.x, 0f) };
+            mesh.triangles = new[] { 0, 1, 2, 0, 2, 3 };
+            mesh.RecalculateNormals();
+            mesh.RecalculateTangents();
+            mesh.RecalculateBounds();
+            if (isNew) AssetDatabase.CreateAsset(mesh, path); else EditorUtility.SetDirty(mesh);
+            return mesh;
+        }
+
+        static void Lights(Transform root)
+        {
+            var white = new Color(1f, 0.94f, 0.85f);
+            Spot(root, "Foco A", new Vector3(-3.5f, 7f, 4.5f), 94f, white, 100f, 48f, 12.6f, true);
+            Spot(root, "Foco B", new Vector3(3.5f, 7f, 1.5f), 83f, white, 100f, 48f, 12.6f, true);
+            Spot(root, "Foco C", new Vector3(-1f, 7f, -5f), 72f, white, 100f, 48f, 12.6f, false);
+            Spot(root, "Foco D", new Vector3(6f, 7f, -6f), 72f, white, 100f, 48f, 12.6f, false);
+            Spot(root, "Foco E", new Vector3(-7f, 7f, -1f), 72f, white, 100f, 48f, 12.6f, false);
+            Spot(root, "Foco F", new Vector3(-6.5f, 7f, -7f), 72f, white, 100f, 48f, 12.6f, false);
+            Spot(root, "Foco quente", new Vector3(6.5f, 6f, 6.5f), 66f, new Color(1f, 0.72f, 0.45f), 62f, 30f, 10.8f, false);
+            var walls = new[] { new Vector3(-4.5f, 4.2f, 7.6f), new Vector3(4.5f, 4.2f, 7.6f), new Vector3(7.6f, 4.2f, 5f), new Vector3(7.6f, 4.2f, -3.5f) };
+            foreach (var at in walls)
+            {
+                var light = NewLight(root, "Luz de parede", at, 16f, new Color(1f, 0.9f, 0.76f), 7f);
+                light.type = LightType.Point;
+            }
+        }
+
+        static void Spot(Transform root, string name, Vector3 at, float intensity, Color color, float angle, float inner, float range, bool shadow)
+        {
+            var light = NewLight(root, name, at, intensity, color, range);
+            light.type = LightType.Spot;
+            light.spotAngle = angle;
+            light.innerSpotAngle = inner;
+            light.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            light.shadows = shadow ? LightShadows.Soft : LightShadows.None;
+        }
+
+        static Light NewLight(Transform root, string name, Vector3 at, float intensity, Color color, float range)
+        {
+            var go = new GameObject(name);
+            go.transform.SetParent(root, false);
+            go.transform.localPosition = at;
+            var light = go.AddComponent<Light>();
+            light.intensity = intensity;
+            light.color = color;
+            light.range = range;
+            light.shadows = LightShadows.None;
+            light.lightmapBakeType = LightmapBakeType.Realtime;
+            return light;
+        }
+
+        static GameObject DoorPart(params string[] parts)
+        {
+            var root = new GameObject(parts[0]);
+            KeepOnly(Put("S1_Porta", root.transform, new Vector3(0f, 0f, 8.2f)), parts);
+            return root;
+        }
+
+        static void KeepOnly(GameObject model, params string[] parts)
+        {
+            foreach (var renderer in model.GetComponentsInChildren<Renderer>())
+                renderer.enabled = parts.Contains(renderer.name.Replace("S1_Porta_", ""));
+            if (model.GetComponentsInChildren<Renderer>().Count(r => r.enabled) != parts.Length)
+                Debug.LogError("[SalaTeste] Partes da porta: " + string.Join(", ", model.GetComponentsInChildren<Renderer>().Select(r => r.name)));
+        }
+
+        static GameObject Save(GameObject root, string name)
+        {
+            var prefab = PrefabUtility.SaveAsPrefabAsset(root, Folder + "/" + name + ".prefab");
+            Object.DestroyImmediate(root);
+            return prefab;
+        }
+
+        static void CheckSizes()
+        {
+            foreach (var name in Models)
+            {
+                var model = Object.Instantiate(Model(name));
+                foreach (var r in model.GetComponentsInChildren<Renderer>())
+                    Debug.Log($"[SalaTeste] {name}/{r.name} tam {r.bounds.size:F2} centro {r.bounds.center:F2} mats {string.Join("|", r.sharedMaterials.Select(m => m == null ? "nulo" : m.name))}");
+                if (model.GetComponentsInChildren<Collider>().Length > 0) Debug.LogError("[SalaTeste] Colisor na peça " + name);
+                Object.DestroyImmediate(model);
+            }
+        }
+    }
+}

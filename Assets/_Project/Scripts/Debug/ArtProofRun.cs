@@ -93,13 +93,15 @@ namespace LastResort.Diagnostics
             yield return null;
         }
 
-        internal IEnumerator Shot(string name)
+        internal IEnumerator Shot(string name) => SavePicture(Path.Combine(folder, name + ".ppm"));
+
+        internal static IEnumerator SavePicture(string path)
         {
             // PPM cru: não pede nenhum módulo a mais no jogo.
             yield return new WaitForEndOfFrame();
             var picture = new Texture2D(Screen.width, Screen.height, TextureFormat.RGB24, false);
             picture.ReadPixels(new Rect(0, 0, Screen.width, Screen.height), 0, 0);
-            using (var file = File.Create(Path.Combine(folder, name + ".ppm")))
+            using (var file = File.Create(path))
             {
                 var head = System.Text.Encoding.ASCII.GetBytes("P6\n" + Screen.width + " " + Screen.height + "\n255\n");
                 file.Write(head, 0, head.Length);

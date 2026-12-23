@@ -38,6 +38,13 @@ namespace LastResort.Room
         /// <summary>Atalho de teste (<c>-lr-teste</c>): no começo da partida, vai ao setor pedido ou ao corredor do final.</summary>
         void ApplyTestStart()
         {
+            if (SceneryProof.Enabled && (!RunState.HasRun || RunState.IsCapsule))
+            {
+                // Direto na sala do cenário, também depois de recomeçar: a cápsula fica de fora desta prova.
+                if (!RunState.HasRun) RunState.NewRun(campaign.First.Plan);
+                for (int i = 0; i < SceneryProof.FirstRoomIndex; i++) RunState.Advance(-1);
+                return;
+            }
             if (!TestStart.Active || RunState.HasRun) return;
             var first = campaign.First;
             RunState.NewRun(first.Plan);
@@ -96,7 +103,8 @@ namespace LastResort.Room
             }
             SectorLookApplier.Apply(Sector.look);
             bool final = RunState.InFinal && finalRoom != null;
-            Current = Instantiate(final ? finalRoom : Sector.rooms[RunState.CurrentRoom], roomParent);
+            Current = Instantiate(final ? finalRoom : Sector.rooms[SceneryProof.RoomFor(RunState.CurrentRoom, RunState.IsLastRoom)], roomParent);
+            SceneryProof.Install(Current, player.transform);
             if (final) director.EnterFinalMode();
 
             if (ArtProof.Enabled) ArtProof.Install(player, TemplateOf, Template, Current.Spawns.Count == 0 && Current.BossSpawns.Length == 0 && !final);

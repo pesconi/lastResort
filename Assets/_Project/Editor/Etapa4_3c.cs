@@ -43,6 +43,8 @@ namespace LastResort.EditorTools
         {
             var catalog = Object.Instantiate(original);
             catalog.upgrades = original.upgrades.Where(u => subset == null || subset(u)).ToArray();
+            // Sem fusões: uma fusão liberada entra garantida e, pela regra, tira o dilema da vez; elas têm fumaça própria (4.3d).
+            catalog.fusions = new UpgradeData[0];
             catalog.rules = Object.Instantiate(original.RulesOrDefault);
             tune?.Invoke(catalog.rules);
             CatalogField.SetValue(screen, catalog);

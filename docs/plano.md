@@ -75,7 +75,7 @@ Só visual: nenhuma mecânica, número de combate ou conteúdo muda, com uma exc
 
 A A2 está sendo entregue em partes: A2a (câmera, Perseguidora, Atirador, Aríete, Soldadora), A2b (Corredor, Escudeira, Guarda pesado e a corrida refeita; aceita pelo dono em 2026-12-22) e A2c (chefões e troca no jogo normal). Da A2c, os três chefões têm modelo e movimentos próprios no modo de arte (comandante, chefe de segurança e colega, estes dois com os desenhos da ficha D-ARTE-8); aceitos pelo dono em 2026-12-22 ("Os 3 passaram, vamos para o próximo passo."). Com a mesma frase ele autorizou a troca no jogo normal, feita em 2026-12-23, com as provas completas e o pacote `LastResort-teste-jogo-novo.zip`, **aguardando o dono jogar**.
 
-**Decidido pelo dono em 2026-12-23 (detalhes no fim de `docs/decisoes.md`):** na A5, a esposa (D-ARTE-9; modelo feito, aguarda o aceite dele, fora do jogo) e o corredor final (D-ARTE-10, teto US$ 5). Na A6, os visuais dos três setores estão escolhidos (D-ARTE-11), mas só a sala de teste do setor 1 está liberada (teto US$ 6).
+**Decidido pelo dono em 2026-12-23 (detalhes no fim de `docs/decisoes.md`):** na A5, a esposa (D-ARTE-9; modelo aceito pelo dono em 2026-12-23, ainda fora do jogo) e o corredor final (D-ARTE-10, teto US$ 5). Na A6, os visuais dos três setores estão escolhidos (D-ARTE-11), mas só a sala de teste do setor 1 está liberada (teto US$ 6). A sala de teste está pronta e aguarda o dono jogar (`LastResort-teste-sala-nova.zip`).
 
 **Antes de publicar (pedido do dono, 2026-12-22):** uma passada de refino nas animações dos inimigos. A corrida atual foi aceita para seguir; o refino entra depois do conteúdo e antes do lançamento.
 

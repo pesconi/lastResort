@@ -1866,7 +1866,7 @@ O dono respondeu "Tudo como recomendado": opção A, os 16 itens, mais a fala 5A
 
 Roupa da proposta B (casaco de tricô mostarda) com as duas mãos da A. Imagem final aprovada pelo dono em 2026-12-23 ("Aprovo a imagem"): `docs/arte/conceito/14-esposa-final.jpg`. Teto de US$ 3.
 
-**O modelo 3D está feito (commit `67502cd`), mas ainda não foi aceito pelo dono nem está no jogo.** Para olhar: `docs/arte/modelos/esposa.jpg` e `esposa.gif`.
+**O modelo 3D está feito (commit `67502cd`), aceito pelo dono em 2026-12-23 ("Aceito o modelo") e ainda fora do jogo.** Para olhar: `docs/arte/modelos/esposa.jpg` e `esposa.gif`.
 
 ## D-ARTE-10: o corredor final (DECIDIDO, 2026-12-23)
 
@@ -1879,3 +1879,29 @@ Opção A, como está na ficha e em `docs/arte/conceito/14-corredor-prancha.jpg`
 - **Setor 3:** 3A, Frio limpo.
 
 Liberada **só a sala de teste do setor 1**, com teto de US$ 6. Os três setores completos não estão liberados. Pranchas em `docs/arte/conceito/15-setor1-prancha.jpg`, `15-setor2-prancha.jpg` e `15-setor3-prancha.jpg`.
+
+## Sala de teste do setor 1 com o cenário novo (2026-12-23)
+
+Só a sala "Corredor de contêineres", só no atalho `-lr-teste cenario`. Nada gasto nesta entrega (seguem US$ 1,94 dos US$ 6 da ficha D-ARTE-11).
+
+- **A cena, as salas prontas e as malhas de navegação não foram tocadas.** Um componente esconde o visual antigo, põe as peças novas sem colisor e troca as luzes quando a sala carrega. Assim a colisão e a rota dos inimigos são as mesmas de hoje por construção (a fumaça confere 7 blocos e 84 vértices).
+- **No atalho, toda sala de combate vira essa sala.** A do chefão continua com o cenário de hoje.
+- **F2** troca entre hoje e novo no meio da luta, só no atalho.
+- **Brilho do chão medido em cinco pontos** (mínimo, mediana e máximo, de 255; alvo de 25 a 130):
+
+| Ponto | Hoje | Novo |
+|---|---|---|
+| Centro | 18 / 29 / 39 | 53 / 85 / 95 |
+| Oeste, embaixo | 29 / 40 / 46 | 107 / 116 / 128 |
+| Leste, embaixo | 17 / 23 / 28 | 55 / 72 / 88 |
+| Oeste, em cima | 25 / 30 / 39 | 55 / 77 / 90 |
+| Leste, em cima | 24 / 35 / 50 | 56 / 74 / 88 |
+
+- **Custo de quadro no `.exe`** (1920x1080, duas rodadas): mediana de 1,57 para 1,62 ms e de 1,50 para 1,58 ms; pior 1% de 2,20 para 2,28 ms e de 2,15 para 2,19 ms. Limite combinado: 1 ms a mais. **Medido só na placa do dono (RX 7900 XTX);** numa placa fraca a diferença será maior e não foi medida.
+- **Piloto automático:** duas salas terminadas sem ajuda.
+- **Som:** a prova da sala no `.exe` entrou na lista dos testes mudos.
+- **Fumaça `Etapa4_3c` instável:** às vezes o sorteio trazia uma fusão na oferta 8 e a regra do jogo, corretamente, impedia o dilema que o teste esperava. O teste agora usa uma cópia do catálogo sem fusões; a regra do jogo não mudou. Passou 3 de 3.
+
+Também pronto, à espera do olhar do dono e fora do jogo: crianças, cápsulas e peças do corredor final (commit `a763069`, imagem `docs/arte/modelos/final-corredor.jpg`).
+
+**Validação:** 715 testes EditMode; `ProvaArma.Rastro` igual; todas as fumaças do perfil (visual novo, jogo normal, três chefões e etapas 0 a 4.11) e `SalaTeste.SmokeTest` (3 salas com o piloto, sem ajuda e sem erro).
