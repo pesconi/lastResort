@@ -38,13 +38,6 @@ namespace LastResort.Room
         /// <summary>Atalho de teste (<c>-lr-teste</c>): no começo da partida, vai ao setor pedido ou ao corredor do final.</summary>
         void ApplyTestStart()
         {
-            if (SceneryProof.Enabled && (!RunState.HasRun || RunState.IsCapsule))
-            {
-                // Direto na sala do cenário, também depois de recomeçar: a cápsula fica de fora desta prova.
-                if (!RunState.HasRun) RunState.NewRun(campaign.First.Plan);
-                for (int i = 0; i < SceneryProof.FirstRoomIndex; i++) RunState.Advance(-1);
-                return;
-            }
             if (!TestStart.Active || RunState.HasRun) return;
             var first = campaign.First;
             RunState.NewRun(first.Plan);
@@ -53,12 +46,12 @@ namespace LastResort.Room
                 for (int i = 0; i < 3; i++) RunState.Advance(-1); // uma sala de combate do setor 1
                 return;
             }
-            if (TestStart.Mode == TestStartMode.Boss1)
+            if (TestStart.Mode == TestStartMode.Boss1 || TestStart.Mode == TestStartMode.SceneryBoss)
             {
                 while (!RunState.IsLastRoom) RunState.Advance(-1); // direto na arena do chefão do setor 1
                 return;
             }
-            if (TestStart.Sector == 1) return; // setor1 e arte: na cápsula
+            if (TestStart.Sector == 1) return; // setor1, arte e cenario: na cápsula
             // O mesmo caminho da porta do chefão: sorteia as salas do setor e libera a memória de entrada dele.
             for (int number = 2; number <= TestStart.Sector; number++) RunState.EnterSector(campaign.Find(number).Plan, -1);
             if (!TestStart.StartsAtFinal) StoryState.SectorPassed(TestStart.Sector);
@@ -103,7 +96,7 @@ namespace LastResort.Room
             }
             SectorLookApplier.Apply(Sector.look);
             bool final = RunState.InFinal && finalRoom != null;
-            Current = Instantiate(final ? finalRoom : Sector.rooms[SceneryProof.RoomFor(RunState.CurrentRoom, RunState.IsLastRoom)], roomParent);
+            Current = Instantiate(final ? finalRoom : Sector.rooms[SceneryProof.RoomFor(RunState.CurrentRoom)], roomParent);
             SceneryProof.Install(Current, player.transform);
             if (final) FinalMock.Install(Current);
             if (final) FinalShelves.Install(Current);

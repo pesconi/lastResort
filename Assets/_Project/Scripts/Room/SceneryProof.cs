@@ -7,16 +7,16 @@ using UnityEngine.InputSystem;
 namespace LastResort.Room
 {
     /// <summary>
-    /// Cenário novo na sala de teste do setor 1 (D-ARTE-11), só no atalho <c>-lr-teste cenario</c>. Esconde o desenho antigo e
+    /// Cenário novo nas salas do setor 1 (D-ARTE-11), só nos atalhos <c>-lr-teste cenario|cenario-chefao1</c>. Esconde o desenho antigo e
     /// põe as peças novas no lugar; colisores, malha de navegação e porta são os mesmos. F2 alterna entre o antigo e o novo.
     /// </summary>
     public sealed class SceneryProof : MonoBehaviour
     {
         public const string KitPath = "CenarioSetor1";
-        /// <summary>Altura da sequência em que a prova começa: as ondas de uma sala do meio do setor.</summary>
-        public const int FirstRoomIndex = 3;
+        /// <summary>Só para as provas: a sala que aparece no lugar da sorteada (negativo = a sorteada).</summary>
+        public static int ForcedRoom = -1;
 
-        public static bool Enabled => TestStart.Active && TestStart.Mode == TestStartMode.Scenery;
+        public static bool Enabled => TestStart.Active && (TestStart.Mode == TestStartMode.Scenery || TestStart.Mode == TestStartMode.SceneryBoss);
         public static SceneryProof Instance { get; private set; }
 
         readonly List<Renderer> oldLook = new List<Renderer>();
@@ -28,22 +28,27 @@ namespace LastResort.Room
         float sunBefore, playerBefore;
 
         public bool IsOn { get; private set; }
+        public RoomScenery Scenery { get; private set; }
 
-        /// <summary>Na prova, toda sala de combate é a do cenário; a última continua a arena do chefão.</summary>
-        public static int RoomFor(int drawn, bool last) => Enabled && !last ? Resources.Load<SceneryKit>(KitPath).room : drawn;
+        /// <summary>A sala a montar: a sorteada, salvo quando uma prova pede outra.</summary>
+        public static int RoomFor(int drawn) => Enabled && ForcedRoom >= 0 ? ForcedRoom : drawn;
 
         public static void Install(RoomLayout room, Transform player)
         {
-            if (!Enabled || RunState.IsLastRoom) return;
+            if (!Enabled || RunState.InFinal || RunState.Sector != 1) return;
+            var kit = Resources.Load<SceneryKit>(KitPath);
+            var scenery = kit.For(RoomFor(RunState.CurrentRoom));
+            if (scenery == null) return;
             var proof = new GameObject("Cenario novo").AddComponent<SceneryProof>();
             Instance = proof;
-            proof.Build(room, player);
+            proof.kit = kit;
+            proof.Build(scenery, room, player);
             proof.Set(true);
         }
 
-        void Build(RoomLayout room, Transform player)
+        void Build(RoomScenery scenery, RoomLayout room, Transform player)
         {
-            kit = Resources.Load<SceneryKit>(KitPath);
+            Scenery = scenery;
             var exit = room.GetComponentInChildren<RoomExit>(true);
 
             var arena = GameObject.Find("Arena");
@@ -62,7 +67,7 @@ namespace LastResort.Room
                 foreach (var beam in pools.GetComponentsInChildren<Renderer>(true))
                     if (beam.name.StartsWith("Feixe")) Hide(beam);
 
-            pieces.Add(Instantiate(kit.dressing, transform));
+            pieces.Add(Instantiate(scenery.dressing, transform));
             // Filhas dos objetos que a saída já liga e desliga: a porta nova abre junto com a antiga.
             if (exit != null)
             {
@@ -90,7 +95,14 @@ namespace LastResort.Room
 
         void Hide(Renderer renderer)
         {
-            if (renderer.enabled && !oldLook.Contains(renderer)) oldLook.Add(renderer);
+            if (renderer.enabled && !IsKept(renderer.transform) && !oldLook.Contains(renderer)) oldLook.Add(renderer);
+        }
+
+        /// <summary>Parte do desenho de hoje que a sala conserva (a cápsula do início, as placas do chefão).</summary>
+        public bool IsKept(Transform part)
+        {
+            for (; part != null; part = part.parent) if (System.Array.IndexOf(Scenery.keep, part.name) >= 0) return true;
+            return false;
         }
 
         static GameObject Place(GameObject piece, GameObject parent)

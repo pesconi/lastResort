@@ -13,7 +13,7 @@ using Object = UnityEngine.Object;
 
 namespace LastResort.EditorTools
 {
-    /// <summary>Capturas e fumaça da sala de teste do cenário (sem <c>-quit</c>, com placa).</summary>
+    /// <summary>Capturas e fumaça do cenário novo nas salas do setor 1 (sem <c>-quit</c>, com placa).</summary>
     public static partial class SalaTeste
     {
         const string PhotoDir = "C:/Projects/lastResort-builds/capturas-cenario";
@@ -21,7 +21,7 @@ namespace LastResort.EditorTools
         public static void Capturas()
         {
             ShaderUtil.allowAsyncCompilation = false;
-            ArteA1.RunScript("Cenario", 200f, PhotoScript, onlyCivilians: false, mode: TestStartMode.Scenery);
+            ArteA1.RunScript("Cenario", 900f, PhotoScript, onlyCivilians: false, mode: TestStartMode.Scenery);
         }
 
         static IEnumerator<float> PhotoScript(List<string> errors)
@@ -36,7 +36,7 @@ namespace LastResort.EditorTools
             var run = new GameObject("SceneryRun").AddComponent<SceneryRun>();
             run.Folder = PhotoDir;
             run.Shot = Picture;
-            run.StartCoroutine(run.Photos());
+            run.StartCoroutine(run.Tour());
             yield return 0.5f;
             while (!run.Finished) yield return 0.5f;
             views.Clean();
@@ -53,50 +53,73 @@ namespace LastResort.EditorTools
         }
 
         public static void SmokeTest() =>
-            ArteA1.RunScript("Cenario", 240f, SmokeScript, onlyCivilians: false, mode: TestStartMode.Scenery);
+            ArteA1.RunScript("Cenario", 900f, SmokeScript, onlyCivilians: false, mode: TestStartMode.Scenery);
 
         static IEnumerator<float> SmokeScript(List<string> errors)
         {
             while (SceneryProof.Instance == null) yield return 0.2f;
             yield return 1f;
+            if (!RunState.IsCapsule) errors.Add("O atalho deveria começar na cápsula, não na altura " + RunState.Index);
+
+            // O piloto joga o setor da cápsula à sala do chefão, sempre com o cenário novo.
+            var pilot = AutoPlay.Attach(4f);
+            var seen = new List<string>();
+            float limit = Time.realtimeSinceStartup + 540f;
+            while (!RunState.IsBossRoom && Time.realtimeSinceStartup < limit)
+            {
+                var here = SceneryProof.Instance;
+                if (here != null && here.IsOn && !seen.Contains(here.Scenery.title)) seen.Add(here.Scenery.title);
+                yield return 0.25f;
+            }
+            if (!RunState.IsBossRoom) errors.Add("O piloto não chegou ao chefão: altura " + RunState.Index);
+            if (seen.Count < RunState.Index) errors.Add("Sala sem o cenário novo: " + RunState.Index + " alturas, " + string.Join(", ", seen));
+            Debug.Log("[Cenario] piloto: salas " + pilot.RoomsCleared + ", ajudas " + pilot.Assists + "; " + string.Join(", ", seen));
+            AutoPlay.Detach();
+            yield return 1f;
+
+            for (int room = 0; room < SceneryRun.RoomCount; room++)
+            {
+                var before = SceneryProof.Instance;
+                SceneryRun.Load(room);
+                yield return 0.2f;
+                float wait = Time.realtimeSinceStartup + 20f;
+                while ((SceneryProof.Instance == null || SceneryProof.Instance == before) && Time.realtimeSinceStartup < wait) yield return 0.2f;
+                yield return 1f;
+                foreach (float step in CheckRoom(room, errors)) yield return step;
+            }
+            SceneryProof.ForcedRoom = -1;
+        }
+
+        static IEnumerable<float> CheckRoom(int index, List<string> errors)
+        {
             var proof = SceneryProof.Instance;
-            void Check(bool ok, string what) { if (!ok) errors.Add(what); }
-            Check(proof.IsOn, "O cenário novo deveria começar ligado");
-            Check(RunState.Index == SceneryProof.FirstRoomIndex, "Altura da sequência: " + RunState.Index);
+            void Check(bool ok, string what) { if (!ok) errors.Add("Sala " + index + ": " + what); }
+            Check(proof != null && proof.IsOn && proof.Scenery.room == index, "sem o cenário novo");
+            if (proof == null) yield break;
 
             string with = Blocks(), mesh = Mesh();
-            Check(proof.GetComponentsInChildren<Collider>(true).Length == 0, "Peça nova com colisor");
+            Check(proof.GetComponentsInChildren<Collider>(true).Length == 0, "peça nova com colisor");
             var room = Object.FindAnyObjectByType<RoomLayout>();
             var leftover = room.GetComponentsInChildren<Renderer>().Concat(GameObject.Find("Arena").GetComponentsInChildren<Renderer>())
-                .Where(r => r.enabled && !IsNew(r.transform)).Select(r => r.name).Distinct().ToArray();
-            Check(leftover.Length == 0, "Desenho antigo à mostra: " + string.Join(", ", leftover));
+                .Where(r => r.enabled && !IsNew(r.transform) && !proof.IsKept(r.transform)).Select(r => r.name).Distinct().ToArray();
+            Check(leftover.Length == 0, "desenho antigo à mostra: " + string.Join(", ", leftover));
 
             proof.Set(false);
             yield return 0.2f;
-            Check(Blocks() == with, "Os blocos de colisão mudaram com o cenário");
-            Check(Mesh() == mesh, "A malha de navegação mudou com o cenário");
-            Check(!Object.FindObjectsByType<Renderer>().Any(r => r.enabled && IsNew(r.transform)), "Peça nova à mostra com o cenário antigo");
+            Check(Blocks() == with, "os blocos de colisão mudaram com o cenário");
+            Check(Mesh() == mesh, "a malha de navegação mudou com o cenário");
+            Check(!Object.FindObjectsByType<Renderer>().Any(r => r.enabled && IsNew(r.transform)), "peça nova à mostra com o cenário antigo");
             proof.Set(true);
 
             var exit = Object.FindAnyObjectByType<RoomExit>();
-            Check(exit.ClosedVisual.GetComponentsInChildren<Renderer>().Any(r => r.enabled), "Porta nova fechada não aparece");
-            Debug.Log("[Cenario] blocos " + with.Split('\n').Length + ", vértices da malha " + NavMesh.CalculateTriangulation().vertices.Length);
-
-            // O piloto termina a sala com o cenário novo e chega à seguinte.
-            var pilot = AutoPlay.Attach(4f);
-            float limit = Time.realtimeSinceStartup + 120f;
-            while (pilot.SceneLoads < 1 && Time.realtimeSinceStartup < limit) yield return 0.25f;
-            Check(pilot.SceneLoads >= 1, "O piloto não terminou a sala");
-            Debug.Log("[Cenario] piloto: salas " + pilot.RoomsCleared + ", ajudas " + pilot.Assists);
-            AutoPlay.Detach();
-            yield return 0.5f;
-            Check(SceneryProof.Instance != null && SceneryProof.Instance != proof && SceneryProof.Instance.IsOn, "A sala seguinte veio sem o cenário novo");
+            Check(new[] { exit.ClosedVisual, exit.OpenVisual }.Any(v => v.GetComponentsInChildren<Renderer>().Any(r => r.enabled)), "a porta nova não aparece");
+            Debug.Log("[Cenario] sala " + index + " " + proof.Scenery.title + ": blocos " + with.Split('\n').Length + ", peças novas " + proof.GetComponentsInChildren<MeshFilter>().Length);
         }
 
         static bool IsNew(Transform piece)
         {
             for (; piece != null; piece = piece.parent)
-                if (piece.name == "Cenario(Clone)" || piece.name == "PortaFechada(Clone)" || piece.name == "PortaAberta(Clone)") return true;
+                if (piece.name.StartsWith("Cenario_") || piece.name == "PortaFechada(Clone)" || piece.name == "PortaAberta(Clone)") return true;
             return false;
         }
 

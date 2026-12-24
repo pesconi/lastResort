@@ -2,14 +2,12 @@ using UnityEngine;
 
 namespace LastResort.Data
 {
-    /// <summary>Peças e luz do cenário novo de uma sala (prova da D-ARTE-11). Só o que se vê: colisão e navegação continuam as da sala.</summary>
-    [CreateAssetMenu(menuName = "LastResort/Cenário de sala")]
+    /// <summary>Peças e luz do cenário novo de um setor (D-ARTE-11). Só o que se vê: colisão e navegação continuam as da sala.</summary>
+    [CreateAssetMenu(menuName = "LastResort/Cenário de setor")]
     public sealed class SceneryKit : ScriptableObject
     {
-        [Tooltip("Sala do setor que recebe o cenário.")]
-        public int room = 2;
-        [Tooltip("Piso, paredes, peças e as luzes novas, já nas posições da sala.")]
-        public GameObject dressing;
+        [Tooltip("O cenário de cada sala do setor, na ordem das salas.")]
+        public RoomScenery[] rooms = System.Array.Empty<RoomScenery>();
         [Tooltip("Parte da porta que só aparece com a saída fechada.")]
         public GameObject doorClosed;
         [Tooltip("Parte da porta que só aparece com a saída aberta.")]
@@ -21,5 +19,25 @@ namespace LastResort.Data
         public float playerLight = 7f;
         [Tooltip("Luzes antigas que as novas substituem.")]
         public string[] replacedLights = System.Array.Empty<string>();
+
+        /// <summary>O cenário da sala pedida, ou nulo se ela ainda não tem um.</summary>
+        public RoomScenery For(int room)
+        {
+            foreach (var scenery in rooms) if (scenery.room == room) return scenery;
+            return null;
+        }
+    }
+
+    /// <summary>O cenário novo de uma sala.</summary>
+    [System.Serializable]
+    public sealed class RoomScenery
+    {
+        [Tooltip("Número da sala no setor (0 é a cápsula inicial).")]
+        public int room;
+        public string title;
+        [Tooltip("Piso, paredes, peças, objetos soltos e luzes, já nas posições da sala.")]
+        public GameObject dressing;
+        [Tooltip("Objetos do desenho de hoje que continuam à mostra (com os filhos).")]
+        public string[] keep = System.Array.Empty<string>();
     }
 }

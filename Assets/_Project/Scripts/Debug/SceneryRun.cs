@@ -10,23 +10,31 @@ using LastResort.Player;
 using LastResort.Room;
 using UnityEngine;
 using UnityEngine.AI;
+using UnityEngine.SceneManagement;
 
 namespace LastResort.Diagnostics
 {
     /// <summary>
-    /// Conferência da sala de teste do cenário: fotos com o cenário antigo e o novo, os pontos do chão onde medir o brilho e o custo de
-    /// quadro dos dois. No <c>.exe</c>: <c>-lr-teste cenario -lr-cenario-provar PASTA</c>. As contas sobre as fotos ficam fora do jogo.
+    /// Conferência do cenário novo nas salas do setor 1: fotos com o cenário antigo e o novo, os pontos do chão onde medir o brilho e o
+    /// custo de quadro dos dois. No <c>.exe</c>: <c>-lr-teste cenario -lr-cenario-provar PASTA</c>; <c>-lr-cenario-salas 0,3,11</c> faz
+    /// só essas. As contas sobre as fotos ficam fora do jogo.
     /// </summary>
     public sealed class SceneryRun : MonoBehaviour
     {
-        public const string Arg = Core.AudioMath.SceneryRunArg;
-        const int Rounds = 7;
-        const float Settle = 0.5f, Seconds = 2f;
+        public const string Arg = Core.AudioMath.SceneryRunArg, RoomsArg = "-lr-cenario-salas";
+        public const int RoomCount = 12, BossRoom = 11;
+        const int Rounds = 3, FightRoom = 3;
+        const float Settle = 0.3f, Seconds = 1f;
 
         /// <summary>Como tirar a foto: o Editor e o jogo pronto fazem de jeitos diferentes.</summary>
         public Func<string, IEnumerator> Shot;
         public string Folder;
+        /// <summary>Medir também o custo de quadro (só faz sentido no jogo pronto).</summary>
+        public bool WithCost;
         public bool Finished { get; private set; }
+
+        readonly List<string> points = new List<string>(), bodies = new List<string>();
+        readonly HashSet<Type> warned = new HashSet<Type>();
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
         static void Boot()
@@ -36,32 +44,67 @@ namespace LastResort.Diagnostics
             if (at < 0 || at + 1 >= args.Length || !SceneryProof.Enabled) return;
             Application.runInBackground = true;
             var run = new GameObject("SceneryRun").AddComponent<SceneryRun>();
-            DontDestroyOnLoad(run.gameObject);
             run.Folder = args[at + 1];
+            run.WithCost = true;
             Directory.CreateDirectory(run.Folder);
             run.Shot = name => ArtProofRun.SavePicture(Path.Combine(run.Folder, name + ".ppm"));
             run.StartCoroutine(run.Whole());
         }
 
+        void Awake() => DontDestroyOnLoad(gameObject);
+
         IEnumerator Whole()
         {
             while (SceneryProof.Instance == null) yield return null;
-            yield return new WaitForSecondsRealtime(2f);
-            yield return Photos();
-            yield return Cost();
+            yield return Tour();
             Debug.Log("[Cenario] fim");
             Application.Quit(0);
         }
 
-        static readonly (string name, Vector3 at)[] FloorSpots =
+        static IEnumerable<int> Chosen()
         {
-            ("centro", Vector3.zero), ("oeste-sul", new Vector3(-6.5f, 0f, -4.6f)), ("leste-sul", new Vector3(6.5f, 0f, -6.5f)),
-            ("oeste-norte", new Vector3(-6.5f, 0f, 6.5f)), ("leste-norte", new Vector3(6.5f, 0f, 6.5f)),
-        };
+            var args = Environment.GetCommandLineArgs();
+            int at = Array.IndexOf(args, RoomsArg);
+            return at >= 0 && at + 1 < args.Length ? args[at + 1].Split(',').Select(int.Parse) : Enumerable.Range(0, RoomCount);
+        }
 
-        public IEnumerator Photos()
+        /// <summary>Recarrega a cena na sala pedida, na altura da tentativa em que ela costuma cair (só provas).</summary>
+        public static void Load(int room)
+        {
+            SceneryProof.ForcedRoom = room == 0 || room == BossRoom ? -1 : room;
+            Time.timeScale = 1f;
+            RunState.NewRun(RunState.Plan);
+            while (room == BossRoom ? !RunState.IsLastRoom : RunState.Index < (room == 0 ? 0 : 3)) RunState.Advance(-1);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        public IEnumerator Tour()
         {
             Finished = false;
+            foreach (int room in Chosen())
+            {
+                var before = SceneryProof.Instance;
+                Load(room);
+                while (SceneryProof.Instance == null || SceneryProof.Instance == before) yield return null;
+                yield return new WaitForSecondsRealtime(1.5f);
+                yield return Photos(room);
+                if (WithCost) yield return Cost(room);
+            }
+            SceneryProof.ForcedRoom = -1;
+            File.WriteAllLines(Path.Combine(Folder, "pontos.txt"), points);
+            File.WriteAllLines(Path.Combine(Folder, "corpos.txt"), bodies);
+            Finished = true;
+        }
+
+        static readonly (string name, Vector3 at)[] FloorSpots =
+        {
+            ("centro", Vector3.zero), ("oeste-sul", new Vector3(-6f, 0f, -5f)), ("leste-sul", new Vector3(6f, 0f, -6f)),
+            ("oeste-norte", new Vector3(-6f, 0f, 6f)), ("leste-norte", new Vector3(6f, 0f, 6f)),
+        };
+
+        IEnumerator Photos(int room)
+        {
+            string tag = "s" + room.ToString("00") + "-";
             var proof = SceneryProof.Instance;
             var hero = FindAnyObjectByType<PlayerController>();
             hero.Combatant.ExternalInvulnerable = hero.Combatant.GodMode = true;
@@ -71,90 +114,136 @@ namespace LastResort.Diagnostics
             // Brilho do chão, sem ninguém nem HUD por cima.
             var canvases = FindObjectsByType<Canvas>().Where(c => c.enabled).ToArray();
             foreach (var canvas in canvases) canvas.enabled = false;
-            var bodies = foes.Select(f => f.transform).Append(hero.transform).SelectMany(t => t.GetComponentsInChildren<Renderer>()).Where(r => r.enabled).ToArray();
-            foreach (var body in bodies) body.enabled = false;
-            var points = new List<string>();
-            foreach (var (name, at) in FloorSpots)
+            var skins = foes.Select(f => f.transform).Append(hero.transform).SelectMany(t => t.GetComponentsInChildren<Renderer>()).Where(r => r.enabled).ToArray();
+            foreach (var skin in skins) skin.enabled = false;
+            foreach (var (name, wanted) in FloorSpots)
             {
+                Vector3 at = Free(wanted);
                 Put(hero, at);
                 yield return new WaitForSecondsRealtime(1.2f);
+                int seenPoints = 0;
                 for (int x = -1; x <= 1; x++)
                     for (int z = -1; z <= 1; z++)
                     {
-                        Vector3 seen = Camera.main.WorldToViewportPoint(at + new Vector3(x * 0.7f, 0f, z * 0.7f));
-                        points.Add(FormattableString.Invariant($"{name} {seen.x:F4} {seen.y:F4}"));
+                        Vector3 point = at + new Vector3(x * 0.7f, 0f, z * 0.7f);
+                        if (!OpenFloor(point)) continue;
+                        Vector3 seen = Camera.main.WorldToViewportPoint(point);
+                        points.Add(FormattableString.Invariant($"{tag}{name} {seen.x:F4} {seen.y:F4}"));
+                        seenPoints++;
                     }
-                foreach (bool on in new[] { false, true }) { proof.Set(on); yield return null; yield return Shot("brilho-" + name + (on ? "-novo" : "-antigo")); }
+                if (seenPoints == 0) continue;
+                foreach (bool on in new[] { false, true }) { proof.Set(on); yield return null; yield return Shot("brilho-" + tag + name + (on ? "-novo" : "-antigo")); }
             }
-            File.WriteAllLines(Path.Combine(Folder, "pontos.txt"), points);
-            foreach (var body in bodies) if (body != null) body.enabled = true;
+            foreach (var skin in skins) if (skin != null) skin.enabled = true;
+
+            // A sala inteira, com a câmera mais aberta que a do jogo: só para a prancha.
+            Put(hero, Free(new Vector3(0f, 0f, -1f)));
+            for (int i = 0; i < foes.Length; i++) Stand(foes[i], Stands[i % Stands.Length], hero.transform.position);
+            yield return new WaitForSecondsRealtime(1.2f);
+            float size = Camera.main.orthographicSize;
+            Camera.main.orthographicSize = size * 1.3f;
+            foreach (bool on in new[] { false, true }) { proof.Set(on); yield return null; yield return Shot(tag + "geral-" + (on ? "novo" : "antigo")); }
+            Camera.main.orthographicSize = size;
             foreach (var canvas in canvases) if (canvas != null) canvas.enabled = true;
 
-            // Leitura: um inimigo na frente do contêiner azul, um na do ocre e os outros no vão.
-            Put(hero, new Vector3(0f, 0f, -1f));
-            var stands = new[] { new Vector3(2f, 0f, 0.5f), new Vector3(4f, 0f, -3.6f), new Vector3(-1.4f, 0f, 2f), new Vector3(-4f, 0f, -3.6f), new Vector3(1f, 0f, 4.5f) };
-            for (int i = 0; i < foes.Length; i++) Stand(foes[i], stands[i % stands.Length], hero.transform.position);
-            yield return new WaitForSecondsRealtime(1.5f);
-            var bodyPoints = foes.Select(f => (f.name, f.transform)).Append(("Heroi", hero.transform)).Select(p =>
+            // Leitura de quem luta, na câmera do jogo.
+            yield return new WaitForSecondsRealtime(0.4f);
+            bodies.AddRange(foes.Select(f => (f.name, f.transform)).Append(("Heroi", hero.transform)).Select(p =>
             {
                 Vector3 feet = Camera.main.WorldToViewportPoint(p.Item2.position), head = Camera.main.WorldToViewportPoint(p.Item2.position + Vector3.up * 1.8f);
-                return FormattableString.Invariant($"{p.Item1.Replace(' ', '_')} {feet.x:F4} {feet.y:F4} {head.x:F4} {head.y:F4}");
-            });
-            File.WriteAllLines(Path.Combine(Folder, "corpos.txt"), bodyPoints);
-            foreach (bool on in new[] { false, true }) { proof.Set(on); yield return null; yield return Shot("luta-" + (on ? "novo" : "antigo")); }
+                return FormattableString.Invariant($"{tag}{p.Item1.Replace(' ', '_')} {feet.x:F4} {feet.y:F4} {head.x:F4} {head.y:F4}");
+            }));
+            yield return Shot(tag + "luta-novo");
 
-            // O aviso de cada tipo de inimigo da onda, com o tempo parado.
-            foreach (var foe in foes.GroupBy(f => f.GetType()).Select(g => g.First()))
+            if (room == BossRoom) yield return Boss(tag, hero, foes);
+            else
+                foreach (var foe in foes.GroupBy(f => f.GetType()).Select(g => g.First()).Where((f, i) => i == 0 || !warned.Contains(f.GetType())))
+                    yield return Warning(tag, hero, foe);
+
+            var civilian = foes.FirstOrDefault(f => f is CivilianEnemy);
+            if (civilian != null)
             {
-                bool shooter = foe is ShooterEnemy;
-                Stand(foe, hero.transform.position + (shooter ? new Vector3(0.5f, 0f, 5f) : new Vector3(1.2f, 0f, 1.4f)), hero.transform.position);
-                foe.enabled = true;
-                float limit = Time.realtimeSinceStartup + 8f;
-                while (Time.realtimeSinceStartup < limit && !(foe.Phase == AttackPhase.Windup && foe.PhaseProgress > 0.6f)) yield return null;
-                if (Time.realtimeSinceStartup >= limit) { Debug.Log("[Cenario] sem aviso de " + foe.name); foe.enabled = false; continue; }
-                Time.timeScale = 0f;
-                foreach (bool on in new[] { false, true }) { proof.Set(on); yield return null; yield return Shot("aviso-" + foe.GetType().Name + (on ? "-novo" : "-antigo")); }
-                Time.timeScale = 1f;
-                if (shooter)
-                {
-                    limit = Time.realtimeSinceStartup + 3f;
-                    while (Time.realtimeSinceStartup < limit && foe.Phase == AttackPhase.Windup) yield return null;
-                    yield return new WaitForSeconds(0.06f);
-                    Time.timeScale = 0f;
-                    yield return Shot("tiro-novo");
-                    Time.timeScale = 1f;
-                }
-                foe.enabled = false;
-                yield return new WaitForSecondsRealtime(0.8f);
+                Stand(civilian, Free(hero.transform.position + new Vector3(2.2f, 0f, 1f)), hero.transform.position);
+                civilian.enabled = true;
+                yield return null;
+                civilian.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, civilian.transform.forward, 0f, "conferencia"));
+                yield return new WaitForSeconds(1.8f);
+                yield return Shot(tag + "cano-novo");
             }
-
-            // O herói no canto mais claro e o golpe dele.
-            Put(hero, new Vector3(6f, 0f, -5.5f));
+            if (room == FightRoom)
+            {
+                hero.GetComponentInChildren<PlayerInputReader>().ScriptAttack();
+                yield return new WaitForSeconds(0.16f);
+                yield return Shot(tag + "golpe-novo");
+            }
+            if (room != 0 && room != FightRoom && room != BossRoom) yield break;
+            Put(hero, Free(new Vector3(0f, 0f, 5.5f)));
             yield return new WaitForSecondsRealtime(1.5f);
-            yield return Shot("heroi-canto-claro-novo");
-            hero.GetComponentInChildren<PlayerInputReader>().ScriptAttack();
-            yield return new WaitForSeconds(0.16f);
-            yield return Shot("heroi-golpe-novo");
-            // A saída fechada e aberta.
-            Put(hero, new Vector3(0f, 0f, 5.5f));
-            yield return new WaitForSecondsRealtime(1.5f);
-            yield return Shot("porta-fechada-novo");
+            yield return Shot(tag + "porta-fechada-novo");
             var exit = FindAnyObjectByType<RoomExit>();
+            bool shut = exit.ClosedVisual.activeSelf, open = exit.OpenVisual.activeSelf;
             exit.ClosedVisual.SetActive(false);
             exit.OpenVisual.SetActive(true);
             yield return new WaitForSecondsRealtime(0.5f);
-            yield return Shot("porta-aberta-novo");
-            exit.ClosedVisual.SetActive(true);
-            exit.OpenVisual.SetActive(false);
-            Finished = true;
+            yield return Shot(tag + "porta-aberta-novo");
+            exit.ClosedVisual.SetActive(shut);
+            exit.OpenVisual.SetActive(open);
+        }
+
+        static readonly Vector3[] Stands =
+        {
+            new Vector3(2f, 0f, 0.5f), new Vector3(4f, 0f, -3.6f), new Vector3(-2f, 0f, 2f), new Vector3(-4f, 0f, -3.6f), new Vector3(1f, 0f, 4.5f),
+        };
+
+        /// <summary>O aviso de golpe de um inimigo, com o tempo parado.</summary>
+        IEnumerator Warning(string tag, PlayerController hero, EnemyBrain foe)
+        {
+            Stand(foe, Free(hero.transform.position + (foe is ShooterEnemy ? new Vector3(0.5f, 0f, 5f) : new Vector3(1.2f, 0f, 1.4f))), hero.transform.position);
+            foe.enabled = true;
+            float limit = Time.realtimeSinceStartup + 6f;
+            while (Time.realtimeSinceStartup < limit && !(foe.Phase == AttackPhase.Windup && foe.PhaseProgress > 0.6f)) yield return null;
+            if (foe.Phase != AttackPhase.Windup) Debug.Log("[Cenario] " + tag + " sem aviso de " + foe.name);
+            else
+            {
+                warned.Add(foe.GetType());
+                Time.timeScale = 0f;
+                yield return Shot(tag + "aviso-" + foe.GetType().Name + "-novo");
+                Time.timeScale = 1f;
+            }
+            foe.enabled = false;
+            yield return new WaitForSecondsRealtime(0.8f);
+        }
+
+        /// <summary>O chefão lutando: quatro momentos, para ver as placas do chão acesas e os avisos dele.</summary>
+        IEnumerator Boss(string tag, PlayerController hero, EnemyBrain[] foes)
+        {
+            foreach (var foe in foes) foe.enabled = true;
+            for (int i = 0; i < 4; i++)
+            {
+                yield return new WaitForSeconds(1.7f);
+                Time.timeScale = 0f;
+                yield return Shot(tag + "chefao-" + i + "-novo");
+                Time.timeScale = 1f;
+            }
+            foreach (var foe in foes) if (foe != null) foe.enabled = false;
+        }
+
+        static Vector3 Free(Vector3 at) => NavMesh.SamplePosition(at, out var hit, 4f, NavMesh.AllAreas) ? new Vector3(hit.position.x, 0f, hit.position.z) : at;
+
+        /// <summary>Chão livre e à vista da câmera: ponto coberto por um bloco não serve para medir.</summary>
+        static bool OpenFloor(Vector3 point)
+        {
+            if (!NavMesh.SamplePosition(point, out _, 0.3f, NavMesh.AllAreas)) return false;
+            Vector3 toCamera = -Camera.main.transform.forward;
+            return !Physics.Raycast(point + toCamera * 0.4f, toCamera, 12f, Physics.AllLayers, QueryTriggerInteraction.Ignore);
         }
 
         /// <summary>Tempo de quadro com o cenário antigo e o novo, em rodadas intercaladas; vale a mediana delas.</summary>
-        IEnumerator Cost()
+        IEnumerator Cost(int room)
         {
             QualitySettings.vSyncCount = 0;
             Application.targetFrameRate = -1;
-            Put(FindAnyObjectByType<PlayerController>(), Vector3.zero);
+            Put(FindAnyObjectByType<PlayerController>(), Free(Vector3.zero));
             yield return new WaitForSecondsRealtime(1.5f);
             var middle = new Dictionary<bool, List<float>> { { false, new List<float>() }, { true, new List<float>() } };
             var worst = new Dictionary<bool, List<float>> { { false, new List<float>() }, { true, new List<float>() } };
@@ -171,7 +260,7 @@ namespace LastResort.Diagnostics
                     worst[on].Add(frames[(int)(frames.Count * 0.99f)]);
                 }
             foreach (bool on in new[] { false, true })
-                Debug.Log(FormattableString.Invariant($"[Cenario] custo {(on ? "novo" : "antigo")}: mediana {Median(middle[on]):F2} ms, pior1% {Median(worst[on]):F2} ms ({Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName})"));
+                Debug.Log(FormattableString.Invariant($"[Cenario] custo sala {room:00} {(on ? "novo" : "antigo")}: mediana {Median(middle[on]):F2} ms, pior1% {Median(worst[on]):F2} ms ({Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName})"));
         }
 
         static float Median(List<float> values) => values.OrderBy(v => v).ElementAt(values.Count / 2);

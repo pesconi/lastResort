@@ -12,8 +12,57 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 8bdd88e45774d344fa0251bcc7f91cd9, type: 3}
   m_Name: CenarioSetor1
   m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.SceneryKit
-  room: 2
-  dressing: {fileID: 3601761235277334429, guid: dab7daa67ae3a634cae784edaebee944, type: 3}
+  rooms:
+  - room: 0
+    title: "C\xE1psula inicial"
+    dressing: {fileID: 8868300420683106869, guid: 5038cc5413ccb994db4040921bf112f8, type: 3}
+    keep:
+    - Capsula
+  - room: 1
+    title: "Por\xE3o de carga"
+    dressing: {fileID: 4266305355898431504, guid: f97219ad92239c74081ee904cb5422c0, type: 3}
+    keep: []
+  - room: 2
+    title: "Corredor de cont\xEAineres"
+    dressing: {fileID: 3995146785427856843, guid: 68655758c644e814399b30108fa1cb30, type: 3}
+    keep: []
+  - room: 3
+    title: Doca
+    dressing: {fileID: 4668203203253523614, guid: 6703fba7120d90d42b00b35a258341a7, type: 3}
+    keep: []
+  - room: 4
+    title: Esteira
+    dressing: {fileID: 8173387312215814998, guid: 493f9e97f64a3dd4c9a27ff58b63e78a, type: 3}
+    keep: []
+  - room: 5
+    title: Pilha de carga
+    dressing: {fileID: 2448093529354419208, guid: b796a3b833e79dc4fba030b21162e76f, type: 3}
+    keep: []
+  - room: 6
+    title: "P\xE1tio de guindastes"
+    dressing: {fileID: 6514053785356423603, guid: cb8b97ad3e1827040a6968e669ca24bd, type: 3}
+    keep: []
+  - room: 7
+    title: "C\xE2mara fria"
+    dressing: {fileID: 2778737469004409090, guid: 83c325f072c58b2459430bae9e123400, type: 3}
+    keep: []
+  - room: 8
+    title: "Linha de inspe\xE7\xE3o"
+    dressing: {fileID: 3241563477935836526, guid: 9f3c55ebf34a5f74f8a765a59582193f, type: 3}
+    keep: []
+  - room: 9
+    title: "Dep\xF3sito de lacres"
+    dressing: {fileID: 809575877012913673, guid: cf7e7963c9d74e245b927d9b7b9dada9, type: 3}
+    keep: []
+  - room: 10
+    title: "Antec\xE2mara"
+    dressing: {fileID: 6141385159390376434, guid: f0289435226cc6d4ca77b38aca0d9b2e, type: 3}
+    keep: []
+  - room: 11
+    title: "Posto de seguran\xE7a"
+    dressing: {fileID: 1868960382429555794, guid: 48bdb3326eccde3429371b80faeb80e8, type: 3}
+    keep:
+    - Armadilhas
   doorClosed: {fileID: 8418700927346133188, guid: f2c8b56677e2bbf4ebbf0d3bc79c8351, type: 3}
   doorOpen: {fileID: 2723587269271130291, guid: f1700392ca10d3e449f29bba99ef1614, type: 3}
   ambient: {r: 0.46, g: 0.45, b: 0.43, a: 1}
