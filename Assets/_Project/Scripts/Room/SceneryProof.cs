@@ -7,8 +7,9 @@ using UnityEngine.InputSystem;
 namespace LastResort.Room
 {
     /// <summary>
-    /// Cenário novo nas salas do setor 1 (D-ARTE-11), só nos atalhos <c>-lr-teste cenario|cenario-chefao1</c>. Esconde o desenho antigo e
-    /// põe as peças novas no lugar; colisores, malha de navegação e porta são os mesmos. F2 alterna entre o antigo e o novo.
+    /// Cenário novo nas salas do setor 1 (D-ARTE-11), no jogo normal e nos atalhos. Esconde o desenho antigo e põe as peças novas no lugar;
+    /// colisores, malha de navegação e porta são os mesmos. <c>-lr-visual-antigo</c> devolve o antigo; F2 alterna os dois só em
+    /// <c>-lr-teste cenario|cenario-chefao1</c>.
     /// </summary>
     public sealed class SceneryProof : MonoBehaviour
     {
@@ -16,7 +17,9 @@ namespace LastResort.Room
         /// <summary>Só para as provas: a sala que aparece no lugar da sorteada (negativo = a sorteada).</summary>
         public static int ForcedRoom = -1;
 
-        public static bool Enabled => TestStart.Active && (TestStart.Mode == TestStartMode.Scenery || TestStart.Mode == TestStartMode.SceneryBoss);
+        public static bool Enabled => !TestStart.OldLook;
+        /// <summary>Atalhos do cenário: F2 e a sala escolhida pelas provas.</summary>
+        public static bool Tools => Enabled && TestStart.Active && (TestStart.Mode == TestStartMode.Scenery || TestStart.Mode == TestStartMode.SceneryBoss);
         public static SceneryProof Instance { get; private set; }
 
         readonly List<Renderer> oldLook = new List<Renderer>();
@@ -31,7 +34,7 @@ namespace LastResort.Room
         public RoomScenery Scenery { get; private set; }
 
         /// <summary>A sala a montar: a sorteada, salvo quando uma prova pede outra.</summary>
-        public static int RoomFor(int drawn) => Enabled && ForcedRoom >= 0 ? ForcedRoom : drawn;
+        public static int RoomFor(int drawn) => Tools && ForcedRoom >= 0 ? ForcedRoom : drawn;
 
         public static void Install(RoomLayout room, Transform player)
         {
@@ -126,7 +129,7 @@ namespace LastResort.Room
 
         void Update()
         {
-            var keys = Keyboard.current;
+            var keys = Tools ? Keyboard.current : null;
             if (keys != null && keys.f2Key.wasPressedThisFrame) Set(!IsOn);
         }
 

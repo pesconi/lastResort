@@ -19,7 +19,7 @@ namespace LastResort.EditorTools
     /// <summary>
     /// O jogo normal com o visual novo, do menu aos créditos, sem atalho nenhum: é o ciclo da <see cref="Etapa4_10"/> (piloto automático) conferindo a
     /// cada quadro que o jogador está de punhos ou com uma arma do chão (nunca a lâmina), que todo inimigo e todo chefão tem modelo, que as formas cinza
-    /// dele estão apagadas, que F1 e F3 não fazem nada e que o filtro cai de verdade no final. Sem <c>-quit</c>, sem som.
+    /// dele estão apagadas, que as salas do setor 1 (e só elas) usam o cenário novo, que F1, F2 e F3 não fazem nada e que o filtro cai de verdade no final. Sem <c>-quit</c>, sem som.
     /// </summary>
     public static class JogoNormal
     {
@@ -31,6 +31,7 @@ namespace LastResort.EditorTools
             var roles = new SortedDictionary<int, SortedSet<string>>();
             var reported = new HashSet<string>();
             var seen = new Dictionary<EnemyBrain, int>();
+            var scenery = new SortedSet<int>();
             Keyboard keys = null;
             int keyFrame = 0, watched = -1;
             float stainBefore = 0f, maxStain = 0f;
@@ -57,6 +58,10 @@ namespace LastResort.EditorTools
                 if (player.Weapon == null) Fail("O jogador está com a lâmina no setor " + RunState.Sector + " sala " + RunState.Index);
                 if (player.GetComponentInChildren<PersonLook>() == null) Fail("O jogador está sem modelo no setor " + RunState.Sector + " sala " + RunState.Index);
 
+                string wrong = SceneryError();
+                if (wrong != null) Fail(wrong);
+                else if (SceneryProof.Instance != null) scenery.Add(RunState.CurrentRoom);
+
                 foreach (var enemy in EnemyBrain.Active)
                 {
                     if (enemy == null || !enemy.isActiveAndEnabled || enemy.Combatant.IsDead) continue; // ao cair, o modelo se solta do inimigo e fica no chão
@@ -81,18 +86,19 @@ namespace LastResort.EditorTools
                 WatchTheEnd(player);
             }
 
-            // F1 e F3 na primeira sala de cada setor, antes de qualquer morte.
+            // F1, F2 e F3 na primeira sala de cada setor, antes de qualquer morte.
             void PressTestKeys()
             {
                 if (RunState.Index != 0 || Object.FindAnyObjectByType<FinalScene>() is { Active: true }) return;
                 keys ??= InputSystem.AddDevice<Keyboard>("jogo-normal-teclas");
                 keyFrame++;
-                if (keyFrame == 2) { stainBefore = ArtProof.Stain.Value; InputSystem.QueueStateEvent(keys, new KeyboardState(Key.F1, Key.F3)); }
-                if (keyFrame > 2 && keyFrame < 2 + HoldFrames && Keyboard.current == keys && keys.f1Key.isPressed && keys.f3Key.isPressed) keyArrived = true;
+                if (keyFrame == 2) { stainBefore = ArtProof.Stain.Value; InputSystem.QueueStateEvent(keys, new KeyboardState(Key.F1, Key.F2, Key.F3)); }
+                if (keyFrame > 2 && keyFrame < 2 + HoldFrames && Keyboard.current == keys && keys.f1Key.isPressed && keys.f2Key.isPressed && keys.f3Key.isPressed) keyArrived = true;
                 if (keyFrame != 2 + HoldFrames) return;
                 InputSystem.QueueStateEvent(keys, new KeyboardState());
                 if (!ArtProof.FilterOn) Fail("F1 tirou o filtro no jogo normal");
                 if (!Mathf.Approximately(ArtProof.Stain.Value, stainBefore)) Fail("F3 mudou a mancha no jogo normal");
+                if (SceneryError() != null) Fail("F2 trocou o cenário no jogo normal");
             }
 
             void WatchTheEnd(PlayerController player)
@@ -112,15 +118,28 @@ namespace LastResort.EditorTools
             {
                 Debug.Log("[JogoNormal] Quadros por arma: " + string.Join(", ", weapons.Select(w => w.Key + " " + w.Value)));
                 foreach (var s in roles) Debug.Log("[JogoNormal] Setor " + s.Key + ", com modelo: " + string.Join(", ", s.Value));
-                Debug.Log("[JogoNormal] Mancha máxima " + maxStain.ToString("0.00") + "; F1 e F3 chegaram ao jogo: " + keyArrived);
+                Debug.Log("[JogoNormal] Mancha máxima " + maxStain.ToString("0.00") + "; F1, F2 e F3 chegaram ao jogo: " + keyArrived);
+                Debug.Log("[JogoNormal] Salas do setor 1 com o cenário novo: " + string.Join(", ", scenery));
+                if (scenery.Count < 10) Fail("Poucas salas do setor 1 com o cenário novo: " + scenery.Count);
                 if (!weapons.ContainsKey("Punhos")) Fail("O jogador nunca esteve de punhos");
                 if (!weapons.ContainsKey("Cano")) Fail("O jogador nunca pegou o cano do Civil");
-                if (!keyArrived) Fail("As teclas F1 e F3 não chegaram ao jogo: a conferência não vale");
+                if (!keyArrived) Fail("As teclas F1, F2 e F3 não chegaram ao jogo: a conferência não vale");
                 if (!finalSeen) Fail("O corredor final não apareceu");
                 if (!fellInTheEnd) Fail("O filtro não caiu nas pessoas até os créditos");
                 if (!bloodInTheEnd) Fail("A mancha do protagonista não virou sangue até os créditos");
                 if (keys != null) InputSystem.RemoveDevice(keys);
             }
+        }
+
+        /// <summary>Nulo quando o cenário está certo para o lugar: ligado e da própria sala no setor 1, ausente nos setores 2 e 3 e no corredor final.</summary>
+        static string SceneryError()
+        {
+            var proof = SceneryProof.Instance;
+            string where = " no setor " + RunState.Sector + " sala " + RunState.CurrentRoom + (RunState.InFinal ? " (final)" : "");
+            if (RunState.Sector != 1 || RunState.InFinal) return proof == null ? null : "O cenário do setor 1 apareceu" + where;
+            if (proof == null || !proof.IsOn) return "Sem o cenário novo" + where;
+            if (SceneryProof.Tools) return "Ferramentas do cenário ligadas" + where;
+            return proof.Scenery.room == RunState.CurrentRoom ? null : "Cenário da sala " + proof.Scenery.room + where;
         }
 
         enum Back { Menu, Buy, Fight, Reborn, Menu2, Continued }
@@ -233,6 +252,7 @@ namespace LastResort.EditorTools
                 if (ArtProof.Stain.Value != 0f) errors.Add(where + "a roupa começou manchada: " + ArtProof.Stain.Value);
                 var look = player.GetComponentInChildren<PersonLook>();
                 if (look == null || look.Stain > 0.001f || look.StainFilter < 0.99f) errors.Add(where + "modelo do protagonista ausente, manchado ou com a mancha sem o filtro");
+                if (SceneryError() is { } wrong) errors.Add(where + wrong);
                 CheckStrikes(errors, player, fists, bodyDamage, step.ToString());
                 Debug.Log("[JogoNormalRecomeco] " + where + "arma " + (player.Weapon != null ? player.Weapon.displayName : "Lâmina") + ", dano " + player.BaseTuning.attack.damage
                           + ", mancha " + ArtProof.Stain.Value + " no lugar " + ArtProof.Stain.Place + ", tentativa " + RunState.Runs);
@@ -332,6 +352,7 @@ namespace LastResort.EditorTools
                     case Again.Final:
                         var final = Object.FindAnyObjectByType<FinalScene>();
                         if (final == null || !director.IsFinal) { errors.Add("Não chegou ao corredor do final"); Finish(errors); return; }
+                        if (SceneryError() is { } leftover && !errors.Contains(leftover)) errors.Add(leftover);
                         if (final.Sequence.Stage == FinalStage.Corridor)
                         {
                             ArtProof.Stain.Set(0.5f);
@@ -384,6 +405,7 @@ namespace LastResort.EditorTools
                 if (ArtProof.Stain.Value != 0f) errors.Add(where + "a roupa começou manchada: " + ArtProof.Stain.Value);
                 var look = player.GetComponentInChildren<PersonLook>();
                 if (look == null || look.Stain > 0.001f || look.StainFilter < 0.99f) errors.Add(where + "modelo do protagonista ausente, manchado ou com a mancha sem o filtro");
+                if (SceneryError() is { } wrong) errors.Add(where + wrong);
                 var fists = AssetDatabase.LoadAssetAtPath<WeaponData>("Assets/_Project/Dados/Armas/Punhos.asset");
                 if (fists == null || player.Weapon != fists) errors.Add(where + "arma errada, " + (player.Weapon != null ? player.Weapon.displayName : "Lâmina"));
                 Debug.Log("[JogoNormalSegunda] " + where + "filtro " + ArtProof.FilterOn + ", mancha " + ArtProof.Stain.Value + ", tentativa " + RunState.Runs);

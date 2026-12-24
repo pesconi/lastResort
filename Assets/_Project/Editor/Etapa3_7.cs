@@ -80,8 +80,9 @@ namespace LastResort.EditorTools
                     bar.name = side < 0 ? "Asa E" : "Asa D";
                     Object.DestroyImmediate(bar.GetComponent<Collider>());
                     bar.transform.SetParent(chevron, false);
+                    // As pontas de dentro ficam à frente das de fora: é o bico, e ele olha para a porta.
                     bar.transform.localPosition = new Vector3(0.45f * side, 0f, -0.3f);
-                    bar.transform.localRotation = Quaternion.Euler(0f, -40f * side, 0f);
+                    bar.transform.localRotation = Quaternion.Euler(0f, 40f * side, 0f);
                     bar.transform.localScale = new Vector3(1.0f, 0.02f, 0.16f);
                     if (cold != null) bar.GetComponent<Renderer>().sharedMaterial = cold;
                 }

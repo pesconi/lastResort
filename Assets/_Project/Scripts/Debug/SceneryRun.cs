@@ -42,7 +42,7 @@ namespace LastResort.Diagnostics
         {
             var args = Environment.GetCommandLineArgs();
             int at = Array.IndexOf(args, Arg);
-            if (at < 0 || at + 1 >= args.Length || !SceneryProof.Enabled) return;
+            if (at < 0 || at + 1 >= args.Length || !SceneryProof.Tools) return;
             Application.runInBackground = true;
             var run = new GameObject("SceneryRun").AddComponent<SceneryRun>();
             run.Folder = args[at + 1];
