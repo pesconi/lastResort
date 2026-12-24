@@ -178,9 +178,18 @@ namespace LastResort.EditorTools
             }
         }
 
+        /// <summary>Os Civis mortos pelo roteiro deixam canos, e quem corre por cima pega um: o que se mede daqui em diante são os punhos.</summary>
+        static IEnumerator<float> BareHands(PlayerController player)
+        {
+            foreach (var item in FloorWeapon.All.ToArray()) Object.Destroy(item.gameObject);
+            yield return 0.3f; // um cano já no ar chega à mão antes
+            player.SetWeapon(Resources.Load<ArtProofKit>(ArtProof.KitPath).weapon);
+        }
+
         /// <summary>O protagonista com os punhos: resposta no mesmo quadro, passo para o lado certo, sem patinar, queda no chão.</summary>
         static IEnumerator<float> PlayerScript(List<string> errors, PlayerController player)
         {
+            foreach (float wait in Steps(BareHands(player))) yield return wait;
             var tuning = player.Tuning;
             var hit = tuning.attack;
             Expect(errors, (hit.timing.windup, hit.timing.active, hit.timing.recovery, hit.damage) == (0.11f, 0.08f, 0.24f, 16), "Primeiro soco mudou");
@@ -199,6 +208,7 @@ namespace LastResort.EditorTools
             var animator = bridge.Animator;
 
             foreach (float wait in Steps(RunScript(errors, player, foe))) yield return wait;
+            foreach (float wait in Steps(BareHands(player))) yield return wait;
 
             // Golpe: clipe no ponto do combate, mesma duração, mesmo dano, no mesmo quadro do comando.
             input.Script(Vector2.zero, Vector2.up);
