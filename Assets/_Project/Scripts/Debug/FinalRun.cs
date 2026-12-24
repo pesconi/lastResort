@@ -19,7 +19,7 @@ namespace LastResort.Diagnostics
     {
         public const string Arg = AudioMath.FinalRunArg, CostArg = "-lr-final-custo";
         /// <summary>Intervalo entre as fotos da queda (10 por segundo) e até quando gravar, em segundos depois do botão.</summary>
-        const float FilmStep = 0.1f, FilmUntil = 6.5f, StepLimit = 30f, WalkSeconds = 8f;
+        const float FilmStep = 0.1f, FilmUntil = 14.4f, FlashUntil = 1.5f, StepLimit = 30f, WalkSeconds = 8f;
 
         string folder;
         bool cost, failed;
@@ -106,6 +106,13 @@ namespace LastResort.Diagnostics
             yield return Photo("04-memoria-22");
             yield return Until("créditos", () => { memory.Skip(); return FinalScene.CreditsShowing; });
             if (failed) yield break;
+            // O clarão nasce cheio na abertura dos créditos e se desfaz: grava desde o primeiro quadro.
+            float opened = Time.unscaledTime;
+            for (int i = 0; !cost && i * FilmStep <= FlashUntil; i++)
+            {
+                while (Time.unscaledTime - opened < i * FilmStep) yield return null;
+                yield return Photo("clarao-" + i.ToString("000"));
+            }
             yield return new WaitForSecondsRealtime(1f);
             yield return Photo("05-creditos");
             yield return Until("voltar ao menu", () => FindAnyObjectByType<MainMenu>() != null);

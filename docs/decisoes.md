@@ -2006,3 +2006,14 @@ As explosões agora aparecem no quadro da câmera do jogo, o final tem som e o c
 - **Telas mais quadradas:** a conferência é em 16:9. Em 4:3, dois focos do primeiro momento e um do terceiro saem do quadro.
 - **Conferência:** 728 testes EditMode e todas as fumaças do perfil passam. `FinalNovo.SmokeTest` falhou na primeira vez porque o batch mede numa janela 4:3; a checagem agora usa sempre 16:9 e passou na repetição (correção só na prova, feita depois dos testes EditMode). A cena não mudou por causa disso.
 - **Falta (parte 3):** pacote, vídeo e o dono jogar e ouvir.
+
+## Pacote e vídeo do final novo (entrega 3 da D-ARTE-12, parte 3 de 3), 2026-12-24
+
+Com esta parte a D-ARTE-12 está entregue por inteiro. **Falta o aceite do dono:** jogar com som e responder as 6 perguntas do `LEIA-ME`.
+
+- **Pacote:** `C:\Projects\lastResort-builds\LastResort-teste-final-novo.zip`, com `Teste - final.bat` (começa direto no corredor), `Teste - final (anterior).bat` (para comparar) e `LEIA-ME.txt`. Leva também o jogo normal inteiro.
+- **Ninguém ouviu os sons ainda:** todo teste automático roda mudo. O `LEIA-ME` diz isso e pergunta de cada som.
+- **Vídeo:** `docs/arte/final/final-novo.mp4` (20 s, sem som): antes do botão, a cena inteira de 14 s, a última memória, o clarão e os créditos. Nos quadros olhados, a esposa fica de joelhos com o braço no lugar, as fileiras aparecem dos dois lados e as explosões também.
+- **Conferência no `.exe`:** zip extraído em pasta nova. O final foi até o fim, com o ciclo gravado na pasta de teste. O jogo aberto pelo menu passou por 53 salas dos três setores com o piloto automático, sem erro no log e sem mexer no save do jogador.
+- **Código:** só a ferramenta de filmagem mudou (`Scripts/Debug/FinalRun.cs` agora filma até 14,4 s e o clarão). Testes repetidos depois disso: 728 testes EditMode e as fumaças `FinalNovo`, `Etapa4_3`, `Etapa4_3.AtalhoSmokeTest` e `Etapa4_10`, todos passam.
+- **`-lr-final-antigo` continua no jogo** até o aceite; removê-lo é tarefa para depois.
