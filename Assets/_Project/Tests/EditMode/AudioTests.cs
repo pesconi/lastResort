@@ -195,6 +195,17 @@ namespace LastResort.Tests
         }
 
         [Test]
+        public void StopAll_CortaUmaVez_ESemFontesNaoFalha()
+        {
+            int cuts = AudioService.Cuts;
+            AudioService.Play(SoundCue.FinalBlastFar, 0.5f);
+            AudioService.StopAll();
+            Assert.AreEqual(cuts + 1, AudioService.Cuts);
+            Assert.AreEqual(1, AudioService.Count(SoundCue.FinalBlastFar));
+            AudioService.ResetCounts();
+        }
+
+        [Test]
         public void CatalogoDoProjeto_TemClipeParaTodoCue()
         {
             AudioService.Catalog = Resources.Load<AudioCatalog>("CatalogoAudio");

@@ -34,6 +34,9 @@ namespace LastResort.Core
 
         public const float RestSize = 6.5f, NearSize = 5.2f, LastSize = 4.9f;
 
+        /// <summary>Quanto do clarão de uma explosão continua aceso depois dela.</summary>
+        public const float EmberShare = 0.25f;
+
         public static readonly Blast[] Blasts =
         {
             new Blast(3f, 0.35f), // longe: só o tremor
@@ -72,6 +75,14 @@ namespace LastResort.Core
             float t = since - Blasts[blast].At;
             if (t <= 0f) return 0f;
             return Blasts[blast].Power * Smooth(t / 0.15f) * (1f - Smooth((t - 0.15f) / 0.95f));
+        }
+
+        /// <summary>O fogo que fica: a explosão desce até uma brasa firme e não some mais, sem nunca piscar.</summary>
+        public static float Burn(int blast, float since)
+        {
+            float t = since - Blasts[blast].At;
+            if (t <= 0f) return 0f;
+            return Math.Max(Glow(blast, since), EmberShare * Blasts[blast].Power * Smooth(t / 0.15f));
         }
 
         /// <summary>0 na câmera de sempre, 1 no ponto mais perto dela.</summary>

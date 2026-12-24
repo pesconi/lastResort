@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using LastResort.Core;
+using LastResort.Feedback;
 using LastResort.Style;
 using UnityEngine;
 
@@ -36,14 +37,14 @@ namespace LastResort.Room
         [Serializable]
         public struct Fire
         {
-            public Light light;
+            public Light[] lights;
             public float power;
             public ParticleSystem[] particles;
         }
 
         [SerializeField] private Pod[] pods;
         [SerializeField] private ShelfLight[] shelfLights;
-        [Tooltip("Uma por explosão de FinalTimeline.Blasts; a primeira é longe e não tem fogo.")]
+        [Tooltip("Uma por explosão de FinalTimeline.Blasts; a primeira é longe e não tem fogo. Cada uma estoura dos dois lados da sala.")]
         [SerializeField] private Fire[] fires;
         [SerializeField] private Material frozen;
         [SerializeField] private Material clear;
@@ -78,6 +79,12 @@ namespace LastResort.Room
         float since = -1f;
         bool swapped, fallen;
         int fired;
+        bool kneeSound, closing;
+
+        /// <summary>Quanto depois de começar a cair os joelhos dela batem no chão (clipe `queda`).</summary>
+        const float KneesAfter = 1f;
+        /// <summary>Da terceira explosão da sala em diante o estouro é de perto.</summary>
+        const int FirstNear = 3;
 
         /// <summary>O final novo ligado nesta sala, ou null (final de antes, maquete ou visual antigo).</summary>
         public static FinalShelves Instance { get; private set; }
@@ -87,6 +94,13 @@ namespace LastResort.Room
         public bool PeopleShown => swapped;
         public bool WifeFell => fallen;
         public int Fired => fired;
+
+        /// <summary>De onde sai o fogo de uma explosão (vazio na que é só tremor).</summary>
+        public IEnumerable<Vector3> Places(int blast)
+        {
+            foreach (var light in fires[blast].lights) yield return light.transform.parent.position;
+        }
+
         public bool HoleShown => hole != null && hole.activeSelf;
 
         public static void Install(RoomLayout room)
@@ -151,7 +165,7 @@ namespace LastResort.Room
                 pod.inside.SetActive(false);
             }
             foreach (var item in shelfLights) item.renderer.sharedMaterial = columnLight[item.column];
-            foreach (var fire in fires) if (fire.light != null) fire.light.enabled = false;
+            foreach (var fire in fires) foreach (var light in fire.lights) light.enabled = false;
             if (hole != null) hole.SetActive(false);
         }
 
@@ -181,6 +195,17 @@ namespace LastResort.Room
                 fallen = true;
                 scenery.Fall(kneelTurn);
             }
+            if (!kneeSound && since >= FinalTimeline.FallAt + KneesAfter)
+            {
+                kneeSound = true;
+                AudioService.Play(SoundCue.FinalFall);
+            }
+            if (!closing && since >= FinalTimeline.SilenceAt)
+            {
+                closing = true;
+                AudioService.Play(SoundCue.FinalSilence);
+                AudioService.Play(SoundCue.FinalRumble);
+            }
             while (fired < fires.Length && since >= FinalTimeline.Blasts[fired].At) Explode(fired++);
             scenery.Dim = FinalTimeline.Dim(since);
             Paint();
@@ -201,6 +226,8 @@ namespace LastResort.Room
         void Explode(int index)
         {
             foreach (var particles in fires[index].particles) particles.Play(true);
+            AudioService.Play(index == 0 ? SoundCue.FinalTremor : index < FirstNear ? SoundCue.FinalBlastFar : SoundCue.FinalBlastNear,
+                index == 0 ? 1f : FinalTimeline.Blasts[index].Power);
             if (index == holeBlast && hole != null) hole.SetActive(true);
         }
 
@@ -226,10 +253,12 @@ namespace LastResort.Room
                 if (pod.lamp != null) pod.lamp.intensity = lampPower * warm * FinalTimeline.ColumnPower(pod.column, since);
             for (int i = 0; i < fires.Length; i++)
             {
-                if (fires[i].light == null) continue;
-                float glow = FinalTimeline.Glow(i, since);
-                fires[i].light.enabled = glow > 0.001f;
-                fires[i].light.intensity = fires[i].power * glow;
+                float glow = FinalTimeline.Burn(i, since);
+                foreach (var light in fires[i].lights)
+                {
+                    light.enabled = glow > 0.001f;
+                    light.intensity = fires[i].power * glow;
+                }
             }
         }
 

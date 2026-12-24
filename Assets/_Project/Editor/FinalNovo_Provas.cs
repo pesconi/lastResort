@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using LastResort.Combat;
 using LastResort.Core;
+using LastResort.Feedback;
 using LastResort.Diagnostics;
 using LastResort.Player;
 using LastResort.Room;
@@ -74,7 +75,12 @@ namespace LastResort.EditorTools
             var places = new HashSet<Vector3>();
             int burning = 0;
             bool stopped = true, kneeling = false;
-            var times = new Queue<float>(new[] { 0.6f, 1.6f, 3f, 4.4f, 6f, 9f, 10.5f, 12f, 13.1f, 13.8f });
+            int seen = 0, cuts = AudioService.Cuts;
+            var inside = new List<string>();
+            var heard = new List<SoundCue>();
+            System.Action<SoundCue> listen = cue => { if (cue >= SoundCue.FinalTremor && cue <= SoundCue.FinalFlash) heard.Add(cue); };
+            AudioService.CuePlayed += listen;
+            var times = new Queue<float>(new[] { 0.6f, 1.6f, 3f, 4.4f, 6f, 8.4f, 8.95f, 9.6f, 10.45f, 11.1f, 11.85f, 12.4f, 13.05f, 13.4f, 13.85f });
             var closes = new Queue<float>(new[] { 3.5f, 3.8f, 4.1f, 4.4f, 4.8f, 5.3f, 7f, 11f });
             limit = Time.realtimeSinceStartup + 40f;
             while (final.Sequence.Stage != FinalStage.FinalMemory && Time.realtimeSinceStartup < limit)
@@ -90,7 +96,16 @@ namespace LastResort.EditorTools
                     thrown = Mathf.Max(thrown, wife.GetCurrentAnimatorStateInfo(0).IsName("queda") ? wife.GetCurrentAnimatorStateInfo(0).normalizedTime : 0f);
                 }
                 before = Mathf.Max(0f, since);
-                if (photos && times.Count > 0 && since >= times.Peek()) Shot("t" + times.Dequeue().ToString("00.0").Replace(',', '.'));
+                for (; seen < shelves.Fired; seen++)
+                    foreach (var place in shelves.Places(seen))
+                    {
+                        // Sempre no quadro de 16:9 do jogo: sem captura, o batch abre a janela em 4:3 e corta os lados.
+                        Vector3 at = view.WorldToViewportPoint(place);
+                        at.x = 0.5f + (at.x - 0.5f) * view.aspect / (16f / 9f);
+                        inside.Add($"{seen}: {at.x:0.00} {at.y:0.00}");
+                        Check(at.x > 0.02f && at.x < 0.98f && at.y > 0.02f && at.y < 0.98f, "Explosão fora do quadro: " + inside[inside.Count - 1]);
+                    }
+                if (photos && times.Count > 0 && since >= times.Peek()) Shot("t" + times.Dequeue().ToString("00.00").Replace(',', '.'));
                 if (photos && closes.Count > 0 && since >= closes.Peek()) Close(wife, "braco-" + closes.Dequeue().ToString("00.0").Replace(',', '.'));
                 yield return 0f;
             }
@@ -101,6 +116,9 @@ namespace LastResort.EditorTools
             Check(shelves.Fired == FinalTimeline.Blasts.Length, "Explosões: " + shelves.Fired);
             Check(kneeling && thrown > 0.3f, "A esposa não caiu com o jogo parado (" + thrown + ")");
             Check(places.Count > 60 && view.orthographicSize < size - 1f, "Câmera ou tremor parados: " + places.Count + " lugares, " + size + " para " + view.orthographicSize);
+            Check(inside.Count == (FinalTimeline.Blasts.Length - 1) * 2, "Explosões dos dois lados: " + inside.Count);
+            Check(AudioService.Cuts == cuts + 1, "O som não foi cortado na última memória: " + (AudioService.Cuts - cuts));
+            Debug.Log("[FinalNovo] explosões no quadro (x y de 0 a 1): " + string.Join(" | ", inside));
             Check(burning >= 4, "Fogo e fumaça parados: " + burning);
             Debug.Log($"[FinalNovo] cena de {before:0.0} s, {places.Count} posições de câmera, {burning} partículas acesas juntas, maior intervalo {longest:0.00} s");
 
@@ -114,6 +132,10 @@ namespace LastResort.EditorTools
                 yield return 0f;
             }
             Check(FinalScene.CreditsShowing, "Os créditos não vieram");
+            AudioService.CuePlayed -= listen;
+            string sounds = string.Join(" ", heard);
+            Debug.Log("[FinalNovo] sons: " + sounds);
+            Check(sounds == "FinalTremor FinalFall FinalSilence FinalRumble FinalBlastFar FinalBlastFar FinalBlastNear FinalBlastNear FinalBlastNear FinalFlash", "Sons fora de ordem: " + sounds);
             Shot("21-clarao");
             yield return 1f;
             Shot("22-creditos");

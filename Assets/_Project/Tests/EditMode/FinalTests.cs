@@ -333,13 +333,18 @@ namespace LastResort.Tests
             Assert.AreEqual(0f, FinalTimeline.Shake(FinalTimeline.EndAt), "o tremor para com a última memória");
             for (int blast = 0; blast < FinalTimeline.Blasts.Length; blast++)
             {
-                bool falling = false;
+                bool falling = false, settling = false;
                 for (float t = step; t <= FinalTimeline.EndAt + 2f; t += step)
                 {
+                    float burn = FinalTimeline.Burn(blast, t) - FinalTimeline.Burn(blast, t - step);
+                    if (burn < -1e-5f) settling = true;
+                    Assert.IsFalse(settling && burn > 1e-5f, "o fogo da explosão " + blast + " pisca");
                     float change = FinalTimeline.Glow(blast, t) - FinalTimeline.Glow(blast, t - step);
                     if (change < -1e-5f) falling = true;
                     Assert.IsFalse(falling && change > 1e-5f, "a explosão " + blast + " pisca");
                 }
+                float left = FinalTimeline.Burn(blast, FinalTimeline.Blasts[blast].At + 2f);
+                Assert.AreEqual(FinalTimeline.EmberShare * FinalTimeline.Blasts[blast].Power, left, 1e-4f, "o fogo fica");
             }
         }
     }

@@ -31,5 +31,12 @@ namespace LastResort.Core
         WeaponPicked,
         WeaponBroke,
         WeaponRefused,
+        FinalTremor,
+        FinalFall,
+        FinalSilence,
+        FinalRumble,
+        FinalBlastFar,
+        FinalBlastNear,
+        FinalFlash,
     }
 }

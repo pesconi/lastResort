@@ -224,7 +224,9 @@ namespace LastResort.EditorTools
             });
             Fill(data, "fires", fires, (cell, fire) =>
             {
-                cell("light").objectReferenceValue = fire.light;
+                var lamps = cell("lights");
+                lamps.arraySize = fire.lights.Length;
+                for (int i = 0; i < fire.lights.Length; i++) lamps.GetArrayElementAtIndex(i).objectReferenceValue = fire.lights[i];
                 cell("power").floatValue = fire.power;
                 var list = cell("particles");
                 list.arraySize = fire.particles.Length;
@@ -286,16 +288,21 @@ namespace LastResort.EditorTools
         }
 
         // ================================================================== Explosões
-        /// <summary>Uma por explosão de <see cref="FinalTimeline.Blasts"/>, cada vez mais perto, sempre atrás ou acima das fileiras.</summary>
-        static readonly (Vector3 at, float power, float size)[] FirePlaces =
+        /// <summary>
+        /// Uma linha por explosão de <see cref="FinalTimeline.Blasts"/>: cada uma estoura dos dois lados da sala, das
+        /// pontas para o centro, dentro do quadro da câmera do final e longe da esposa e das crianças.
+        /// </summary>
+        static readonly (float power, float size, Vector3 back, Vector3 front)[] FirePlaces =
         {
-            (Vector3.zero, 0f, 0f), // a primeira é longe: só tremor
-            (new Vector3(7f, 3f, -7f), 60f, 1f),
-            (new Vector3(8.6f, 6.5f, 6f), 80f, 1.2f),
-            (new Vector3(-7f, 0.6f, 6f), 70f, 1.1f),
-            (new Vector3(6.6f, 3.2f, -2f), 90f, 1.3f),
-            (new Vector3(5.6f, 3.4f, 1.2f), 120f, 1.6f),
+            (0f, 0f, Vector3.zero, Vector3.zero), // a primeira é longe: só tremor
+            (220f, 0.8f, new Vector3(5.4f, 2.6f, -3.9f), new Vector3(-5.6f, 1f, 7.4f)),
+            (240f, 0.95f, new Vector3(5.2f, 2f, 7.4f), new Vector3(-5f, 0.8f, -4.2f)),
+            (250f, 1.1f, new Vector3(5.8f, 3.6f, -2.2f), new Vector3(-5.2f, 1.4f, 5.2f)),
+            (260f, 1.2f, new Vector3(5.4f, 2f, 5.4f), new Vector3(-5f, 1f, -2.6f)),
+            (300f, 1.5f, new Vector3(5.8f, 3.4f, 1f), new Vector3(-6.4f, 1.6f, 1.8f)),
         };
+
+        static readonly Color FireLight = new Color(1f, 0.5f, 0.18f);
 
         static List<FinalShelves.Fire> Fires(Transform root)
         {
@@ -304,21 +311,33 @@ namespace LastResort.EditorTools
             var fires = new List<FinalShelves.Fire>();
             for (int i = 0; i < FinalTimeline.Blasts.Length; i++)
             {
-                var (at, power, size) = FirePlaces[i];
-                if (power <= 0f) { fires.Add(new FinalShelves.Fire { particles = new ParticleSystem[0] }); continue; }
-                var holder = CenaFinal.Holder(root, "Explosao " + i, at, 0f);
-                fires.Add(new FinalShelves.Fire
-                {
-                    light = CenaFinal.Point(holder, "Luz", Vector3.up * 0.5f, 9f, new Color(1f, 0.5f, 0.18f), new Color(1f, 0.5f, 0.18f), 0f, 0f).light,
-                    power = power,
-                    particles = new[]
+                var (power, size, back, front) = FirePlaces[i];
+                var lights = new List<Light>();
+                var particles = new List<ParticleSystem>();
+                if (power > 0f)
+                    foreach (var at in new[] { back, front })
                     {
-                        Puff(holder, "Fumaca", smoke, size, 14, 9f, 2.6f, 1.5f, new Color(0.10f, 0.085f, 0.08f, 0.75f), new Color(0.05f, 0.05f, 0.055f, 0f)),
-                        Puff(holder, "Fogo", fire, size, 22, 12f, 0.9f, 2.6f, new Color(1f, 0.62f, 0.25f, 0.9f), new Color(0.7f, 0.12f, 0.02f, 0f)),
-                    },
-                });
+                        var holder = CenaFinal.Holder(root, "Explosao " + i + (at == back ? " tras" : " frente"), at, 0f);
+                        // Para dentro da sala e acima do fogo: o clarão pega o chão e as caixas em volta.
+                        var inward = new Vector3(-1.3f * Mathf.Sign(at.x), 1.4f, 0f);
+                        lights.Add(CenaFinal.Point(holder, "Luz", inward, 16f, FireLight, FireLight, 0f, 0f).light);
+                        particles.Add(Puff(holder, "Fumaca", smoke, size, 14, 8f, 2.8f, 1.5f, new Color(0.32f, 0.20f, 0.14f, 0.55f), new Color(0.12f, 0.11f, 0.12f, 0f)));
+                        particles.Add(Puff(holder, "Fogo", fire, size, 24, 16f, 0.95f, 2.6f, new Color(1f, 0.62f, 0.25f, 0.9f), new Color(0.7f, 0.12f, 0.02f, 0f)));
+                        particles.Add(Embers(holder, fire, size));
+                    }
+                fires.Add(new FinalShelves.Fire { lights = lights.ToArray(), power = power, particles = particles.ToArray() });
             }
             return fires;
+        }
+
+        /// <summary>As brasas que sobem do estouro e caem devagar.</summary>
+        static ParticleSystem Embers(Transform parent, Material material, float size)
+        {
+            var embers = Puff(parent, "Brasas", material, size, 40, 9f, 2.6f, 4.2f, new Color(1f, 0.7f, 0.3f, 1f), new Color(1f, 0.2f, 0.04f, 0f));
+            var main = embers.main;
+            main.startSize = new ParticleSystem.MinMaxCurve(0.05f, 0.12f);
+            main.gravityModifier = 0.25f;
+            return embers;
         }
 
         static Material Cloud(string name, bool add)
@@ -350,7 +369,7 @@ namespace LastResort.EditorTools
             main.useUnscaledTime = true;
             main.playOnAwake = false;
             main.loop = false;
-            main.duration = 5f;
+            main.duration = 6f;
             main.startLifetime = new ParticleSystem.MinMaxCurve(life * 0.6f, life);
             main.startSpeed = new ParticleSystem.MinMaxCurve(speed * 0.3f * size, speed * size);
             main.startSize = new ParticleSystem.MinMaxCurve(0.6f * size, 1.7f * size);
@@ -358,7 +377,7 @@ namespace LastResort.EditorTools
             main.simulationSpace = ParticleSystemSimulationSpace.World;
             main.maxParticles = 90;
             var emission = particles.emission;
-            emission.rateOverTime = new ParticleSystem.MinMaxCurve(rate, AnimationCurve.EaseInOut(0f, 1f, 1f, 0.25f));
+            emission.rateOverTime = new ParticleSystem.MinMaxCurve(rate, AnimationCurve.EaseInOut(0f, 1f, 1f, 0.45f));
             emission.SetBursts(new[] { new ParticleSystem.Burst(0f, (short)burst) });
             var shape = particles.shape;
             shape.shapeType = ParticleSystemShapeType.Cone;

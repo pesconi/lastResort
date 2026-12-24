@@ -1,4 +1,5 @@
 using LastResort.Core;
+using LastResort.Feedback;
 using LastResort.Player;
 using LastResort.Style;
 using UnityEngine;
@@ -80,7 +81,11 @@ namespace LastResort.Room
         {
             if (data == null) return;
             if (data.number == StoryProgress.WifeMemory && Sequence.WifeMemoryClosed()) stageStart = Time.unscaledTime;
-            else if (data.number == StoryProgress.FinalMemory && Sequence.FinalMemoryClosed()) stageStart = Time.unscaledTime;
+            else if (data.number == StoryProgress.FinalMemory && Sequence.FinalMemoryClosed())
+            {
+                stageStart = Time.unscaledTime;
+                if (FinalShelves.Instance != null) AudioService.Play(SoundCue.FinalFlash);
+            }
         }
 
         /// <summary>Apertar o botão (tecla E, X do controle ou chamada da fumaça). Só vale no caminho até ele.</summary>
@@ -145,6 +150,7 @@ namespace LastResort.Room
                     if (since >= endAt && Sequence.RevealFinished())
                     {
                         stageStart = Time.unscaledTime;
+                        if (shelves != null) AudioService.StopAll(); // a última memória vem no silêncio
                         StoryState.Progress.Unlock(StoryProgress.FinalMemory);
                         memory.ShowPending();
                     }

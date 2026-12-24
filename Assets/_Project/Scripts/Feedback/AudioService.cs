@@ -139,7 +139,19 @@ namespace LastResort.Feedback
             return gain > 0f;
         }
 
-        public static void Play(SoundCue cue)
+        /// <summary>Quantas vezes o som foi cortado de uma vez (para os testes).</summary>
+        public static int Cuts { get; private set; }
+
+        /// <summary>Corta tudo o que está tocando, no mesmo instante.</summary>
+        public static void StopAll()
+        {
+            Cuts++;
+            if (sources == null) return;
+            foreach (var source in sources) if (source != null) source.Stop();
+        }
+
+        /// <param name="level">De 0 a 1, multiplica o volume do som (o mesmo estouro mais longe ou mais perto).</param>
+        public static void Play(SoundCue cue, float level = 1f)
         {
             if (cue == SoundCue.None) return;
             counts[(int)cue]++;
@@ -155,7 +167,7 @@ namespace LastResort.Feedback
             if (source == null) return;
             source.Stop();
             source.clip = clip;
-            source.volume = gain;
+            source.volume = gain * Mathf.Clamp01(level);
             source.pitch = pitch;
             source.Play();
         }

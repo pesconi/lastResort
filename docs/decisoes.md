@@ -1985,3 +1985,24 @@ O corredor final do jogo normal agora tem as 78 cápsulas em três andares, sete
 - **Não mudaram:** memórias, falas, créditos, save e números de combate.
 - **Conferência:** 727 testes EditMode; fumaças `FinalNovo.SmokeTest`, `Etapa4_3.SmokeTest` (normal, com `-lr-final-antigo` e com `-lr-visual-antigo`), `Etapa4_3.AtalhoSmokeTest` e `Etapa4_10.SmokeTest` (3 setores, 32 salas), todas com zero erros.
 - **Não rodado nesta parte:** as fumaças das outras etapas, o `.exe` e o custo de quadro. Montagem `CenaFinal.Montar` (com `-quit`), capturas `FinalNovo.Capturas` (sem `-quit`, com placa) em `C:\Projects\lastResort-builds\capturas-final-novo`.
+
+## Sons, explosões mais presentes e custo do final novo (entrega 3 da D-ARTE-12, parte 2 de 3), 2026-12-23
+
+As explosões agora aparecem no quadro da câmera do jogo, o final tem som e o custo foi medido no `.exe`. **Ninguém ouviu os sons ainda:** os testes rodam mudos; só a ordem e o momento de cada som foram conferidos. O pacote e o vídeo ficam para a parte 3.
+
+- **Explosões:** cinco momentos (8,7, 10,2, 11,6, 12,8 e 13,6 s), cada um dos dois lados ao mesmo tempo: dez focos com clarão laranja, fogo, fumaça e brasas, maiores e mais perto do centro a cada vez. Os dez caem dentro do quadro (medido na captura). Substituem as seis explosões da parte 1, que ficavam quase todas escondidas atrás das estantes.
+- **Continua valendo:** ninguém morre em cena (a coluna apaga e as pessoas somem no escuro), nada pisca rápido, a esposa e as crianças ficam legíveis e "Missão cumprida." já saiu da tela antes da primeira explosão. Quadros de 8,4 a 13,85 s olhados um a um.
+- **Sete sons por código, sem gasto** (`Etapa3_6c.GerarSons`, `Audio/Sfx/final-*.wav`): tremor, queda da esposa, silêncio da Voz, ronco contínuo, estouro longe, estouro perto e clarão. Os estouros sobem de volume conforme chegam perto. Tudo é cortado antes da última memória e o clarão toca quando ela fecha. Não dependem do tempo do jogo (parado nesse momento) e respeitam o volume mestre. Volumes em `Dados/Resources/CatalogoAudio`.
+- **Custo no `.exe`** (uma rodada cada, 1920x1080, na placa do dono), final novo contra `-lr-final-antigo`, em ms por quadro:
+
+| Trecho | Mediana novo | Mediana antigo | Pior 1% novo | Pior 1% antigo |
+|---|---|---|---|---|
+| Andando | 1,61 | 1,39 | 2,23 | 2,22 |
+| Antes do botão | 1,61 | 1,38 | 2,34 | 1,96 |
+| Depois da queda | 1,88 | 1,46 | 2,95 | 2,17 |
+| Explosões | 1,93 | 1,45 | 2,84 | 2,02 |
+
+- **As 78 cápsulas ficam:** um quadro a 60 por segundo tem 16,7 ms, então não foi preciso cortar nenhum andar. Em placa mais fraca não foi medido; se pesar, sai primeiro o terceiro andar de trás.
+- **Telas mais quadradas:** a conferência é em 16:9. Em 4:3, dois focos do primeiro momento e um do terceiro saem do quadro.
+- **Conferência:** 728 testes EditMode e todas as fumaças do perfil passam. `FinalNovo.SmokeTest` falhou na primeira vez porque o batch mede numa janela 4:3; a checagem agora usa sempre 16:9 e passou na repetição (correção só na prova, feita depois dos testes EditMode). A cena não mudou por causa disso.
+- **Falta (parte 3):** pacote, vídeo e o dono jogar e ouvir.

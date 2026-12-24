@@ -68,6 +68,14 @@ namespace LastResort.EditorTools
                 new Def { cue = SoundCue.WeaponPicked, file = "arma-pega", volume = 0.5f, pitchVariation = 0.06f, make = WeaponPicked },
                 new Def { cue = SoundCue.WeaponBroke, file = "arma-quebra", volume = 0.85f, pitchVariation = 0.05f, make = WeaponBroke },
                 new Def { cue = SoundCue.WeaponRefused, file = "arma-recusa", volume = 0.5f, pitchVariation = 0f, make = WeaponRefused },
+                // O final novo (D-ARTE-12): tudo grave e abafado, menos o estouro de perto.
+                new Def { cue = SoundCue.FinalTremor, file = "final-tremor", volume = 0.8f, pitchVariation = 0f, make = FinalTremor },
+                new Def { cue = SoundCue.FinalFall, file = "final-queda", volume = 0.45f, pitchVariation = 0f, make = FinalFall },
+                new Def { cue = SoundCue.FinalSilence, file = "final-silencio", volume = 0.35f, pitchVariation = 0f, make = FinalSilence },
+                new Def { cue = SoundCue.FinalRumble, file = "final-ronco", volume = 0.7f, pitchVariation = 0f, make = FinalRumble },
+                new Def { cue = SoundCue.FinalBlastFar, file = "final-estouro-longe", volume = 1f, pitchVariation = 0.05f, make = FinalBlastFar },
+                new Def { cue = SoundCue.FinalBlastNear, file = "final-estouro-perto", volume = 1f, pitchVariation = 0.05f, make = FinalBlastNear },
+                new Def { cue = SoundCue.FinalFlash, file = "final-clarao", volume = 0.5f, pitchVariation = 0f, make = FinalFlash },
             };
         }
 
@@ -297,6 +305,82 @@ namespace LastResort.EditorTools
             Tone(b, 0, 0.2f, 620, 380, Wave.Square, 0.5f, 0.001f, 2.4f);
             Tone(b, 0.13f, 0.18f, 1420, 1360, Wave.Square, 0.25f, 0.001f, 3f);
             Tone(b, 0.27f, 0.2f, 1130, 1090, Wave.Square, 0.18f, 0.001f, 3f);
+            return b;
+        }
+
+        // Final novo: o casco que range longe, os joelhos no piso, o canal da Voz que fecha, o fogo que chega e o clarão.
+        static float[] FinalTremor()
+        {
+            rng = new System.Random(61); var b = Buf(3f);
+            Tone(b, 0, 2.9f, 46, 31, Wave.Sine, 1f, 0.12f, 1.4f, 5f, 3f);
+            Tone(b, 0.25f, 1.8f, 118, 92, Wave.Saw, 0.16f, 0.4f, 1.6f, 3f, 6f);
+            Noise(b, 0, 2.9f, 420, 90, false, 0.8f, 0.1f, 1.6f);
+            LowPass(b, 700);
+            return b;
+        }
+
+        static float[] FinalFall()
+        {
+            rng = new System.Random(62); var b = Buf(0.55f);
+            Tone(b, 0, 0.22f, 120, 55, Wave.Sine, 1f, 0.002f, 2.4f);
+            Noise(b, 0, 0.12f, 1500, 300, false, 0.6f, 0.002f, 2.4f);
+            Tone(b, 0.13f, 0.2f, 105, 50, Wave.Sine, 0.6f, 0.002f, 2.4f);
+            Noise(b, 0.13f, 0.35f, 900, 200, false, 0.35f, 0.01f, 2f);
+            return b;
+        }
+
+        static float[] FinalSilence()
+        {
+            rng = new System.Random(63); var b = Buf(0.7f);
+            Noise(b, 0, 0.3f, 4200, 1400, true, 0.45f, 0.002f, 1.4f);
+            Tone(b, 0.02f, 0.6f, 620, 48, Wave.Sine, 0.7f, 0.004f, 1.6f);
+            return b;
+        }
+
+        /// <summary>Cresce de quase nada até o corte dos 14 s: quem o faz calar é o AudioService.StopAll.</summary>
+        static float[] FinalRumble()
+        {
+            const float length = 6.2f;
+            rng = new System.Random(64); var b = Buf(length);
+            Tone(b, 0, length, 38, 62, Wave.Sine, 0.7f, 0.05f, 0.05f, 4f, 2f);
+            Noise(b, 0, length, 260, 1500, false, 1f, 0.05f, 0.05f);
+            for (int i = 0; i < 46; i++) // estalos do fogo, cada vez mais juntos
+                Noise(b, length * Mathf.Sqrt((float)rng.NextDouble()) * 0.97f, 0.05f, 5200, 1600, false, 0.7f, 0.001f, 2.6f);
+            for (int i = 0; i < b.Length; i++)
+            {
+                float t = (float)i / b.Length;
+                b[i] *= Mathf.Lerp(0.08f, 1f, t * t) * Mathf.Clamp01((1f - t) / 0.03f);
+            }
+            return b;
+        }
+
+        static float[] FinalBlastFar()
+        {
+            rng = new System.Random(65); var b = Buf(2f);
+            Tone(b, 0, 1.5f, 72, 28, Wave.Sine, 1f, 0.02f, 2f);
+            Noise(b, 0, 1.9f, 700, 90, false, 0.9f, 0.02f, 2.2f);
+            LowPass(b, 800);
+            return b;
+        }
+
+        static float[] FinalBlastNear()
+        {
+            rng = new System.Random(66); var b = Buf(2.2f);
+            Tone(b, 0, 1.4f, 95, 26, Wave.Sine, 1f, 0.003f, 2f);
+            Noise(b, 0, 0.35f, 6500, 900, false, 0.9f, 0.002f, 2.2f);
+            Noise(b, 0, 2.1f, 1800, 110, false, 0.8f, 0.01f, 2f);
+            for (int i = 0; i < 9; i++) // metal que cai depois
+                Tone(b, 0.35f + 0.13f * i, 0.12f, 900 + 500 * (float)rng.NextDouble(), 500, Wave.Square, 0.05f, 0.002f, 2.6f);
+            LowPass(b, 5200);
+            return b;
+        }
+
+        static float[] FinalFlash()
+        {
+            rng = new System.Random(67); var b = Buf(2.4f);
+            Tone(b, 0, 2.3f, 392, 388, Wave.Sine, 0.6f, 0.02f, 1.8f);
+            Tone(b, 0, 2.3f, 587, 583, Wave.Sine, 0.35f, 0.02f, 2.2f);
+            Noise(b, 0, 1.6f, 2600, 300, false, 0.5f, 0.01f, 2.4f);
             return b;
         }
 

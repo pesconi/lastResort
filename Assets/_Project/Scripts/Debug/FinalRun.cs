@@ -87,6 +87,8 @@ namespace LastResort.Diagnostics
             {
                 yield return new WaitForSecondsRealtime(3.4f);
                 yield return Cost("depois da queda", 3.2f);
+                while (Time.unscaledTime - start < 8.4f) yield return null;
+                yield return Cost("explosões", 5f);
             }
             else
             {
