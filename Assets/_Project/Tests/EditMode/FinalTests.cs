@@ -249,7 +249,7 @@ namespace LastResort.Tests
         public void TheNewEndingHasSeventyEightCapsulesAndSevenPeopleUpClose()
         {
             var shelves = Shelves();
-            Assert.IsFalse(shelves.gameObject.activeSelf, "com -lr-final-antigo o final de antes abre sozinho");
+            Assert.IsFalse(shelves.gameObject.activeSelf, "a estante nasce desligada: quem liga é FinalShelves.Install, e a maquete roda sem ela");
             Assert.AreEqual(78, shelves.Pods.Count);
             int near = 0;
             foreach (var pod in shelves.Pods)
@@ -273,13 +273,6 @@ namespace LastResort.Tests
             var particles = Shelves().GetComponentsInChildren<ParticleSystem>(true);
             Assert.IsNotEmpty(particles);
             foreach (var system in particles) Assert.IsTrue(system.main.useUnscaledTime, system.name);
-        }
-
-        [Test]
-        public void TheOldEndingIsAskedByItsOwnArgument()
-        {
-            Assert.IsTrue(TestStart.Has(new[] { "jogo.exe", "-lr-final-antigo" }, TestStart.OldFinalArgument));
-            Assert.IsFalse(TestStart.Has(new[] { "jogo.exe", "-lr-visual-antigo" }, TestStart.OldFinalArgument));
         }
 
         [Test]

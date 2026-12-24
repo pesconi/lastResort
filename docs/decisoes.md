@@ -2017,3 +2017,12 @@ Com esta parte a D-ARTE-12 está entregue por inteiro. **Falta o aceite do dono:
 - **Conferência no `.exe`:** zip extraído em pasta nova. O final foi até o fim, com o ciclo gravado na pasta de teste. O jogo aberto pelo menu passou por 53 salas dos três setores com o piloto automático, sem erro no log e sem mexer no save do jogador.
 - **Código:** só a ferramenta de filmagem mudou (`Scripts/Debug/FinalRun.cs` agora filma até 14,4 s e o clarão). Testes repetidos depois disso: 728 testes EditMode e as fumaças `FinalNovo`, `Etapa4_3`, `Etapa4_3.AtalhoSmokeTest` e `Etapa4_10`, todos passam.
 - **`-lr-final-antigo` continua no jogo** até o aceite; removê-lo é tarefa para depois.
+
+## Final novo aceito e final anterior retirado (D-ARTE-12), 2026-12-24
+
+- **Aceite do dono em 2026-12-24:** "Aprovo o final". A D-ARTE-12 está encerrada. O dono aprovou o final como um todo; não respondeu às 6 perguntas do `LEIA-ME` uma a uma nem falou dos sons em separado.
+- **O que saiu:** o atalho `-lr-final-antigo` (`TestStart.OldFinal`), que abria o corredor sem as cápsulas em três andares, a condição dele em `FinalShelves.Install` e o teste que só conferia esse argumento. No jogo normal nada muda.
+- **Nenhum arquivo foi apagado.** O final anterior era o mesmo corredor com a estante desligada, então não tinha peça só dele: o final novo é montado em cima de `FinalScenery`, e a maquete (`-lr-teste maquete`) roda sobre esse corredor sem a estante, com o piso e a mureta antigos.
+- **Continuam valendo:** `-lr-visual-antigo` (corredor cinza, usado por `ProvaArma.Rastro`) e o atalho da maquete.
+- **Pacote não refeito:** o `LastResort-teste-final-novo.zip` é de antes desta retirada e ainda traz `Teste - final (anterior).bat`, que funciona nele. O próximo pacote que partir de `pacote-final-novo.py` precisa tirar esse `.bat`: num `.exe` novo ele abriria o final novo.
+- **Conferência:** 727 testes EditMode (um a menos, o do argumento retirado), todas as fumaças do perfil, `FinalNovo.SmokeTest` e `ProvaArma.Rastro` passam. O `.exe` não foi refeito nem rodado nesta entrega.

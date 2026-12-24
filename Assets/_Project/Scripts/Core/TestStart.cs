@@ -29,10 +29,6 @@ namespace LastResort.Core
         public const string OldLookArgument = "-lr-visual-antigo";
         public static bool OldLook { get; set; }
 
-        /// <summary>O corredor final de antes da D-ARTE-12, sem as cápsulas em três andares. Existe até o dono aceitar o novo.</summary>
-        public const string OldFinalArgument = "-lr-final-antigo";
-
-        public static bool OldFinal { get; set; }
         /// <summary>Atalho sem vida extra (vida normal do jogo).</summary>
         public static bool NormalHealth { get; private set; }
         /// <summary>Vida que o jogador tem no atalho.</summary>
@@ -84,7 +80,7 @@ namespace LastResort.Core
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
         static void ResetStatics()
         {
-            Active = pending = NormalHealth = Art = OldLook = OldFinal = false;
+            Active = pending = NormalHealth = Art = OldLook = false;
         }
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -92,7 +88,6 @@ namespace LastResort.Core
         {
             string[] args = Environment.GetCommandLineArgs();
             OldLook = Has(args, OldLookArgument);
-            OldFinal = Has(args, OldFinalArgument);
             if (!Parse(args, out var mode)) return;
             Activate(mode, FolderIn(Application.persistentDataPath), Has(args, NormalHealthArgument), Has(args, ArtArgument));
         }

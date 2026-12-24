@@ -86,7 +86,7 @@ namespace LastResort.Room
         /// <summary>Da terceira explosão da sala em diante o estouro é de perto.</summary>
         const int FirstNear = 3;
 
-        /// <summary>O final novo ligado nesta sala, ou null (final de antes, maquete ou visual antigo).</summary>
+        /// <summary>O final novo ligado nesta sala, ou null (maquete ou visual antigo).</summary>
         public static FinalShelves Instance { get; private set; }
 
         public IReadOnlyList<Pod> Pods => pods;
@@ -105,7 +105,7 @@ namespace LastResort.Room
 
         public static void Install(RoomLayout room)
         {
-            if (TestStart.OldFinal || FinalMock.Enabled || room == null) return;
+            if (FinalMock.Enabled || room == null) return;
             var scenery = room.GetComponentInChildren<FinalScenery>();
             if (scenery == null) return; // -lr-visual-antigo
             var shelves = scenery.GetComponentInChildren<FinalShelves>(true);
