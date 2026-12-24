@@ -60,3 +60,13 @@ Scripts em `C:\Projects\lastResort-builds\arte\ferramentas`; originais em `C:\Pr
 | Movimentos e cano (mesmo FBX, `Cano.fbx`) | Os da versão anterior, refeitos por script no corpo novo | Código escrito com assistência de IA | Nossos |
 
 Arquivos e scripts em `C:\Projects\lastResort-builds\arte\protagonista`.
+
+## Peças do cenário do setor 1 (2026-12-24)
+
+| Arquivo | Como foi feito | IA? | Licença |
+| --- | --- | --- | --- |
+| Malha das 12 peças (`S1_*.fbx`; imagem `docs/arte/modelos/setor1-pecas.jpg`) | Modelada por script próprio no Blender | Código escrito com assistência de IA | Nossos |
+| Textura (`S1_Atlas2_Cor.png`) | Assada por script próprio, a partir das amostras de tinta e metal da sala de teste, geradas por IA (GPT Image, OpenAI) | Sim | Termos da OpenAI |
+| 3 vistas de referência (`bruto/obj-*.png`) | GPT Image (OpenAI); só orientaram o desenho, não entram nas peças | Sim | Termos da OpenAI |
+
+Arquivos e scripts em `C:\Projects\lastResort-builds\arte\cenario\setor1`.

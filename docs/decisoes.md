@@ -2026,3 +2026,31 @@ Com esta parte a D-ARTE-12 está entregue por inteiro. **Falta o aceite do dono:
 - **Continuam valendo:** `-lr-visual-antigo` (corredor cinza, usado por `ProvaArma.Rastro`) e o atalho da maquete.
 - **Pacote não refeito:** o `LastResort-teste-final-novo.zip` é de antes desta retirada e ainda traz `Teste - final (anterior).bat`, que funciona nele. O próximo pacote que partir de `pacote-final-novo.py` precisa tirar esse `.bat`: num `.exe` novo ele abriria o final novo.
 - **Conferência:** 727 testes EditMode (um a menos, o do argumento retirado), todas as fumaças do perfil, `FinalNovo.SmokeTest` e `ProvaArma.Rastro` passam. O `.exe` não foi refeito nem rodado nesta entrega.
+
+## Sala de teste aceita e as 12 peças que faltavam do setor 1 (D-ARTE-11), 2026-12-24
+
+- **Aceite do dono em 2026-12-24 para a sala de teste** ("Corredor de contêineres"): "gostei, vamos prosseguir." Ele não respondeu às 5 perguntas do `LEIA-ME` uma a uma.
+- **Autorização do dono no mesmo dia:** "Pode abrir", para o resto do setor 1, até **US$ 14 somando peças e montagem**. Os setores 2 e 3 seguem não liberados.
+- **Entregue:** as 12 peças que faltavam, para o dono aprovar em `docs/arte/modelos/setor1-pecas.jpg`. **Nada entrou na Unity**; a montagem nas salas é a próxima entrega, só depois do aceite.
+- **Gasto:** US$ 0,20 (3 imagens de referência). Sobram US$ 13,80 para a montagem.
+
+| Peça | Sala | Bloco L x P x A (m) |
+| --- | --- | --- |
+| Pilar com nichos; pilar com painel e canos | Porão de carga | 1,2 x 1,2 x 1,6 |
+| Contêiner pequeno (2) | Doca | 2 x 2 x 1,2 |
+| Caixote comprido | Doca | 4 x 1 x 1 |
+| Esteira de carga (2) | Esteira | 7 x 0,8 x 0,8 |
+| Pilha de carga | Pilha de carga | 3 x 3 x 2 |
+| Base de guindaste (2) | Pátio de guindastes | 1,5 x 1,5 x 2 |
+| Câmara fria com gelo (3) | Câmara fria | 1,6 x 1,6 x 1,2 |
+| Linha de inspeção | Linha de inspeção | 8 x 0,6 x 0,6 |
+| Gaiola de lacres (2) | Depósito de lacres | 2 x 2 x 1,6 |
+| Coluna com luz (2) | Antecâmara | 1 x 1 x 2 |
+| Barricada (2) | Posto de segurança (chefão 1) | 1,3 x 1,3 x 1,6 |
+
+- **As 12 salas ficam cobertas com as 17 peças:** o Corredor de contêineres já estava pronto e a cápsula inicial recebe só chão, parede e porta, com a base da cápsula de hoje.
+- **Parede rasgada em aberto:** a D-ARTE-11 previa uma na sala da cápsula, mas ela não está entre as 17 peças. É uma variação do módulo de parede; fica para decidir na montagem.
+- **Caminho trocado:** a pilha de carga, a base de guindaste e a câmara fria iriam pelo Tripo (fal.ai, US$ 1,50), mas o modo automático bloqueou o envio. Não foi contornado: as três foram modeladas por script no Blender, como as outras nove.
+- **Conferência:** arquivos exportados reabertos e medidos, 12 de 12 dentro dos limites. A maior sobra para fora do bloco é o volante da câmara fria, 4,4 cm; nenhuma peça fica recuada a ponto de deixar parede invisível. As 12 somam cerca de 17,4 mil triângulos. Vistas de perto e nas posições reais das salas, com a câmera do jogo e a luz da sala de teste, ao lado do contêiner aceito.
+- **Não conferido:** nada na Unity, nem custo de quadro. As prévias são do Blender.
+- Peças, medidas, posições e modo de importar no `LEIA-ME.md` de `C:\Projects\lastResort-builds\arte\cenario\setor1`.
