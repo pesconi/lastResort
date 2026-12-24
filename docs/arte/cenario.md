@@ -1,6 +1,6 @@
 # Cenário dos três setores: nota técnica
 
-Conceito de 2026-12-22, **escolhido pelo dono em 2026-12-23** (setor 1: A; setor 2: B; setor 3: A). Só a sala de teste do setor 1 está na Unity, num atalho de teste; o dono a aceitou em 2026-12-24. As outras 12 peças do setor 1 estão prontas fora da Unity (`docs/arte/modelos/setor1-pecas.jpg`), à espera do aceite. Imagens em `docs/arte/conceito/15-setorN-*.jpg`: `A` e `B` são as duas propostas, `pecas` é a folha e `prancha` junta tudo. Originais e scripts em `C:\Projects\lastResort-builds\arte\cenario`.
+Conceito de 2026-12-22, **escolhido pelo dono em 2026-12-23** (setor 1: A; setor 2: B; setor 3: A). As 12 salas do setor 1 estão na Unity, só num atalho de teste (`docs/arte/cenario-setor1/doze-salas.jpg`), à espera de o dono jogar; a sala de teste e as peças foram aceitas em 2026-12-24. Imagens em `docs/arte/conceito/15-setorN-*.jpg`: `A` e `B` são as duas propostas, `pecas` é a folha e `prancha` junta tudo. Originais e scripts em `C:\Projects\lastResort-builds\arte\cenario`.
 
 | Setor | Sala do jogo usada | A | B | Peças desenhadas no jeito da |
 |---|---|---|---|---|

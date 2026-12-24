@@ -70,3 +70,12 @@ Arquivos e scripts em `C:\Projects\lastResort-builds\arte\protagonista`.
 | 3 vistas de referência (`bruto/obj-*.png`) | GPT Image (OpenAI); só orientaram o desenho, não entram nas peças | Sim | Termos da OpenAI |
 
 Arquivos e scripts em `C:\Projects\lastResort-builds\arte\cenario\setor1`.
+
+## Cenário das 12 salas do setor 1 (2026-12-24)
+
+| Arquivo | Como foi feito | IA? | Licença |
+| --- | --- | --- | --- |
+| 12 objetos soltos do chão (`S1_Solto_*.fbx`, `S1_Solto_Cor.png`) e parede rasgada (`S1_Parede_Rasgada.fbx`) | Modelados e assados por script próprio no Blender, com as amostras de tinta e metal da sala de teste | Código escrito com assistência de IA; amostras do GPT Image (OpenAI) | Nossos; termos da OpenAI para as amostras |
+| Variação ocre das peças (`S1_Atlas2_Ocre.png`) | Troca de cor por script próprio (`ocre_atlas2.py`) sobre `S1_Atlas2_Cor.png` | Como a textura de origem | Termos da OpenAI |
+
+Os conjuntos antigos do chão (`S1_Chao_T*`) saíram do projeto. Scripts em `C:\Projects\lastResort-builds\arte\cenario\setor1`.
