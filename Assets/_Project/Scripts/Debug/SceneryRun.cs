@@ -5,6 +5,7 @@ using System.IO;
 using System.Linq;
 using LastResort.Combat;
 using LastResort.Core;
+using LastResort.Data;
 using LastResort.Enemies;
 using LastResort.Player;
 using LastResort.Room;
@@ -168,6 +169,14 @@ namespace LastResort.Diagnostics
                 yield return null;
                 civilian.Combatant.ReceiveHit(new HitInfo(Team.Player, 100000, civilian.transform.forward, 0f, "conferencia"));
                 yield return new WaitForSeconds(1.8f);
+                yield return Shot(tag + "cano-novo");
+            }
+            else if (room == 1 || room == FightRoom || room == 7)
+            {
+                // Sem Civil na primeira onda: o cano vai direto ao chão, só para conferir a leitura.
+                var cano = Resources.Load<ArtProofKit>(ArtProof.KitPath).DropOf(EnemyRole.Civilian);
+                FloorWeapon.Place(cano, Free(hero.transform.position + new Vector3(2.2f, 0f, 1f)), 35f);
+                yield return new WaitForSeconds(0.6f);
                 yield return Shot(tag + "cano-novo");
             }
             if (room == FightRoom)

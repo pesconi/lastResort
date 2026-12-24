@@ -21,7 +21,7 @@ namespace LastResort.EditorTools
             "S1_Linha_Inspecao", "S1_Gaiola_Lacres", "S1_Coluna_Antecamara", "S1_Barricada",
             "S1_Solto_Mangueira", "S1_Solto_Chave", "S1_Solto_Pecas", "S1_Solto_Pano", "S1_Solto_Cinta", "S1_Solto_Corrente", "S1_Solto_Lacres",
             "S1_Solto_Papeis", "S1_Solto_Tabuas", "S1_Solto_Luvas", "S1_Solto_Gelo", "S1_Solto_Cobertor" };
-        static readonly string[] Textures = { "S1_Atlas_Cor", "S1_Piso_Cor", "S1_FaixaBeira", "S1_Atlas2_Cor", "S1_Solto_Cor" };
+        static readonly string[] Textures = { "S1_Atlas_Cor", "S1_Piso_Cor", "S1_FaixaBeira", "S1_Atlas2_Cor", "S1_Atlas2_Ocre", "S1_Solto_Cor" };
 
         /// <summary>Copia as peças aprovadas da pasta de arte (só quando elas mudam) e monta tudo.</summary>
         [MenuItem("LastResort/Sala de teste do cenário/Montar")]
@@ -104,6 +104,7 @@ namespace LastResort.EditorTools
             ["S1_Atlas"] = Lit("S1_Atlas", "S1_Atlas_Cor", Color.black),
             ["S1_Piso"] = Lit("S1_Piso", "S1_Piso_Cor", Color.black),
             ["S1_Atlas2"] = Lit("S1_Atlas2", "S1_Atlas2_Cor", Color.black, 0.2f),
+            ["S1_Atlas2_Ocre"] = Lit("S1_Atlas2_Ocre", "S1_Atlas2_Ocre", Color.black, 0.2f),
             ["S1_Solto"] = Lit("S1_Solto", "S1_Solto_Cor", Color.black),
             ["S1_Faixa"] = Strip(),
             ["S1_LuzFria"] = Lit("S1_LuzFria", null, new Color(0.62f, 0.86f, 1f) * 2.2f),
@@ -172,14 +173,20 @@ namespace LastResort.EditorTools
             for (int side = 0; side < 4; side++)
                 Flat(t, "Faixa " + side, Quaternion.Euler(0f, side * 90f, 0f) * new Vector3(0f, 0.006f, 8.1f), new Vector2(16.4f, 0.2f), side * 90f,
                     materials["S1_Faixa"], new Vector2(4f, 1f));
-            foreach (var (model, x, z, turn) in room.Pieces.Concat(room.Loose)) Put(model, t, new Vector3(x, 0f, z), turn);
+            for (int i = 0; i < room.Pieces.Length; i++)
+            {
+                var (model, x, z, turn) = room.Pieces[i];
+                var piece = Put(model, t, new Vector3(x, 0f, z), turn);
+                if (i == room.Ochre) Swap(piece, materials["S1_Atlas2"], materials["S1_Atlas2_Ocre"]);
+            }
+            foreach (var (model, x, z, turn) in room.Loose) Put(model, t, new Vector3(x, 0f, z), turn);
             for (int i = 0; i < 7; i++)
             {
                 float along = -9f + i * 3f;
                 foreach (bool north in new[] { true, false })
                 {
                     var wall = Put(north && i == room.TornWall ? "S1_Parede_Rasgada" : "S1_Parede", t, north ? new Vector3(along, 0f, 9.5f) : new Vector3(9.5f, 0f, -along), north ? 0f : 90f);
-                    if (i % 3 == 1 || room.WarmWalls) Warm(wall, materials);
+                    if (i % 3 == 1 || room.Warm) Swap(wall, materials["S1_LuzFria"], materials["S1_LuzQuente"]);
                 }
             }
             KeepOnly(Put("S1_Porta", t, new Vector3(0f, 0f, 8.2f)), "Batente", "Tunel");
@@ -189,10 +196,10 @@ namespace LastResort.EditorTools
             return root;
         }
 
-        static void Warm(GameObject wall, Dictionary<string, Material> materials)
+        static void Swap(GameObject piece, Material from, Material to)
         {
-            foreach (var renderer in wall.GetComponentsInChildren<Renderer>())
-                renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m == materials["S1_LuzFria"] ? materials["S1_LuzQuente"] : m).ToArray();
+            foreach (var renderer in piece.GetComponentsInChildren<Renderer>())
+                renderer.sharedMaterials = renderer.sharedMaterials.Select(m => m == from ? to : m).ToArray();
         }
 
         static void Flat(Transform parent, string name, Vector3 at, Vector2 size, float turn, Material material, Vector2 repeat)
@@ -225,15 +232,16 @@ namespace LastResort.EditorTools
         static void Lights(Transform root, Room room)
         {
             var white = new Color(1f, 0.94f, 0.85f);
-            Spot(root, "Foco A", new Vector3(-3.5f, 7f, 4.5f), 94f, white, 100f, 48f, 12.6f, true);
-            Spot(root, "Foco B", new Vector3(3.5f, 7f, 1.5f), 83f, white, 100f, 48f, 12.6f, true);
-            Spot(root, "Foco C", new Vector3(-1f, 7f, -5f), 72f, white, 100f, 48f, 12.6f, false);
-            Spot(root, "Foco D", new Vector3(6f, 7f, -6f), 72f, white, 100f, 48f, 12.6f, false);
-            Spot(root, "Foco E", new Vector3(-7f, 7f, -1f), 72f, white, 100f, 48f, 12.6f, false);
-            Spot(root, "Foco F", new Vector3(-6.5f, 7f, -7f), 72f, white, 100f, 48f, 12.6f, false);
+            // O âmbar rende menos claridade que o branco: o ganho devolve a mesma leitura do chão.
+            var amber = room.Warm ? new Color(1f, 0.64f, 0.32f) : white;
+            float level = room.Level, warm = level * (room.Warm ? 1.3f : 1f);
+            Spot(root, "Foco A", new Vector3(-3.5f, 7f, 4.5f), 94f * warm, amber, 100f, 48f, 12.6f, true);
+            Spot(root, "Foco B", new Vector3(3.5f, 7f, 1.5f), 83f * level, white, 100f, 48f, 12.6f, true);
+            Spot(root, "Foco C", new Vector3(-1f, 7f, -5f), 72f * level, white, 100f, 48f, 12.6f, false);
+            Spot(root, "Foco D", new Vector3(6f, 7f, -6f), 86f * warm, amber, 100f, 48f, 12.6f, false);
+            Spot(root, "Foco E", new Vector3(-7f, 7f, -1f), 72f * warm, amber, 100f, 48f, 12.6f, false);
+            Spot(root, "Foco F", new Vector3(-6.5f, 7f, -7f), 72f * level, white, 100f, 48f, 12.6f, false);
             Spot(root, "Foco quente", new Vector3(6.5f, 6f, 6.5f), 66f, new Color(1f, 0.72f, 0.45f), 62f, 30f, 10.8f, false);
-            foreach (var (x, z) in room.WarmSpots)
-                Spot(root, "Foco quente", new Vector3(x, 6f, z), 60f, new Color(1f, 0.72f, 0.45f), 70f, 34f, 10.8f, false);
             var walls = new[] { new Vector3(-4.5f, 4.2f, 7.6f), new Vector3(4.5f, 4.2f, 7.6f), new Vector3(7.6f, 4.2f, 5f), new Vector3(7.6f, 4.2f, -3.5f) };
             foreach (var at in walls)
             {
