@@ -2076,3 +2076,39 @@ Com esta parte a D-ARTE-12 está entregue por inteiro. **Falta o aceite do dono:
 - **Validação:** 728 testes EditMode, todas as fumaças do perfil (com `Etapa4_10`), as três dos chefões, `SalaTeste`, `JogoNormal` (mais recomeço e segunda partida, que agora cobram o cenário certo por setor) e `ProvaArma.Rastro` passam. No `.exe`, de pasta nova, o piloto entrou pelo menu, passou do setor 1 ao 2 e ao 3 sem erro, e os dois `.bat` abriram sem erro. O piloto mata tudo com um golpe: isso não diz nada sobre dificuldade.
 - **Custo de quadro:** medido com o Minecraft aberto no PC, por isso os números absolutos não se comparam com os registrados antes (medianas de 2,5 a 4,1 ms nos dois cenários, contra 1,3 a 2,3 ms). Rodados alternados nas mesmas condições, nas salas 1, 4 e 8, o `.exe` da entrega anterior deu medianas de 2,8 a 3,2 ms e este, de 2,9 a 3,3 ms: sem diferença que se destaque da variação entre rodadas. Os picos apareceram nos dois e não foram investigados.
 - **Gasto:** US$ 0. Pacote `LastResort-teste-setor1-normal.zip`.
+
+## Sala de teste do setor 2 com o cenário novo (D-ARTE-11), 2026-12-26
+
+**Autorização do dono (2026-12-25):** "Pode abrir", com teto de **US$ 15 para o setor 2 inteiro**. O setor 3 segue não liberado.
+
+- **O que mudou:** só a **Hidroponia A (sala 4 do setor 2)**, no estilo Vizinhança (`docs/arte/conceito/15-setor2-B.jpg`), e só em `-lr-teste cenario2`; F2 alterna com o cenário de hoje. Antes e depois em `docs/arte/cenario-setor2/antes-e-depois.jpg`.
+- **O que não mudou:** o jogo normal, o setor 1, o setor 3, colisão, malha de navegação, ondas, números de combate, textos e save. Sem placas, fotos nem nomes.
+- **Código:** o kit de cenário passou a ser por setor (`Data/SceneryKit`, `Dados/Resources/CenarioSetor2.asset`); montagem em `Editor/SalaTeste_Setor2.cs` (`SalaTeste.MontarSetor2`, com `-quit`); peças em `Assets/_Project/Arte/Cenario/Setor2`.
+- **Cor própria:** o filtro amarelo-esverdeado do setor 2 apagava o cinza do piso e as cores das paredes. O kit traz o seu (`ownGrade`), que vale só com o cenário novo ligado; F2 devolve o do setor.
+- **Chão legível:** no `.exe`, médias de 86 a 110 de 255 nos cinco pontos medidos (o cenário de hoje mede de 26 a 59) e extremos de 78 a 128, dentro da faixa de 53 a 128. Nas capturas em batch, um único ponto junto de uma luz chegou a 129.
+- **Validação:** 730 testes EditMode; `SalaTeste.SmokeTestSetor2`, `SalaTeste.SmokeTest`, `ProvaArma.Rastro` e as demais fumaças do perfil passam. A `JogoNormal` falhou uma vez no lote ("O jogador nunca pegou o cano do Civil") e passou na repetição, sem mudança no código: é a mesma sorte do piloto já registrada numa entrega anterior; a checagem não foi afrouxada.
+- **Custo de quadro no `.exe`:** 1080p, RX 7900 XTX, uma rodada: mediana de 2,35 ms (cenário de hoje) para 2,41 ms (novo). O pior 1% deu 35,46 e 7,24 ms, com picos na primeira medida também na sala do setor 1 usada como comparação (33,76 e 7,29 ms); não foram investigados e, por causa deles, o pior 1% não serve para comparar. Placa mais fraca não foi medida.
+- **Gasto:** US$ 0 (tudo por script no Blender). Restam os US$ 15.
+- **Pacote:** `C:\Projects\lastResort-builds\LastResort-teste-sala-setor2.zip`, com `Teste - sala setor 2.bat`. Testado de pasta nova: o `.bat` abre direto na sala e a prova muda termina sem erro; no mesmo `.exe`, a prova de uma sala do setor 1 e seis minutos de piloto pelo menu também terminam sem erro.
+
+**O que ainda difere do desenho aprovado:** as plantas são todas do mesmo tipo (repolho verde-amarelado), canecas e sapatos somem de tão pequenos, o tom geral é mais quente que o cinza do desenho e a parte alta das paredes fica escura.
+
+**Ponto em aberto:** quatro salas do setor 2 (Cabines de passagem, Refeitório, Cabines de tripulação e Berçário de mudas) já têm um bloco cinza de brinquedo no chão. Nada foi acrescentado nem tirado; o dono decide se ele continua quando o setor 2 for feito.
+
+**Peças que faltam para o resto do setor 2 (não feitas, não liberadas):**
+
+| Peça | Salas |
+|---|---|
+| Banco comprido e armário | Eclusa dos anéis, Cabines de passagem |
+| Beliche (três tamanhos) | Alojamento das fileiras, Cabines de tripulação |
+| Maca | Enfermaria |
+| Divisória baixa com cortina (três tamanhos) | Cabines de passagem, Cabines de tripulação |
+| Mesa de refeitório e banco | Refeitório |
+| Mesa de trabalho pequena | Berçário de mudas, Enfermaria |
+| Floreira em dois tamanhos novos e plantas variadas | Estufa, Berçário de mudas |
+| Tanque grande e tanque baixo | Anel do reator, Casa de bombas |
+| Coluna de bomba | Casa de bombas |
+| Canteiro-coluna da arena | Pátio dos anéis |
+| Sacola, e canecas e sapatos maiores | várias |
+
+São cerca de 12 peças novas mais variações. **Custo estimado: US$ 0,20 a 0,50** pelo mesmo caminho do setor 1 (12 peças por US$ 0,20, modeladas por script a partir de poucas imagens), com folga até US$ 2 se alguma precisar de serviço de 3D. É estimativa, não medida.
