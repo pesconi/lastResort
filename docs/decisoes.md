@@ -2112,3 +2112,18 @@ Com esta parte a D-ARTE-12 está entregue por inteiro. **Falta o aceite do dono:
 | Sacola, e canecas e sapatos maiores | várias |
 
 São cerca de 12 peças novas mais variações. **Custo estimado: US$ 0,20 a 0,50** pelo mesmo caminho do setor 1 (12 peças por US$ 0,20, modeladas por script a partir de poucas imagens), com folga até US$ 2 se alguma precisar de serviço de 3D. É estimativa, não medida.
+
+## Cenário novo nas 12 salas do setor 2 (D-ARTE-11), 2026-12-26
+
+**Autorização do dono (2026-12-26):** "Pode fazer", em resposta a "Depois de jogar: posso fazer o setor 2 inteiro nesse estilo?". Ele não comentou a sala de teste nem disse se a jogou. Leitura adotada: as outras 11 salas, só no atalho; o jogo normal espera o aceite das salas. O setor 3 segue não liberado.
+
+- **O que mudou:** as 12 salas do setor 2 têm o cenário Vizinhança em `-lr-teste cenario2`, que agora começa na entrada do setor, e em `-lr-teste cenario-chefao2` (novo, direto na arena); F2 alterna com o cenário de hoje. Prancha em `docs/arte/cenario-setor2/doze-salas.jpg`. Cinco salas ficaram sem nada novo no chão.
+- **O que não mudou:** o jogo normal, os setores 1 e 3, colisão, malha de navegação, ondas, números de combate, textos e save. Sem placas, fotos nem nomes.
+- **Código:** tabela das salas em `Editor/SalaTeste_Setor2_Salas.cs`, peças e montagem em `Editor/SalaTeste_Setor2.cs` (`SalaTeste.MontarSetor2`, com `-quit`), 29 peças em `Assets/_Project/Arte/Cenario/Setor2`. O filtro de cor do kit foi esfriado: o conjunto estava amarelado demais.
+- **Chão legível:** no `.exe`, 60 pontos medidos (cinco por sala), medianas de 70 a 108 e máximo de 126 de 255. Duas exceções abaixo de 53: 19 num ponto da sala de índice 6 que cai em cima de uma cama, não no chão, e um mínimo de 51 num canto da entrada (mediana 88 ali), de causa não conferida.
+- **Validação:** 730 testes EditMode; `SalaTeste.SmokeTestSetor2`, `SalaTeste.SmokeTest`, `ProvaArma.Rastro` e as demais fumaças do perfil passam. A `JogoNormal` falhou uma vez ("O jogador nunca pegou o cano do Civil", sorte do piloto já registrada) e passou na repetição, sem mudança no código nem na checagem.
+- **Custo de quadro no `.exe`:** 1080p, RX 7900 XTX, uma rodada: medianas de 1,23 a 1,61 ms no cenário de hoje e de 1,14 a 1,71 ms no novo (no máximo 0,19 ms a mais numa sala); pior 1% do novo entre 1,68 e 2,33 ms. O antigo teve picos na primeira medida de duas rodadas (10,13 e 24,47 ms), não investigados. Placa mais fraca não foi medida.
+- **Gasto:** US$ 0 (tudo por script no Blender). Restam os US$ 15 do setor 2.
+- **Pacote:** `C:\Projects\lastResort-builds\LastResort-teste-setor2.zip`, com `Teste - setor 2.bat` e `Teste - chefao 2 (cenario novo).bat`. Testado de pasta nova: os dois `.bat`, a prova das 12 salas, uma sala do setor 1 e o piloto pelo menu, que passou pelos três setores, terminam sem erro. O piloto não julga se a luta ficou boa.
+
+**Ponto em aberto:** o bloco cinza de brinquedo que já existia em quatro salas (Cabines de passagem, Refeitório, Cabines de tripulação e Berçário de mudas) não foi mexido; o dono decide se fica ou sai.
