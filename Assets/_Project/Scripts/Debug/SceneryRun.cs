@@ -62,11 +62,15 @@ namespace LastResort.Diagnostics
             Application.Quit(0);
         }
 
+        /// <summary>A sala que também mostra o golpe, o cano e a porta: a de teste no setor 2, a dos contêineres no 1.</summary>
+        static int ShownRoom => SceneryProof.Sector2Test ? SceneryProof.Sector2Room : FightRoom;
+
         static IEnumerable<int> Chosen()
         {
             var args = Environment.GetCommandLineArgs();
             int at = Array.IndexOf(args, RoomsArg);
-            return at >= 0 && at + 1 < args.Length ? args[at + 1].Split(',').Select(int.Parse) : Enumerable.Range(0, RoomCount);
+            return at >= 0 && at + 1 < args.Length ? args[at + 1].Split(',').Select(int.Parse)
+                : SceneryProof.Sector2Test ? new[] { SceneryProof.Sector2Room } : Enumerable.Range(0, RoomCount);
         }
 
         /// <summary>Recarrega a cena na sala pedida, na altura da tentativa em que ela costuma cair (só provas).</summary>
@@ -171,7 +175,7 @@ namespace LastResort.Diagnostics
                 yield return new WaitForSeconds(1.8f);
                 yield return Shot(tag + "cano-novo");
             }
-            else if (room == 1 || room == FightRoom || room == 7)
+            else if (room == 1 || room == ShownRoom || room == 7)
             {
                 // Sem Civil na primeira onda: o cano vai direto ao chão, só para conferir a leitura.
                 var cano = Resources.Load<ArtProofKit>(ArtProof.KitPath).DropOf(EnemyRole.Civilian);
@@ -179,13 +183,13 @@ namespace LastResort.Diagnostics
                 yield return new WaitForSeconds(0.6f);
                 yield return Shot(tag + "cano-novo");
             }
-            if (room == FightRoom)
+            if (room == ShownRoom)
             {
                 hero.GetComponentInChildren<PlayerInputReader>().ScriptAttack();
                 yield return new WaitForSeconds(0.16f);
                 yield return Shot(tag + "golpe-novo");
             }
-            if (room != 0 && room != FightRoom && room != BossRoom) yield break;
+            if (room != 0 && room != ShownRoom && room != BossRoom) yield break;
             Put(hero, Free(new Vector3(0f, 0f, 5.5f)));
             yield return new WaitForSecondsRealtime(1.5f);
             yield return Shot(tag + "porta-fechada-novo");

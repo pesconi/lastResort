@@ -60,6 +60,11 @@ namespace LastResort.Room
                 while (!RunState.IsLastRoom) RunState.Advance(-1); // direto na arena do chefão
                 return;
             }
+            if (TestStart.Mode == TestStartMode.Scenery2)
+            {
+                while (RunState.Index < SceneryProof.Sector2Index) RunState.Advance(-1); // direto na sala de teste do setor 2
+                return;
+            }
             if (!TestStart.StartsAtFinal) return;
             while (!RunState.IsLastRoom) RunState.Advance(-1);
             RunState.EnterFinal(-1);

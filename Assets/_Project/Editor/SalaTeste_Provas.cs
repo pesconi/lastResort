@@ -16,7 +16,7 @@ namespace LastResort.EditorTools
     /// <summary>Capturas e fumaça do cenário novo nas salas do setor 1 (sem <c>-quit</c>, com placa).</summary>
     public static partial class SalaTeste
     {
-        const string PhotoDir = "C:/Projects/lastResort-builds/capturas-cenario";
+        static string PhotoDir => "C:/Projects/lastResort-builds/capturas-cenario" + (SceneryProof.Sector2Test ? "2" : "");
 
         public static void Capturas()
         {

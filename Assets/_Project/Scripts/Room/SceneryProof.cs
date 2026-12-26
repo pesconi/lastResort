@@ -7,19 +7,23 @@ using UnityEngine.InputSystem;
 namespace LastResort.Room
 {
     /// <summary>
-    /// Cenário novo nas salas do setor 1 (D-ARTE-11), no jogo normal e nos atalhos. Esconde o desenho antigo e põe as peças novas no lugar;
-    /// colisores, malha de navegação e porta são os mesmos. <c>-lr-visual-antigo</c> devolve o antigo; F2 alterna os dois só em
-    /// <c>-lr-teste cenario|cenario-chefao1</c>.
+    /// Cenário novo por setor (D-ARTE-11). Esconde o desenho antigo e põe as peças novas no lugar; colisores, malha de navegação e
+    /// porta são os mesmos. Cada setor tem o seu <see cref="SceneryKit"/> (<c>CenarioSetor1</c>, <c>CenarioSetor2</c>) e só mudam as salas
+    /// que estão nele. O setor 1 vale no jogo normal; o setor 2, por enquanto, só em <c>-lr-teste cenario2</c> (uma sala de teste).
+    /// <c>-lr-visual-antigo</c> devolve o antigo; F2 alterna os dois só em <c>-lr-teste cenario|cenario-chefao1|cenario2</c>.
     /// </summary>
     public sealed class SceneryProof : MonoBehaviour
     {
-        public const string KitPath = "CenarioSetor1";
+        /// <summary>A sala de teste do setor 2 (Hidroponia A) e a altura do setor em que o atalho a põe.</summary>
+        public const int Sector2Room = 4, Sector2Index = 3;
         /// <summary>Só para as provas: a sala que aparece no lugar da sorteada (negativo = a sorteada).</summary>
         public static int ForcedRoom = -1;
 
         public static bool Enabled => !TestStart.OldLook;
         /// <summary>Atalhos do cenário: F2 e a sala escolhida pelas provas.</summary>
-        public static bool Tools => Enabled && TestStart.Active && (TestStart.Mode == TestStartMode.Scenery || TestStart.Mode == TestStartMode.SceneryBoss);
+        public static bool Tools => Enabled && TestStart.Active && (TestStart.Mode == TestStartMode.Scenery || TestStart.Mode == TestStartMode.SceneryBoss || Sector2Test);
+        /// <summary>Atalho <c>-lr-teste cenario2</c>: o único lugar em que o setor 2 usa o cenário novo.</summary>
+        public static bool Sector2Test => TestStart.Active && TestStart.Mode == TestStartMode.Scenery2;
         public static SceneryProof Instance { get; private set; }
 
         readonly List<Renderer> oldLook = new List<Renderer>();
@@ -34,12 +38,21 @@ namespace LastResort.Room
         public RoomScenery Scenery { get; private set; }
 
         /// <summary>A sala a montar: a sorteada, salvo quando uma prova pede outra.</summary>
-        public static int RoomFor(int drawn) => Tools && ForcedRoom >= 0 ? ForcedRoom : drawn;
+        public static int RoomFor(int drawn)
+        {
+            if (Tools && ForcedRoom >= 0) return ForcedRoom;
+            return Sector2Test && Enabled && RunState.Sector == 2 && RunState.Index == Sector2Index ? Sector2Room : drawn;
+        }
+
+        /// <summary>O cenário novo do setor, ou nulo se ele ainda usa só o de hoje.</summary>
+        public static SceneryKit KitOf(int sector) =>
+            sector == 1 || (sector == 2 && Sector2Test) ? Resources.Load<SceneryKit>("CenarioSetor" + sector) : null;
 
         public static void Install(RoomLayout room, Transform player)
         {
-            if (!Enabled || RunState.InFinal || RunState.Sector != 1) return;
-            var kit = Resources.Load<SceneryKit>(KitPath);
+            if (!Enabled || RunState.InFinal) return;
+            var kit = KitOf(RunState.Sector);
+            if (kit == null) return;
             var scenery = kit.For(RoomFor(RunState.CurrentRoom));
             if (scenery == null) return;
             var proof = new GameObject("Cenario novo").AddComponent<SceneryProof>();

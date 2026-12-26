@@ -13,9 +13,12 @@ namespace LastResort.EditorTools
     /// </summary>
     public static partial class SalaTeste
     {
-        const string Folder = "Assets/_Project/Arte/Cenario";
+        const string Sector1Folder = "Assets/_Project/Arte/Cenario";
+        /// <summary>Pasta das peças do setor que está sendo montado.</summary>
+        static string Folder = Sector1Folder;
         const string KitAsset = "Assets/_Project/Dados/Resources/CenarioSetor1.asset";
-        static readonly string[] Sources = { "C:/Projects/lastResort-builds/arte/cenario/prova", "C:/Projects/lastResort-builds/arte/cenario/setor1" };
+        static readonly string[] Sources = { "C:/Projects/lastResort-builds/arte/cenario/prova", "C:/Projects/lastResort-builds/arte/cenario/setor1",
+            "C:/Projects/lastResort-builds/arte/cenario/setor2" };
         static readonly string[] Models = { "S1_Conteiner_Azul", "S1_Conteiner_Ocre", "S1_Parede", "S1_Porta", "S1_Parede_Rasgada",
             "S1_Pilar_A", "S1_Pilar_B", "S1_Caixa_Doca", "S1_Caixote_Longo", "S1_Esteira", "S1_Pilha_Carga", "S1_Base_Guindaste", "S1_Camara_Fria",
             "S1_Linha_Inspecao", "S1_Gaiola_Lacres", "S1_Coluna_Antecamara", "S1_Barricada",
@@ -27,20 +30,8 @@ namespace LastResort.EditorTools
         [MenuItem("LastResort/Sala de teste do cenário/Montar")]
         public static void Montar()
         {
-            Directory.CreateDirectory(Folder);
-            foreach (var name in Models) Bring("fbx/" + name + ".fbx");
-            foreach (var name in Textures) Bring("tex/" + name + ".png");
-            AssetDatabase.Refresh();
-            foreach (var name in Textures) ImportTexture(name);
-            var materials = Materials();
-            foreach (var name in Models) ImportModel(name, materials);
-
-            var kit = AssetDatabase.LoadAssetAtPath<SceneryKit>(KitAsset);
-            if (kit == null)
-            {
-                kit = ScriptableObject.CreateInstance<SceneryKit>();
-                AssetDatabase.CreateAsset(kit, KitAsset);
-            }
+            var materials = Import(Models, Textures, Materials);
+            var kit = Kit(KitAsset);
             kit.rooms = Rooms.Select(room => new RoomScenery
             {
                 room = room.Index, title = room.Title, keep = room.Keep,
@@ -48,10 +39,37 @@ namespace LastResort.EditorTools
             }).ToArray();
             kit.doorClosed = Save(DoorPart("Fechada", "Fechada_Luz"), "PortaFechada");
             kit.doorOpen = Save(DoorPart("Aberta", "Aberta_Luz"), "PortaAberta");
+            Finish(kit, Models);
+        }
+
+        /// <summary>Traz as peças de um setor para <see cref="Folder"/> e devolve os materiais delas.</summary>
+        static Dictionary<string, Material> Import(string[] models, string[] textures, System.Func<Dictionary<string, Material>> make)
+        {
+            Directory.CreateDirectory(Folder);
+            foreach (var name in models) Bring("fbx/" + name + ".fbx");
+            foreach (var name in textures) Bring("tex/" + name + ".png");
+            AssetDatabase.Refresh();
+            foreach (var name in textures) ImportTexture(name);
+            var materials = make();
+            foreach (var name in models) ImportModel(name, materials);
+            return materials;
+        }
+
+        static SceneryKit Kit(string path)
+        {
+            var kit = AssetDatabase.LoadAssetAtPath<SceneryKit>(path);
+            if (kit != null) return kit;
+            kit = ScriptableObject.CreateInstance<SceneryKit>();
+            AssetDatabase.CreateAsset(kit, path);
+            return kit;
+        }
+
+        static void Finish(SceneryKit kit, string[] models)
+        {
             kit.replacedLights = new[] { "Poça A", "Poça B", "Poça C", "Poça Quente" };
             EditorUtility.SetDirty(kit);
             AssetDatabase.SaveAssets();
-            CheckSizes();
+            CheckSizes(models);
         }
 
         static void Bring(string relative)
@@ -65,13 +83,13 @@ namespace LastResort.EditorTools
         static void ImportTexture(string name)
         {
             var importer = (TextureImporter)AssetImporter.GetAtPath(Folder + "/" + name + ".png");
-            bool repeats = name == "S1_Piso_Cor" || name == "S1_FaixaBeira";
+            bool repeats = name.EndsWith("_Piso_Cor") || name.EndsWith("_FaixaBeira");
             importer.sRGBTexture = true;
             importer.mipmapEnabled = true;
             importer.wrapMode = repeats ? TextureWrapMode.Repeat : TextureWrapMode.Clamp;
             importer.anisoLevel = repeats ? 8 : 4;
             importer.maxTextureSize = 4096;
-            importer.alphaIsTransparency = name == "S1_FaixaBeira";
+            importer.alphaIsTransparency = name.EndsWith("_FaixaBeira");
             importer.textureCompression = TextureImporterCompression.CompressedHQ;
             importer.SaveAndReimport();
         }
@@ -106,7 +124,7 @@ namespace LastResort.EditorTools
             ["S1_Atlas2"] = Lit("S1_Atlas2", "S1_Atlas2_Cor", Color.black, 0.2f),
             ["S1_Atlas2_Ocre"] = Lit("S1_Atlas2_Ocre", "S1_Atlas2_Ocre", Color.black, 0.2f),
             ["S1_Solto"] = Lit("S1_Solto", "S1_Solto_Cor", Color.black),
-            ["S1_Faixa"] = Strip(),
+            ["S1_Faixa"] = Strip("S1_Faixa", "S1_FaixaBeira"),
             ["S1_LuzFria"] = Lit("S1_LuzFria", null, new Color(0.62f, 0.86f, 1f) * 2.2f),
             ["S1_LuzQuente"] = Lit("S1_LuzQuente", null, new Color(1f, 0.66f, 0.32f) * 2.2f),
             ["S1_Barra"] = Lit("S1_Barra", null, new Color(0.35f, 0.9f, 1f) * 2f),
@@ -130,9 +148,9 @@ namespace LastResort.EditorTools
             return material;
         }
 
-        static Material Strip()
+        static Material Strip(string name, string texture)
         {
-            var material = Lit("S1_Faixa", "S1_FaixaBeira", Color.black);
+            var material = Lit(name, texture, Color.black);
             material.SetFloat("_Surface", 1f);
             material.SetFloat("_Blend", 0f);
             material.SetFloat("_SrcBlend", (float)UnityEngine.Rendering.BlendMode.SrcAlpha);
@@ -169,10 +187,7 @@ namespace LastResort.EditorTools
         {
             var root = new GameObject("Cenario");
             var t = root.transform;
-            Flat(t, "Piso", Vector3.zero, new Vector2(18f, 18f), 0f, materials["S1_Piso"], new Vector2(3f, 3f));
-            for (int side = 0; side < 4; side++)
-                Flat(t, "Faixa " + side, Quaternion.Euler(0f, side * 90f, 0f) * new Vector3(0f, 0.006f, 8.1f), new Vector2(16.4f, 0.2f), side * 90f,
-                    materials["S1_Faixa"], new Vector2(4f, 1f));
+            Ground(t, materials["S1_Piso"], materials["S1_Faixa"]);
             for (int i = 0; i < room.Pieces.Length; i++)
             {
                 var (model, x, z, turn) = room.Pieces[i];
@@ -191,9 +206,16 @@ namespace LastResort.EditorTools
             }
             KeepOnly(Put("S1_Porta", t, new Vector3(0f, 0f, 8.2f)), "Batente", "Tunel");
             Lights(t, room);
-            foreach (var renderer in root.GetComponentsInChildren<Renderer>())
-                if (renderer.name.StartsWith("Piso") || renderer.name.StartsWith("Faixa")) renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             return root;
+        }
+
+        /// <summary>O chão da arena (placas de 6 m) e a faixa da beira, os dois sem projetar sombra.</summary>
+        static void Ground(Transform t, Material floor, Material strip)
+        {
+            Flat(t, "Piso", Vector3.zero, new Vector2(18f, 18f), 0f, floor, new Vector2(3f, 3f));
+            for (int side = 0; side < 4; side++)
+                Flat(t, "Faixa " + side, Quaternion.Euler(0f, side * 90f, 0f) * new Vector3(0f, 0.006f, 8.1f), new Vector2(16.4f, 0.2f), side * 90f,
+                    strip, new Vector2(4f, 1f));
         }
 
         static void Swap(GameObject piece, Material from, Material to)
@@ -209,6 +231,7 @@ namespace LastResort.EditorTools
             go.transform.SetLocalPositionAndRotation(at, Quaternion.Euler(0f, turn, 0f));
             go.GetComponent<MeshFilter>().sharedMesh = FlatMesh(name.StartsWith("Faixa") ? "Faixa" : name, size, repeat);
             go.GetComponent<MeshRenderer>().sharedMaterial = material;
+            go.GetComponent<MeshRenderer>().shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
         }
 
         static Mesh FlatMesh(string name, Vector2 size, Vector2 repeat)
@@ -296,9 +319,9 @@ namespace LastResort.EditorTools
             return prefab;
         }
 
-        static void CheckSizes()
+        static void CheckSizes(string[] models)
         {
-            foreach (var name in Models)
+            foreach (var name in models)
             {
                 var model = Object.Instantiate(Model(name));
                 foreach (var r in model.GetComponentsInChildren<Renderer>())

@@ -1,0 +1,29 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 8bdd88e45774d344fa0251bcc7f91cd9, type: 3}
+  m_Name: CenarioSetor2
+  m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.SceneryKit
+  rooms:
+  - room: 4
+    title: Hidroponia A
+    dressing: {fileID: 6971382966414170254, guid: dc7a82ca420b43647a85f83ceddffb43, type: 3}
+    keep: []
+  doorClosed: {fileID: 1836192528968933828, guid: eb05382eeef996a4eab704744142a64d, type: 3}
+  doorOpen: {fileID: 8353571037084291430, guid: ac5beb7b419566d4bb57215e01598d8a, type: 3}
+  ambient: {r: 0.46, g: 0.45, b: 0.43, a: 1}
+  sun: 0.9
+  playerLight: 7
+  replacedLights:
+  - "Po\xE7a A"
+  - "Po\xE7a B"
+  - "Po\xE7a C"
+  - "Po\xE7a Quente"
