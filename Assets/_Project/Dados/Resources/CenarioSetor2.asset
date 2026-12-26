@@ -13,9 +13,57 @@ MonoBehaviour:
   m_Name: CenarioSetor2
   m_EditorClassIdentifier: LastResort.Runtime::LastResort.Data.SceneryKit
   rooms:
+  - room: 0
+    title: "Eclusa dos an\xE9is"
+    dressing: {fileID: 1757803209770004086, guid: 9af2c5fcebab0c64db0e69775d797ea4, type: 3}
+    keep: []
+  - room: 1
+    title: Alojamento das fileiras
+    dressing: {fileID: 4731435243611940379, guid: 6479c800c87379c4384c1bbacaad5ef4, type: 3}
+    keep: []
+  - room: 2
+    title: Cabines de passagem
+    dressing: {fileID: 7345225209038785532, guid: ab3e577b326490e41bb597728fe056c2, type: 3}
+    keep:
+    - Bloco de brinquedo
+  - room: 3
+    title: "Refeit\xF3rio"
+    dressing: {fileID: 7344545045867164616, guid: 63fe2c70484de6840ac290b06bdd46b3, type: 3}
+    keep:
+    - Bloco de brinquedo
   - room: 4
     title: Hidroponia A
     dressing: {fileID: 6971382966414170254, guid: dc7a82ca420b43647a85f83ceddffb43, type: 3}
+    keep: []
+  - room: 5
+    title: Estufa
+    dressing: {fileID: 1733438530349335729, guid: 0b4661515ef6fdc41a9ee44cf85726f8, type: 3}
+    keep: []
+  - room: 6
+    title: "Cabines de tripula\xE7\xE3o"
+    dressing: {fileID: 3795644277559406168, guid: 3cec19aa6723f394aae13f8808dd86f3, type: 3}
+    keep:
+    - Bloco de brinquedo
+  - room: 7
+    title: Anel do reator
+    dressing: {fileID: 8241758876592691214, guid: b34028b0786c9454596e46a07059e4ca, type: 3}
+    keep: []
+  - room: 8
+    title: Casa de bombas
+    dressing: {fileID: 7430743403216305694, guid: d9881bbc9c6c674478829896bbf0d632, type: 3}
+    keep: []
+  - room: 9
+    title: "Ber\xE7\xE1rio de mudas"
+    dressing: {fileID: 4106399964553351511, guid: d326c59b2fe13d24281da3f8f4558438, type: 3}
+    keep:
+    - Bloco de brinquedo
+  - room: 10
+    title: Enfermaria
+    dressing: {fileID: 2418593799247777974, guid: da9cbb82f179f8f4280b72e42efe2a2d, type: 3}
+    keep: []
+  - room: 11
+    title: "P\xE1tio dos an\xE9is"
+    dressing: {fileID: 4979151594038009614, guid: c4526291f36da3140936c2cc53d384ed, type: 3}
     keep: []
   doorClosed: {fileID: 1836192528968933828, guid: eb05382eeef996a4eab704744142a64d, type: 3}
   doorOpen: {fileID: 8353571037084291430, guid: ac5beb7b419566d4bb57215e01598d8a, type: 3}
@@ -28,6 +76,6 @@ MonoBehaviour:
   - "Po\xE7a C"
   - "Po\xE7a Quente"
   ownGrade: 1
-  colorFilter: {r: 1.02, g: 0.99, b: 0.95, a: 1}
+  colorFilter: {r: 0.955, g: 0.985, b: 1.04, a: 1}
   shadowTone: {r: 0.5, g: 0.5, b: 0.5, a: 1}
-  saturation: -5
+  saturation: -16

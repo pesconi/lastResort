@@ -55,13 +55,16 @@ namespace LastResort.EditorTools
         public static void SmokeTest() =>
             ArteA1.RunScript("Cenario", 900f, SmokeScript, onlyCivilians: false, mode: TestStartMode.Scenery);
 
-        static IEnumerator<float> SmokeScript(List<string> errors)
+        static IEnumerator<float> SmokeScript(List<string> errors) => SmokeSector(1, errors);
+
+        /// <summary>O setor inteiro pelo piloto e depois as doze salas, uma a uma.</summary>
+        static IEnumerator<float> SmokeSector(int sector, List<string> errors)
         {
             while (SceneryProof.Instance == null) yield return 0.2f;
             yield return 1f;
-            if (!RunState.IsCapsule) errors.Add("O atalho deveria começar na cápsula, não na altura " + RunState.Index);
+            if (RunState.Sector != sector || RunState.Index != 0) errors.Add("O atalho deveria começar na entrada do setor " + sector + ", não no setor " + RunState.Sector + ", altura " + RunState.Index);
 
-            // O piloto joga o setor da cápsula à sala do chefão, sempre com o cenário novo.
+            // O piloto joga o setor da entrada à sala do chefão, sempre com o cenário novo.
             var pilot = AutoPlay.Attach(4f);
             var seen = new List<string>();
             float limit = Time.realtimeSinceStartup + 540f;

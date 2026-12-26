@@ -69,8 +69,7 @@ namespace LastResort.Diagnostics
         {
             var args = Environment.GetCommandLineArgs();
             int at = Array.IndexOf(args, RoomsArg);
-            return at >= 0 && at + 1 < args.Length ? args[at + 1].Split(',').Select(int.Parse)
-                : SceneryProof.Sector2Test ? new[] { SceneryProof.Sector2Room } : Enumerable.Range(0, RoomCount);
+            return at >= 0 && at + 1 < args.Length ? args[at + 1].Split(',').Select(int.Parse) : Enumerable.Range(0, RoomCount);
         }
 
         /// <summary>Recarrega a cena na sala pedida, na altura da tentativa em que ela costuma cair (só provas).</summary>

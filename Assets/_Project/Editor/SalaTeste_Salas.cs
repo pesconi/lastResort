@@ -26,6 +26,8 @@ namespace LastResort.EditorTools
             public int Ochre = -1;
             /// <summary>Módulo rasgado na parede do norte (-1 = nenhum).</summary>
             public int TornWall = -1;
+            /// <summary>Setor 2: um módulo de parede por letra, da esquerda para a direita, no norte e no leste.</summary>
+            public string North = "", East = "";
             /// <summary>O que continua à mostra do desenho de hoje.</summary>
             public string[] Keep = Array.Empty<string>();
         }
