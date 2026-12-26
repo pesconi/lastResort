@@ -18,6 +18,10 @@ namespace LastResort.EditorTools
             public bool Warm;
             /// <summary>Quanto dos focos do teto: abaixo de 1 onde poucas peças seguram a luz.</summary>
             public float Level = 1f;
+            /// <summary>Força das luzes que lavam as paredes.</summary>
+            public float Walls = 1f;
+            /// <summary>Força do foco quente do canto do fundo.</summary>
+            public float Corner = 1f;
             /// <summary>Peça pintada de ocre, como o contêiner aceito, no lugar do azul (-1 = nenhuma).</summary>
             public int Ochre = -1;
             /// <summary>Módulo rasgado na parede do norte (-1 = nenhum).</summary>

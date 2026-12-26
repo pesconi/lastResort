@@ -29,7 +29,8 @@ namespace LastResort.EditorTools
         {
             Index = SceneryProof.Sector2Room, Title = "Hidroponia A",
             Pieces = new[] { ("S2_Floreira_T", -4.5f, 2.4f, 0f), ("S2_Floreira_T", 4.5f, 2.4f, 180f), ("S2_Haste", -4.5f, 2.4f, 0f), ("S2_Haste", 4.5f, 2.4f, 0f) },
-            Loose = new[] { ("S2_Sapatos", 1.2f, 0.2f, 25f), ("S2_Tapete", 5.6f, -2.6f, 8f), ("S2_PanoDobrado", -7.4f, -4.6f, 70f), ("S2_Canecas", -2.6f, -7.2f, 30f) },
+            Loose = new[] { ("S2_Sapatos", -4.6f, -1f, 25f), ("S2_Tapete", 5.6f, -2.6f, 8f), ("S2_PanoDobrado", -7.4f, -4.6f, 70f), ("S2_Canecas", -2.6f, -7.2f, 30f) },
+            Level = 0.78f, Walls = 2.6f, Corner = 0.35f,
         };
 
         [MenuItem("LastResort/Sala de teste do setor 2: montar")]
@@ -40,6 +41,10 @@ namespace LastResort.EditorTools
             {
                 var materials = Import(Models2, Textures2, Materials2);
                 var kit = Kit(Sector2Kit);
+                // O filtro amarelo-esverdeado do setor apagaria o cinza do piso e as cores das paredes do desenho aprovado.
+                kit.ownGrade = true;
+                kit.colorFilter = new Color(1.02f, 0.99f, 0.95f);
+                kit.saturation = -5f;
                 kit.rooms = new[] { new RoomScenery
                 {
                     room = Hydroponics.Index, title = Hydroponics.Title, keep = Hydroponics.Keep,

@@ -20,6 +20,12 @@ namespace LastResort.Data
         [Tooltip("Luzes antigas que as novas substituem.")]
         public string[] replacedLights = System.Array.Empty<string>();
 
+        [Header("Filtro de cor da imagem (só se ligado; senão vale o do setor)")]
+        public bool ownGrade;
+        public Color colorFilter = Color.white;
+        public Color shadowTone = Color.gray;
+        [Range(-100f, 100f)] public float saturation;
+
         /// <summary>O cenário da sala pedida, ou nulo se ela ainda não tem um.</summary>
         public RoomScenery For(int room)
         {

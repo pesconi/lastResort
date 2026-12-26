@@ -3,6 +3,8 @@ using LastResort.Core;
 using LastResort.Data;
 using UnityEngine;
 using UnityEngine.InputSystem;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace LastResort.Room
 {
@@ -32,6 +34,10 @@ namespace LastResort.Room
         SceneryKit kit;
         Light sun, playerLight;
         Color ambient;
+        ColorAdjustments grade;
+        SplitToning toning;
+        Color filterBefore, toneBefore;
+        float saturationBefore;
         float sunBefore, playerBefore;
 
         public bool IsOn { get; private set; }
@@ -96,6 +102,21 @@ namespace LastResort.Room
             ambient = RenderSettings.ambientLight;
             if (sun != null) sunBefore = sun.intensity;
             if (playerLight != null) playerBefore = playerLight.intensity;
+            if (kit.ownGrade) FindGrade();
+        }
+
+        /// <summary>O filtro de cor que o setor já aplicou à cena, guardado para voltar com o cenário antigo.</summary>
+        void FindGrade()
+        {
+            var visual = GameObject.Find("Visual");
+            if (visual == null || !visual.TryGetComponent<Volume>(out var volume)) return;
+            var profile = volume.profile; // cópia só desta cena; o asset não muda
+            if (profile.TryGet(out grade))
+            {
+                filterBefore = grade.colorFilter.value;
+                saturationBefore = grade.saturation.value;
+            }
+            if (profile.TryGet(out toning)) toneBefore = toning.shadows.value;
         }
 
         static Light Find(string name)
@@ -138,6 +159,12 @@ namespace LastResort.Room
             RenderSettings.ambientLight = on ? kit.ambient : ambient;
             if (sun != null) sun.intensity = on ? kit.sun : sunBefore;
             if (playerLight != null) playerLight.intensity = on ? kit.playerLight : playerBefore;
+            if (grade != null)
+            {
+                grade.colorFilter.value = on ? kit.colorFilter : filterBefore;
+                grade.saturation.value = on ? kit.saturation : saturationBefore;
+            }
+            if (toning != null) toning.shadows.value = on ? kit.shadowTone : toneBefore;
         }
 
         void Update()

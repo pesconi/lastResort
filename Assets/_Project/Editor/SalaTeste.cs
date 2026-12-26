@@ -264,11 +264,11 @@ namespace LastResort.EditorTools
             Spot(root, "Foco D", new Vector3(6f, 7f, -6f), 86f * warm, amber, 100f, 48f, 12.6f, false);
             Spot(root, "Foco E", new Vector3(-7f, 7f, -1f), 72f * warm, amber, 100f, 48f, 12.6f, false);
             Spot(root, "Foco F", new Vector3(-6.5f, 7f, -7f), 72f * level, white, 100f, 48f, 12.6f, false);
-            Spot(root, "Foco quente", new Vector3(6.5f, 6f, 6.5f), 66f, new Color(1f, 0.72f, 0.45f), 62f, 30f, 10.8f, false);
+            Spot(root, "Foco quente", new Vector3(6.5f, 6f, 6.5f), 66f * room.Corner, new Color(1f, 0.72f, 0.45f), 62f, 30f, 10.8f, false);
             var walls = new[] { new Vector3(-4.5f, 4.2f, 7.6f), new Vector3(4.5f, 4.2f, 7.6f), new Vector3(7.6f, 4.2f, 5f), new Vector3(7.6f, 4.2f, -3.5f) };
             foreach (var at in walls)
             {
-                var light = NewLight(root, "Luz de parede", at, 16f, new Color(1f, 0.9f, 0.76f), 7f);
+                var light = NewLight(root, "Luz de parede", at, 16f * room.Walls, new Color(1f, 0.9f, 0.76f), 7f);
                 light.type = LightType.Point;
             }
         }
